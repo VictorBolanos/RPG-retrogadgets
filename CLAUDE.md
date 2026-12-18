@@ -27,6 +27,22 @@ RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget tiene una pa
 | `mp3/` | Audio. Todavía no se reproduce nada. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
 | `tools/palettes/resurrect64.pal` | La paleta de la casa, **Resurrect 64**. |
+| `tools/rgsync.cmd` | Lanzador de `rgsync`, que sincroniza el código con el gadget (doble clic = `watch`). |
+
+## Sincronizar código con el gadget (`rgsync`)
+
+La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.py`, fuera de este repo (ver su `README.md`). El código vive dentro de `Documents\My Games\Retro\Gadgets\E8EE4DC4.rgadget`; `rgsync` lee y reescribe directamente sus assets de código. Este proyecto está enlazado en `.rgsync/config.json`, que no se versiona.
+
+- **Funciona con el juego abierto.** El juego escribe el gadget al guardarlo en el archivo y lo lee del disco al sacarlo. Para cargar código nuevo: guardar el gadget y volver a sacarlo.
+- `tools\rgsync.cmd` con doble clic muestra `status` y entra en `watch`, que sincroniza en los dos sentidos:
+  - Guardar un `.lua` lo sube al gadget.
+  - Lo editado en el juego se baja al repo.
+  - Si el juego guarda encima una copia vieja (gadget en la mesa durante un push), se detecta y se vuelve a subir.
+  - Si cambió en los dos lados, sale `CONFLICTO` y no toca nada.
+- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | backups | restore [N]`, más `--force`.
+- Cada escritura deja un backup en `.rgsync/backups/` (guarda los 20 últimos), y el archivo nuevo se verifica antes de reemplazar al antiguo.
+- Un `.lua` nuevo no puede crear su asset: el usuario tiene que crear antes un asset Code vacío con ese nombre dentro del juego.
+- Tras editar código, si `watch` no está corriendo, la IA puede hacer `tools\rgsync.cmd push`. Después le dice al usuario que guarde el gadget en el archivo y lo vuelva a sacar.
 
 Las convenciones de código son:
 - `require("X.lua")` devuelve una tabla.
