@@ -1,0 +1,80 @@
+# Resurrect 64 (Kerrie Lake) - the palette the game's sprites use.
+# Use with: rgsprite.py render X.spr --palette tools/palettes/resurrect64.pal
+# Copy only the keys you need into a sprite's own palette: block.
+palette:
+  . = transparent
+  # greys / outline (0 = darkest, use for outlines)
+  0 = #2e222f
+  1 = #3e3546
+  2 = #625565
+  3 = #966c6c
+  4 = #ab947a
+  5 = #694f62
+  6 = #7f708a
+  7 = #9babb2
+  8 = #c7dcd0
+  9 = #ffffff
+  # reds
+  a = #6e2727
+  b = #b33831
+  c = #ea4f36
+  d = #f57d4a
+  e = #ae2334
+  f = #e83b3b
+  # oranges / yellows
+  g = #fb6b1d
+  h = #f79617
+  i = #f9c22b
+  # browns / skin
+  j = #7a3045
+  k = #9e4539
+  l = #cd683d
+  m = #e6904e
+  n = #fbb954
+  # olive / yellow-green
+  o = #4c3e24
+  p = #676633
+  q = #a2a947
+  r = #d5e04b
+  s = #fbff86
+  # greens
+  t = #165a4c
+  u = #239063
+  v = #1ebc73
+  w = #91db69
+  x = #cddf6c
+  # grey-greens
+  y = #313638
+  z = #374e4a
+  A = #547e64
+  B = #92a984
+  C = #b2ba90
+  # teals / cyans
+  D = #0b5e65
+  E = #0b8a8f
+  F = #0eaf9b
+  G = #30e1b9
+  H = #8ff8e2
+  # blues
+  I = #323353
+  J = #484a77
+  K = #4d65b4
+  L = #4d9be6
+  M = #8fd3ff
+  # purples
+  N = #45293f
+  O = #6b3e75
+  P = #905ea9
+  Q = #a884f3
+  R = #eaaded
+  # pinks / magentas
+  S = #753c54
+  T = #a24b6f
+  U = #cf657f
+  V = #ed8099
+  W = #831c5d
+  X = #c32454
+  Y = #f04f78
+  Z = #f68181
+  + = #fca790
+  * = #fdcbb0

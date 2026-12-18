@@ -1,0 +1,81 @@
+---
+name: rg-sprites
+description: Create, edit and review pixel-art sprites for this Retro Gadgets RPG using tools/rgsprite.py (text spec <-> PNG, previews, cell occupancy, safe placement into sheets). Includes the catalogue of every sprite sheet (cell size, which cells are used and what they mean) and the house style (Resurrect 64 palette). Use whenever a sprite, icon, enemy, item graphic, GUI background or font glyph is added or changed.
+---
+
+# Sprites: flujo de trabajo, catálogo y estilo
+
+## Herramienta: `tools/rgsprite.py`
+Solo usa la stdlib, sin PIL. Lánzala siempre con `python -I tools/rgsprite.py ...` desde la raíz del proyecto.
+
+| Comando | Uso |
+|---|---|
+| `info PNG --cell WxH` | Muestra los colores y un mapa de celdas ocupadas (`#`) y libres (`.`). **Ejecútalo antes de elegir una celda.** |
+| `preview PNG -o OUT.png --scale N [--cell WxH]` | Amplía la imagen con rejilla magenta y un damero detrás de la transparencia. Abre la salida con Read para **verla**. |
+| `extract PNG --cell WxH --at X,Y [--count N] [--palette P] [-o SPEC]` | Pasa celdas a texto. Con `--palette`, reutiliza las claves de esa paleta. |
+| `render SPEC -o OUT.png [--palette P]` | Pasa de texto a PNG; los frames quedan uno al lado de otro. |
+| `place SHEET SPRITE.png --cell WxH --at X,Y -o OUT.png [--force]` | Pega el sprite en el sheet. **Se niega a pisar celdas ocupadas** si no pasas `--force`. |
+| `check SPEC [--palette P]` | Valida tamaños, caracteres desconocidos y colores. |
+| `palette PNG... [-o OUT]` | Saca la paleta usada por varios PNG. |
+
+### Formato `.spr`
+```
+palette:
+  . = transparent
+  0 = #2e222f    # contorno
+  h = #f79617
+frame: idle0
+........
+...00...
+..0hh0..
+frame: idle1
+...
+```
+- Cada clave es **un solo carácter**. Todo lo que sigue al color en esa línea es comentario.
+- Con `--palette tools/palettes/resurrect64.pal` puedes omitir el bloque `palette:` y usar sus claves directamente.
+- Todos los frames deben medir lo mismo.
+
+### Proceso para crear un sprite
+1. `info` del sheet destino con su tamaño de celda, para elegir una celda **libre** que encaje con la convención de filas (ver catálogo).
+2. `extract` de 1 o 2 sprites vecinos del mismo tipo, como referencia de tamaño, contorno y paleta.
+3. Escribe el `.spr` en un directorio temporal (`$TEMP/rgwork/`) usando las claves de `resurrect64.pal`.
+4. `render`, luego `preview --scale 8`, y **mira la imagen con Read**. Corrige y repite hasta que se lea bien a 1×.
+5. `place` sobre una **copia** (`-o $TEMP/rgwork/sheet_new.png`), y `preview` del sheet entero para ver que encaja con los vecinos.
+6. Solo con el OK del usuario, copia el resultado a `img/`. Recuerda al usuario que debe **reimportar el PNG en el ROM** del gadget con la misma celda.
+7. Referencia el sprite en datos: `spr = {col, fila}` en `BD`, `spriteRow` en enemigos, `spriteX`/`spriteY` en skills, y `sprite = {c, f}` en `StatusEffects`.
+
+## Estilo de la casa
+- **Paleta Resurrect 64** (`tools/palettes/resurrect64.pal`).
+  - Los ítems, el enemigo y los iconos ya la usan.
+  - Los colores "MS Paint" (`#ed1c24`, `#22b14c`, `#00a2e8`, `#a349a4`, `#ff7f27`, etc.) aparecen solo en selectores y placeholders. No los uses en sprites nuevos.
+- **Contorno** oscuro `#2e222f` (clave `0`) o un tono oscuro del propio material. Nada de antialiasing ni de semitransparencias.
+- **Luz** desde arriba a la izquierda: un brillo de 1 px con un tono claro y la sombra abajo a la derecha.
+- **Ítems de 8×8**: deja como mínimo 1 px libre en algún borde; el inventario pinta la cantidad encima, en la esquina inferior derecha.
+- **Enemigos de 16×16**: 2 frames de idle en la misma fila. Mira a la izquierda (hacia el jugador) y no dejes más de 1 px de diferencia de silueta entre frames.
+- **Iconos de estado de 8×8**: deben leerse aún teñidos de gris, porque el estado inactivo se pinta gris. Necesitan una silueta clara.
+- **Fuentes**: rejilla de 8×8 ordenada por ASCII (celda = `byte%32`, `floor(byte/32)`). El glifo ocupa unos **4×7** px y el texto avanza 4 px por carácter y 7 px por línea.
+  - Si añades un glifo, hazlo en **las 5 variantes** de fuente.
+
+## Catálogo de sheets (`img/`, todos de 256×64 RGBA salvo que se indique)
+
+| Sheet | Celda | Contenido y convención |
+|---|---|---|
+| `itemSprites.png` | 8×8 | **La fila es la categoría** y coincide con `spr={col,fila}` de BD. Fila 0: armas cuerpo a cuerpo (11). Fila 1: a distancia y bastones (4). Fila 2: cabeza (5). Fila 3: cuerpo (5). Fila 4: pies (4). Fila 5: accesorios (10). Fila 6: pociones (0–3) y comida (14). Fila 7: materiales y misc (26). 83 de 256 celdas usadas. |
+| `enemySprites.png` | 16×16 | **Una fila por especie**, con frames 0 y 1 en las columnas 0 y 1. Solo existe la rata, en la fila 0. Caben 4 filas; las columnas 2 en adelante están libres (posibles frames de ataque o daño). Ojo: 4 filas es poco, y algún día habrá que repartir los enemigos en más sheets o usar más columnas por especie. |
+| `skillSpr.png` | 8×8 | Iconos de skill, indexados por `spriteX`/`spriteY` en `BD.skills`. Ahora son **placeholders numerados**: hay que dibujar los reales. |
+| `statusIcons.png` | 8×8 | Fila 0, buffs: regen, shield, strength, haste, focus, berserk (0–5). Fila 1, debuffs: bleeding, poison, burn, freeze, paralyze, confusion (0–5). Un estado nuevo necesita su icono aquí, más una entrada en `StatusEffects` y en las listas de `DrawPlayerStatusBar`. |
+| `guiIcons.png` | 8×8 | Fila 0: (0) corazón, (5) "+" de mejorar stat, (6) desequipar, (7–8) usados en pruebas de recetas. Fila 1: iconos por defecto de los slots de equipo (0 mano izquierda, 1 cabeza, 2 mano derecha, 3 accesorio, 4 cuerpo, 5 pies). Fila 2: (0) check verde y (1) cruz roja para ingredientes. |
+| `logIcons.png` | 8×8 | (0) aviso o combate, (1) info o diálogo, (2) sin uso claro, (3) pregunta o capítulo, (4) opción no seleccionada, (5) opción seleccionada. |
+| `guiButtons.png` | 12×12 | Fila 0: cruceta y botones; (4) es Z y (5) es X. |
+| `guiSelectors.png` | 12×12 | Fila 0: cursor del inventario (0 rojo seleccionado, 1 verde confirmado). Fila 1: selector de slot de equipo. Fila 2: selector de stat (pequeño). Fila 3: skills (0 cursor blanco, 1 físico aprendido, 3 mágico aprendido; hay más colores libres). |
+| `guiOptionSelector.png` | sheet completo | Barra roja de selección de sub-stats, pintada en (105,33). |
+| `guiExtraWindow.png` | 96×32 | Ventana de confirmación; se pinta la celda **(0,1)** en (16,16). |
+| `guiInventory`, `guiPlayerSheet`, `guiPlayerConstants`, `guiExtraStats`, `guiSkillList` | 128×64 en la celda (0,0) | Fondos de pantalla completos con las etiquetas ya dibujadas. Las coordenadas de los datos que van encima están en la skill `rg-ui`. |
+| `sewersBG.png` | 128×64 | Fondo de las alcantarillas. Solo se usa la mitad izquierda; **la derecha está libre** para otro fondo de 128×64. |
+| `gameFont*.png` | 8×8 ASCII | `gameFont` blanca, `Alter1` amarilla (números), `Alter1Shadow` amarilla con sombra, `Alter2` roja, `Alter3` verde. |
+| `debugSpr.png` | — | Marca de depuración. |
+
+Revisa la ocupación real con `info` antes de fiarte de esta tabla: el usuario puede haber cambiado los sheets.
+
+## Herramientas opcionales
+Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo controlan, como `diivi/aseprite-mcp` y `willibrandon/pixel-mcp`. No son necesarios: el flujo con `.spr` y `preview` cubre la creación y la revisión.
