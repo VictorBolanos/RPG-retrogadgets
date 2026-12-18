@@ -8,7 +8,7 @@ RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget tiene una pa
 - **No hay test runner.** El código solo se ejecuta dentro de Retro Gadgets. Cada cambio lo verifica el usuario in-game. Antes de dárselo para probar:
   - Revisa la sintaxis a mano.
   - Indica qué debería ver en pantalla y qué botones pulsar para comprobarlo.
-- **No toques `img/` a ciegas.** Para los sprites, usa `tools/rgsprite.py` (ver skill `rg-sprites`). Escribe siempre a un archivo nuevo o temporal, salvo que el usuario pida sobrescribir.
+- **No toques `img/` a ciegas.** Para los sprites, usa `tools/rgsprite.py` (ver skill `rg-sprites`). Escribe siempre a un archivo nuevo o temporal, salvo que el usuario pida sobrescribir. Ojo: lo que entra en `img/` lo sube `rgsync` al gadget.
 - **`Backups/`** son copias antiguas. No las edites ni las uses como referencia; la verdad está en la raíz y en git.
 
 ## Archivos
@@ -23,26 +23,30 @@ RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget tiene una pa
 | `Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). |
 | `Chapters.lua` | Datos de capítulos y eventos, más el despachador `ExecuteEvent`. |
 | `BD.lua` | Base de datos: ítems, recetas, skills, enemigos. |
-| `img/` | Sprite sheets PNG. Se importan al ROM del gadget con el mismo nombre. |
+| `img/` | Sprite sheets PNG. `rgsync` los sincroniza con las hojas del gadget del mismo nombre. |
 | `mp3/` | Audio. Todavía no se reproduce nada. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
 | `tools/palettes/resurrect64.pal` | La paleta de la casa, **Resurrect 64**. |
-| `tools/rgsync.cmd` | Lanzador de `rgsync`, que sincroniza el código con el gadget (doble clic = `watch`). |
+| `tools/rgsync.cmd` | Lanzador de `rgsync`, que sincroniza el código y los sprites con el gadget (doble clic = `watch`). |
 
-## Sincronizar código con el gadget (`rgsync`)
+## Sincronizar código y sprites con el gadget (`rgsync`)
 
-La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.py`, fuera de este repo (ver su `README.md`). El código vive dentro de `Documents\My Games\Retro\Gadgets\E8EE4DC4.rgadget`; `rgsync` lee y reescribe directamente sus assets de código. Este proyecto está enlazado en `.rgsync/config.json`, que no se versiona.
+La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.py`, fuera de este repo (ver su `README.md`). El código y las hojas de sprites viven dentro de `Documents\My Games\Retro\Gadgets\E8EE4DC4.rgadget`; `rgsync` lee y reescribe directamente esos assets. Este proyecto está enlazado en `.rgsync/config.json`, que no se versiona.
 
-- **Funciona con el juego abierto.** El juego escribe el gadget al guardarlo en el archivo y lo lee del disco al sacarlo. Para cargar código nuevo: guardar el gadget y volver a sacarlo.
+- **Funciona con el juego abierto.** El juego escribe el gadget al guardarlo en el archivo y lo lee del disco al sacarlo. Para cargar cambios: guardar el gadget y volver a sacarlo.
+- Sincroniza `*.lua` (raíz) y `img/*.png` (hojas de sprites).
 - `tools\rgsync.cmd` con doble clic muestra `status` y entra en `watch`, que sincroniza en los dos sentidos:
-  - Guardar un `.lua` lo sube al gadget.
-  - Lo editado en el juego se baja al repo.
+  - Guardar un `.lua` o un `.png` lo sube al gadget.
+  - Lo editado en el juego (código o sprites) se baja al repo.
   - Si el juego guarda encima una copia vieja (gadget en la mesa durante un push), se detecta y se vuelve a subir.
   - Si cambió en los dos lados, sale `CONFLICTO` y no toca nada.
-- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | backups | restore [N]`, más `--force`.
+- **Archivos nuevos:** un `.lua` o un `.png` que el gadget no tiene se **crea** como asset nuevo al subirlo. No hace falta tocar nada en el juego.
+  - Una hoja nueva hereda la celda de otra hoja: ajústala con `tools\rgsync.cmd grid img/NOMBRE.png WxH`.
+  - Un `.lua` nuevo solo se ejecuta si alguien lo carga con `require`.
+- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | grid F WxH | backups | restore [N]`, más `--force` y `--no-create`. `F` es, por ejemplo, `Utils.lua` o `img/itemSprites.png`.
+- `status` muestra la celda (`gridSize`) de cada hoja. Esa celda es la que usa `DrawSprite`.
 - Cada escritura deja un backup en `.rgsync/backups/` (guarda los 20 últimos), y el archivo nuevo se verifica antes de reemplazar al antiguo.
-- Un `.lua` nuevo no puede crear su asset: el usuario tiene que crear antes un asset Code vacío con ese nombre dentro del juego.
-- Tras editar código, si `watch` no está corriendo, la IA puede hacer `tools\rgsync.cmd push`. Después le dice al usuario que guarde el gadget en el archivo y lo vuelva a sacar.
+- Tras editar código o sprites, si `watch` no está corriendo, la IA puede hacer `tools\rgsync.cmd push`. Después le dice al usuario que guarde el gadget en el archivo y lo vuelva a sacar.
 
 Las convenciones de código son:
 - `require("X.lua")` devuelve una tabla.

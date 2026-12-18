@@ -41,7 +41,11 @@ frame: idle1
 3. Escribe el `.spr` en un directorio temporal (`$TEMP/rgwork/`) usando las claves de `resurrect64.pal`.
 4. `render`, luego `preview --scale 8`, y **mira la imagen con Read**. Corrige y repite hasta que se lea bien a 1×.
 5. `place` sobre una **copia** (`-o $TEMP/rgwork/sheet_new.png`), y `preview` del sheet entero para ver que encaja con los vecinos.
-6. Solo con el OK del usuario, copia el resultado a `img/`. Recuerda al usuario que debe **reimportar el PNG en el ROM** del gadget con la misma celda.
+6. Solo con el OK del usuario, copia el resultado a `img/`. **No hay que reimportar nada a mano**: `rgsync` lo sube al gadget (lo hace `watch` solo, o `tools\rgsync.cmd push`). Después el usuario guarda el gadget en el archivo y lo vuelve a sacar.
+   - Un PNG nuevo en `img/` **crea** su hoja en el gadget, con el mismo nombre. El tamaño de celda lo hereda de otra hoja: ajústalo con `tools\rgsync.cmd grid img/NOMBRE.png 8x8`.
+   - El lienzo de una hoja siempre es de **256×64**. Un PNG más pequeño se coloca arriba a la izquierda, y uno más grande no se puede subir.
+   - La celda que usa `DrawSprite(pos, hoja, col, fila)` es el `gridSize` de la hoja **en el gadget**, no la de este catálogo. `tools\rgsync.cmd status` la muestra (`[celda 8x8]`).
+   - Los colores nuevos ocupan huecos libres de la paleta de la hoja (256 entradas). La alfa es binaria: <128 es transparente.
 7. Referencia el sprite en datos: `spr = {col, fila}` en `BD`, `spriteRow` en enemigos, `spriteX`/`spriteY` en skills, y `sprite = {c, f}` en `StatusEffects`.
 
 ## Estilo de la casa
@@ -53,7 +57,7 @@ frame: idle1
 - **Ítems de 8×8**: deja como mínimo 1 px libre en algún borde; el inventario pinta la cantidad encima, en la esquina inferior derecha.
 - **Enemigos de 16×16**: 2 frames de idle en la misma fila. Mira a la izquierda (hacia el jugador) y no dejes más de 1 px de diferencia de silueta entre frames.
 - **Iconos de estado de 8×8**: deben leerse aún teñidos de gris, porque el estado inactivo se pinta gris. Necesitan una silueta clara.
-- **Fuentes**: rejilla de 8×8 ordenada por ASCII (celda = `byte%32`, `floor(byte/32)`). El glifo ocupa unos **4×7** px y el texto avanza 4 px por carácter y 7 px por línea.
+- **Fuentes**: rejilla de 5×8 (32 celdas por fila, 160 px de ancho) ordenada por ASCII (celda = `byte%32`, `floor(byte/32)`). El glifo ocupa unos **4×7** px y el texto avanza 4 px por carácter y 7 px por línea.
   - Si añades un glifo, hazlo en **las 5 variantes** de fuente.
 
 ## Catálogo de sheets (`img/`, todos de 256×64 RGBA salvo que se indique)
@@ -62,17 +66,17 @@ frame: idle1
 |---|---|---|
 | `itemSprites.png` | 8×8 | **La fila es la categoría** y coincide con `spr={col,fila}` de BD. Fila 0: armas cuerpo a cuerpo (11). Fila 1: a distancia y bastones (4). Fila 2: cabeza (5). Fila 3: cuerpo (5). Fila 4: pies (4). Fila 5: accesorios (10). Fila 6: pociones (0–3) y comida (14). Fila 7: materiales y misc (26). 83 de 256 celdas usadas. |
 | `enemySprites.png` | 16×16 | **Una fila por especie**, con frames 0 y 1 en las columnas 0 y 1. Solo existe la rata, en la fila 0. Caben 4 filas; las columnas 2 en adelante están libres (posibles frames de ataque o daño). Ojo: 4 filas es poco, y algún día habrá que repartir los enemigos en más sheets o usar más columnas por especie. |
-| `skillSpr.png` | 8×8 | Iconos de skill, indexados por `spriteX`/`spriteY` en `BD.skills`. Ahora son **placeholders numerados**: hay que dibujar los reales. |
+| `skillSpr.png` | 9×9 | Iconos de skill, indexados por `spriteX`/`spriteY` en `BD.skills`. Fila 0: tres iconos físicos (0–2). Fila 2: tres mágicos (0–2). |
 | `statusIcons.png` | 8×8 | Fila 0, buffs: regen, shield, strength, haste, focus, berserk (0–5). Fila 1, debuffs: bleeding, poison, burn, freeze, paralyze, confusion (0–5). Un estado nuevo necesita su icono aquí, más una entrada en `StatusEffects` y en las listas de `DrawPlayerStatusBar`. |
 | `guiIcons.png` | 8×8 | Fila 0: (0) corazón, (5) "+" de mejorar stat, (6) desequipar, (7–8) usados en pruebas de recetas. Fila 1: iconos por defecto de los slots de equipo (0 mano izquierda, 1 cabeza, 2 mano derecha, 3 accesorio, 4 cuerpo, 5 pies). Fila 2: (0) check verde y (1) cruz roja para ingredientes. |
 | `logIcons.png` | 8×8 | (0) aviso o combate, (1) info o diálogo, (2) sin uso claro, (3) pregunta o capítulo, (4) opción no seleccionada, (5) opción seleccionada. |
 | `guiButtons.png` | 12×12 | Fila 0: cruceta y botones; (4) es Z y (5) es X. |
-| `guiSelectors.png` | 12×12 | Fila 0: cursor del inventario (0 rojo seleccionado, 1 verde confirmado). Fila 1: selector de slot de equipo. Fila 2: selector de stat (pequeño). Fila 3: skills (0 cursor blanco, 1 físico aprendido, 3 mágico aprendido; hay más colores libres). |
+| `guiSelectors.png` | 14×14 | Fila 0: cursor del inventario (0 rojo seleccionado, 1 verde confirmado). Fila 1: selector de slot de equipo. Fila 2: selector de stat (pequeño). Fila 3: skills (0 cursor blanco, 1 físico aprendido, 3 mágico aprendido; hay más colores libres). |
 | `guiOptionSelector.png` | sheet completo | Barra roja de selección de sub-stats, pintada en (105,33). |
 | `guiExtraWindow.png` | 96×32 | Ventana de confirmación; se pinta la celda **(0,1)** en (16,16). |
 | `guiInventory`, `guiPlayerSheet`, `guiPlayerConstants`, `guiExtraStats`, `guiSkillList` | 128×64 en la celda (0,0) | Fondos de pantalla completos con las etiquetas ya dibujadas. Las coordenadas de los datos que van encima están en la skill `rg-ui`. |
 | `sewersBG.png` | 128×64 | Fondo de las alcantarillas. Solo se usa la mitad izquierda; **la derecha está libre** para otro fondo de 128×64. |
-| `gameFont*.png` | 8×8 ASCII | `gameFont` blanca, `Alter1` amarilla (números), `Alter1Shadow` amarilla con sombra, `Alter2` roja, `Alter3` verde. |
+| `gameFont*.png` | 5×8 ASCII | `gameFont` blanca, `Alter1` amarilla (números), `Alter1Shadow` amarilla con sombra, `Alter2` roja, `Alter3` verde. |
 | `debugSpr.png` | — | Marca de depuración. |
 
 Revisa la ocupación real con `info` antes de fiarte de esta tabla: el usuario puede haber cambiado los sheets.

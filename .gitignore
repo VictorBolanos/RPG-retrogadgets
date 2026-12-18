@@ -1,3 +1,4 @@
 # rgsync
 .rgsync/
 *.rgsync-tmp
+__pycache__/
