@@ -12,7 +12,7 @@ description: Retro Gadgets Luau API reference and engine gotchas for this RPG (C
   - El CPU procesa **como mucho un evento por canal y tick**, antes de `update()`.
   - `DPadValueChangeEvent` salta al pulsar **y al soltar**. Al soltar llegan `X=0, Y=0`, y por eso `eventChannel1` las ignora.
 - **`sleep(s)` bloquea todo el CPU.** No lo uses en gameplay. Para esperar, usa un temporizador con `gdt.CPU0.DeltaTime` o corrutinas (`coroutine.yield` dentro de una corrutina reanudada en `update()`).
-- **`require("Nombre.lua")`.** El resultado queda cacheado y el archivo debe hacer `return Tabla`. Hay `require` circulares (`Utils` ↔ `CombatSystem`); para evitarlos, se requiere dentro de la función.
+- **`require("/Scripts/Carpeta/Nombre.lua")`.** La `/` inicial es la raíz del gadget; sin ella, la ruta es relativa a la carpeta del script que llama (`./`, `../`). En este proyecto se usa siempre la ruta absoluta. El resultado queda cacheado y el archivo debe hacer `return Tabla`. Hay `require` circulares (`Utils` ↔ `CombatSystem`); para evitarlos, se requiere dentro de la función.
 - **CPU.** `gdt.CPU0.Time` da el tiempo total y `gdt.CPU0.DeltaTime` los segundos del último tick. No asumas 60 FPS.
 
 ## Tipos
@@ -41,7 +41,7 @@ Pantalla principal: 128×64. El log mide 32 px de alto.
 El orden de pintado es el orden de llamada: lo último queda encima. El proyecto **no** limpia `video1` cada frame cuando hay un menú abierto, porque cada `Print*` hace su propio `Clear`.
 
 ## ROM y sprite sheets
-- `gdt.ROM.User.SpriteSheets["nombre.png"]` es el asset importado. El nombre debe coincidir exactamente.
+- `gdt.ROM.User.SpriteSheets["Img/Icons/nombre.png"]` es el asset importado. La clave es la **ruta desde la raíz del gadget, sin `/` inicial**, y debe coincidir exactamente (mayúsculas incluidas). El nombre solo no funciona si la hoja está en una carpeta.
 - Tamaño máximo de un sheet: **256×64**.
 - El tamaño de celda se define en el Sprite Editor del juego, o con el sufijo `_8x8` en el nombre al importar.
   - El código pasa índices de celda, así que un tamaño de celda incorrecto en el ROM desplaza los sprites.
@@ -79,7 +79,7 @@ El orden de pintado es el orden de llamada: lo último queda encima. El proyecto
 - [ ] Ningún `sleep` en el bucle de juego.
 - [ ] Los tiempos usan `DeltaTime`.
 - [ ] Ninguna lectura de `ButtonDown` puede dispararse dos veces en el mismo tick.
-- [ ] Los nombres de sprite sheet existen en `img/` (y por tanto en el ROM).
+- [ ] Las rutas de `SpriteSheets[...]` y `require(...)` existen (`tools\rgsync.cmd status` avisa de las `REFERENCIAS ROTAS`).
 - [ ] Los índices de celda están dentro del sheet, según el tamaño de celda de la skill `rg-sprites`.
 - [ ] Nada de `vec3` como color, ni `vec2 - número`.
 - [ ] Cada función nueva que llama otro archivo existe de verdad. Busca con grep: hay llamadas a métodos inexistentes, como `plusMana`.

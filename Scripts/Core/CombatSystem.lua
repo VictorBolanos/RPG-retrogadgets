@@ -275,7 +275,7 @@ function CombatSystem:ExecutePlayerAction(player, enemy, action, log, logIcons, 
     end
     
     if action.type == "skill" then
-        local Skill = require("Skill.lua")
+        local Skill = require("/Scripts/Core/Skill.lua")
         Skill:UseSkill(player, enemy, action.skillId, log, logIcons, Utils)
     elseif action.type == "attack" then
         -- Basic physical attack

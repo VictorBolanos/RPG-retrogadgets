@@ -1,5 +1,5 @@
 -- Chapters.lua - Chapter data and narrative structure ONLY
-local Enemy = require("Enemy.lua")
+local Enemy = require("/Scripts/Core/Enemy.lua")
 
 local Chapters = {}
 

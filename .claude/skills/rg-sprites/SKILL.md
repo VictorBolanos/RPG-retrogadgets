@@ -41,10 +41,11 @@ frame: idle1
 3. Escribe el `.spr` en un directorio temporal (`$TEMP/rgwork/`) usando las claves de `resurrect64.pal`.
 4. `render`, luego `preview --scale 8`, y **mira la imagen con Read**. Corrige y repite hasta que se lea bien a 1×.
 5. `place` sobre una **copia** (`-o $TEMP/rgwork/sheet_new.png`), y `preview` del sheet entero para ver que encaja con los vecinos.
-6. Solo con el OK del usuario, copia el resultado a `img/`. **No hay que reimportar nada a mano**: `rgsync` lo sube al gadget (lo hace `watch` solo, o `tools\rgsync.cmd push`). Después el usuario guarda el gadget en el archivo y lo vuelve a sacar.
-   - Un PNG nuevo en `img/` **crea** su hoja en el gadget, con el mismo nombre. El tamaño de celda lo hereda de otra hoja: ajústalo con `tools\rgsync.cmd grid img/NOMBRE.png 8x8`.
+6. Solo con el OK del usuario, copia el resultado a su carpeta de `Img/`. **No hay que reimportar nada a mano**: `rgsync` lo sube al gadget (lo hace `watch` solo, o `tools\rgsync.cmd push`). Después el usuario guarda el gadget en el archivo y lo vuelve a sacar.
+   - Un PNG nuevo en `Img/...` **crea** su hoja en el gadget, con el mismo nombre y en la misma carpeta. Apunta **antes** su celda en `grids.json` (por ejemplo `"miHoja.png": "8x8"`); si no lo haces, hereda la de otra hoja. El código la pinta con `rom.User.SpriteSheets["Img/Carpeta/miHoja.png"]` (ruta sin `/` inicial). El nombre no puede repetir el de otra hoja aunque esté en otra carpeta.
+   - Para cambiar la celda de una hoja que ya existe, edita `grids.json` (`watch` la sube) o usa `tools\rgsync.cmd grid NOMBRE.png 8x8`. Si cambias la celda, cambian los índices `col, fila` con los que el código pinta esa hoja: revisa sus `DrawSprite`.
    - El lienzo de una hoja siempre es de **256×64**. Un PNG más pequeño se coloca arriba a la izquierda, y uno más grande no se puede subir.
-   - La celda que usa `DrawSprite(pos, hoja, col, fila)` es el `gridSize` de la hoja **en el gadget**, no la de este catálogo. `tools\rgsync.cmd status` la muestra (`[celda 8x8]`).
+   - La celda que usa `DrawSprite(pos, hoja, col, fila)` es el `gridSize` de la hoja **en el gadget**, no la de este catálogo. Su copia está en `grids.json`, y `tools\rgsync.cmd status` la muestra (`[celda 8x8]`).
    - Los colores nuevos ocupan huecos libres de la paleta de la hoja (256 entradas). La alfa es binaria: <128 es transparente.
 7. Referencia el sprite en datos: `spr = {col, fila}` en `BD`, `spriteRow` en enemigos, `spriteX`/`spriteY` en skills, y `sprite = {c, f}` en `StatusEffects`.
 
@@ -60,7 +61,9 @@ frame: idle1
 - **Fuentes**: rejilla de 5×8 (32 celdas por fila, 160 px de ancho) ordenada por ASCII (celda = `byte%32`, `floor(byte/32)`). El glifo ocupa unos **4×7** px y el texto avanza 4 px por carácter y 7 px por línea.
   - Si añades un glifo, hazlo en **las 5 variantes** de fuente.
 
-## Catálogo de sheets (`img/`, todos de 256×64 RGBA salvo que se indique)
+## Catálogo de sheets (`Img/`, todos de 256×64 RGBA salvo que se indique)
+
+Carpetas: `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons` (`itemSprites`, `skillSpr`, `statusIcons`, `logIcons`, `guiIcons`), `Img/Enemies`, `Img/Backgrounds` y `Img/Debug`.
 
 | Sheet | Celda | Contenido y convención |
 |---|---|---|

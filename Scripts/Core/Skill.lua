@@ -1,5 +1,5 @@
 -- Skill.lua - Complete skill system
-local BD = require("BD.lua")
+local BD = require("/Scripts/Data/BD.lua")
 
 local Skill = {}
 
@@ -172,7 +172,7 @@ function Skill:UseSkill(user, target, skillId, log, logIcons, Utils)
     
     -- Apply debuff if exists (using CombatSystem)
     if skillData.applyDebuff then
-        local CombatSystem = require("CombatSystem.lua")
+        local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
         local duration = 3  -- Default duration
         
         -- Custom durations per debuff
@@ -207,7 +207,7 @@ function Skill:UseSkill(user, target, skillId, log, logIcons, Utils)
     
     -- Apply buff if exists (for self-buffs)
     if skillData.applyBuff then
-        local CombatSystem = require("CombatSystem.lua")
+        local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
         local duration = 3  -- Default duration
         
         CombatSystem:ApplyStatus(user, skillData.applyBuff, duration)

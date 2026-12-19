@@ -125,7 +125,7 @@ def read_png(path):
 
 
 def write_png(path, pixels):
-    """Write rows of RGBA tuples as an 8-bit RGBA PNG (same format as img/)."""
+    """Write rows of RGBA tuples as an 8-bit RGBA PNG (same format as the sheets in Img/)."""
     h, w = len(pixels), len(pixels[0])
     raw = bytearray()
     for row in pixels:

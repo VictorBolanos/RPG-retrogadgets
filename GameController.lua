@@ -1,11 +1,11 @@
 -- Imports
-local Utils = require("Utils.lua")
-local Player = require("Player.lua")
-local Skill = require("Skill.lua")
-local Enemy = require("Enemy.lua")
-local Chapters = require("Chapters.lua")
-local CombatSystem = require("CombatSystem.lua")
-local BD = require("BD.lua")
+local Utils = require("/Scripts/UI/Utils.lua")
+local Player = require("/Scripts/Core/Player.lua")
+local Skill = require("/Scripts/Core/Skill.lua")
+local Enemy = require("/Scripts/Core/Enemy.lua")
+local Chapters = require("/Scripts/Data/Chapters.lua")
+local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+local BD = require("/Scripts/Data/BD.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -33,26 +33,26 @@ local keypad0 = gdt.Keypad0
 local keypad1 = gdt.Keypad1
 
 -- Sprites
-local gameFont = rom.User.SpriteSheets["gameFont.png"]
-local gameFontAlter1 = rom.User.SpriteSheets["gameFontAlter1.png"]
-local gameFontAlter1Shadow = rom.User.SpriteSheets["gameFontAlter1Shadow.png"]
-local enemySpr = rom.User.SpriteSheets["enemySprites.png"]
-local itemSpr = rom.User.SpriteSheets["itemSprites.png"]
-local skillSpr = rom.User.SpriteSheets["skillSpr.png"]
-local guiIcons = rom.User.SpriteSheets["guiIcons.png"]
-local logIcons = rom.User.SpriteSheets["logIcons.png"]
-local guiButtons = rom.User.SpriteSheets["guiButtons.png"]
-local guiSelectors = rom.User.SpriteSheets["guiSelectors.png"]
-local guiOptionSelector = rom.User.SpriteSheets["guiOptionSelector.png"]
-local guiInventory = rom.User.SpriteSheets["guiInventory.png"]
-local guiSkillList = rom.User.SpriteSheets["guiSkillList.png"]
-local guiPlayerSheet = rom.User.SpriteSheets["guiPlayerSheet.png"]
-local guiPlayerConstants = rom.User.SpriteSheets["guiPlayerConstants.png"]
-local guiExtraStats = rom.User.SpriteSheets["guiExtraStats.png"]
-local guiExtraWindow = rom.User.SpriteSheets["guiExtraWindow.png"]
-local statusIcons = rom.User.SpriteSheets["statusIcons.png"]
-local bgsSpr = {rom.User.SpriteSheets["sewersBG.png"]}
-local debugSpr = rom.User.SpriteSheets["debugSpr.png"]
+local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
+local gameFontAlter1 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
+local gameFontAlter1Shadow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1Shadow.png"]
+local enemySpr = rom.User.SpriteSheets["Img/Enemies/enemySprites.png"]
+local itemSpr = rom.User.SpriteSheets["Img/Icons/itemSprites.png"]
+local skillSpr = rom.User.SpriteSheets["Img/Icons/skillSpr.png"]
+local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
+local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
+local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]
+local guiSelectors = rom.User.SpriteSheets["Img/GUI/guiSelectors.png"]
+local guiOptionSelector = rom.User.SpriteSheets["Img/GUI/guiOptionSelector.png"]
+local guiInventory = rom.User.SpriteSheets["Img/GUI/guiInventory.png"]
+local guiSkillList = rom.User.SpriteSheets["Img/GUI/guiSkillList.png"]
+local guiPlayerSheet = rom.User.SpriteSheets["Img/GUI/guiPlayerSheet.png"]
+local guiPlayerConstants = rom.User.SpriteSheets["Img/GUI/guiPlayerConstants.png"]
+local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
+local guiExtraWindow = rom.User.SpriteSheets["Img/GUI/guiExtraWindow.png"]
+local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
+local bgsSpr = {rom.User.SpriteSheets["Img/Backgrounds/sewersBG.png"]}
+local debugSpr = rom.User.SpriteSheets["Img/Debug/debugSpr.png"]
 
 -- Game locals
 local inventorySlotDiff, needsUpdate, logScrollOffset = 14, true, 0
@@ -294,7 +294,7 @@ function TestingUpdate()
 end
 
 function Update()
-	local CombatSystem = require("CombatSystem.lua")
+	local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 	
 	
 	-- Update player stats with active buffs/debuffs

@@ -5,7 +5,7 @@ description: How to draw data correctly on every screen of this Retro Gadgets RP
 
 # UI: pantallas, coordenadas, selectores y menús
 
-Todo el pintado vive en `Utils.lua`; el estado y la entrada, en `GameController.lua`. Antes de pintar algo nuevo, **mira el fondo de la pantalla** con `python -I tools/rgsprite.py preview img/<gui>.png -o $TEMP/x.png --scale 6` y léelo con Read, para cuadrar los píxeles con las etiquetas que ya están dibujadas.
+Todo el pintado vive en `Scripts/UI/Utils.lua`; el estado y la entrada, en `GameController.lua`. Antes de pintar algo nuevo, **mira el fondo de la pantalla** con `python -I tools/rgsprite.py preview Img/GUI/<gui>.png -o $TEMP/x.png --scale 6` y léelo con Read, para cuadrar los píxeles con las etiquetas que ya están dibujadas.
 
 ## 1. Texto: `Utils:Tprint(chip, pos, font, iconSheet, ix, iy, txt, tint, maxWidth=28)`
 - **Métrica**: 4 px por carácter y **7 px por línea**. Con 28 caracteres se llena el ancho de 128 px (28×4 = 112, más el margen).

@@ -1,5 +1,5 @@
 -- Enemy.lua - Enemy system with AI
-local BD = require("BD.lua")
+local BD = require("/Scripts/Data/BD.lua")
 
 local Enemy = {}
 

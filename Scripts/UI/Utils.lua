@@ -1,5 +1,5 @@
 -- Imports y configuraciones iniciales
-local BD = require("BD.lua")
+local BD = require("/Scripts/Data/BD.lua")
 
 -- Dispositivos hardware
 local audio = gdt.AudioChip0
@@ -17,17 +17,17 @@ function Utils:new()
 end
 
 -- Recursos gráficos
-local gameFont = rom.User.SpriteSheets["gameFont.png"]
-local gameFontAlter1 = rom.User.SpriteSheets["gameFontAlter1.png"]
-local gameFontAlter1Shadow = rom.User.SpriteSheets["gameFontAlter1Shadow.png"]
-local guiIcons = rom.User.SpriteSheets["guiIcons.png"]
-local logIcons = rom.User.SpriteSheets["logIcons.png"]
-local itemSpr = rom.User.SpriteSheets["itemSprites.png"]
-local guiSelectors = rom.User.SpriteSheets["guiSelectors.png"]
-local guiOptionSelector = rom.User.SpriteSheets["guiOptionSelector.png"]
-local guiInventory = rom.User.SpriteSheets["guiInventory.png"]
-local guiPlayerSheet = rom.User.SpriteSheets["guiPlayerSheet.png"]
-local guiExtraStats = rom.User.SpriteSheets["guiExtraStats.png"]
+local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
+local gameFontAlter1 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
+local gameFontAlter1Shadow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1Shadow.png"]
+local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
+local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
+local itemSpr = rom.User.SpriteSheets["Img/Icons/itemSprites.png"]
+local guiSelectors = rom.User.SpriteSheets["Img/GUI/guiSelectors.png"]
+local guiOptionSelector = rom.User.SpriteSheets["Img/GUI/guiOptionSelector.png"]
+local guiInventory = rom.User.SpriteSheets["Img/GUI/guiInventory.png"]
+local guiPlayerSheet = rom.User.SpriteSheets["Img/GUI/guiPlayerSheet.png"]
+local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
 
 ---------------------------------------------------------------------------
 -- systems
@@ -188,7 +188,7 @@ end
 
 function Utils:PrintPlayerConstants(player)
     -- Dibujar el fondo de las constantes
-    videoPrincipal:DrawSprite(vec2(0, 0), rom.User.SpriteSheets["guiPlayerConstants.png"], 0, 0, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(0, 0), rom.User.SpriteSheets["Img/GUI/guiPlayerConstants.png"], 0, 0, color.white, color.clear)
 
     -- Función para imprimir números con ajuste de posición
     local function printAdjustedNumber(value, baseX, y)
@@ -204,7 +204,7 @@ function Utils:PrintPlayerConstants(player)
     printAdjustedNumber(player.sleepyness, 116, 56)-- Sleep
     
     -- Draw status effects bar
-    local statusIconsSprite = rom.User.SpriteSheets["statusIcons.png"]
+    local statusIconsSprite = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
     if statusIconsSprite then
         self:DrawPlayerStatusBar(player, statusIconsSprite)
     end
@@ -633,9 +633,9 @@ end
 -- SKILL SYSTEM UI
 
 function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
-    local skillSpr = rom.User.SpriteSheets["skillSpr.png"]
-    local guiSkillList = rom.User.SpriteSheets["guiSkillList.png"]
-    local guiSelectors = rom.User.SpriteSheets["guiSelectors.png"]
+    local skillSpr = rom.User.SpriteSheets["Img/Icons/skillSpr.png"]
+    local guiSkillList = rom.User.SpriteSheets["Img/GUI/guiSkillList.png"]
+    local guiSelectors = rom.User.SpriteSheets["Img/GUI/guiSelectors.png"]
     
     -- Only clear if not showing confirmation window
     if not skipClear then
@@ -765,7 +765,7 @@ function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, g
 end
 
 function Utils:DrawSkillInfo(skillData, player)
-    local guiIcons = rom.User.SpriteSheets["guiIcons.png"]
+    local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
     
     -- Name (66, 8)
     self:Tprint(videoPrincipal, vec2(66, 8), gameFontAlter1, nil, nil, nil, skillData.name)
@@ -814,7 +814,7 @@ function Utils:PrintCombatScreen(player, enemy, enemyFrame, gameFont, gameFontAl
     self:Tprint(videoPrincipal, vec2(hpX, heartY), gameFont, nil, nil, nil, hpText)
     
     -- Draw enemy status effects below HP
-    local statusIconsSprite = rom.User.SpriteSheets["statusIcons.png"]
+    local statusIconsSprite = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
     if statusIconsSprite then
         self:DrawEnemyStatusList(enemy, heartX, heartY + 8, statusIconsSprite, gameFont)
     end
@@ -909,7 +909,7 @@ end
 -- STATUS EFFECTS RENDERING
 
 function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
-    local CombatSystem = require("CombatSystem.lua")
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
     
     if not statusIconsSprite then return end
     
@@ -973,7 +973,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
 end
 
 function Utils:DrawEnemyStatusList(enemy, posX, posY, statusIconsSprite, font)
-    local CombatSystem = require("CombatSystem.lua")
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
     local currentY = posY
     
     -- Count active buffs and debuffs

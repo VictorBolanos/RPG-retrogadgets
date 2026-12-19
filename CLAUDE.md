@@ -8,22 +8,30 @@ RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget tiene una pa
 - **No hay test runner.** El código solo se ejecuta dentro de Retro Gadgets. Cada cambio lo verifica el usuario in-game. Antes de dárselo para probar:
   - Revisa la sintaxis a mano.
   - Indica qué debería ver en pantalla y qué botones pulsar para comprobarlo.
-- **No toques `img/` a ciegas.** Para los sprites, usa `tools/rgsprite.py` (ver skill `rg-sprites`). Escribe siempre a un archivo nuevo o temporal, salvo que el usuario pida sobrescribir. Ojo: lo que entra en `img/` lo sube `rgsync` al gadget.
-- **`Backups/`** son copias antiguas. No las edites ni las uses como referencia; la verdad está en la raíz y en git.
+- **No toques `Img/` a ciegas.** Para los sprites, usa `tools/rgsprite.py` (ver skill `rg-sprites`). Escribe siempre a un archivo nuevo o temporal, salvo que el usuario pida sobrescribir. Ojo: lo que entra en `Img/` lo sube `rgsync` al gadget.
+- **`Backups/`** son copias antiguas. No las edites ni las uses como referencia; la verdad está en `GameController.lua`, `Scripts/`, `Img/` y git.
 
 ## Archivos
 
+Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referencias](#carpetas-y-referencias)).
+
 | Archivo | Rol |
 |---|---|
-| `GameController.lua` | Script raíz del CPU. Contiene el mapa de hardware, el estado global (flags de menú y `gameState`), la entrada (`update()`, `eventChannel1`) y el orquestador. |
-| `Utils.lua` | Todo el **pintado**: `Tprint`, inventario, ficha, sub-stats, opciones, recetas, skill tree, combate, barra de estados, log. |
-| `Player.lua` | Clase del jugador: stats, subStats, equipo, inventario, uso de ítems, recetas, buffs y debuffs, hambre y sueño. |
-| `Enemy.lua` | Clase del enemigo, creada desde `BD.enemies[id]`. Contiene la IA, los ataques, los estados y los drops. |
-| `CombatSystem.lua` | `StatusEffects`, `ExecuteTurn`, victoria y derrota. |
-| `Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). |
-| `Chapters.lua` | Datos de capítulos y eventos, más el despachador `ExecuteEvent`. |
-| `BD.lua` | Base de datos: ítems, recetas, skills, enemigos. |
-| `img/` | Sprite sheets PNG. `rgsync` los sincroniza con las hojas del gadget del mismo nombre. |
+| `GameController.lua` | Script raíz del CPU (en la raíz del gadget). Contiene el mapa de hardware, el estado global (flags de menú y `gameState`), la entrada (`update()`, `eventChannel1`) y el orquestador. |
+| `Scripts/UI/Utils.lua` | Todo el **pintado**: `Tprint`, inventario, ficha, sub-stats, opciones, recetas, skill tree, combate, barra de estados, log. |
+| `Scripts/Core/Player.lua` | Clase del jugador: stats, subStats, equipo, inventario, uso de ítems, recetas, buffs y debuffs, hambre y sueño. |
+| `Scripts/Core/Enemy.lua` | Clase del enemigo, creada desde `BD.enemies[id]`. Contiene la IA, los ataques, los estados y los drops. |
+| `Scripts/Core/CombatSystem.lua` | `StatusEffects`, `ExecuteTurn`, victoria y derrota. |
+| `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). |
+| `Scripts/Data/Chapters.lua` | Datos de capítulos y eventos, más el despachador `ExecuteEvent`. |
+| `Scripts/Data/BD.lua` | Base de datos: ítems, recetas, skills, enemigos. |
+| `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
+| `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
+| `Img/Icons/` | Iconos: ítems, skills, estados, log y GUI. |
+| `Img/Enemies/` | `enemySprites.png`. |
+| `Img/Backgrounds/` | Fondos de escena (`sewersBG.png`). |
+| `Img/Debug/` | `debugSpr.png`. |
+| `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
 | `mp3/` | Audio. Todavía no se reproduce nada. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
 | `tools/palettes/resurrect64.pal` | La paleta de la casa, **Resurrect 64**. |
@@ -31,25 +39,40 @@ RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget tiene una pa
 
 ## Sincronizar código y sprites con el gadget (`rgsync`)
 
-La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.py`, fuera de este repo (ver su `README.md`). El código y las hojas de sprites viven dentro de `Documents\My Games\Retro\Gadgets\E8EE4DC4.rgadget`; `rgsync` lee y reescribe directamente esos assets. Este proyecto está enlazado en `.rgsync/config.json`, que no se versiona.
+La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.py`, fuera de este repo (ver su `README.md`). El código y las hojas de sprites viven dentro de `Documents\My Games\Retro\Gadgets\E8EE4DC4.rgadget`; `rgsync` lee y reescribe directamente esos assets, **y sus carpetas**. Este proyecto está enlazado en `.rgsync/config.json`, que no se versiona.
 
 - **Funciona con el juego abierto.** El juego escribe el gadget al guardarlo en el archivo y lo lee del disco al sacarlo. Para cargar cambios: guardar el gadget y volver a sacarlo.
-- Sincroniza `*.lua` (raíz) y `img/*.png` (hojas de sprites).
+- Sincroniza todos los `*.lua` y `*.png` del proyecto, en cualquier subcarpeta (menos `tools/`, `Backups/`, `mp3/` y las carpetas que empiezan por `.`), y `grids.json`, que guarda la **celda** (el corte, `gridSize`) de cada hoja, como `"itemSprites.png": "8x8"`.
+- **La carpeta del repo es la carpeta del gadget.** `Scripts/Core/Player.lua` está en la carpeta `Scripts/Core` del gadget.
+  - Mover un archivo en el repo lo mueve en el gadget (y crea las carpetas que falten), y moverlo en el juego lo mueve en el repo.
+  - El archivo se identifica por su **nombre**, así que no puede haber dos con el mismo nombre aunque estén en carpetas distintas: salen como `NO VALE`.
 - `tools\rgsync.cmd` con doble clic muestra `status` y entra en `watch`, que sincroniza en los dos sentidos:
   - Guardar un `.lua` o un `.png` lo sube al gadget.
   - Lo editado en el juego (código o sprites) se baja al repo.
   - Si el juego guarda encima una copia vieja (gadget en la mesa durante un push), se detecta y se vuelve a subir.
   - Si cambió en los dos lados, sale `CONFLICTO` y no toca nada.
 - **Archivos nuevos:** un `.lua` o un `.png` que el gadget no tiene se **crea** como asset nuevo al subirlo. No hace falta tocar nada en el juego.
-  - Una hoja nueva hereda la celda de otra hoja: ajústala con `tools\rgsync.cmd grid img/NOMBRE.png WxH`.
+  - Se crea en la misma carpeta que tenga en el repo.
+  - Una hoja nueva usa la celda que diga `grids.json`. Si no aparece ahí, hereda la de otra hoja y se apunta.
   - Un `.lua` nuevo solo se ejecuta si alguien lo carga con `require`.
-- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | grid F WxH | backups | restore [N]`, más `--force` y `--no-create`. `F` es, por ejemplo, `Utils.lua` o `img/itemSprites.png`.
-- `status` muestra la celda (`gridSize`) de cada hoja. Esa celda es la que usa `DrawSprite`.
+- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | grid F WxH | backups | restore [N]`, más `--force` y `--no-create`. `F` es el nombre o la ruta, por ejemplo `Utils.lua` o `Img/Icons/itemSprites.png`.
+- Celdas: la que usa `DrawSprite(pos, hoja, col, fila)` es la del gadget, y `status` la muestra. Para cambiarla, edita `grids.json` (`watch` la sube) o usa `tools\rgsync.cmd grid NOMBRE.png WxH`. Si la cambias en el juego, se baja al JSON.
+- Un archivo que no se puede leer (un PNG roto o un `.lua` que no está en UTF-8) sale como `NO VALE` y no bloquea al resto.
 - Cada escritura deja un backup en `.rgsync/backups/` (guarda los 20 últimos), y el archivo nuevo se verifica antes de reemplazar al antiguo.
+- **Referencias rotas.** `status`, `push` y `watch` revisan cada `SpriteSheets["..."]` y `require("...")` del código, y avisan con `REFERENCIAS ROTAS` si apuntan a algo que no existe (con una pista de dónde está).
 - Tras editar código o sprites, si `watch` no está corriendo, la IA puede hacer `tools\rgsync.cmd push`. Después le dice al usuario que guarde el gadget en el archivo y lo vuelva a sacar.
 
+## Carpetas y referencias
+
+Comprobado in-game y en la [documentación de `require`](https://docs.retrogadgets.game/interfaces/require.html):
+
+- **Sprites:** `rom.User.SpriteSheets["Img/Icons/itemSprites.png"]`. Es la ruta desde la raíz del gadget, **sin `/` inicial**. Ni el nombre solo (`"itemSprites.png"`) ni `"/Img/..."` funcionan.
+- **Scripts:** `require("/Scripts/Core/Player.lua")`. La `/` inicial es la raíz del gadget. Sin ella, la ruta es relativa a la carpeta del script que llama (`./` y `../` también valen). El `.lua` es opcional. En este proyecto se usa siempre la ruta absoluta con `/`.
+- **Si mueves o renombras un archivo o una carpeta, hay que cambiar sus referencias en el código.** `rgsync` avisa de las que se rompen, pero no las arregla.
+- Un archivo nuevo va en la carpeta que le toque: lógica en `Scripts/Core`, datos en `Scripts/Data`, pintado en `Scripts/UI`, y cada hoja en su carpeta de `Img/`.
+
 Las convenciones de código son:
-- `require("X.lua")` devuelve una tabla.
+- `require("/Scripts/.../X.lua")` devuelve una tabla.
 - Las clases siguen el patrón `X:new()` con `setmetatable`.
 - `Utils = Utils:new()` es una instancia global.
 - Los handlers globales están en GameController.

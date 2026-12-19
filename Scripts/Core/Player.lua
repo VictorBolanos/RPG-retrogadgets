@@ -1,6 +1,6 @@
 -- imports
-local Utils = require("Utils.lua")
-local BD = require("BD.lua")
+local Utils = require("/Scripts/UI/Utils.lua")
+local BD = require("/Scripts/Data/BD.lua")
 -- local items = require("Items.lua")
 -- local skills = require("Skills.lua")
 
