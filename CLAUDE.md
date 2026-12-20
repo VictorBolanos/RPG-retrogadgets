@@ -116,6 +116,6 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 
 ## Modo de prueba (`DEBUG`)
 
-`local DEBUG = true` en `GameController.lua`: `Testing()` añade al jugador inicial equipo e ítems de prueba, 44 de EXP (nivel 4) y 30 de maná máximo, y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
+`local DEBUG = true` en `GameController.lua`: `Testing()` añade al jugador inicial equipo e ítems de prueba, 44 de EXP (nivel 4), 30 de maná máximo y 20 puntos de skill (para aprender los 5 árboles), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
 
 **Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión. Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.

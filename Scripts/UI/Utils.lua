@@ -704,18 +704,9 @@ function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
     
     scrollOffset = scrollOffset or 0
     
-    -- Pintar skills del árbol físico (columna 0)
+    -- Pintar las skills de los 5 árboles (cada una en su treeColumn)
     for _, skillData in ipairs(BD.skills) do
-        if skillData.tree == "physical" then
-            self:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)
-        end
-    end
-    
-    -- Pintar skills del árbol mágico (columna 2)
-    for _, skillData in ipairs(BD.skills) do
-        if skillData.tree == "magic" then
-            self:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)
-        end
+        self:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)
     end
     
     -- Pintar info de la skill seleccionada
@@ -734,6 +725,10 @@ function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
         end
     end
 end
+
+-- Color del marco de skill aprendida por árbol: columna de guiSelectors en la fila 3
+-- (1 naranja, 2 morado, 3 azul, 4 rosa, 5 verde)
+local TREE_SELECTOR_COL = { physical = 1, rogue = 2, magic = 3, control = 4, survival = 5 }
 
 function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)
     local col = skillData.treeColumn
@@ -806,7 +801,7 @@ function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, g
     
     -- Draw colored selector ONLY if learned
     if isLearned then
-        local selectorCol = skillData.tree == "physical" and 1 or 3
+        local selectorCol = TREE_SELECTOR_COL[skillData.tree] or 1
         videoPrincipal:DrawSprite(
             vec2(selectorX, selectorY),
             guiSelectors,

@@ -465,6 +465,224 @@ BD.skills = {
         target = "all",
         applyDebuff = "burn",
         debuffChance = 50
+    },
+    -- ==================== ROGUE (Morado, columna 1) ====================
+    -- bonusCrit: % de critico extra. stealGold: roba la mitad del oro del enemigo (1 vez)
+
+    {
+        id = 9,
+        name = "Backstab",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 0,
+        spriteX = 0,
+        spriteY = 1,
+        type = "active",
+        manaCost = 4,
+        description = "Sneaky stab, high crit chance",
+        requiredLevel = 1,
+        requiredSkill = nil,
+        damageMultiplier = 1.3,
+        damageType = "physical",
+        bonusCrit = 40
+    },
+
+    {
+        id = 10,
+        name = "Light Feet",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 1,
+        spriteX = 1,
+        spriteY = 1,
+        type = "passive",
+        manaCost = 0,
+        description = "Permanent +4 Dodge, +2 Speed",
+        requiredLevel = 2,
+        requiredSkill = 9,
+        statBonus = {dodge = 4, speed = 2}
+    },
+
+    {
+        id = 11,
+        name = "Mug",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 2,
+        spriteX = 3,
+        spriteY = 1,
+        type = "active",
+        manaCost = 5,
+        description = "Hit and steal gold from the enemy",
+        requiredLevel = 4,
+        requiredSkill = 10,
+        damageMultiplier = 1.1,
+        damageType = "physical",
+        stealGold = true
+    },
+
+    {
+        id = 12,
+        name = "Venom Blade",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 3,
+        spriteX = 2,
+        spriteY = 1,
+        type = "active",
+        manaCost = 6,
+        description = "Poisoned cut, always poisons",
+        requiredLevel = 3,
+        requiredSkill = 10,
+        damageMultiplier = 1.0,
+        damageType = "physical",
+        applyDebuff = "poison"
+    },
+
+    -- ==================== CONTROL (Rosa, columna 3) ====================
+    -- Sin damageMultiplier: tira el acierto y aplica solo el efecto. dispel: quita los buffs
+
+    {
+        id = 13,
+        name = "Frost Bolt",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 0,
+        spriteX = 0,
+        spriteY = 3,
+        type = "active",
+        manaCost = 5,
+        description = "Icy bolt, may freeze the enemy",
+        requiredLevel = 1,
+        requiredSkill = nil,
+        damageMultiplier = 1.0,
+        damageType = "magical",
+        applyDebuff = "freeze",
+        debuffChance = 35
+    },
+
+    {
+        id = 14,
+        name = "Mana Flow",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 1,
+        spriteX = 1,
+        spriteY = 3,
+        type = "passive",
+        manaCost = 0,
+        description = "Permanent +2 mana regen",
+        requiredLevel = 2,
+        requiredSkill = 13,
+        statBonus = {manaRegen = 2}
+    },
+
+    {
+        id = 15,
+        name = "Mind Fog",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 2,
+        spriteX = 2,
+        spriteY = 3,
+        type = "active",
+        manaCost = 8,
+        description = "Confuses all enemies, no damage",
+        requiredLevel = 4,
+        requiredSkill = 14,
+        target = "all",
+        applyDebuff = "confusion",
+        debuffChance = 70
+    },
+
+    {
+        id = 16,
+        name = "Dispel",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 3,
+        spriteX = 3,
+        spriteY = 3,
+        type = "active",
+        manaCost = 6,
+        description = "Strips enemy buffs, may paralyze",
+        requiredLevel = 3,
+        requiredSkill = 14,
+        dispel = true,
+        applyDebuff = "paralyze",
+        debuffChance = 40
+    },
+
+    -- ==================== SURVIVAL (Verde, columna 4) ====================
+    -- healPercent: cura % de la vida maxima. cleanse: quita todos los debuffs.
+    -- perk: efecto de pasiva programado a mano (Skill:HasPerk): "iron_gut", "forager"
+
+    {
+        id = 17,
+        name = "First Aid",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 0,
+        spriteX = 0,
+        spriteY = 4,
+        type = "active",
+        manaCost = 5,
+        description = "Heal 30% of your max HP",
+        requiredLevel = 1,
+        requiredSkill = nil,
+        target = "self",
+        healPercent = 30
+    },
+
+    {
+        id = 18,
+        name = "Iron Gut",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 1,
+        spriteX = 1,
+        spriteY = 4,
+        type = "passive",
+        manaCost = 0,
+        description = "Hunger and sleep drop half as fast",
+        requiredLevel = 2,
+        requiredSkill = 17,
+        perk = "iron_gut"
+    },
+
+    {
+        id = 19,
+        name = "Second Wind",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 2,
+        spriteX = 2,
+        spriteY = 4,
+        type = "active",
+        manaCost = 8,
+        description = "Cure all ailments and gain Regen",
+        requiredLevel = 4,
+        requiredSkill = 18,
+        target = "self",
+        cleanse = true,
+        applyBuff = "regen",
+        buffDuration = 4
+    },
+
+    {
+        id = 20,
+        name = "Forager",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 3,
+        spriteX = 3,
+        spriteY = 4,
+        type = "passive",
+        manaCost = 0,
+        description = "Food and potions heal 50% more",
+        requiredLevel = 3,
+        requiredSkill = 18,
+        perk = "forager"
     }
 }
 

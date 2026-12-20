@@ -75,7 +75,15 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   damageMultiplier = 1.5, damageType = "physical", applyDebuff = nil }
 -- pasiva: type = "passive", manaCost = 0, statBonus = { attack = 10 }
 ```
-- **Árboles**: `tree` es `physical` (columna 0) o `magic` (columna 2). Cada `gridRow` debe ser único dentro de su árbol.
+- **Árboles** (`tree`, `treeColumn`): `physical` 0, `rogue` 1, `magic` 2, `control` 3, `survival` 4. Cada `gridRow` debe ser único dentro de su árbol. Patrón: fila 0 nivel 1, fila 1 pasiva nivel 2, fila 3 nivel 3, fila 2 nivel 4.
+  - **physical** (1–3, 8): daño físico, sangrado y Battle Cry.
+  - **rogue** (9–12): Backstab (crítico +40), Light Feet (dodge/speed), Mug (roba oro), Venom Blade (veneno seguro).
+  - **magic** (4–7): daño mágico, parálisis y quemadura.
+  - **control** (13–16): Frost Bolt (congela 35%), Mana Flow (+2 manaRegen), Mind Fog (confusión a todos, sin daño), Dispel (quita buffs, incluidos los permanentes, y puede paralizar).
+  - **survival** (17–20): First Aid (cura 30%), Iron Gut (perk), Second Wind (limpia debuffs + regen), Forager (perk).
+- **Campos opcionales de activas**: `target` (nil, `"all"`, `"self"`), `applyDebuff` + `debuffChance`, `applyBuff` + `buffDuration`, `bonusCrit` (% extra de crítico), `stealGold` (roba `floor(goldReward/2)`, una vez por enemigo, sin restar del botín), `dispel`, `healPercent` (% de la vida máxima) y `cleanse` (quita todos los debuffs propios).
+  - Una activa sin `damageMultiplier` y con objetivo enemigo tira el acierto igual y aplica solo sus efectos (`Skill:ApplySkillEffectOnly`).
+- **Pasivas**: `statBonus` (se suma a `equipmentStatBonuss`) o `perk`, que se programa a mano y se consulta con `player:HasPerk("...")`. Perks: `iron_gut` (hambre y sueño bajan una ronda de cada dos, en `ApplyHungerSleepDecay`) y `forager` (los `"N HP"` de consumibles curan ×1.5, en `useItem`).
 - **Navegación**: el DPad busca por `treeColumn` y `gridRow` (`FindSkillAt` / `FindNeighbourTreeColumn` en GameController), así que los ids pueden ir en cualquier orden.
 - **Descripción**: como mucho unos 45 caracteres (3 líneas de 15).
 - **`applyDebuff`**: debe ser un estado que exista en `CombatSystem.StatusEffects` (no hay `"stun"`; Lightning Bolt usa `paralyze`).

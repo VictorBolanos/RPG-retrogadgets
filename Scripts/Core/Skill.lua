@@ -153,18 +153,35 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         Utils:AddLogEntry(log, logIcons, 1, 0, user.name.." used "..skillData.name.."!")
     end
 
-    -- Golpe a cada objetivo (las skills "self" no tienen damageMultiplier)
-    if skillData.damageMultiplier and skillData.target ~= "self" then
+    -- Golpe a cada objetivo. Las skills sin damageMultiplier (Mind Fog, Dispel) tiran
+    -- igual el acierto y luego aplican solo su efecto.
+    if skillData.target ~= "self" then
         for _, target in ipairs(targets or {}) do
             if target.health > 0 then
-                self:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
+                if skillData.damageMultiplier then
+                    self:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
+                else
+                    self:ApplySkillEffectOnly(user, target, skillData, log, logIcons, Utils)
+                end
             end
         end
     end
 
+    -- Efectos sobre uno mismo
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    if skillData.healPercent then
+        local amount = math.max(1, math.floor(user.maxHealth * skillData.healPercent / 100))
+        user:plusHealth(amount)
+        Utils:AddLogEntry(log, logIcons, 3, 0, user.name.." recovers "..amount.." HP")
+    end
+    if skillData.cleanse then
+        CombatSystem:ClearAllDebuffs(user)
+        Utils:AddLogEntry(log, logIcons, 3, 0, user.name.." shakes off all ailments!")
+        user:updateSubStats()
+    end
+
     -- Buff propio (Battle Cry...)
     if skillData.applyBuff then
-        local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
         CombatSystem:ApplyStatus(user, skillData.applyBuff, skillData.buffDuration or 3)
         local statusData = CombatSystem.StatusEffects[skillData.applyBuff]
         if statusData then
@@ -184,17 +201,10 @@ function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
 
     local totalDamage = math.max(1, baseDamage * skillData.damageMultiplier - defense)
 
-    -- Check hit
-    local hitChance = 75 + (user.subStats.hit - target.subStats.dodge)
-    hitChance = math.max(10, math.min(95, hitChance))
+    if not self:RollHit(user, target, skillData, log, logIcons, Utils) then return end
 
-    if math.random(1, 100) > hitChance then
-        Utils:AddLogEntry(log, logIcons, 0, 0, skillData.name.." misses "..target.name.."!")
-        return
-    end
-
-    -- Check critical
-    local isCrit = math.random(1, 100) <= user.subStats.crit
+    -- Check critical (bonusCrit: Backstab)
+    local isCrit = math.random(1, 100) <= user.subStats.crit + (skillData.bonusCrit or 0)
     if isCrit then
         totalDamage = totalDamage * 2
     end
@@ -220,10 +230,62 @@ function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
         Utils:AddLogEntry(log, logIcons, 1, 0, target.name.." takes "..totalDamage.." damage")
     end
 
+    if target.health > 0 then
+        self:ApplyRiders(user, target, skillData, log, logIcons, Utils)
+    end
+end
+
+-- Tirada de acierto de una skill (75 + hit - dodge, entre 10 y 95)
+function Skill:RollHit(user, target, skillData, log, logIcons, Utils)
+    local hitChance = 75 + (user.subStats.hit - target.subStats.dodge)
+    hitChance = math.max(10, math.min(95, hitChance))
+    if math.random(1, 100) > hitChance then
+        Utils:AddLogEntry(log, logIcons, 0, 0, skillData.name.." misses "..target.name.."!")
+        return false
+    end
+    return true
+end
+
+-- Skill sin daño sobre un enemigo: acierto y efectos
+function Skill:ApplySkillEffectOnly(user, target, skillData, log, logIcons, Utils)
+    if self:RollHit(user, target, skillData, log, logIcons, Utils) then
+        self:ApplyRiders(user, target, skillData, log, logIcons, Utils)
+    end
+end
+
+-- Efectos secundarios tras acertar: robar oro, disipar buffs y debuff
+function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+
+    -- Mug: roba la mitad del oro del enemigo, una vez por enemigo (no resta del botin)
+    if skillData.stealGold and user.gold then
+        if target.stolen or (target.goldReward or 0) <= 0 then
+            Utils:AddLogEntry(log, logIcons, 1, 0, "Nothing left to steal")
+        else
+            local amount = math.max(1, math.floor(target.goldReward / 2))
+            user.gold = user.gold + amount
+            target.stolen = true
+            Utils:AddLogEntry(log, logIcons, 3, 0, "You steal "..amount.." gold!")
+        end
+    end
+
+    -- Dispel: quita todos los buffs del objetivo (incluidos los permanentes)
+    if skillData.dispel then
+        local hadBuffs = false
+        for _, turns in pairs(target.buffs or {}) do
+            if turns > 0 then hadBuffs = true end
+        end
+        CombatSystem:ClearAllBuffs(target)
+        target:updateSubStats()
+        if hadBuffs then
+            Utils:AddLogEntry(log, logIcons, 3, 0, target.name.." loses all buffs!")
+        else
+            Utils:AddLogEntry(log, logIcons, 1, 0, target.name.." has no buffs")
+        end
+    end
+
     -- Debuff (con probabilidad debuffChance, 100 por defecto)
-    if skillData.applyDebuff and target.health > 0
-        and math.random(1, 100) <= (skillData.debuffChance or 100) then
-        local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    if skillData.applyDebuff and math.random(1, 100) <= (skillData.debuffChance or 100) then
         local duration = DEBUFF_DURATIONS[skillData.applyDebuff] or 3
 
         if CombatSystem:ApplyStatus(target, skillData.applyDebuff, duration) then

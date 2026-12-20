@@ -90,8 +90,8 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 
 **Skill tree (`guiSkillList`; tapa el HUD)**
 - **Icono**: `(3 + col*12, 3 + fila*12)`. **Cursor y marco**: `(1 + col*12, 1 + fila*12)`. Filas visibles 0–4, con `gridRow - scroll`.
-- **Columnas**: `treeColumn` 0 es el árbol físico y 2 el mágico. La 1, la 3 y la 4 están libres en el fondo.
-- **Estado del icono**: aprendida → marco `guiSelectors` (1 físico, 3 mágico; fila 3). No aprendible → tinte `color.gray`. Cursor → (0,3).
+- **Columnas**: `treeColumn` 0 físico, 1 rogue, 2 mágico, 3 control y 4 supervivencia. `PrintSkillTree` pinta todas las de `BD.skills`.
+- **Estado del icono**: aprendida → marco `guiSelectors` en la fila 3, con la columna de `TREE_SELECTOR_COL` (1 naranja físico, 2 morado rogue, 3 azul mágico, 4 rosa control, 5 verde supervivencia). No aprendible → tinte `color.gray`. Cursor → (0,3).
 - **Info**: nombre en (66,8) en `gameFontAlter1`. Puntos de skill en (114 o 110, 0). Maná en (114 o 110, 16), solo en activas. Descripción en (66,24) en `gameFont` con maxWidth=15.
 - **Confirmación**: `guiExtraWindow` (0,1) en (16,16), con el texto en (40,22) y los botones Z y X (`guiButtons` 4 y 5) en (44,34) y (72,34).
 

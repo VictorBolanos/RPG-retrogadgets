@@ -225,6 +225,7 @@ function Testing()
     player:addExp(44)
     player.maxMana = 30
     player.mana = 30
+    player.skillPoints = 20   -- de sobra para probar los 5 arboles (20 skills)
 
     -- StartChapter0 is now called from Init(), not here
 

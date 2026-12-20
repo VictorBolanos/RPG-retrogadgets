@@ -524,6 +524,10 @@ function Player:useItem(itemName)
         -- HP
         local value = effect:match("(%d+) HP")
         if value then
+            -- Forager: la comida y las pociones curan un 50% mas
+            if self:HasPerk("forager") then
+                value = math.floor(tonumber(value) * 1.5)
+            end
             self:plusHealth(tonumber(value))
         end
         
@@ -787,7 +791,23 @@ end
 ---------------------------------------------------------------------------
 -- Hunger and Sleep Decay System
 
+-- ¿Tiene aprendida una pasiva con este perk? (BD.skills[].perk: "iron_gut", "forager")
+function Player:HasPerk(perk)
+    for _, id in ipairs(self.skills or {}) do
+        for _, data in ipairs(BD.skills) do
+            if data.id == id and data.perk == perk then return true end
+        end
+    end
+    return false
+end
+
 function Player:ApplyHungerSleepDecay(log, logIcons, Utils)
+    -- Iron Gut: el hambre y el sueño solo bajan una ronda de cada dos
+    if self:HasPerk("iron_gut") then
+        self.decayTick = ((self.decayTick or 0) + 1) % 2
+        if self.decayTick == 1 then return end
+    end
+
     -- Hunger decay
     self.hunger = math.max(0, self.hunger - 1)
     
