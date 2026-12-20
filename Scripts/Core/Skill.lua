@@ -25,6 +25,11 @@ function Skill:GetSkillData(skillId)
     return nil
 end
 
+-- Puntos de skill que cuesta aprenderla (BD.skills[].skillCost, 1 si no se indica)
+function Skill:GetCost(skillData)
+    return (skillData and skillData.skillCost) or 1
+end
+
 function Skill:CanLearnSkill(player, skillId)
     local skillData = self:GetSkillData(skillId)
     if not skillData then return false, "Skill doesn't exist" end
@@ -56,7 +61,7 @@ function Skill:CanLearnSkill(player, skillId)
     end
 
     -- Check skill points
-    if player.skillPoints < 1 then
+    if player.skillPoints < self:GetCost(skillData) then
         return false, "No skill points"
     end
 
@@ -73,7 +78,7 @@ function Skill:LearnSkill(player, skillId)
 
     -- Add skill to learned list
     table.insert(player.skills, skillId)
-    player.skillPoints = player.skillPoints - 1
+    player.skillPoints = player.skillPoints - self:GetCost(skillData)
 
     -- If passive, apply bonus immediately
     self:ApplyPassiveBonus(player, skillData)
@@ -286,7 +291,7 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
 
     -- Debuff (con probabilidad debuffChance, 100 por defecto)
     if skillData.applyDebuff and math.random(1, 100) <= (skillData.debuffChance or 100) then
-        local duration = DEBUFF_DURATIONS[skillData.applyDebuff] or 3
+        local duration = skillData.debuffDuration or DEBUFF_DURATIONS[skillData.applyDebuff] or 3
 
         if CombatSystem:ApplyStatus(target, skillData.applyDebuff, duration) then
             local statusData = CombatSystem.StatusEffects[skillData.applyDebuff]

@@ -75,13 +75,14 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   damageMultiplier = 1.5, damageType = "physical", applyDebuff = nil }
 -- pasiva: type = "passive", manaCost = 0, statBonus = { attack = 10 }
 ```
-- **Árboles** (`tree`, `treeColumn`): `physical` 0, `rogue` 1, `magic` 2, `control` 3, `survival` 4. Cada `gridRow` debe ser único dentro de su árbol. Patrón: fila 0 nivel 1, fila 1 pasiva nivel 2, fila 3 nivel 3, fila 2 nivel 4.
+- **Árboles** (`tree`, `treeColumn`): `physical` 0, `rogue` 1, `magic` 2, `control` 3, `survival` 4. Cada `gridRow` debe ser único dentro de su árbol. Patrón: fila 0 nivel 1, fila 1 pasiva nivel 2, fila 3 nivel 3, fila 2 nivel 4 y fila 4 la definitiva, de nivel 6, que requiere la de la fila 2 (ids 21–25: Titan Smash, Assassinate, Meteor, Time Stop, Rebirth). Las 5 filas visibles del árbol están llenas: una skill más necesita scroll.
   - **physical** (1–3, 8): daño físico, sangrado y Battle Cry.
   - **rogue** (9–12): Backstab (crítico +40), Light Feet (dodge/speed), Mug (roba oro), Venom Blade (veneno seguro).
   - **magic** (4–7): daño mágico, parálisis y quemadura.
   - **control** (13–16): Frost Bolt (congela 35%), Mana Flow (+2 manaRegen), Mind Fog (confusión a todos, sin daño), Dispel (quita buffs, incluidos los permanentes, y puede paralizar).
   - **survival** (17–20): First Aid (cura 30%), Iron Gut (perk), Second Wind (limpia debuffs + regen), Forager (perk).
-- **Campos opcionales de activas**: `target` (nil, `"all"`, `"self"`), `applyDebuff` + `debuffChance`, `applyBuff` + `buffDuration`, `bonusCrit` (% extra de crítico), `stealGold` (roba `floor(goldReward/2)`, una vez por enemigo, sin restar del botín), `dispel`, `healPercent` (% de la vida máxima) y `cleanse` (quita todos los debuffs propios).
+- **Coste** (`skillCost`): puntos de skill para aprenderla, según el nivel requerido: 1 (nivel 1), 2 (nivel 2), 3 (nivel 3), 4 (nivel 4) y 5 (definitiva, nivel 6). Cada árbol completo cuesta 15; una partida hasta nivel 20 da unos 32 puntos, así que da para unos 2 árboles. Lo usan `Skill:GetCost`, `CanLearnSkill`, `LearnSkill`, el gris del árbol, el "Cost: N pts" del panel (66,56) y la ventana "Learn for N pts?".
+- **Campos opcionales de activas**: `target` (nil, `"all"`, `"self"`), `applyDebuff` + `debuffChance` (+ `debuffDuration` para cambiar los turnos de `DEBUFF_DURATIONS`), `applyBuff` + `buffDuration`, `bonusCrit` (% extra de crítico), `stealGold` (roba `floor(goldReward/2)`, una vez por enemigo, sin restar del botín), `dispel`, `healPercent` (% de la vida máxima) y `cleanse` (quita todos los debuffs propios).
   - Una activa sin `damageMultiplier` y con objetivo enemigo tira el acierto igual y aplica solo sus efectos (`Skill:ApplySkillEffectOnly`).
 - **Pasivas**: `statBonus` (se suma a `equipmentStatBonuss`) o `perk`, que se programa a mano y se consulta con `player:HasPerk("...")`. Perks: `iron_gut` (hambre y sueño bajan una ronda de cada dos, en `ApplyHungerSleepDecay`) y `forager` (los `"N HP"` de consumibles curan ×1.5, en `useItem`).
 - **Navegación**: el DPad busca por `treeColumn` y `gridRow` (`FindSkillAt` / `FindNeighbourTreeColumn` en GameController), así que los ids pueden ir en cualquier orden.

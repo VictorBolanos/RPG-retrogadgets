@@ -324,6 +324,7 @@ BD.skills = {
     -- ==================== ÁRBOL FÍSICO (Naranja) ====================
     -- target: nil = un enemigo (se elige), "all" = todos los enemigos vivos, "self" = el que la lanza
     -- debuffChance: % de aplicar applyDebuff a cada objetivo golpeado (100 si no se indica)
+    -- skillCost: puntos de skill para aprenderla (sube con el nivel: 1, 2, 3, 4 y 5 la definitiva)
     {
         id = 1,
         name = "Power Strike",
@@ -336,6 +337,7 @@ BD.skills = {
         manaCost = 4,
         description = "Powerful physical blow",
         requiredLevel = 1,
+        skillCost = 1,
         requiredSkill = nil,
         damageMultiplier = 1.6,
         damageType = "physical"
@@ -353,6 +355,7 @@ BD.skills = {
         manaCost = 0,
         description = "Permanent +3 ATK",
         requiredLevel = 2,
+        skillCost = 2,
         requiredSkill = 1,
         statBonus = {attack = 3}
     },
@@ -369,6 +372,7 @@ BD.skills = {
         manaCost = 8,
         description = "Hits all enemies, may cause bleeding",
         requiredLevel = 4,
+        skillCost = 4,
         requiredSkill = 2,
         damageMultiplier = 1.2,
         damageType = "physical",
@@ -389,6 +393,7 @@ BD.skills = {
         manaCost = 5,
         description = "Gain Strength for 3 turns",
         requiredLevel = 3,
+        skillCost = 3,
         requiredSkill = 2,
         target = "self",
         applyBuff = "strength",
@@ -408,6 +413,7 @@ BD.skills = {
         manaCost = 6,
         description = "Basic magic projectile",
         requiredLevel = 1,
+        skillCost = 1,
         requiredSkill = nil,
         damageMultiplier = 1.5,
         damageType = "magical"
@@ -425,6 +431,7 @@ BD.skills = {
         manaCost = 0,
         description = "Permanent +3 mATK",
         requiredLevel = 2,
+        skillCost = 2,
         requiredSkill = 4,
         statBonus = {mAttack = 3}
     },
@@ -441,6 +448,7 @@ BD.skills = {
         manaCost = 10,
         description = "Fast electric discharge",
         requiredLevel = 4,
+        skillCost = 4,
         requiredSkill = 5,
         damageMultiplier = 1.8,
         damageType = "magical",
@@ -459,6 +467,7 @@ BD.skills = {
         manaCost = 12,
         description = "Burns all enemies, may set them on fire",
         requiredLevel = 4,
+        skillCost = 4,
         requiredSkill = 5,
         damageMultiplier = 1.0,
         damageType = "magical",
@@ -481,6 +490,7 @@ BD.skills = {
         manaCost = 4,
         description = "Sneaky stab, high crit chance",
         requiredLevel = 1,
+        skillCost = 1,
         requiredSkill = nil,
         damageMultiplier = 1.3,
         damageType = "physical",
@@ -499,6 +509,7 @@ BD.skills = {
         manaCost = 0,
         description = "Permanent +4 Dodge, +2 Speed",
         requiredLevel = 2,
+        skillCost = 2,
         requiredSkill = 9,
         statBonus = {dodge = 4, speed = 2}
     },
@@ -515,6 +526,7 @@ BD.skills = {
         manaCost = 5,
         description = "Hit and steal gold from the enemy",
         requiredLevel = 4,
+        skillCost = 4,
         requiredSkill = 10,
         damageMultiplier = 1.1,
         damageType = "physical",
@@ -533,6 +545,7 @@ BD.skills = {
         manaCost = 6,
         description = "Poisoned cut, always poisons",
         requiredLevel = 3,
+        skillCost = 3,
         requiredSkill = 10,
         damageMultiplier = 1.0,
         damageType = "physical",
@@ -554,6 +567,7 @@ BD.skills = {
         manaCost = 5,
         description = "Icy bolt, may freeze the enemy",
         requiredLevel = 1,
+        skillCost = 1,
         requiredSkill = nil,
         damageMultiplier = 1.0,
         damageType = "magical",
@@ -573,6 +587,7 @@ BD.skills = {
         manaCost = 0,
         description = "Permanent +2 mana regen",
         requiredLevel = 2,
+        skillCost = 2,
         requiredSkill = 13,
         statBonus = {manaRegen = 2}
     },
@@ -589,6 +604,7 @@ BD.skills = {
         manaCost = 8,
         description = "Confuses all enemies, no damage",
         requiredLevel = 4,
+        skillCost = 4,
         requiredSkill = 14,
         target = "all",
         applyDebuff = "confusion",
@@ -607,6 +623,7 @@ BD.skills = {
         manaCost = 6,
         description = "Strips enemy buffs, may paralyze",
         requiredLevel = 3,
+        skillCost = 3,
         requiredSkill = 14,
         dispel = true,
         applyDebuff = "paralyze",
@@ -629,6 +646,7 @@ BD.skills = {
         manaCost = 5,
         description = "Heal 30% of your max HP",
         requiredLevel = 1,
+        skillCost = 1,
         requiredSkill = nil,
         target = "self",
         healPercent = 30
@@ -646,6 +664,7 @@ BD.skills = {
         manaCost = 0,
         description = "Hunger and sleep drop half as fast",
         requiredLevel = 2,
+        skillCost = 2,
         requiredSkill = 17,
         perk = "iron_gut"
     },
@@ -662,6 +681,7 @@ BD.skills = {
         manaCost = 8,
         description = "Cure all ailments and gain Regen",
         requiredLevel = 4,
+        skillCost = 4,
         requiredSkill = 18,
         target = "self",
         cleanse = true,
@@ -681,8 +701,111 @@ BD.skills = {
         manaCost = 0,
         description = "Food and potions heal 50% more",
         requiredLevel = 3,
+        skillCost = 3,
         requiredSkill = 18,
         perk = "forager"
+    },
+
+    -- ==================== DEFINITIVAS (fila 4, nivel 6) ====================
+    -- Una por árbol; requieren la skill de la fila 2. debuffDuration: turnos del debuff
+
+    {
+        id = 21,
+        name = "Titan Smash",
+        tree = "physical",
+        treeColumn = 0,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 0,
+        type = "active",
+        manaCost = 14,
+        description = "Crushing blow x3, may paralyze",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 3,
+        damageMultiplier = 3.0,
+        damageType = "physical",
+        applyDebuff = "paralyze",
+        debuffChance = 60
+    },
+
+    {
+        id = 22,
+        name = "Assassinate",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 1,
+        type = "active",
+        manaCost = 12,
+        description = "Deadly strike, always critical",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 11,
+        damageMultiplier = 2.0,
+        damageType = "physical",
+        bonusCrit = 100
+    },
+
+    {
+        id = 23,
+        name = "Meteor",
+        tree = "magic",
+        treeColumn = 2,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 2,
+        type = "active",
+        manaCost = 18,
+        description = "Burns and crushes all enemies",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 6,
+        damageMultiplier = 2.0,
+        damageType = "magical",
+        target = "all",
+        applyDebuff = "burn"
+    },
+
+    {
+        id = 24,
+        name = "Time Stop",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 3,
+        type = "active",
+        manaCost = 14,
+        description = "Freezes all enemies for 2 turns",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 15,
+        target = "all",
+        applyDebuff = "freeze",
+        debuffDuration = 2
+    },
+
+    {
+        id = 25,
+        name = "Rebirth",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 4,
+        type = "active",
+        manaCost = 16,
+        description = "Full heal, cure all and gain Shield",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 19,
+        target = "self",
+        healPercent = 100,
+        cleanse = true,
+        applyBuff = "shield",
+        buffDuration = 4
     }
 }
 

@@ -757,7 +757,7 @@ function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, g
     
     if not isLearned then
         -- Check skill points
-        if player.skillPoints < 1 then
+        if player.skillPoints < (skillData.skillCost or 1) then
             canLearn = false
         end
 
@@ -842,6 +842,16 @@ function Utils:DrawSkillInfo(skillData, player)
         local costX = #costStr == 1 and 114 or 110
         -- Only number, icon is already in UI base
         self:Tprint(videoPrincipal, vec2(costX, 16), gameFontAlter1, nil, nil, nil, costStr)
+    end
+
+    -- Coste en puntos de skill (abajo del panel), solo si aún no está aprendida
+    local learned = false
+    for _, id in ipairs(player.skills) do
+        if id == skillData.id then learned = true break end
+    end
+    if not learned then
+        local cost = skillData.skillCost or 1
+        self:Tprint(videoPrincipal, vec2(66, 56), gameFontAlter1, nil, nil, nil, "Cost: "..cost.." pt"..(cost > 1 and "s" or ""))
     end
 end
 
@@ -995,7 +1005,8 @@ function Utils:PrintDecisionOptions(options, selectedIndex)
     self:ShowOptions(gdt.VideoChip2, options, selectedIndex)
 end
 
-function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons)
+-- cost: puntos de skill que cuesta (opcional; se muestra en la pregunta)
+function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons, cost)
     -- Window position and size
     -- Window: 16,16 to 111,47 (96x32)
     local windowX = 16
@@ -1005,12 +1016,14 @@ function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiBu
     -- Draw confirmation window (sprite index 0,1 not 0,0)
     videoChip:DrawSprite(vec2(windowX, windowY), guiExtraWindow, 0, 1, color.white, color.clear)
     
-    -- Text: "Learn skill?" centered
-    -- Window width = 96 pixels, text "Learn skill?" = 12 chars * 4px = 48px
-    -- Center: (96 - 48) / 2 = 24 pixels from window left
-    local textX = windowX + 24
+    -- Texto centrado en la ventana de 96 px: "Learn skill? (N pts)" o "Learn skill?"
+    local text = "Learn skill?"
+    if cost then
+        text = "Learn for "..cost.." pt"..(cost > 1 and "s" or "").."?"
+    end
+    local textX = windowX + math.floor((96 - #text * 4) / 2)
     local textY = windowY + 6
-    self:Tprint(videoChip, vec2(textX, textY), gameFont, nil, nil, nil, "Learn skill?")
+    self:Tprint(videoChip, vec2(textX, textY), gameFont, nil, nil, nil, text)
     
     -- Buttons centered on second row
     -- Button Z (confirm) - index 4

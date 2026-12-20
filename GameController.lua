@@ -221,11 +221,11 @@ function Testing()
     player:equipItem("Emerald pendant", "accesory1")  -- Accessory 1
     player:equipItem("Ruby necklace", "accesory2")   -- Accessory 2
 
-    -- Nivel 4 (44 EXP) para poder aprender todas las skills, y mana de sobra para usarlas
-    player:addExp(44)
+    -- Nivel 6 (113 EXP) para poder aprender todas las skills, y mana de sobra para usarlas
+    player:addExp(113)
     player.maxMana = 30
     player.mana = 30
-    player.skillPoints = 20   -- de sobra para probar los 5 arboles (20 skills)
+    player.skillPoints = 75   -- los 5 arboles completos (cada arbol cuesta 1+2+3+4+5 = 15)
 
     -- StartChapter0 is now called from Init(), not here
 
@@ -1220,7 +1220,7 @@ function HandleSkillTreeInput()
                     local required = Skill:GetSkillData(skillData.requiredSkill)
                     msg = skillData.name.." requires "..(required and required.name or "another skill").."."
                 elseif reason == "No skill points" then
-                    msg = "No skill points left."
+                    msg = skillData.name.." needs "..Skill:GetCost(skillData).." skill points."
                 end
                 Utils:AddLogEntry(log, logIcons, 0, 0, msg)
                 return
@@ -2002,7 +2002,8 @@ function update()
 
         -- Draw confirmation window on top if open
         if isSkillConfirmationOpen then
-            Utils:PrintSkillConfirmation(video1, gameFont, guiExtraWindow, guiButtons)
+            local learnData = Skill:GetSkillData(skillToLearn)
+            Utils:PrintSkillConfirmation(video1, gameFont, guiExtraWindow, guiButtons, Skill:GetCost(learnData))
         end
     end
 
