@@ -39,7 +39,7 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 
 **HUD siempre visible (`guiPlayerConstants`, celda 0,0)**
 - Números en `gameFontAlter1`, a y=56, alineados a la derecha en x=12 (HP), x=38 (MP), x=90 (hambre) y x=116 (sueño).
-- Barra de estados en y=1:
+- Barra de estados en y=2:
   - Buffs en x = 5, 14, 23, 32, 41, 50.
   - Debuffs en x = 70, 79, 88, 97, 106, 115.
   - Los inactivos se tiñen de gris. Los turnos van en `gameFontAlter1` en (+5,+4); con 999 el estado es permanente y no se pinta el número.
@@ -49,12 +49,10 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 - **Cantidad**: en `gameFontAlter1`, en pos + (6,4) si es menor que 10, o en pos + (2,4).
 - **Selector**: `guiSelectors`, celda (frame, 0), en `((x-1)*13, (y-1)*13)`. El frame 0 es el cursor y el 1 el ítem confirmado. Los índices `selectedItemIndex` son `vec2` **desde 1**, de columna y fila.
 - **Detalle del ítem activo** en `gameFontAlter1`: nombre en (68,8), descripción en (68,24) (son las effectTags unidas por ", ", o la description si no hay tags) y precio en (68,40). Ojo: la descripción no lleva `maxWidth`, así que el texto largo se sale por la derecha. Usa `maxWidth = 15`.
-- **Orden de los ítems**: por `spr[2]*10 + spr[1]`.
-  - ⚠ Es incorrecto si una fila tiene más de 10 columnas: comida (fila 6, columnas 4–17) y misc (fila 7, hasta 26) se intercalan.
-  - El arreglo es `*32` (el ancho del sheet en celdas).
-  - Hay que cambiarlo en **tres** sitios a la vez: `Utils:PrintInventory`, `GetConfirmedItem` y `buildFilteredItemsList`. Si no, el ítem pintado y el seleccionado dejan de coincidir.
+- **Orden de los ítems**: por `spr[2]*32 + spr[1]` (32 = ancho del sheet en celdas).
+  - Está en **tres** sitios que deben coincidir: `Utils:PrintInventory`, `GetConfirmedItem` y `buildFilteredItemsList`. Si no, el ítem pintado y el seleccionado dejan de coincidir.
 - **Filtros**: `PrintInventory(player, type, subType, sel, conf, isFiltered, equipSlot)`. Con `equipSlot` y algo equipado, pone el pseudo-ítem "UNEQUIP" primero (icono `guiIcons` 6,0, desplazado +1,+1).
-- **Límites**: 24 slots y 99 por pila, pero solo se ven 20 (5×4). No hay scroll, así que los ítems 21 a 24 son inaccesibles. Si se añade scroll, sigue el patrón de recetas: `scrollOffset` en filas.
+- **Límites**: 24 slots y 99 por pila, en 5 filas. Se ven 4 filas: `scroll = max(0, selectedIndex.y - 4)`, y las filas y selectores se pintan en `(fila - 1 - scroll)*13`. Unas flechas en la franja inferior (triángulos en x 26–38, y 56–58) avisan de que hay más filas.
 
 **Ficha del jugador (`guiPlayerSheet`)**
 - **Slots de equipo**:
@@ -86,7 +84,7 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 
 **Recetas (sin fondo; usa `Clear`)**
 - Cada fila mide 15 px y se ven 3. Empiezan en y=2 - scroll. Selector `logIcons` 4 o 5 en (1,y).
-- Plantilla `"    +     ="` (o con 3 ingredientes) en x=11. Los ingredientes avanzan 24 px.
+- Plantilla `"    ="` (1 ingrediente), `"    +     ="` (2) o con 3 ingredientes, en x=11. Los ingredientes avanzan 24 px.
 - Disponibilidad: `guiIcons` (0 o 1, 2) en (+4,+6), y la cantidad en `gameFontAlter1Shadow` si es mayor que 1.
 - El resultado se obtiene quitando `" Recipe"` del nombre de la receta.
 
@@ -97,21 +95,29 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 - **Info**: nombre en (66,8) en `gameFontAlter1`. Puntos de skill en (114 o 110, 0). Maná en (114 o 110, 16), solo en activas. Descripción en (66,24) en `gameFont` con maxWidth=15.
 - **Confirmación**: `guiExtraWindow` (0,1) en (16,16), con el texto en (40,22) y los botones Z y X (`guiButtons` 4 y 5) en (44,34) y (72,34).
 
-**Combate (encima del fondo)**
-- Enemigo de 16×16 en (56,10): columna = `enemyAnimFrame` (0/1), fila = `enemy.spriteRow`.
-- Corazón (`guiIcons` 0,0) en (52,30) y HP en `gameFont` en (60,30).
-- Debajo, estados del enemigo: etiqueta "Buffs:" o "Debuffs:" más iconos cada 10 px, desde y=38. ⚠ Con varios estados se solapa con el HUD (y=56).
+**Combate (encima del fondo; `Utils:PrintCombatScreen(player, enemies, frame, targetIndex, enemySpr)`)**
+- Hasta 3 enemigos, cada uno en `x = floor(56 + (i - (n+1)/2) * 40)` (n=1: 56; n=2: 36 y 76; n=3: 16, 56 y 96). Los muertos no se pintan.
+- Sprite de 16×16 en (x,14): columna = `enemyAnimFrame` (0/1), fila = `enemy.spriteRow`, tinte = `enemy.tint`. Con `hitTimer > 0`, tinte rojo y temblor de 1 px.
+- Corazón (`guiIcons` 0,0) en (x-4,31) y HP en `gameFont` en (x+4,31).
+- Estados del enemigo en una fila desde (x-4,40), cada 10 px, buffs y luego debuffs en orden alfabético (`DrawEnemyStatusRow`). Como mucho 3 con varios enemigos y 6 con uno.
+- **Objetivo**: dos flechas amarillas (`249,194,43`) de 4×8 px, `> sprite <`, a 2 px del sprite (x-6..x-3 y x+18..x+21, y 18–25), parpadeando sobre `targetIndex` mientras se elige.
+- ⚠ **La barra de estados del HUD tapa y=0..12** (`guiPlayerConstants` es opaco ahí y se pinta después del combate). Nada del combate puede ir por encima de y=13. El número flotante de daño sube de y=22 a y=14.
+- Número flotante (`enemy.popup`): daño en `gameFontAlter2`, curación en `gameFontAlter3` con "+", sube de y=18 a y≈6 en 0,9 s.
+- Borde rojo (`DrawRect` 0,0–127,63) en video1 mientras `player.hitTimer > 0`.
+- Los temporizadores los descuentan `UpdateCombatAnimation` y `UpdatePlayerHitTimer` con `cpu.DeltaTime`.
 
 ### video2 (`VideoChip1`): log
 - 32 px de alto. Las entradas se pintan de abajo arriba con `Utils:PrintLogEntries`; el scroll se controla con `buttonLogUp` y `buttonLogDown` (mantenidos, 1 px por tick).
 - **Entrada**: `Utils:AddLogEntry(log, logIcons, iconX, 0, texto)`. Los iconos son: 0 combate o aviso, 1 info o diálogo, 3 pregunta o capítulo.
-- ⚠ **Desajuste de altura**: la altura se calcula como `ceil(#txt/28) * 8`, pero `Tprint` pinta a 7 px por línea, parte por palabras (puede salir una línea más) y, con icono, el texto se desplaza +12 px, así que caben menos caracteres por línea.
-  - El arreglo correcto es calcular la altura con el mismo algoritmo de partido que `Tprint`, con ancho `28 - 3` si hay icono, y 7 px por línea.
-  - Extrae `formatTextWithWordWrap` a `Utils:WrapText` para reutilizarlo.
+- **Altura de cada entrada**: `Utils:GetLogEntryHeight` usa `Utils:WrapText` (el mismo partido que `Tprint`, 28 caracteres) a 7 px por línea, con un mínimo de 8 px si lleva icono.
 
 ### video3 (`VideoChip2`): opciones, decisiones y menú de combate
+- **No se pinta encima de un menú**: el menú de combate, las decisiones y el aviso de continuar solo se repintan si `IsAnyMenuOpen()` es false.
+- **Elegir objetivo** (`Utils:PrintTargetSelection`): "Choose target" en y=2, "< nombre >" en y=10, corazón y HP en y=18, "Z: OK  X: Back" en y=26.
+- **Aviso de continuar** (`Utils:PrintContinueHint`): botón Z (`guiButtons` 4,0) parpadeando en (2,1) y "Continue" en (16,4).
 - `Utils:ShowOptions(chip, options, sel)` y `Utils:PrintDecisionOptions(options, sel)` son la misma lista: en `(2, 2 + (i-1)*8)`, icono `logIcons` 5 si está seleccionada o 4 si no, y texto +12 px.
-- **Caben unas 4 o 5 opciones** a 8 px. Con más, hace falta scroll.
+- **Scroll**: se ven `floor((chip.Height - 2) / 8)` filas. Si hay más, la lista se desplaza con la selección y unas flechas amarillas en `chip.Width - 7` (arriba y abajo) avisan de que hay más.
+- **Menú de combate** (`BuildCombatOptions`): Attack, las skills activas equipadas, Defend, Use Item y, si el evento tiene `onFlee`, "Flee (N%)".
 - **Tamaño del chip**: no está documentado en el código. Compruébalo con `video3.Width` y `video3.Height` antes de diseñar.
 - Cada opción es `{text = "...", action = "..."}` o `{text, nextEvent}` en las decisiones.
 
@@ -129,7 +135,9 @@ Los flags están en GameController: `isInventoryOpen`, `isPlayerSheetOpen`, `isS
 
 **Cadena de X en `HandleButtonX`**: recetas → inventario; opciones → cierra; sub-stats → ficha; filtrado → ficha o menú de combate; inventario → quita la confirmación.
 
-**DPad (`eventChannel1`)**, en orden: equip mode > skill tree > recetas > opciones > decisión > menú de combate > ficha o inventario. Cada rama hace `return`.
+**DPad (`eventChannel1`)**, en orden: título > equip mode > skill tree > recetas > opciones > elegir objetivo > decisión > menú de combate > ficha o inventario. Cada rama hace `return`.
+
+**Combate y Z del mismo tick**: al empezar `update()`, `combatInputBlocked = IsAnyMenuOpen()`. Si había un menú abierto, Z y X eran de ese menú y `HandleCombatInput` no los lee (así, usar un ítem desde el inventario no dispara también un ataque).
 
 ### Reglas para un menú nuevo
 1. **Un flag** `isXOpen` y su índice de selección. Al abrirlo, cierra los menús hermanos, como hacen los Toggle.

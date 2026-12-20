@@ -47,7 +47,7 @@ frame: idle1
    - El lienzo de una hoja siempre es de **256×64**. Un PNG más pequeño se coloca arriba a la izquierda, y uno más grande no se puede subir.
    - La celda que usa `DrawSprite(pos, hoja, col, fila)` es el `gridSize` de la hoja **en el gadget**, no la de este catálogo. Su copia está en `grids.json`, y `tools\rgsync.cmd status` la muestra (`[celda 8x8]`).
    - Los colores nuevos ocupan huecos libres de la paleta de la hoja (256 entradas). La alfa es binaria: <128 es transparente.
-7. Referencia el sprite en datos: `spr = {col, fila}` en `BD`, `spriteRow` en enemigos, `spriteX`/`spriteY` en skills, y `sprite = {c, f}` en `StatusEffects`.
+7. Referencia el sprite en datos: `spr = {col, fila}` en `BD`, `spriteRow` y `spriteCol` en enemigos, `spriteX`/`spriteY` en skills, y `sprite = {c, f}` en `StatusEffects`.
 
 ## Estilo de la casa
 - **Paleta Resurrect 64** (`tools/palettes/resurrect64.pal`).
@@ -68,8 +68,8 @@ Carpetas: `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons
 | Sheet | Celda | Contenido y convención |
 |---|---|---|
 | `itemSprites.png` | 8×8 | **La fila es la categoría** y coincide con `spr={col,fila}` de BD. Fila 0: armas cuerpo a cuerpo (11). Fila 1: a distancia y bastones (4). Fila 2: cabeza (5). Fila 3: cuerpo (5). Fila 4: pies (4). Fila 5: accesorios (10). Fila 6: pociones (0–3) y comida (14). Fila 7: materiales y misc (26). 83 de 256 celdas usadas. |
-| `enemySprites.png` | 16×16 | **Una fila por especie**, con frames 0 y 1 en las columnas 0 y 1. Solo existe la rata, en la fila 0. Caben 4 filas; las columnas 2 en adelante están libres (posibles frames de ataque o daño). Ojo: 4 filas es poco, y algún día habrá que repartir los enemigos en más sheets o usar más columnas por especie. |
-| `skillSpr.png` | 9×9 | Iconos de skill, indexados por `spriteX`/`spriteY` en `BD.skills`. Fila 0: tres iconos físicos (0–2). Fila 2: tres mágicos (0–2). |
+| `enemySprites.png` | 16×16 | **Una especie por pareja de columnas** (frames 0 y 1), en la celda `spriteCol`, `spriteRow` del enemigo. Cols 0–1: rata (fila 0), murciélago (1), babosa (2) y cucaracha (3). Cols 2–3: perro (fila 0), esqueleto (1) y araña (3). **Libres**: fila 2 desde la col 2, y las cols 4–15 enteras (caben 13 especies más). Las variantes usan `tint`, así que pinta la especie en colores medios para que el tinte se note. Fondo de prueba: `sewersBG.png`, que es verde oscuro, así que evita siluetas oscuras. |
+| `skillSpr.png` | 9×9 | Iconos de skill, indexados por `spriteX`/`spriteY` en `BD.skills`. Fila 0: cuatro iconos físicos (0–3; el 3 es Battle Cry). Fila 2: cuatro mágicos (0–3; el 3 es Flame Wave). |
 | `statusIcons.png` | 8×8 | Fila 0, buffs: regen, shield, strength, haste, focus, berserk (0–5). Fila 1, debuffs: bleeding, poison, burn, freeze, paralyze, confusion (0–5). Un estado nuevo necesita su icono aquí, más una entrada en `StatusEffects` y en las listas de `DrawPlayerStatusBar`. |
 | `guiIcons.png` | 8×8 | Fila 0: (0) corazón, (5) "+" de mejorar stat, (6) desequipar, (7–8) usados en pruebas de recetas. Fila 1: iconos por defecto de los slots de equipo (0 mano izquierda, 1 cabeza, 2 mano derecha, 3 accesorio, 4 cuerpo, 5 pies). Fila 2: (0) check verde y (1) cruz roja para ingredientes. |
 | `logIcons.png` | 8×8 | (0) aviso o combate, (1) info o diálogo, (2) sin uso claro, (3) pregunta o capítulo, (4) opción no seleccionada, (5) opción seleccionada. |

@@ -82,5 +82,5 @@ El orden de pintado es el orden de llamada: lo último queda encima. El proyecto
 - [ ] Las rutas de `SpriteSheets[...]` y `require(...)` existen (`tools\rgsync.cmd status` avisa de las `REFERENCIAS ROTAS`).
 - [ ] Los índices de celda están dentro del sheet, según el tamaño de celda de la skill `rg-sprites`.
 - [ ] Nada de `vec3` como color, ni `vec2 - número`.
-- [ ] Cada función nueva que llama otro archivo existe de verdad. Busca con grep: hay llamadas a métodos inexistentes, como `plusMana`.
+- [ ] Cada función nueva que llama otro archivo existe de verdad. Busca con grep: ya ha habido llamadas a métodos inexistentes (como `plusMana`, ahora arreglado).
 - [ ] Explica al usuario cómo probarlo in-game: qué botón pulsar y qué debería ver.

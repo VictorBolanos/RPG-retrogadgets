@@ -10,6 +10,9 @@ local BD = require("/Scripts/Data/BD.lua")
 -- Instancias de clases
 Utils = Utils:new()
 
+-- DEBUG = true: equipo de prueba en Testing() y keypads de buffs/debuffs en TestingUpdate()
+local DEBUG = true
+
 -- Chip inits
 local rom = gdt.ROM
 local audio = gdt.AudioChip0
@@ -51,7 +54,10 @@ local guiPlayerConstants = rom.User.SpriteSheets["Img/GUI/guiPlayerConstants.png
 local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
 local guiExtraWindow = rom.User.SpriteSheets["Img/GUI/guiExtraWindow.png"]
 local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
-local bgsSpr = {rom.User.SpriteSheets["Img/Backgrounds/sewersBG.png"]}
+-- Fondos de escena por nombre (phase.background en Chapters). Para uno nuevo: PNG de 128x64 en Img/Backgrounds y una entrada aqui.
+local bgsSpr = {
+    sewersBG = rom.User.SpriteSheets["Img/Backgrounds/sewersBG.png"]
+}
 local debugSpr = rom.User.SpriteSheets["Img/Debug/debugSpr.png"]
 
 -- Game locals
@@ -62,7 +68,10 @@ local player, log = nil, {}
 local gameState = {
     currentEvent = 0,
     inCombat = false,
-    currentEnemy = nil,
+    enemies = {},             -- grupo de enemigos del combate actual (Enemy)
+    targetIndex = 1,          -- enemigo apuntado (índice en enemies)
+    selectingTarget = false,  -- true: la cruceta elige objetivo, Z confirma, X cancela
+    pendingAction = nil,      -- acción que espera objetivo ({type="attack"} o {type="skill", skillId})
     playerTurn = true,
     waitingForInput = false,
     waitingForDecision = false,
@@ -70,6 +79,7 @@ local gameState = {
     nextEvent = nil,
     combatVictoryEvent = nil,
     combatDefeatEvent = nil,
+    combatFleeEvent = nil,    -- evento al huir; nil = no se puede huir (jefes)
     chapterComplete = false,
     gameOver = false,
     enemyAnimFrame = 0,
@@ -78,6 +88,15 @@ local gameState = {
     combatOptions = {},
     selectedCombatOption = 1
 }
+
+-- true durante el tick en que Z o X los ha usado un menú: el combate no los vuelve a leer
+local combatInputBlocked = false
+local zHintShown = false  -- true si video3 muestra el aviso "Continue" (para limpiarlo al quitarlo)
+
+-- Pantalla de título
+local isTitleOpen = false
+local titleOptions = {{text = "Continue", action = "continue"}, {text = "New game", action = "new"}}
+local selectedTitleIndex = 1
 
 -- Skill tree locals
 local isSkillTreeOpen = false
@@ -122,15 +141,31 @@ function DrawBackground()
     local phase = Chapters:GetCurrentPhase(player.chapter, gameState.currentEvent)
     
     if phase and phase.background then
-        local bgSprite = bgsSpr[1] -- sewersBG for now
+        -- Si la fase pide un fondo que no existe, se usan las alcantarillas
+        local bgSprite = bgsSpr[phase.background] or bgsSpr.sewersBG
         if bgSprite then
             video1:DrawSprite(vec2(0, 0), bgSprite, 0, 0, color.white, color.clear)
         end
     end
 end
 
+-- Crea el jugador inicial (siempre, con o sin DEBUG)
+function CreatePlayer()
+    --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
+    -- stats: {str, agi, dex, int, vit}. 20 de oro, 3 puntos de stat, 5 de skill, 40 HP y 15 MP
+    player = Player:new(0, 0, 20, "SirBolas", 1, 0, 10, 3, 5, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
+
+    -- Equipo y provisiones iniciales
+    player:addItemToInventory("Knife", 1)
+    player:equipItem("Knife", "rHand")
+    player:addItemToInventory("Health Potion", 1)
+    player:addItemToInventory("Bread", 1)
+    player:updateSubStats()
+end
+
+-- Solo con DEBUG: añade equipo e ítems de prueba al jugador ya creado
 function Testing()
-	
+
 	-- 	Utils:AddLogEntry(log, logIcons, 2, 0, "You get conciusness inside a dark sewer. you must scape trought the ladder or explore another exit")
 
 	-- 	Utils:AddLogEntry(log, logIcons, 3, 0, "What do you want to do?")
@@ -141,31 +176,29 @@ function Testing()
 
 	--video1:DrawSprite(vec2(0,0), debugSpr, 0, 0, color.white, color.clear)
 	
-	--video1:DrawSprite(vec2(0,0), bgsSpr[1], 0, 0, color.white, color.clear)
+	--video1:DrawSprite(vec2(0,0), bgsSpr.sewersBG, 0, 0, color.white, color.clear)
 	
 	--video1:DrawSprite(vec2(0,0), guiInventory, 0, 0, color.white, color.clear)
 	
 	--video1:DrawSprite(vec2(0,0), guiPlayerSheet, 0, 0, color.white, color.clear)
 
-    --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
-    -- stats: {str, agi, dex, int, vit}  vit=15
-    player = Player:new(0, 0, 0, "SirBolas", 1, 0, 10, 0, 5, 50, 50, 10, 10, 10, 10, {1,1,1,1,15}, {}, {}, {}, {})
-
     player:addItemToInventory("Knife", 1)
     player:addItemToInventory("Axe", 1)
+    player:addItemToInventory("Greatsword", 1)   -- prueba de arma a dos manos
 
     player:addItemToInventory("Leather cap", 1)
     player:addItemToInventory("Leather shirt", 1)
     player:addItemToInventory("Leather boots", 1)
 
     player:addItemToInventory("Health Potion", 1)
+    player:addItemToInventory("Mana Potion", 2)   -- prueba bug #6
+    player:addItemToInventory("Mushroom", 2)      -- prueba bug #5
     player:addItemToInventory("Sausage whipping", 2)
-    player:addItemToInventory("Chestplate", 1)
     player:addItemToInventory("Iron Chestplate", 1)
     player:addItemToInventory("Iron boots", 1)
     
     player:addItemToInventory("Emerald pendant", 1)
-    player:addItemToInventory("Ruby necklance", 1)
+    player:addItemToInventory("Ruby necklace", 1)
 
     player:addItemToInventory("Silver ingot", 8)
     player:addItemToInventory("Emerald", 1)
@@ -186,7 +219,12 @@ function Testing()
     player:equipItem("Iron Chestplate", "body")     -- Body armor (Iron Chestplate)
     player:equipItem("Leather boots", "feet")  -- Feet armor
     player:equipItem("Emerald pendant", "accesory1")  -- Accessory 1
-    player:equipItem("Ruby necklance", "accesory2")   -- Accessory 2
+    player:equipItem("Ruby necklace", "accesory2")   -- Accessory 2
+
+    -- Nivel 4 (44 EXP) para poder aprender todas las skills, y mana de sobra para usarlas
+    player:addExp(44)
+    player.maxMana = 30
+    player.mana = 30
 
     -- StartChapter0 is now called from Init(), not here
 
@@ -293,30 +331,18 @@ function TestingUpdate()
 	end
 end
 
-function Update()
-	local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
-	
-	
-	-- Update player stats with active buffs/debuffs
-	player:updateSubStats()
-	
-	-- Call testing update if exists
-	if TestingUpdate then
-		TestingUpdate()
-	end
-end
-
 ---------------------------------------------------------------------------
 
 -- functions
 
 function Init()
-	
-	-- Start Chapter 0 automatically
-	StartChapter0()
-	
-	sleep(0.2)
-
+    -- Con partida guardada, pantalla de título (Continue / New game); si no, capítulo 0 directo
+    if HasSaveGame() then
+        isTitleOpen = true
+        selectedTitleIndex = 1
+    else
+        StartChapter0()
+    end
 end
 
 function LogController()
@@ -413,17 +439,14 @@ local function GetConfirmedItem()
         end
     end
     
-    -- Ordenar igual que en PrintInventory
+    -- Ordenar igual que en PrintInventory (32 = ancho de itemSprites en celdas)
     table.sort(items, function(a, b)
-        return (a.data.spr[2] * 10 + a.data.spr[1]) < (b.data.spr[2] * 10 + b.data.spr[1])
+        return (a.data.spr[2] * 32 + a.data.spr[1]) < (b.data.spr[2] * 32 + b.data.spr[1])
     end)
-    
+
+    -- confirmedItemIndex es absoluto (fila 1..5), no depende del scroll
     local index = (confirmedItemIndex.y - 1) * 5 + (confirmedItemIndex.x - 1) + 1
-    
-    if items[index] then
-    else
-    end
-    
+
     return items[index]
 end
 
@@ -459,8 +482,10 @@ function HandleButtonZ()
 
         -- Ejecutar la receta seleccionada
         if filteredRecipes[selectedRecipeIndex] then
-            local success, message = player:executeRecipe(filteredRecipes[selectedRecipeIndex])
+            local recipe = filteredRecipes[selectedRecipeIndex]
+            local success, message = player:executeRecipe(recipe)
             if success then
+                Utils:AddLogEntry(log, logIcons, 1, 0, "Crafted: "..recipe.name:gsub(" Recipe", ""))
                 -- Cerrar menú de recetas y volver al inventario
                 isRecipesMenuOpen = false
                 selectedItemForRecipes = nil
@@ -473,9 +498,10 @@ function HandleButtonZ()
                 confirmedItemIndex = nil
                 Utils:PrintInventory(player, nil, nil, selectedItemIndex, nil)
             else
-                -- Mostrar mensaje de error
+                -- Mostrar mensaje de error en el log
+                Utils:AddLogEntry(log, logIcons, 0, 0, message)
                 -- Si el error es por inventario lleno, volver al inventario
-                if message:find("Inventario lleno") then
+                if message:find("Inventory full") or message:find("inventory space") then
                     isRecipesMenuOpen = false
                     selectedItemForRecipes = nil
                     selectedRecipeIndex = 1
@@ -565,8 +591,8 @@ function useCombatItem(item)
         
         -- Execute combat turn with item action
         local action = {type = "item", itemName = item.name}
-        CombatSystem:ExecuteTurn(player, gameState.currentEnemy, action, gameState, log, logIcons, Utils)
-        
+        CombatSystem:ExecuteTurn(player, gameState.enemies, action, gameState, log, logIcons, Utils)
+
         -- Close filtered inventory
         isFilteredInventoryOpen = false
         inventoryFilterType, inventoryFilterSubType = nil, nil
@@ -606,7 +632,7 @@ function buildFilteredItemsList()
     table.sort(items, function(a, b)
         return (a.data.type == "unequip" and true) or 
                (b.data.type == "unequip" and false) or
-               (a.data.spr[2] * 10 + a.data.spr[1]) < (b.data.spr[2] * 10 + b.data.spr[1])
+               (a.data.spr[2] * 32 + a.data.spr[1]) < (b.data.spr[2] * 32 + b.data.spr[1])
     end)
     
     return items
@@ -636,18 +662,20 @@ function openFilteredInventoryForEquipment()
     local equipData = player.equipment[selectedEquipmentIndex] and 
                      Utils:GetItemData(player.equipment[selectedEquipmentIndex])
     
+    -- Las manos aceptan cualquier arma (subType nil): una o dos manos
     local defaultEquipment = {
-        lHand = {type = "weapon", subType = "oneHanded"},
+        lHand = {type = "weapon", subType = nil},
         head = {type = "armor", subType = "head"},
-        rHand = {type = "weapon", subType = "oneHanded"},
+        rHand = {type = "weapon", subType = nil},
         accesory1 = {type = "armor", subType = "accesory"},
         body = {type = "armor", subType = "body"},
         accesory2 = {type = "armor", subType = "accesory"},
         feet = {type = "armor", subType = "feet"}
     }
     
-    inventoryFilterType = equipData and equipData.type or defaultEquipment[selectedEquipmentIndex].type
-    inventoryFilterSubType = equipData and equipData.subType or defaultEquipment[selectedEquipmentIndex].subType
+    -- El filtro sale del slot, no del ítem equipado (si no, una mano con Knife no dejaría ver la Greatsword)
+    inventoryFilterType = defaultEquipment[selectedEquipmentIndex].type
+    inventoryFilterSubType = defaultEquipment[selectedEquipmentIndex].subType
     
     isFilteredInventoryOpen, isInventoryOpen = true, false
     isPlayerSheetOpen, selectedItemIndex = false, vec2(1, 1)
@@ -698,10 +726,49 @@ end
 -- Events
 
 --------------------------------------------------------------------------------------
+-- Skill tree: búsqueda de skills por columna (árbol) y fila
+
+-- Devuelve la skill de la columna en esa fila. Si exact es false, la de la fila más cercana.
+function FindSkillAt(column, gridRow, exact)
+    local best, bestDist = nil, nil
+    for _, skill in ipairs(BD.skills) do
+        if skill.treeColumn == column then
+            local dist = math.abs(skill.gridRow - gridRow)
+            if (not exact or dist == 0) and (not best or dist < bestDist) then
+                best, bestDist = skill, dist
+            end
+        end
+    end
+    return best
+end
+
+-- Devuelve la columna de árbol más cercana en la dirección dir (1 = derecha, -1 = izquierda)
+function FindNeighbourTreeColumn(column, dir)
+    local best = nil
+    for _, skill in ipairs(BD.skills) do
+        local c = skill.treeColumn
+        if (c - column) * dir > 0 and (not best or math.abs(c - column) < math.abs(best - column)) then
+            best = c
+        end
+    end
+    return best
+end
+
+--------------------------------------------------------------------------------------
 -- **Función para manejar el evento del D-Pad**
 
 function eventChannel1(sender, event)
     if event.X == 0 and event.Y == 0 then return end  -- No hay movimiento
+
+    -- Pantalla de título: arriba/abajo entre Continue y New game
+    if isTitleOpen then
+        if event.Y < 0 then
+            selectedTitleIndex = math.min(selectedTitleIndex + 1, #titleOptions)
+        elseif event.Y > 0 then
+            selectedTitleIndex = math.max(selectedTitleIndex - 1, 1)
+        end
+        return
+    end
 
     -- Equip mode navigation (LEFT/RIGHT only)
     if isEquipModeActive then
@@ -717,41 +784,31 @@ function eventChannel1(sender, event)
 
     -- Skill tree navigation (only if NOT in equip mode)
     if isSkillTreeOpen and not isSkillConfirmationOpen then
-        if event.Y < 0 and selectedSkillId then
-            -- Down
-            local nextSkill = Skill:GetSkillData(selectedSkillId + 1)
-            if nextSkill then
-                selectedSkillId = selectedSkillId + 1
-                -- Scroll if necessary
-                local skillData = Skill:GetSkillData(selectedSkillId)
-                if skillData and skillData.gridRow - skillTreeScrollOffset > 4 then
-                    skillTreeScrollOffset = skillTreeScrollOffset + 1
-                end
-            end
-        elseif event.Y > 0 and selectedSkillId then
-            -- Up
-            if selectedSkillId > 1 then
-                selectedSkillId = selectedSkillId - 1
-                -- Scroll if necessary
-                local skillData = Skill:GetSkillData(selectedSkillId)
-                if skillData and skillData.gridRow - skillTreeScrollOffset < 0 then
-                    skillTreeScrollOffset = skillTreeScrollOffset - 1
-                end
+        local currentSkill = selectedSkillId and Skill:GetSkillData(selectedSkillId)
+        if not currentSkill then return end
+
+        local target = nil
+        if event.Y < 0 then
+            -- Abajo: siguiente fila del mismo árbol
+            target = FindSkillAt(currentSkill.treeColumn, currentSkill.gridRow + 1, true)
+        elseif event.Y > 0 then
+            -- Arriba: fila anterior del mismo árbol
+            target = FindSkillAt(currentSkill.treeColumn, currentSkill.gridRow - 1, true)
+        elseif event.X ~= 0 then
+            -- Izquierda/derecha: árbol vecino, en la fila más cercana
+            local column = FindNeighbourTreeColumn(currentSkill.treeColumn, event.X > 0 and 1 or -1)
+            if column then
+                target = FindSkillAt(column, currentSkill.gridRow, false)
             end
         end
-        
-        -- Horizontal navigation between trees
-        if event.X > 0 and selectedSkillId then
-            -- Switch to magic tree
-            local currentSkill = Skill:GetSkillData(selectedSkillId)
-            if currentSkill and currentSkill.tree == "physical" then
-                selectedSkillId = 4 -- First magic skill
-            end
-        elseif event.X < 0 and selectedSkillId then
-            -- Switch to physical tree
-            local currentSkill = Skill:GetSkillData(selectedSkillId)
-            if currentSkill and currentSkill.tree == "magic" then
-                selectedSkillId = 1 -- First physical skill
+
+        if target then
+            selectedSkillId = target.id
+            -- Scroll para que la fila seleccionada quede visible (filas 0-4)
+            if target.gridRow - skillTreeScrollOffset > 4 then
+                skillTreeScrollOffset = target.gridRow - 4
+            elseif target.gridRow - skillTreeScrollOffset < 0 then
+                skillTreeScrollOffset = target.gridRow
             end
         end
         return
@@ -805,6 +862,14 @@ function eventChannel1(sender, event)
             selectedOptionIndex = math.max(selectedOptionIndex - 1, 1)
         end
         Utils:ShowOptions(video3, currentOptions, selectedOptionIndex)
+        return
+    elseif gameState.inCombat and gameState.selectingTarget and not IsAnyMenuOpen() then
+        -- Elegir objetivo: izquierda/derecha (o arriba/abajo) saltan entre enemigos vivos
+        if event.X > 0 or event.Y < 0 then
+            MoveTarget(1)
+        elseif event.X < 0 or event.Y > 0 then
+            MoveTarget(-1)
+        end
         return
     elseif gameState.waitingForDecision and gameState.currentDecision and not isInventoryOpen and not isFilteredInventoryOpen and not isPlayerSheetOpen and not isSkillTreeOpen then
         -- Handle decision navigation (only if no menus open)
@@ -1068,7 +1133,7 @@ function HandleOptionSelection()
             inventoryFilterType = nil
             inventoryFilterSubType = nil
             -- Execute turn (ExecuteTurn handles playerTurn internally)
-            CombatSystem:ExecuteTurn(player, gameState.currentEnemy, action, gameState, log, logIcons, Utils)
+            CombatSystem:ExecuteTurn(player, gameState.enemies, action, gameState, log, logIcons, Utils)
         end
     elseif option.action == "drop" then
         player:removeItemFromInventory(item.name, item.quantity)
@@ -1086,19 +1151,6 @@ function HandleOptionSelection()
 end
 
 
-local function ResetSelection()
-    isOptionMenuOpen = false
-    confirmedItemIndex = nil
-    selectedItemIndex = vec2(1, 1)  -- Resetear a posición inicial
-    video3:Clear(color.black)
-    
-    -- Redibujar inventario si está abierto
-    if isInventoryOpen then
-        Utils:PrintInventory(player, nil, nil, selectedItemIndex, nil)
-    end
-end
-
-
 --------------------------------------------------------------------------------------
 -- SKILL TREE SYSTEM
 
@@ -1113,7 +1165,7 @@ function ToggleSkillTree()
         
         isSkillTreeOpen = not isSkillTreeOpen
         if isSkillTreeOpen then
-            selectedSkillId = 1
+            selectedSkillId = BD.skills[1] and BD.skills[1].id  -- primera skill de la BD
             skillTreeScrollOffset = 0
         end
     end
@@ -1145,6 +1197,11 @@ function HandleSkillTreeInput()
         
         
         if isLearned then
+            -- Las pasivas no se equipan (solo las activas van a los slots de video4)
+            if skillData.type ~= "active" then
+                Utils:AddLogEntry(log, logIcons, 1, 0, skillData.name.." is passive: always active.")
+                return
+            end
             -- Skill already learned: ACTIVATE EQUIP MODE
             isEquipModeActive = true
             equipModeSkillId = selectedSkillId
@@ -1152,27 +1209,22 @@ function HandleSkillTreeInput()
             equipModeJustActivated = true  -- Prevent equip in same frame
         else
             -- Skill not learned: show confirmation if requirements met
-            -- Check if player has skill points (SILENT - no log message)
-            if player.skillPoints < 1 then
-                return  -- Do nothing, no warning
-            end
-            
-            
-            -- Check if required skill is learned (SILENT - no log message)
-            if skillData.requiredSkill then
-                local hasRequiredSkill = false
-                for _, learnedId in ipairs(player.skills) do
-                    if learnedId == skillData.requiredSkill then
-                        hasRequiredSkill = true
-                        break
-                    end
+            -- (puntos, nivel y skill previa). Si falta algo, se explica en el log.
+            local canLearn, reason = Skill:CanLearnSkill(player, selectedSkillId)
+            if not canLearn then
+                local msg = "You can't learn "..skillData.name.." yet."
+                if reason == "Insufficient level" then
+                    msg = skillData.name.." requires level "..skillData.requiredLevel.."."
+                elseif reason == "Missing prerequisite" then
+                    local required = Skill:GetSkillData(skillData.requiredSkill)
+                    msg = skillData.name.." requires "..(required and required.name or "another skill").."."
+                elseif reason == "No skill points" then
+                    msg = "No skill points left."
                 end
-                if not hasRequiredSkill then
-                    return  -- Do nothing, no warning
-                end
+                Utils:AddLogEntry(log, logIcons, 0, 0, msg)
+                return
             end
-            
-            
+
             -- All checks passed, show confirmation window
             isSkillConfirmationOpen = true
             skillToLearn = selectedSkillId
@@ -1232,22 +1284,19 @@ function HandleSkillConfirmation()
     
     -- Confirm with button Z
     if buttonZ.ButtonDown then
-        -- Add to learned skills (NO Skill:LearnSkill, do it directly)
-        table.insert(player.skills, skillToLearn)
-        
-        -- Auto-equip skill
-        if #player.selectedSkills == 0 then
-            -- No skills equipped, equip in slot 1
-            table.insert(player.selectedSkills, skillToLearn)
-        elseif #player.selectedSkills == 1 then
-            -- 1 skill equipped, equip in slot 2
-            table.insert(player.selectedSkills, skillToLearn)
-        end
+        -- LearnSkill comprueba requisitos, resta el punto y aplica el statBonus de las pasivas
+        local learned = Skill:LearnSkill(player, skillToLearn)
+
+        -- Auto-equip (solo activas) en el primer slot libre
         -- If 2 skills already equipped, just learn (don't auto-equip)
-        
-        -- Decrease skill points
-        player.skillPoints = player.skillPoints - 1
-        
+        if learned then
+            if not player.selectedSkills[1] then
+                Skill:EquipSkill(player, skillToLearn, 1)
+            elseif not player.selectedSkills[2] then
+                Skill:EquipSkill(player, skillToLearn, 2)
+            end
+        end
+
         -- NO LOG MESSAGES AT ALL
         
         -- Close confirmation window
@@ -1265,38 +1314,84 @@ end
 --------------------------------------------------------------------------------------
 -- COMBAT SYSTEM
 
+-- true si hay algún menú abierto encima del combate (inventario, ficha, opciones...)
+function IsAnyMenuOpen()
+    return isInventoryOpen or isFilteredInventoryOpen or isPlayerSheetOpen or isSubStatsOpen
+        or isOptionMenuOpen or isRecipesMenuOpen or isSkillTreeOpen
+end
+
 function HandleCombatInput()
-    if not gameState.inCombat then 
-        return 
+    if not gameState.inCombat or not gameState.playerTurn then
+        return
     end
-    
-    if not gameState.playerTurn then 
-        return 
+
+    -- Con un menú abierto (o si ese Z ya lo usó un menú en este tick) el combate no lee botones
+    if IsAnyMenuOpen() or combatInputBlocked then
+        return
     end
-    
-    
+
+    -- Selección de objetivo: la cruceta cambia targetIndex (eventChannel1), Z confirma, X cancela
+    if gameState.selectingTarget then
+        local target = gameState.enemies[gameState.targetIndex]
+        if not target or target.health <= 0 then
+            gameState.targetIndex = FindAliveTargetIndex(gameState.targetIndex, 1)
+        end
+
+        if buttonZ.ButtonDown then
+            local action = gameState.pendingAction
+            gameState.selectingTarget = false
+            gameState.pendingAction = nil
+            if action then
+                action.targetIndex = gameState.targetIndex
+                RunCombatAction(action)
+            end
+        elseif buttonX.ButtonDown then
+            -- Volver al menú de combate sin gastar el turno
+            gameState.selectingTarget = false
+            gameState.pendingAction = nil
+            video3:Clear(color.black)
+        end
+        return
+    end
+
     -- If no combat menu is active, show it
     if not gameState.combatMenuActive then
         gameState.combatMenuActive = true
-        gameState.combatOptions = {
-            {text = "Attack", action = "attack"},
-            {text = "Use Item", action = "item"}
-        }
+        gameState.combatOptions = BuildCombatOptions()
         gameState.selectedCombatOption = 1
         return
     end
-    
+
+    -- Rehacer las opciones cada tick: si se aprende o equipa una skill a mitad de combate, sale ya
+    gameState.combatOptions = BuildCombatOptions()
+    if gameState.selectedCombatOption > #gameState.combatOptions then
+        gameState.selectedCombatOption = #gameState.combatOptions
+    end
+
+    -- ScreenButton0/1: atajo para lanzar la skill equipada en ese slot
+    for slot = 1, 2 do
+        if screenButtonSkills[slot].ButtonDown and player.selectedSkills[slot] then
+            UseCombatSkill(player.selectedSkills[slot])
+            return
+        end
+    end
+
     -- Confirm selection with buttonZ
     if buttonZ.ButtonDown then
         local option = gameState.combatOptions[gameState.selectedCombatOption]
-        
-        if option.action == "attack" then
-            -- Execute basic attack (ExecuteTurn handles playerTurn internally)
-            local action = {type = "attack"}
-            CombatSystem:ExecuteTurn(player, gameState.currentEnemy, action, gameState, log, logIcons, Utils)
-            gameState.combatMenuActive = false
-            video3:Clear(color.black)
-            
+
+        if option.action == "skill" then
+            UseCombatSkill(option.skillId)
+
+        elseif option.action == "attack" then
+            RequestTarget({type = "attack"})
+
+        elseif option.action == "defend" then
+            RunCombatAction({type = "defend"})
+
+        elseif option.action == "flee" then
+            RunCombatAction({type = "flee"})
+
         elseif option.action == "item" then
             -- Open consumables inventory
             gameState.combatMenuActive = false
@@ -1311,14 +1406,114 @@ function HandleCombatInput()
     end
 end
 
+-- Índice del siguiente enemigo vivo desde 'from' en la dirección dir (1 o -1), dando la vuelta.
+-- Si 'from' está vivo y dir es 1, puede devolver el propio 'from' (se usa para corregir el objetivo).
+function FindAliveTargetIndex(from, dir)
+    local n = #gameState.enemies
+    if n == 0 then return 1 end
+    local i = from or 1
+    for _ = 1, n do
+        if i < 1 then i = n elseif i > n then i = 1 end
+        local e = gameState.enemies[i]
+        if e and e.health > 0 then return i end
+        i = i + dir
+    end
+    return 1
+end
+
+-- Cambia de objetivo con la cruceta (salta los muertos)
+function MoveTarget(dir)
+    local n = #gameState.enemies
+    if n == 0 then return end
+    local start = gameState.targetIndex + dir
+    if start < 1 then start = n elseif start > n then start = 1 end
+    gameState.targetIndex = FindAliveTargetIndex(start, dir)
+end
+
+-- Acción de un solo objetivo: con un enemigo vivo se lanza ya; con más, se elige con la cruceta
+function RequestTarget(action)
+    local alive = CombatSystem:GetAliveEnemies(gameState.enemies)
+    if #alive <= 1 then
+        action.targetIndex = FindAliveTargetIndex(1, 1)
+        RunCombatAction(action)
+        return
+    end
+    gameState.targetIndex = FindAliveTargetIndex(gameState.targetIndex, 1)
+    gameState.pendingAction = action
+    gameState.selectingTarget = true
+    gameState.combatMenuActive = false
+end
+
+-- Ejecuta el turno con la acción ya completa y cierra el menú
+function RunCombatAction(action)
+    gameState.combatMenuActive = false
+    video3:Clear(color.black)
+    CombatSystem:ExecuteTurn(player, gameState.enemies, action, gameState, log, logIcons, Utils)
+end
+
+-- Opciones del menú de combate: Attack, las skills activas equipadas, Defend, Use Item y,
+-- si el combate tiene onFlee (no en jefes), Flee con su probabilidad
+function BuildCombatOptions()
+    local options = {{text = "Attack", action = "attack"}}
+    for slot = 1, 2 do
+        local skillData = player.selectedSkills[slot] and Skill:GetSkillData(player.selectedSkills[slot])
+        if skillData and skillData.type == "active" then
+            table.insert(options, {text = skillData.name, action = "skill", skillId = skillData.id})
+        end
+    end
+    table.insert(options, {text = "Defend", action = "defend"})
+    table.insert(options, {text = "Use Item", action = "item"})
+    if gameState.combatFleeEvent then
+        local chance = CombatSystem:FleeChance(player, gameState.enemies)
+        table.insert(options, {text = "Flee ("..chance.."%)", action = "flee"})
+    end
+    return options
+end
+
+-- Lanza una skill como acción del turno. Sin mana suficiente no se gasta el turno.
+-- Las de objetivo único piden objetivo; las de área ("all") y las de "self" se lanzan ya.
+function UseCombatSkill(skillId)
+    local skillData = Skill:GetSkillData(skillId)
+    if not skillData or skillData.type ~= "active" then return end
+
+    if player.mana < skillData.manaCost then
+        Utils:AddLogEntry(log, logIcons, 0, 0, "Not enough mana for "..skillData.name.."!")
+        return
+    end
+
+    local action = {type = "skill", skillId = skillId}
+    if skillData.target == "all" or skillData.target == "self" then
+        RunCombatAction(action)
+    else
+        RequestTarget(action)
+    end
+end
+
 function UpdateCombatAnimation()
     if not gameState.inCombat then return end
-    
-    -- Animate enemy sprite (alternate every 0.5s)
-    gameState.enemyAnimTimer = gameState.enemyAnimTimer + (1/60)
+    local dt = cpu.DeltaTime
+
+    -- Animate enemy sprite (alternate every 0.5s, con el tiempo real del tick)
+    gameState.enemyAnimTimer = gameState.enemyAnimTimer + dt
     if gameState.enemyAnimTimer >= 0.5 then
         gameState.enemyAnimFrame = (gameState.enemyAnimFrame + 1) % 2
         gameState.enemyAnimTimer = 0
+    end
+
+    -- Destellos de golpe y números flotantes de cada enemigo
+    for _, e in ipairs(gameState.enemies) do
+        if e.hitTimer > 0 then e.hitTimer = math.max(0, e.hitTimer - dt) end
+        if e.popup then
+            e.popup.timer = e.popup.timer - dt
+            if e.popup.timer <= 0 then e.popup = nil end
+        end
+    end
+end
+
+-- El destello del jugador (borde rojo) corre también fuera de combate (veneno, trampas...)
+function UpdatePlayerHitTimer()
+    if player.hitTimer and player.hitTimer > 0 then
+        player.hitTimer = math.max(0, player.hitTimer - cpu.DeltaTime)
     end
 end
 
@@ -1373,6 +1568,14 @@ function HandleDecisionInput()
     -- Confirmar decisión con buttonZ
     if buttonZ.ButtonDown then
         local selectedOption = options[selectedDecisionIndex]
+        if not selectedOption then return end
+
+        -- Tienda: comprar no cierra el menú (se puede comprar varias veces)
+        if selectedOption.buy then
+            Chapters:BuyOption(selectedOption, player, log, logIcons, Utils)
+            return
+        end
+
         gameState.waitingForDecision = false
         gameState.currentDecision = nil
         selectedDecisionIndex = 1
@@ -1385,6 +1588,75 @@ function HandleDecisionInput()
     end
 end
 
+--------------------------------------------------------------------------------------
+-- GAME OVER
+
+-- Pinta la pantalla de game over. Z carga el último guardado (o empieza de cero si no hay).
+function HandleGameOver()
+    video1:Clear(color.black)
+    Utils:Tprint(video1, vec2(46, 22), gameFontAlter1, nil, nil, nil, "GAME OVER")      -- 9 chars centrados
+    Utils:Tprint(video1, vec2(32, 34), gameFont, nil, nil, nil, "Press Z to retry")    -- 16 chars centrados
+    video3:Clear(color.black)
+
+    if buttonZ.ButtonDown then
+        if HasSaveGame() then
+            ContinueGame()
+        else
+            ResetGame()
+        end
+    end
+end
+
+-- Deja el estado de capítulo, combate, menús y log como al arrancar
+function ResetState()
+    -- Estado de capítulo y combate
+    gameState.currentEvent = 0
+    gameState.inCombat = false
+    gameState.enemies = {}
+    gameState.targetIndex = 1
+    gameState.selectingTarget = false
+    gameState.pendingAction = nil
+    gameState.playerTurn = true
+    gameState.waitingForInput = false
+    gameState.waitingForDecision = false
+    gameState.currentDecision = nil
+    gameState.nextEvent = nil
+    gameState.combatVictoryEvent = nil
+    gameState.combatDefeatEvent = nil
+    gameState.combatFleeEvent = nil
+    gameState.chapterComplete = false
+    gameState.gameOver = false
+    gameState.combatMenuActive = false
+    gameState.combatOptions = {}
+    gameState.selectedCombatOption = 1
+
+    -- Menús
+    isInventoryOpen, isPlayerSheetOpen, isSubStatsOpen, showSubStatsSelector = false, false, false, false
+    isFilteredInventoryOpen, filteredInventoryFromCombat = false, false
+    inventoryFilterType, inventoryFilterSubType = nil, nil
+    isOptionMenuOpen, isRecipesMenuOpen = false, false
+    isSkillTreeOpen, isSkillConfirmationOpen, isEquipModeActive = false, false, false
+    selectedItemIndex, confirmedItemIndex = vec2(1, 1), nil
+    selectedEquipmentIndex, selectedStatIndex = "lHand", nil
+    selectedDecisionIndex = 1
+
+    -- Log
+    log = {}
+    logScrollOffset = 0
+
+    video3:Clear(color.black)
+end
+
+-- Partida nueva: jugador nuevo y capítulo 0
+function ResetGame()
+    ResetState()
+    CreatePlayer()
+    if DEBUG then
+        Testing()
+    end
+    StartChapter0()
+end
+
 function StartChapter0()
     -- Iniciar el capítulo 0
     gameState.currentEvent = 0
@@ -1392,21 +1664,201 @@ function StartChapter0()
 end
 
 --------------------------------------------------------------------------------------
---------------------------------------------------------------------------------------
+-- GUARDADO EN FLASHMEMORY
+-- Se guarda al llegar a cada decisión (gameState.onDecisionReached, lo llama Chapters).
+-- Solo datos planos: el jugador se reconstruye con Player:new al cargar.
+
+local SAVE_VERSION = 1
+local SKILL_SLOT_EMPTY = 0   -- FlashMemory no guarda huecos nil en una lista
+
+function SaveGame()
+    local p = player
+    local recipeNames = {}
+    for _, recipe in ipairs(p.recipes) do
+        table.insert(recipeNames, recipe.name)
+    end
+    local skills = {}
+    for _, id in ipairs(p.skills) do
+        table.insert(skills, id)
+    end
+
+    local data = {
+        version = SAVE_VERSION,
+        chapter = p.chapter, subChapter = p.subChapter, event = gameState.currentEvent,
+        gold = p.gold, level = p.level, exp = p.exp, expToNextLevel = p.expToNextLevel,
+        points = p.points, skillPoints = p.skillPoints,
+        hunger = p.hunger, sleepyness = p.sleepyness,
+        health = p.health, maxHealth = p.maxHealth, mana = p.mana, maxMana = p.maxMana,
+        baseStats = {
+            strength = p.baseStats.strength, agility = p.baseStats.agility,
+            dexterity = p.baseStats.dexterity, intelligence = p.baseStats.intelligence,
+            vitality = p.baseStats.vitality,
+        },
+        equipment = {},
+        inventory = {},
+        skills = skills,
+        skill1 = p.selectedSkills[1] or SKILL_SLOT_EMPTY,
+        skill2 = p.selectedSkills[2] or SKILL_SLOT_EMPTY,
+        recipes = recipeNames,
+        buffs = {},
+        debuffs = {},
+    }
+    for slot, itemName in pairs(p.equipment) do data.equipment[slot] = itemName end
+    for itemName, qty in pairs(p.inventory) do data.inventory[itemName] = qty end
+    for name, turns in pairs(p.buffs) do data.buffs[name] = turns end
+    for name, turns in pairs(p.debuffs) do data.debuffs[name] = turns end
+
+    local ok, saved = pcall(function() return flashMemory:Save(data) end)
+    return ok and saved ~= false
+end
+
+-- Devuelve la tabla guardada si es válida, o nil
+function ReadSaveData()
+    local ok, data = pcall(function() return flashMemory:Load() end)
+    if not ok or type(data) ~= "table" or data.version ~= SAVE_VERSION then
+        return nil
+    end
+    return data
+end
+
+function HasSaveGame()
+    return ReadSaveData() ~= nil
+end
+
+-- Reconstruye el jugador desde el guardado. Devuelve el evento donde se guardó, o nil.
+-- Nombres de ítems corregidos (erratas): los guardados antiguos se traducen al cargar.
+-- Las recetas se llaman "<ítem> Recipe", así que se traducen con el mismo mapa.
+local ITEM_RENAMES = {
+    ["Coffe"] = "Coffee",
+    ["Coffe bean"] = "Coffee bean",
+    ["Ruby necklance"] = "Ruby necklace",
+    ["Emerald necklance"] = "Emerald necklace",
+    ["Sapphire necklance"] = "Sapphire necklace",
+    ["Amethyst necklance"] = "Amethyst necklace",
+    ["Topaz necklance"] = "Topaz necklace"
+}
+
+local function RenamedItem(name)
+    return ITEM_RENAMES[name] or name
+end
+
+local function RenamedRecipe(name)
+    local itemName = name:gsub(" Recipe$", "")
+    if ITEM_RENAMES[itemName] then
+        return ITEM_RENAMES[itemName].." Recipe"
+    end
+    return name
+end
 
 function LoadGame()
+    local data = ReadSaveData()
+    if not data then return nil end
 
-	
-	player.chapter = 0
-	player.subChapter = 0
+    local b = data.baseStats
+    player = Player:new(data.chapter, data.subChapter, data.gold, "SirBolas", data.level, data.exp,
+        data.expToNextLevel, data.points, data.skillPoints, data.hunger, data.sleepyness,
+        data.health, data.maxHealth, data.mana, data.maxMana,
+        {b.strength, b.agility, b.dexterity, b.intelligence, b.vitality}, {}, {}, {}, {})
 
-	return player
+    -- Equipo primero (con el inventario vacío siempre cabe): equipItem lo saca del inventario
+    for slot, itemName in pairs(data.equipment or {}) do
+        itemName = RenamedItem(itemName)
+        player:addItemToInventory(itemName, 1)
+        player:equipItem(itemName, slot)
+    end
+    for itemName, qty in pairs(data.inventory or {}) do
+        player:addItemToInventory(RenamedItem(itemName), tonumber(qty) or 1)
+    end
+
+    -- Skills: las pasivas vuelven a sumar su statBonus
+    for _, id in pairs(data.skills or {}) do
+        id = tonumber(id)
+        if id then
+            table.insert(player.skills, id)
+            Skill:ApplyPassiveBonus(player, Skill:GetSkillData(id))
+        end
+    end
+    local s1, s2 = tonumber(data.skill1), tonumber(data.skill2)
+    if s1 and s1 ~= SKILL_SLOT_EMPTY then player.selectedSkills[1] = s1 end
+    if s2 and s2 ~= SKILL_SLOT_EMPTY then player.selectedSkills[2] = s2 end
+
+    -- Recetas conocidas (además de las que ya descubrió el inventario)
+    local known = {}
+    for _, recipe in ipairs(player.recipes) do known[recipe.name] = true end
+    for _, name in pairs(data.recipes or {}) do
+        name = RenamedRecipe(name)
+        if not known[name] then
+            for _, category in ipairs(BD.recipeLists) do
+                for _, recipe in ipairs(category) do
+                    if recipe.name == name and not known[name] then
+                        table.insert(player.recipes, recipe)
+                        known[name] = true
+                    end
+                end
+            end
+        end
+    end
+
+    for name, turns in pairs(data.buffs or {}) do player.buffs[name] = turns end
+    for name, turns in pairs(data.debuffs or {}) do player.debuffs[name] = turns end
+
+    -- Los máximos guardados ya incluyen el MAXHEALTH/MAXMANA del equipo, que equipItem
+    -- acaba de volver a sumar: mandan los guardados
+    player.maxHealth = data.maxHealth
+    player.maxMana = data.maxMana
+    player.health = math.min(data.health, player.maxHealth)
+    player.mana = math.min(data.mana, player.maxMana)
+    player:updateSubStats()
+
+    return tonumber(data.event) or 0
+end
+
+-- Carga el guardado y repite la decisión donde se guardó
+function ContinueGame()
+    ResetState()
+    local eventId = LoadGame()
+    if not eventId then
+        ResetGame()
+        return
+    end
+    Utils:AddLogEntry(log, logIcons, 3, 0, "Game loaded.")
+    Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
+end
+
+-- Autoguardado al llegar a una decisión
+gameState.onDecisionReached = function()
+    if SaveGame() then
+        Utils:AddLogEntry(log, logIcons, 1, 0, "Game saved.")
+    end
+end
+
+--------------------------------------------------------------------------------------
+-- PANTALLA DE TÍTULO (solo si hay partida guardada): Continue / New game en video3
+
+function HandleTitleScreen()
+    video1:Clear(color.black)
+    DrawBackground()
+    Utils:Tprint(video1, vec2(32, 22), gameFontAlter1, nil, nil, nil, "Saved game found")  -- 16 chars centrados
+    Utils:PrintDecisionOptions(titleOptions, selectedTitleIndex)
+
+    if buttonZ.ButtonDown then
+        isTitleOpen = false
+        video3:Clear(color.black)
+        if titleOptions[selectedTitleIndex].action == "continue" then
+            ContinueGame()
+        else
+            ResetGame()
+        end
+    end
 end
 
 --------------------------------------------------------------------------------------
 --------------------------------------------------------------------------------------
 
-Testing()
+CreatePlayer()
+if DEBUG then
+    Testing()
+end
 
 -- game controller
 -- pre-update
@@ -1465,56 +1917,131 @@ function DrawEquippedSkills()
     end
 end
 
+--------------------------------------------------------------------------------------
+-- LEDS DEL GADGET: avisan de lo que se puede hacer
+-- Z parpadea cuando el juego espera Z para seguir (historia, título, game over).
+-- S y D se encienden si quedan puntos de stat o de skill por gastar.
+-- Led8/Led9 (las skills equipadas): encendidos si esa skill se puede lanzar ya (activa y con maná).
+local LED_ON = Color(249, 194, 43)     -- amarillo de Resurrect 64
+local LED_SKILL = Color(77, 155, 230)  -- azul de Resurrect 64
+
+function UpdateLeds(waitingZ)
+    local blink = math.floor(cpu.Time * 2) % 2 == 0
+
+    buttonZ.LedColor = LED_ON
+    buttonZ.LedState = waitingZ and blink
+
+    buttonS.LedColor = LED_ON
+    buttonS.LedState = (player.points or 0) > 0
+
+    buttonD.LedColor = LED_ON
+    buttonD.LedState = (player.skillPoints or 0) > 0
+
+    for slot = 1, 2 do
+        local led = skillLeds[slot]
+        if led then
+            local id = player.selectedSkills and player.selectedSkills[slot]
+            local data = id and Skill:GetSkillData(id)
+            led.Color = LED_SKILL
+            led.State = data ~= nil and data.type == "active" and player.mana >= (data.manaCost or 0)
+        end
+    end
+end
+
 -- update
 function update()
+    UpdatePlayerHitTimer()
+
+    -- Pantalla de título (solo al arrancar con partida guardada)
+    if isTitleOpen then
+        HandleTitleScreen()
+        LogController()
+        UpdateLeds(true)
+        return
+    end
+
+    -- Muerte fuera de combate (hambre, veneno...). En combate la gestiona CombatSystem:HandleDefeat
+    if not gameState.inCombat and player.health <= 0 then
+        gameState.gameOver = true
+    end
+
+    -- Game over: solo su pantalla, el log y Z para reintentar
+    if gameState.gameOver then
+        HandleGameOver()
+        LogController()
+        UpdateLeds(true)
+        return
+    end
+
+    -- Si al empezar el tick hay un menú abierto, Z y X son de ese menú: el combate no los lee
+    combatInputBlocked = IsAnyMenuOpen()
+
     -- Draw background ALWAYS on video1 (behind everything) - including combat
     if not isInventoryOpen and not isPlayerSheetOpen and not isFilteredInventoryOpen and not isSubStatsOpen and not isRecipesMenuOpen and not isSkillTreeOpen then
         video1:Clear(color.black)
         DrawBackground()
     end
-    
+
     -- Progresión de capítulos (PRIORITY - handle first)
     HandleChapterProgression()
-    
+
     HandleButtonZ()
     HandleButtonX()
 
     TogglePlayerSheet()
     ToggleInventory()
     ToggleSkillTree()
-    
+
     -- Manejo de skill tree
     if isSkillTreeOpen then
         HandleSkillTreeInput()
         HandleSkillConfirmation()
         HandleEquipModeInput()
         Utils:PrintSkillTree(player, selectedSkillId, skillTreeScrollOffset, isSkillConfirmationOpen)
-        
+
         -- Draw confirmation window on top if open
         if isSkillConfirmationOpen then
             Utils:PrintSkillConfirmation(video1, gameFont, guiExtraWindow, guiButtons)
         end
     end
-    
+
     -- Manejo de combate (draws on top of background)
     if gameState.inCombat and not isSkillTreeOpen then
         HandleCombatInput()
         UpdateCombatAnimation()
-        
-        -- Only draw combat screen if enemy exists
-        if gameState.currentEnemy then
-            Utils:PrintCombatScreen(player, gameState.currentEnemy, gameState.enemyAnimFrame, gameFont, gameFontAlter1, guiIcons, enemySpr)
-        end
-        
-        -- Show combat menu if active
-        if gameState.combatMenuActive then
-            Utils:PrintDecisionOptions(gameState.combatOptions, gameState.selectedCombatOption)
+
+        -- Si el turno acabó el combate, enemies ya está vacío y no se pinta nada
+        local targetIndex = gameState.selectingTarget and gameState.targetIndex or nil
+        Utils:PrintCombatScreen(player, gameState.enemies, gameState.enemyAnimFrame, targetIndex, enemySpr)
+
+        -- video3: elección de objetivo o menú de combate (no encima de otro menú)
+        if gameState.inCombat and not IsAnyMenuOpen() then
+            if gameState.selectingTarget then
+                Utils:PrintTargetSelection(gameState.enemies[gameState.targetIndex])
+            elseif gameState.combatMenuActive then
+                Utils:PrintDecisionOptions(gameState.combatOptions, gameState.selectedCombatOption)
+            end
         end
     end
-    
+
     -- Manejo de decisiones (render options)
-    if gameState.waitingForDecision then
+    if gameState.waitingForDecision and gameState.currentDecision and not IsAnyMenuOpen() then
         Utils:PrintDecisionOptions(gameState.currentDecision.options, selectedDecisionIndex)
+    end
+
+    -- Aviso "Continue" en video3 mientras el juego espera Z para seguir la historia
+    if not IsAnyMenuOpen() then
+        local waitingZ = gameState.waitingForInput and not gameState.waitingForDecision
+            and not gameState.inCombat and not gameState.chapterComplete
+        if waitingZ then
+            Utils:PrintContinueHint()
+            zHintShown = true
+        elseif zHintShown then
+            zHintShown = false
+            if not gameState.waitingForDecision and not gameState.inCombat then
+                video3:Clear(color.black)
+            end
+        end
     end
 
     -- Draw player constants FIRST (so inventory/playersheet draw on top)
@@ -1529,11 +2056,11 @@ function update()
     elseif isFilteredInventoryOpen then
         -- Combat items: don't use filtered mode (no UNEQUIP option)
         if filteredInventoryFromCombat then
-            Utils:PrintInventory(player, inventoryFilterType, inventoryFilterSubType, 
+            Utils:PrintInventory(player, inventoryFilterType, inventoryFilterSubType,
                                selectedItemIndex, confirmedItemIndex, false, nil)
         else
             -- Player sheet equipment: use filtered mode with UNEQUIP
-            Utils:PrintInventory(player, inventoryFilterType, inventoryFilterSubType, 
+            Utils:PrintInventory(player, inventoryFilterType, inventoryFilterSubType,
                                selectedItemIndex, confirmedItemIndex, true, selectedEquipmentIndex)
         end
     elseif isInventoryOpen then
@@ -1544,27 +2071,20 @@ function update()
         Utils:PrintPlayerSheet(player, selectedEquipmentIndex, confirmedEquipmentIndex, selectedStatIndex, showSubStatsSelector)
     end
 
+    -- Borde rojo al recibir daño (encima de todo lo de video1)
+    if player.hitTimer and player.hitTimer > 0 then
+        video1:DrawRect(vec2(0, 0), vec2(127, 63), Color(232, 59, 59))
+    end
+
     LogController()
-    
+
     -- Draw equipped skills on video4 (ALWAYS)
     DrawEquippedSkills()
-    
-    TestingUpdate()
 
-		
-     --video1:DrawSprite(vec2(1,53), debugSpr,0,0, color.white, color.clear)
-		
-		--video1:DrawSprite(vec2(1,1), logIcons,5,0, color.white, color.clear)
-	
-		--Utils:Tprint(video1, vec2(11, 2), gameFont, nil, nil, nil, "    +     =")
-		
-		--video1:DrawSprite(vec2(12,1), itemSpr,8,7, color.white, color.clear)
-		--video1:DrawSprite(vec2(16,8), guiIcons,7,0, color.white, color.clear)
-		--Utils:Tprint(video1, vec2(11, 8), gameFontAlter1Shadow, nil, nil, nil, "2")
-		
-		--video1:DrawSprite(vec2(36,1), itemSpr,10,7, color.white, color.clear)
-		--video1:DrawSprite(vec2(40,8), guiIcons,8,0, color.white, color.clear)
-		
-		--video1:DrawSprite(vec2(60,1), itemSpr,5,5, color.white, color.clear)
+    UpdateLeds(gameState.waitingForInput and not gameState.waitingForDecision
+        and not gameState.inCombat and not gameState.chapterComplete and not IsAnyMenuOpen())
 
+    if DEBUG then
+        TestingUpdate()
     end
+end

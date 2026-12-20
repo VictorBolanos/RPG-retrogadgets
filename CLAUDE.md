@@ -91,7 +91,9 @@ Las convenciones de código son:
 | `dPad` | `DPad0` | Navegación por eventos en `eventChannel1`. |
 | `keypad0` / `1` | `Keypad0` / `1` | Test: alternan buffs y debuffs. |
 
-Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `skillLeds`, `ligthSwitch`, `screenButtonSkills`, `flashMemory`, `audio`.
+**LEDs** (`UpdateLeds` en GameController): el LED de Z parpadea cuando el juego espera Z para seguir (historia, título y game over), los de S y D se encienden si quedan puntos de stat o de skill, y `skillLeds` (`Led8`/`Led9`) se encienden en azul si la skill equipada en ese hueco es activa y hay maná para lanzarla.
+
+Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `ligthSwitch` y `audio`.
 
 ## Skills del proyecto (`.claude/skills/`)
 
@@ -103,27 +105,17 @@ Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `
 | `rg-dialogue` | Sistema de capítulos, eventos, diálogos y decisiones (`gameState`), el log y cómo añadir historia. |
 | `rg-content` | Esquemas de BD (ítems, effectTags, recetas, enemigos, skills, estados) y fórmulas de combate y progresión. |
 
-## Bugs conocidos (sin arreglar a 2026-12-18)
+## Bugs conocidos (sin arreglar a 2026-12-20)
 
-1. **Rata o lobo.** Los textos del capítulo 0 dicen "wolf", pero los enemigos son ratas.
-2. **Skills en combate.** No se pueden usar: el menú de combate solo tiene Attack y Use Item, y los ScreenButtons no se leen.
-3. **Game over.** `gameState.gameOver` y `onDefeat = "game_over"` no se manejan.
-4. **Estado `stun`.** Lightning Bolt aplica `"stun"`, que no existe en `CombatSystem.StatusEffects`.
-5. **effectTags de comida.** Las tags compuestas en un solo string (`"1 HP, 2 HUNG"`) se parsean mal. Debe ser una tag por elemento.
-6. **Mana Potion.** `plusMana` y `plusMaxMana` no existen, así que usar una Mana Potion revienta el juego.
-7. **Color del tinte.** `vec3(60,60,60)` se usa como tinte en `DrawPlayerStatusBar`; debe ser `Color(60,60,60)`.
-8. **Código muerto en el bucle.**
-   - `Update()` (con mayúscula) nunca se llama.
-   - `TestingUpdate()` corre en cada frame.
-   - `Testing()` crea el jugador con equipo de prueba.
-9. **Animación de combate.** `UpdateCombatAnimation` asume 1/60 s por tick; debe usar `gdt.CPU0.DeltaTime`.
-10. **Eventos.**
-    - `gameState.currentEvent` no se actualiza.
-    - `chapter_end` cambia `player.chapter` a 1, pero el capítulo 1 no existe.
-11. **Skill tree.** La navegación horizontal tiene hardcodeados los ids 4 y 1.
-12. **Aprender skills.** La UI no pasa por `Skill:LearnSkill`, así que las pasivas no aplican `statBonus` y `requiredLevel` no se comprueba.
-13. **`ResetSelection` duplicado.** Hay dos `local function ResetSelection` en GameController; el segundo es código muerto.
-14. **Altura del log.** El log calcula 8 px por línea y `Tprint` pinta a 7 px.
-15. **Datos sin usar.**
-    - `BD.tier*_enemies`, `BD.bosses`, `BD.active_skills` y `BD.passive_skills`.
-    - El audio no se usa: existe `Utils:PlayAudio`, pero nadie la llama.
+Los 14 bugs de la lista anterior están arreglados, y también la subida de nivel (ahora da vida y maná máximos), el orden del inventario (`*32`), el scroll del inventario (5 filas) y las armas `twoHanded`. Queda:
+
+1. **Datos sin usar** (pendiente de que el usuario decida si se usan, se borran o se dejan).
+   - `BD.tier*_enemies`, `BD.bosses`, `BD.active_skills` y `BD.passive_skills` (esquema antiguo; nada los lee).
+   - El audio no se usa: existe `Utils:PlayAudio`, pero nadie la llama.
+2. ~~`enemySprites.png` lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2 y todas las columnas 4–15 (ver `rg-sprites`).
+
+## Modo de prueba (`DEBUG`)
+
+`local DEBUG = true` en `GameController.lua`: `Testing()` añade al jugador inicial equipo e ítems de prueba, 44 de EXP (nivel 4) y 30 de maná máximo, y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
+
+**Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión. Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.

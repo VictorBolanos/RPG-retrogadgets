@@ -105,7 +105,9 @@ function Player:new(chapter, subChapter, gold, name, level, exp, expToNextLevel,
         -- Status effects
         immunity = {},      -- Player never has immunities by default
         buffs = {},         -- Active buffs
-        debuffs = {}        -- Active debuffs
+        debuffs = {},       -- Active debuffs
+
+        hitTimer = 0        -- > 0: borde rojo en la pantalla principal al recibir daño
     }
     setmetatable(obj, self)
     self.__index = self
@@ -124,6 +126,9 @@ function Player:plusHealth(health)
 end
 
 function Player:minusHealth(health)
+    if health > 0 then
+        self.hitTimer = 0.3
+    end
     if (self.health - health < 0) then
         self.health = 0
     else
@@ -148,29 +153,87 @@ function Player:minusMaxHealth(health)
 end
 
 ---------------------------------------------------------------------------
+-- mana (mismo patrón que health)
+
+function Player:plusMana(mana)
+    if (self.mana + mana > self.maxMana) then
+        self.mana = self.maxMana
+    else
+        self.mana = self.mana + mana
+    end
+end
+
+function Player:minusMana(mana)
+    if (self.mana - mana < 0) then
+        self.mana = 0
+    else
+        self.mana = self.mana - mana
+    end
+end
+
+function Player:plusMaxMana(mana)
+    if (self.maxMana + mana > 100) then
+        self.maxMana = 100
+    else
+        self.maxMana = self.maxMana + mana
+    end
+    -- processEquipEffects la llama con valor negativo al desequipar
+    if self.mana > self.maxMana then
+        self.mana = self.maxMana
+    end
+end
+
+function Player:minusMaxMana(mana)
+    if (self.maxMana - mana < 0) then
+        self.maxMana = 0
+    else
+        self.maxMana = self.maxMana - mana
+    end
+    -- El mana actual no puede superar el nuevo máximo
+    if self.mana > self.maxMana then
+        self.mana = self.maxMana
+    end
+end
+
+---------------------------------------------------------------------------
 -- lvl up
 
+-- Devuelve cuántos niveles se han subido (0 si ninguno)
 function Player:addExp(expGained)
     self.exp = self.exp + expGained
-    
+    local levelsGained = 0
+
     -- Mientras tenga suficiente XP para subir de nivel
-    while self.exp >= self.expToNextLevel do
+    while self.exp >= self.expToNextLevel and self.level < 20 do
         self.exp = self.exp - self.expToNextLevel
         self.level = self.level + 1
-        
+        levelsGained = levelsGained + 1
+
         -- Otorgar puntos de stats
         self.points = self.points + 2
-        
+
         -- Otorgar puntos de skills
         self.skillPoints = self.skillPoints + 1
-        
+
         -- Bonus cada 5 niveles
         if self.level % 5 == 0 then
             self.points = self.points + 2
         end
-        
+
+        -- Más vida y maná máximos
+        self:plusMaxHealth(5)
+        self:plusMaxMana(3)
+
         self.expToNextLevel = CalculateExpToNextLevel(self.level)
     end
+
+    -- Subir de nivel cura del todo
+    if levelsGained > 0 then
+        self.health = self.maxHealth
+        self.mana = self.maxMana
+    end
+
+    return levelsGained
 end
 
 function CalculateExpToNextLevel(currentLevel)
@@ -181,22 +244,17 @@ end
 ---------------------------------------------------------------------------
 -- stats
 
+-- stats = baseStats + bonus del equipo: se suma solo la diferencia para no perder el bonus
 function Player:plusStat(stat, value)
-    if (self.baseStats[stat] + value > 99) then
-        self.baseStats[stat] = 99
-    else
-        self.baseStats[stat] = self.baseStats[stat] + value
-    end
-    self.stats[stat] = self.baseStats[stat]
+    local old = self.baseStats[stat]
+    self.baseStats[stat] = math.min(99, old + value)
+    self.stats[stat] = self.stats[stat] + (self.baseStats[stat] - old)
 end
 
 function Player:minusStat(stat, value)
-    if (self.baseStats[stat] - value < 0) then
-        self.baseStats[stat] = 0
-    else
-        self.baseStats[stat] = self.baseStats[stat] - value
-    end
-    self.stats[stat] = self.baseStats[stat]
+    local old = self.baseStats[stat]
+    self.baseStats[stat] = math.max(0, old - value)
+    self.stats[stat] = self.stats[stat] + (self.baseStats[stat] - old)
 end
 
 function Player:plusPoints(points)
@@ -306,6 +364,17 @@ function Player:equipItem(itemName, slot)
 
     if validSlots[slot] ~= itemData.type then
         return
+    end
+
+    -- Armas a dos manos: ocupan una mano y dejan la otra vacía.
+    -- Equipar algo en una mano cuando la otra lleva un arma a dos manos también la vacía.
+    if slot == "lHand" or slot == "rHand" then
+        local otherSlot = (slot == "lHand") and "rHand" or "lHand"
+        local otherName = self.equipment[otherSlot]
+        local otherData = otherName and Utils:GetItemData(otherName)
+        if otherData and (itemData.subType == "twoHanded" or otherData.subType == "twoHanded") then
+            self:unequipItem(otherSlot)
+        end
     end
 
     -- Desequipar item actual si hay uno
@@ -507,7 +576,7 @@ end
 function Player:discoverRecipes()
     local allRecipes = {}
     -- Combinar todas las recetas de BD
-    for _, category in ipairs({BD.cons_recipes or {}, BD.weapon_recipes or {}, BD.armor_recipes or {}}) do
+    for _, category in ipairs(BD.recipeLists) do
         for _, recipe in ipairs(category) do
             table.insert(allRecipes, recipe)
         end
@@ -558,7 +627,7 @@ end
 function Player:executeRecipe(recipe)
     -- Verificar que tenemos todos los ingredientes
     if not self:hasIngredients(recipe) then
-        return false, "No tienes todos los ingredientes necesarios"
+        return false, "Missing ingredients!"
     end
     
     -- Eliminar los ingredientes
@@ -652,63 +721,51 @@ end
 ---------------------------------------------------------------------------
 -- STATUS EFFECTS UPDATE
 
+-- Turnos >= 999 = estado permanente (no caduca)
+local PERMANENT = 999
+
 function Player:UpdateBuffs(log, logIcons, Utils)
     if not self.buffs then self.buffs = {} return end
-    
-    -- Regen
-    if self.buffs.regen and self.buffs.regen > 0 then
-        self:plusHealth(8)
-        Utils:AddLogEntry(log, logIcons, 3, 0, "Regen heals 8 HP!")
-        self.buffs.regen = self.buffs.regen - 1
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+
+    -- Regen (10% de la vida máxima, ver CombatSystem:DotDamage)
+    if self.buffs.regen and self.buffs.regen > 0 and self.health < self.maxHealth then
+        local heal = CombatSystem:DotDamage(self, "regen")
+        self:plusHealth(heal)
+        Utils:AddLogEntry(log, logIcons, 3, 0, "Regen heals "..heal.." HP!")
     end
-    
-    -- Other buffs just decrement (effects applied in stat calculation)
+
+    -- Todos los buffs descuentan un turno (efectos en updateSubStats)
     for buffName, turnsLeft in pairs(self.buffs) do
-        if buffName ~= "regen" and turnsLeft > 0 then
+        if turnsLeft > 0 and turnsLeft < PERMANENT then
             self.buffs[buffName] = turnsLeft - 1
         end
     end
+
+    self:updateSubStats()
 end
 
 function Player:UpdateDebuffs(log, logIcons, Utils)
     if not self.debuffs then self.debuffs = {} return end
-    
-    -- Bleeding
-    if self.debuffs.bleeding and self.debuffs.bleeding > 0 then
-        local bleedDamage = math.floor(self.maxHealth * 0.05)
-        self:minusHealth(bleedDamage)
-        Utils:AddLogEntry(log, logIcons, 0, 0, "You lose "..bleedDamage.." HP from bleeding!")
-        self.debuffs.bleeding = self.debuffs.bleeding - 1
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+
+    -- Daño por turno (bleeding, poison, burn), escalado con la vida máxima
+    for _, dot in ipairs({"bleeding", "poison", "burn"}) do
+        if self.debuffs[dot] and self.debuffs[dot] > 0 then
+            local dmg = CombatSystem:DotDamage(self, dot)
+            self:minusHealth(dmg)
+            Utils:AddLogEntry(log, logIcons, 0, 0, CombatSystem.StatusEffects[dot].name.." deals "..dmg.." damage!")
+        end
     end
-    
-    -- Poison
-    if self.debuffs.poison and self.debuffs.poison > 0 then
-        self:minusHealth(8)
-        Utils:AddLogEntry(log, logIcons, 0, 0, "Poison deals 8 damage!")
-        self.debuffs.poison = self.debuffs.poison - 1
+
+    -- Todos los debuffs descuentan un turno (freeze/paralyze en CanAct, confusion al actuar)
+    for name, turnsLeft in pairs(self.debuffs) do
+        if turnsLeft > 0 and turnsLeft < PERMANENT then
+            self.debuffs[name] = turnsLeft - 1
+        end
     end
-    
-    -- Burn
-    if self.debuffs.burn and self.debuffs.burn > 0 then
-        self:minusHealth(12)
-        Utils:AddLogEntry(log, logIcons, 0, 0, "Burn deals 12 damage!")
-        self.debuffs.burn = self.debuffs.burn - 1
-    end
-    
-    -- Freeze (just decrement, effect applied in CanAct)
-    if self.debuffs.freeze and self.debuffs.freeze > 0 then
-        self.debuffs.freeze = self.debuffs.freeze - 1
-    end
-    
-    -- Paralyze (just decrement, effect applied in CanAct)
-    if self.debuffs.paralyze and self.debuffs.paralyze > 0 then
-        self.debuffs.paralyze = self.debuffs.paralyze - 1
-    end
-    
-    -- Confusion (just decrement, effect applied in action execution)
-    if self.debuffs.confusion and self.debuffs.confusion > 0 then
-        self.debuffs.confusion = self.debuffs.confusion - 1
-    end
+
+    self:updateSubStats()
 end
 
 function Player:CanAct()

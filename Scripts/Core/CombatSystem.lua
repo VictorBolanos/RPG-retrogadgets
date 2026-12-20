@@ -25,7 +25,7 @@ CombatSystem.StatusEffects = {
         activeColor = {100, 255, 100},  -- Verde claro
         grayColor = {60, 60, 60},
         name = "Regen",
-        description = "Recovers 8 HP per turn"
+        description = "Recovers 10% max HP per turn"
     },
     shield = {
         type = "buff",
@@ -75,7 +75,7 @@ CombatSystem.StatusEffects = {
         activeColor = {255, 0, 0},  -- Rojo
         grayColor = {60, 60, 60},
         name = "Bleeding",
-        description = "Loses 5% max HP per turn"
+        description = "Loses 6% max HP per turn"
     },
     poison = {
         type = "debuff",
@@ -83,7 +83,7 @@ CombatSystem.StatusEffects = {
         activeColor = {100, 255, 100},  -- Verde
         grayColor = {60, 60, 60},
         name = "Poison",
-        description = "Loses 8 HP per turn"
+        description = "Loses 8% max HP per turn"
     },
     burn = {
         type = "debuff",
@@ -91,7 +91,7 @@ CombatSystem.StatusEffects = {
         activeColor = {255, 165, 0},  -- Naranja
         grayColor = {60, 60, 60},
         name = "Burn",
-        description = "Loses 12 HP per turn and -30% DEF"
+        description = "Loses 10% max HP per turn, -30% DEF"
     },
     freeze = {
         type = "debuff",
@@ -162,139 +162,248 @@ function CombatSystem:ClearAllBuffs(target)
     target.buffs = {}
 end
 
+-- Daño (o curación, para regen) por turno de un estado, escalado con la vida máxima
+-- para que valga igual contra una rata de 12 HP que contra el jugador o un jefe.
+function CombatSystem:DotDamage(target, statusName)
+    local maxHP = target.maxHealth or 1
+    if statusName == "bleeding" then
+        return math.max(1, math.floor(maxHP * 0.06))
+    elseif statusName == "poison" then
+        return math.max(2, math.floor(maxHP * 0.08))
+    elseif statusName == "burn" then
+        return math.max(3, math.floor(maxHP * 0.10))
+    elseif statusName == "regen" then
+        return math.max(3, math.floor(maxHP * 0.10))
+    end
+    return 0
+end
+
+---------------------------------------------------------------------------
+-- Helpers de grupo de enemigos
+
+-- Lista de enemigos vivos (en el orden de la pantalla)
+function CombatSystem:GetAliveEnemies(enemies)
+    local alive = {}
+    for _, e in ipairs(enemies or {}) do
+        if e.health > 0 then table.insert(alive, e) end
+    end
+    return alive
+end
+
+-- Objetivo de una acción: el índice elegido si sigue vivo; si no, el primer vivo
+function CombatSystem:ResolveTarget(enemies, targetIndex)
+    local e = enemies[targetIndex or 1]
+    if e and e.health > 0 then return e end
+    for _, other in ipairs(enemies) do
+        if other.health > 0 then return other end
+    end
+    return nil
+end
+
+-- Anuncia en el log las muertes nuevas (una sola vez por enemigo)
+function CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)
+    for _, e in ipairs(enemies) do
+        if e.health <= 0 and not e.dead then
+            e.dead = true
+            Utils:AddLogEntry(log, logIcons, 3, 0, e.name.." is defeated!")
+        end
+    end
+end
+
 ---------------------------------------------------------------------------
 -- Combat Turn Logic
+-- enemies: lista de Enemy (gameState.enemies). action.targetIndex elige objetivo.
 
-function CombatSystem:ExecuteTurn(player, enemy, action, gameState, log, logIcons, Utils)
+-- Probabilidad de huir (%): 50 + 5 por cada punto de velocidad sobre la media de los
+-- enemigos vivos, limitada a 10-90. La usa también el menú para mostrarla.
+function CombatSystem:FleeChance(player, enemies)
+    local alive = self:GetAliveEnemies(enemies)
+    if #alive == 0 then return 90 end
+    local total = 0
+    for _, e in ipairs(alive) do total = total + e.subStats.speed end
+    local chance = 50 + math.floor((player.subStats.speed - total / #alive) * 5)
+    return math.max(10, math.min(90, chance))
+end
+
+-- Acción "defend": se activa al empezar la ronda (player.defending), Enemy:Attack hace la
+-- mitad de daño y el jugador recupera el 10% de su maná máximo (mín. 2). Dura hasta fin de ronda.
+-- Acción "flee": tirada de FleeChance al empezar la ronda; si sale, HandleFlee (sin premios).
+function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIcons, Utils)
     if not gameState.inCombat then return end
-    
-    -- Calculate initiative
-    local playerInitiative = player.subStats.speed + math.random(0, 10)
-    local enemyInitiative = enemy.subStats.speed + math.random(0, 10)
-    
-    local playerFirst = playerInitiative >= enemyInitiative
-    
-    if playerFirst then
-        -- Player turn - check if can act
-        local canAct, reason = player:CanAct()
-        if not canAct then
-            Utils:AddLogEntry(log, logIcons, 0, 0, "You are "..reason.." and can't act!")
+
+    -- ¿Puede actuar el jugador esta ronda? (una sola tirada: paralyze es aleatorio)
+    local playerCanAct, playerReason = player:CanAct()
+    player.defending = false
+
+    -- Defender y huir se resuelven al empezar la ronda, antes que nadie
+    if playerCanAct and action.type == "defend" then
+        player.defending = true
+        local manaGain = (player.maxMana > 0) and math.max(2, math.floor(player.maxMana * 0.1)) or 0
+        player:plusMana(manaGain)
+        if manaGain > 0 then
+            Utils:AddLogEntry(log, logIcons, 1, 0, "You raise your guard. +"..manaGain.." MP")
         else
-            self:ExecutePlayerAction(player, enemy, action, log, logIcons, Utils)
+            Utils:AddLogEntry(log, logIcons, 1, 0, "You raise your guard.")
         end
-        
-        if enemy.health <= 0 then
-            self:HandleVictory(player, enemy, gameState, log, logIcons, Utils)
+    elseif playerCanAct and action.type == "flee" then
+        local chance = self:FleeChance(player, enemies)
+        if math.random(1, 100) <= chance then
+            Utils:AddLogEntry(log, logIcons, 1, 0, "You run away! ("..chance.."%)")
+            self:HandleFlee(player, gameState, log, logIcons, Utils)
             return
         end
-        
-        -- Update status effects
-        player:UpdateBuffs(log, logIcons, Utils)
-        player:UpdateDebuffs(log, logIcons, Utils)
-        enemy:UpdateDebuffs(log, logIcons, Utils)
-        enemy:UpdateBuffs(log, logIcons, Utils)
-        
-        if enemy.health <= 0 then
-            self:HandleVictory(player, enemy, gameState, log, logIcons, Utils)
+        Utils:AddLogEntry(log, logIcons, 0, 0, "You couldn't escape! ("..chance.."%)")
+    end
+
+    -- Iniciativa: speed + 1d10 para cada actor vivo; el jugador gana los empates
+    local actors = {{isPlayer = true, init = player.subStats.speed + math.random(0, 10)}}
+    for _, e in ipairs(enemies) do
+        if e.health > 0 then
+            table.insert(actors, {isPlayer = false, enemy = e, init = e.subStats.speed + math.random(0, 10)})
+        end
+    end
+    table.sort(actors, function(a, b)
+        if a.init == b.init then
+            return a.isPlayer and not b.isPlayer
+        end
+        return a.init > b.init
+    end)
+
+    for _, actor in ipairs(actors) do
+        if actor.isPlayer then
+            if not playerCanAct then
+                Utils:AddLogEntry(log, logIcons, 0, 0, "You are "..playerReason.." and can't act!")
+            elseif action.type ~= "defend" and action.type ~= "flee" then
+                self:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils)
+            end
+        elseif actor.enemy.health > 0 then
+            local enemy = actor.enemy
+            local canAct, reason = enemy:CanAct()
+            if not canAct then
+                Utils:AddLogEntry(log, logIcons, 0, 0, enemy.name.." is "..reason.." and can't act!")
+            else
+                local enemyAction = enemy:DecideAction(player, log, logIcons, Utils)
+                enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils)
+            end
+        end
+
+        self:CheckDeaths(enemies, log, logIcons, Utils)
+        if #self:GetAliveEnemies(enemies) == 0 then
+            self:HandleVictory(player, enemies, gameState, log, logIcons, Utils)
             return
         end
-        
-        -- Enemy turn
-        local canAct, reason = enemy:CanAct()
-        if not canAct then
-            Utils:AddLogEntry(log, logIcons, 0, 0, enemy.name.." is "..reason.." and can't act!")
-        else
-            local enemyAction = enemy:DecideAction(player, log, logIcons, Utils)
-            enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils)
-        end
-        
         if player.health <= 0 then
             self:HandleDefeat(player, gameState, log, logIcons, Utils)
-            return
-        end
-    else
-        -- Enemy attacks first
-        local canAct, reason = enemy:CanAct()
-        if not canAct then
-            Utils:AddLogEntry(log, logIcons, 0, 0, enemy.name.." is "..reason.." and can't act!")
-        else
-            local enemyAction = enemy:DecideAction(player, log, logIcons, Utils)
-            enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils)
-        end
-        
-        if player.health <= 0 then
-            self:HandleDefeat(player, gameState, log, logIcons, Utils)
-            return
-        end
-        
-        -- Player turn - check if can act
-        local canAct, reason = player:CanAct()
-        if not canAct then
-            Utils:AddLogEntry(log, logIcons, 0, 0, "You are "..reason.." and can't act!")
-        else
-            self:ExecutePlayerAction(player, enemy, action, log, logIcons, Utils)
-        end
-        
-        if enemy.health <= 0 then
-            self:HandleVictory(player, enemy, gameState, log, logIcons, Utils)
-            return
-        end
-        
-        -- Update status effects
-        player:UpdateBuffs(log, logIcons, Utils)
-        player:UpdateDebuffs(log, logIcons, Utils)
-        enemy:UpdateDebuffs(log, logIcons, Utils)
-        enemy:UpdateBuffs(log, logIcons, Utils)
-        
-        if enemy.health <= 0 then
-            self:HandleVictory(player, enemy, gameState, log, logIcons, Utils)
             return
         end
     end
-    
+
+    -- Fin de ronda: estados de todos
+    player:UpdateBuffs(log, logIcons, Utils)
+    player:UpdateDebuffs(log, logIcons, Utils)
+    for _, e in ipairs(enemies) do
+        if e.health > 0 then
+            e:UpdateDebuffs(log, logIcons, Utils)
+            e:UpdateBuffs(log, logIcons, Utils)
+        end
+    end
+
+    self:CheckDeaths(enemies, log, logIcons, Utils)
+    if #self:GetAliveEnemies(enemies) == 0 then
+        self:HandleVictory(player, enemies, gameState, log, logIcons, Utils)
+        return
+    end
+
+    -- Regeneración de maná por ronda (sub-stat manaRegen = 0.5*INT, la mitad por ronda)
+    if player.maxMana > 0 and player.mana < player.maxMana then
+        player:plusMana(math.max(1, math.floor((player.subStats.manaRegen or 0) / 2)))
+    end
+
     -- Apply hunger/sleep decay
     player:ApplyHungerSleepDecay(log, logIcons, Utils)
-    
+
+    -- La guardia dura solo esta ronda
+    player.defending = false
+
+    if player.health <= 0 then
+        self:HandleDefeat(player, gameState, log, logIcons, Utils)
+        return
+    end
+
     -- Reset player turn for next round
     gameState.playerTurn = true
+end
+
+-- Huida con éxito: fin del combate sin recompensas; Z sigue a onFlee
+function CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)
+    player.defending = false
+    gameState.inCombat = false
+    gameState.enemies = {}
+    gameState.targetIndex = 1
+    gameState.selectingTarget = false
+    gameState.pendingAction = nil
+    gameState.combatMenuActive = false
+    gameState.playerTurn = true
+    gdt.VideoChip2:Clear(color.black)
+    gameState.waitingForInput = true
+    gameState.nextEvent = gameState.combatFleeEvent
 end
 
 ---------------------------------------------------------------------------
 -- Player Action Execution
 
-function CombatSystem:ExecutePlayerAction(player, enemy, action, log, logIcons, Utils)
+function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils)
     -- Check Confusion FIRST (before any action)
     if player.debuffs and player.debuffs.confusion and player.debuffs.confusion > 0 then
         if math.random(100) <= 40 then
             -- Hit yourself instead
-            local selfDamage = math.floor(player.subStats.attack * 0.5)
+            local selfDamage = math.max(1, math.floor(player.subStats.attack * 0.5))
             player:minusHealth(selfDamage)
             Utils:AddLogEntry(log, logIcons, 0, 0, "Confused! You hit yourself for "..selfDamage.." damage!")
             return
         end
     end
-    
+
     if action.type == "skill" then
         local Skill = require("/Scripts/Core/Skill.lua")
-        Skill:UseSkill(player, enemy, action.skillId, log, logIcons, Utils)
+        local skillData = Skill:GetSkillData(action.skillId)
+        local targets = {}
+        if skillData and skillData.target == "all" then
+            targets = self:GetAliveEnemies(enemies)
+        elseif skillData and skillData.target ~= "self" then
+            local t = self:ResolveTarget(enemies, action.targetIndex)
+            if t then targets = {t} end
+        end
+        Skill:UseSkill(player, targets, action.skillId, log, logIcons, Utils)
     elseif action.type == "attack" then
-        -- Basic physical attack
+        local enemy = self:ResolveTarget(enemies, action.targetIndex)
+        if not enemy then return end
+
+        -- Basic physical attack (siempre acierta)
         local damage = math.max(1, player.subStats.attack - enemy.subStats.defense)
-        
+
+        -- Critical (x2)
+        local isCrit = math.random(1, 100) <= player.subStats.crit
+        if isCrit then
+            damage = damage * 2
+        end
+
         -- Apply enemy buffs (Shield)
         if enemy.buffs and enemy.buffs.shield and enemy.buffs.shield > 0 then
             damage = damage * 0.6
         end
-        
+
         -- Apply enemy debuffs (Freeze)
         if enemy.debuffs and enemy.debuffs.freeze and enemy.debuffs.freeze > 0 then
             damage = damage * 1.4
         end
-        
-        damage = math.floor(damage)
-        enemy.health = math.max(0, enemy.health - damage)
-        Utils:AddLogEntry(log, logIcons, 1, 0, player.name.." attacks!")
-        Utils:AddLogEntry(log, logIcons, 1, 0, enemy.name.." takes "..damage.." damage!")
+
+        damage = enemy:TakeDamage(math.max(1, damage))
+        if isCrit then
+            Utils:AddLogEntry(log, logIcons, 1, 0, "Critical hit! "..enemy.name.." takes "..damage.." damage!")
+        else
+            Utils:AddLogEntry(log, logIcons, 1, 0, "You attack "..enemy.name..": "..damage.." damage")
+        end
     elseif action.type == "item" then
         -- Item already used by player:useItem() before calling this
         Utils:AddLogEntry(log, logIcons, 1, 0, player.name.." used "..action.itemName.."!")
@@ -302,27 +411,49 @@ function CombatSystem:ExecutePlayerAction(player, enemy, action, log, logIcons, 
 end
 
 ---------------------------------------------------------------------------
--- Combat Victory
+-- Combat Victory: premios de todos los enemigos del grupo
 
-function CombatSystem:HandleVictory(player, enemy, gameState, log, logIcons, Utils)
-    Utils:AddLogEntry(log, logIcons, 3, 0, "Victory! You defeated "..enemy.name)
-    
-    -- Rewards
-    player:addExp(enemy.expReward)
-    player.gold = player.gold + enemy.goldReward
-    
-    Utils:AddLogEntry(log, logIcons, 1, 0, "You gained "..enemy.expReward.." EXP and "..enemy.goldReward.." gold")
-    
-    -- Item drops
-    local drops = enemy:GetDrops()
-    for _, itemName in ipairs(drops) do
-        player:addItemToInventory(itemName, 1)
-        Utils:AddLogEntry(log, logIcons, 1, 0, "You get: "..itemName)
+function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, Utils)
+    local totalExp, totalGold = 0, 0
+    local drops = {}
+    for _, e in ipairs(enemies) do
+        totalExp = totalExp + (e.expReward or 0)
+        totalGold = totalGold + (e.goldReward or 0)
+        for _, itemName in ipairs(e:GetDrops()) do
+            table.insert(drops, itemName)
+        end
     end
-    
+
+    Utils:AddLogEntry(log, logIcons, 3, 0, "Victory!")
+
+    player.gold = player.gold + totalGold
+    Utils:AddLogEntry(log, logIcons, 1, 0, "You gained "..totalExp.." EXP and "..totalGold.." gold")
+
+    local pointsBefore, skillPointsBefore = player.points, player.skillPoints
+    local levels = player:addExp(totalExp)
+    if levels and levels > 0 then
+        Utils:AddLogEntry(log, logIcons, 3, 0, "Level up! You are now level "..player.level.."!")
+        -- Cuánto se ganó y dónde gastarlo (S ficha, D skill tree); los LEDs de S y D se encienden
+        Utils:AddLogEntry(log, logIcons, 3, 0, "+"..(player.points - pointsBefore).." stat pts (S), +"
+            ..(player.skillPoints - skillPointsBefore).." skill pts (D). HP and MP restored.")
+    end
+
+    -- Item drops
+    for _, itemName in ipairs(drops) do
+        if player:addItemToInventory(itemName, 1) then
+            Utils:AddLogEntry(log, logIcons, 1, 0, "You get: "..itemName)
+        else
+            Utils:AddLogEntry(log, logIcons, 0, 0, "No room for "..itemName)
+        end
+    end
+
     -- Clear combat state
+    player.defending = false
     gameState.inCombat = false
-    gameState.currentEnemy = nil
+    gameState.enemies = {}
+    gameState.targetIndex = 1
+    gameState.selectingTarget = false
+    gameState.pendingAction = nil
     gameState.combatMenuActive = false
     gameState.playerTurn = true
     gdt.VideoChip2:Clear(color.black)
@@ -335,9 +466,12 @@ end
 
 function CombatSystem:HandleDefeat(player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 0, 0, "You have been defeated...")
-    
+
+    player.defending = false
     gameState.inCombat = false
-    gameState.currentEnemy = nil
+    gameState.enemies = {}
+    gameState.selectingTarget = false
+    gameState.pendingAction = nil
     gameState.combatMenuActive = false
     gdt.VideoChip2:Clear(color.black)
     gameState.gameOver = true
@@ -346,3 +480,4 @@ end
 ---------------------------------------------------------------------------
 
 return CombatSystem
+

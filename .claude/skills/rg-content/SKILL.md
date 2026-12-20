@@ -30,7 +30,7 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 | Tag | Efecto |
 |---|---|
 | `"N HP"` | `plusHealth(N)` |
-| `"N MANA"` | ⚠ Llama a `plusMana`, que **no existe** y revienta el juego. Hay que implementar `Player:plusMana`. |
+| `"N MANA"` | `plusMana(N)`, con tope en `maxMana` |
 | `"N HUNG"` | Hambre + N, con tope en 100. |
 | `"N SLEEP"` | Sueño + N, con tope en 100. |
 | `"CLEANSE poison"` | Quita ese debuff. |
@@ -39,12 +39,14 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 
 ⚠ **Nunca** juntes varias tags en un solo string (`"1 HP, 2 HUNG"`): cada elemento se busca con `match` y la mezcla da resultados erróneos. Usa siempre `{"1 HP", "2 HUNG"}`.
 
-## Recetas (`BD.cons_recipes`, `BD.weapon_recipes`, `BD.armor_recipes`)
+## Recetas (`BD.cons_recipes`, `BD.weapon_recipes`, `BD.armor_recipes`, `BD.misc_recipes`)
 ```lua
 { name = "Health Potion Recipe", ingredients = {"1 Glass jar", "1 Red herb"}, type = "potion", description = "..." }
 ```
 - **Resultado**: es el `name` quitando `" Recipe"`, y **debe existir** como ítem.
-- **Ingredientes**: formato `"N Nombre exacto"`, 2 o 3 por receta. La UI solo dibuja plantillas para 2 y 3 ingredientes.
+- **Ingredientes**: formato `"N Nombre exacto"`, de 1 a 3 por receta. La UI tiene plantilla para 1, 2 y 3 ingredientes.
+- **Listas**: `BD.recipeLists` junta las cuatro listas. `Player:discoverRecipes` y el guardado la recorren, así que una lista nueva **solo** hay que añadirla ahí.
+- **Fundición (`misc_recipes`)**: 2 minerales dan 1 lingote (cobre, hierro, plata y oro), 1 lingote de hierro y 1 mineral de hierro dan 1 de acero, y 3 palos dan 1 madera.
 - **Descubrimiento**: las descubre `Player:discoverRecipes`, y se ejecutan con `Player:executeRecipe`.
 
 ## Enemigos (`BD.enemies`; el `id` es el que se usa en el evento `combat`)
@@ -55,7 +57,13 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   expReward = 8, goldReward = 5, itemDrops = {}, aiPattern = "basic_physical" }
 ```
 - **`aiPattern`**: `basic_physical`, `balanced` o `smart_aggressive` (ver `Enemy:DecideAction`).
-- **`spriteRow`** es la fila de `enemySprites.png` (16×16, frames 0 y 1). Las variantes de una especie pueden compartir fila y diferenciarse con un **tinte**, pero ahora `PrintCombatScreen` usa siempre `color.white`. Se podría añadir un campo `tint`.
+- **`spriteRow` y `spriteCol`** dan la celda del frame 0 en `enemySprites.png` (16×16); el frame 1 es `spriteCol + 1`, y `spriteCol` vale 0 si no se pone.
+  - Ocupación: col 0 → rata, murciélago, babosa, cucaracha (filas 0–3); col 2 → perro (fila 0), esqueleto (1) y araña (3).
+  - Las variantes de una especie comparten celda y se distinguen con **`tint = {r,g,b}`** (Alpha Rat rojiza, Plague rat verdosa, Rabid dog verdoso, Bone knight dorado).
+- **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
+- **Ids actuales**: 1 Weak rat, 2 Rat, 3 Alpha Rat, 4 Sewer bat, 5 Green slime, 6 Giant roach, 7 Plague rat, 8 Sewer spider (evento 105).
+  - **Listos para el capítulo 1** (sin evento aún): 9 Stray dog (lvl 3), 10 Rabid dog (lvl 4, confusión), 11 Skeleton (lvl 4, inmune a sangrado y veneno), 12 Bone knight (lvl 6, jefe: shield inicial y congelación).
+- **Grupos**: el evento `combat` admite `enemyIds = {2, 4}` (hasta 3 caben en pantalla) o `enemyId = N`. Las recompensas de EXP, oro y drops se suman.
 - **`itemDrops`**: ver `Enemy:GetDrops` para el formato y la probabilidad antes de añadir drops.
 - **Datos sin usar**: `BD.tier*_enemies` y `BD.bosses` tienen otro esquema y nada los lee. Si se migran, pásalos a este formato.
 
@@ -68,11 +76,13 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 -- pasiva: type = "passive", manaCost = 0, statBonus = { attack = 10 }
 ```
 - **Árboles**: `tree` es `physical` (columna 0) o `magic` (columna 2). Cada `gridRow` debe ser único dentro de su árbol.
-- **Orden de los ids**: la navegación arriba y abajo hace `id ± 1`, así que **los ids de un árbol deben ser consecutivos**. Además, la navegación horizontal salta a los ids 4 y 1, que están hardcodeados.
+- **Navegación**: el DPad busca por `treeColumn` y `gridRow` (`FindSkillAt` / `FindNeighbourTreeColumn` en GameController), así que los ids pueden ir en cualquier orden.
 - **Descripción**: como mucho unos 45 caracteres (3 líneas de 15).
-- **`applyDebuff`**: debe ser un estado que exista en `CombatSystem.StatusEffects`. ⚠ `"stun"` no existe.
-- **Aprender**: la UI aprende la skill sin pasar por `Skill:LearnSkill`, así que las pasivas no aplican `statBonus`.
-- **Usar en combate**: todavía no se puede. `CombatSystem:ExecutePlayerAction` ya admite `{type="skill", skillId=…}`; falta añadir la opción al menú de combate o leer `ScreenButton0/1`.
+- **`applyDebuff`**: debe ser un estado que exista en `CombatSystem.StatusEffects` (no hay `"stun"`; Lightning Bolt usa `paralyze`).
+- **Aprender**: la UI usa `Skill:CanLearnSkill` (si falla, explica el motivo en el log) y `Skill:LearnSkill`, que aplica el `statBonus` de las pasivas. Las pasivas no se equipan.
+- **Usar en combate**: las activas equipadas salen en el menú de combate (`BuildCombatOptions`) y ScreenButton0/1 las lanzan (`UseCombatSkill`). Sin maná suficiente no se gasta el turno.
+- **`target`**: `nil` = un enemigo (con varios vivos, se elige con la cruceta), `"all"` = todos los enemigos vivos, `"self"` = solo el lanzador (buffs).
+- **Otros campos**: `debuffChance` (0–100, probabilidad de `applyDebuff`; por defecto siempre), `applyBuff` + `buffDuration` (buff al lanzador; el turno en que se lanza ya descuenta 1).
 
 ## Estados (`CombatSystem.StatusEffects`)
 Cada estado es `{ type = "buff"|"debuff", sprite = {col, fila}, name, description, activeColor, grayColor }`, y su efecto está programado a mano en:
@@ -83,9 +93,9 @@ Cada estado es `{ type = "buff"|"debuff", sprite = {col, fila}, name, descriptio
 
 | Buff | Efecto | Debuff | Efecto |
 |---|---|---|---|
-| regen | +8 HP por turno | bleeding | -5% de la vida máxima por turno |
-| shield | -40% de daño recibido | poison | -8 HP por turno |
-| strength | +40% ATK | burn | -12 HP por turno, -30% DEF |
+| regen | +10% de la vida máxima por turno (mín. 3) | bleeding | -6% de la vida máxima por turno (mín. 1) |
+| shield | -40% de daño recibido | poison | -8% de la vida máxima por turno (mín. 2) |
+| strength | +40% ATK | burn | -10% de la vida máxima por turno (mín. 3), -30% DEF |
 | haste | +30% Dodge, +15% Crit | freeze | pierde el turno y recibe +40% de daño |
 | focus | +50% Hit, +30% MATK | paralyze | 50% de perder el turno |
 | berserk | +60% ATK, -40% DEF | confusion | 40% de golpearse a sí mismo |
@@ -96,7 +106,7 @@ Cada estado es `{ type = "buff"|"debuff", sprite = {col, fila}, name, descriptio
 3. Añadirlo a las listas `buffNames`/`debuffNames` en `Utils:DrawPlayerStatusBar`. La barra solo tiene **6 huecos por tipo**: un séptimo necesita rediseñar el HUD.
 4. Su lógica en los sitios de arriba.
 
-El valor 999 de turnos significa permanente.
+El valor 999 de turnos significa permanente y no se descuenta. El daño por turno sale de `CombatSystem:DotDamage`, que usan el jugador y los enemigos.
 
 ## Fórmulas
 
@@ -131,14 +141,19 @@ El valor 999 de turnos significa permanente.
 
 **Combate** (`CombatSystem:ExecuteTurn`)
 - **Iniciativa**: speed + random(0..10). El jugador gana los empates.
-- **Ataque del jugador**: max(1, atk - def). Se multiplica por 0.6 si el enemigo tiene shield y por 1.4 si tiene freeze; luego se redondea hacia abajo. El jugador **siempre acierta** (no hay tirada de hit ni de crit en el ataque básico).
+- **Ataque del jugador**: max(1, atk - def). Se multiplica por 0.6 si el enemigo tiene shield y por 1.4 si tiene freeze; luego se redondea hacia abajo. El jugador **siempre acierta**, y puede hacer crítico (x2) con probabilidad `crit`.
 - **Ataque del enemigo** (`Enemy:Attack`): probabilidad de acierto = 75 + hit - dodge, limitada a 10–95.
 - **Skills** (`Skill:UseSkill`): atk o matk × `damageMultiplier`, menos la defensa correspondiente, con posible crítico.
+- **Defend**: el jugador recibe la mitad de daño de los enemigos durante esa ronda (también de los que actúan antes que él) y gana `max(2, floor(maxMana·0.1))` de maná.
+- **Flee**: probabilidad = 50 + 5·(speed del jugador − speed media de los enemigos vivos), limitada a 10–90 (`CombatSystem:FleeChance`). Solo sale en el menú si el evento tiene `onFlee`; los jefes no lo llevan. Si falla, se pierde el turno.
+- **Regeneración de maná**: al final de cada ronda, `max(1, floor(manaRegen/2))`.
+- **Regeneración de vida fuera de combate**: en cada evento, `max(1, floor(healthRegen/2))`, solo con hambre ≥ 25.
 - **Al final de cada turno**: hambre -1 y sueño -1. Con hambre por debajo de 25 se pierde 1 HP; con hambre 0, 3 HP. Con sueño 0 el jugador se desmaya: pierde el 10% de la EXP y el sueño vuelve a 50.
 
 **Progresión**
 - EXP para el siguiente nivel: `floor(10 · 1.425^(nivel-1))`, con nivel máximo 20.
 - Cada nivel da +2 puntos de stat y +1 punto de skill; cada 5 niveles, +2 extra.
+- Cada nivel también da +5 de vida máxima y +3 de maná máximo, y cura del todo (`Player:addExp`, que devuelve los niveles subidos).
 - Los stats tienen tope en 99.
 - Inventario: 24 tipos de ítem y 99 por pila.
 

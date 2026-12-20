@@ -20,6 +20,10 @@ end
 local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
 local gameFontAlter1 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
 local gameFontAlter1Shadow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1Shadow.png"]
+local gameFontAlter2 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter2.png"]  -- rojo: daño
+local gameFontAlter3 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter3.png"]  -- verde: curación
+local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
+local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]
 local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
 local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
 local itemSpr = rom.User.SpriteSheets["Img/Icons/itemSprites.png"]
@@ -42,6 +46,52 @@ function Utils:PlayAudio(snd, channel, isLoop)
 	
 end
 
+-- Parte el texto por palabras en líneas de maxCharsPerLine caracteres (lo usan Tprint y el log)
+function Utils:WrapText(text, maxCharsPerLine)
+    local lines = {}
+    local currentLine = ""
+    
+    -- Split by explicit line breaks first
+    for paragraph in text:gmatch("[^\n]+") do
+        local words = {}
+        for word in paragraph:gmatch("%S+") do
+            table.insert(words, word)
+        end
+        
+        for i, word in ipairs(words) do
+            local testLine = currentLine
+            if #currentLine > 0 then
+                testLine = testLine .. " " .. word
+            else
+                testLine = word
+            end
+            
+            -- Check if adding this word exceeds the limit
+            if #testLine > maxCharsPerLine then
+                -- If current line has content, save it and start new line
+                if #currentLine > 0 then
+                    table.insert(lines, currentLine)
+                    currentLine = word
+                else
+                    -- Word itself is too long, force break it
+                    table.insert(lines, word)
+                    currentLine = ""
+                end
+            else
+                currentLine = testLine
+            end
+        end
+        
+        -- Save the last line of this paragraph
+        if #currentLine > 0 then
+            table.insert(lines, currentLine)
+            currentLine = ""
+        end
+    end
+    
+    return table.concat(lines, "\n")
+end
+
 function Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textColor, maxWidth)
     textColor = textColor or color.white
     maxWidth = maxWidth or 28  -- Default 28 characters for full screen
@@ -52,53 +102,7 @@ function Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textC
         pos = pos + vec2(12, 0)
     end
 
-    -- Smart line break function that respects whole words
-    local function formatTextWithWordWrap(text, maxCharsPerLine)
-        local lines = {}
-        local currentLine = ""
-        
-        -- Split by explicit line breaks first
-        for paragraph in text:gmatch("[^\n]+") do
-            local words = {}
-            for word in paragraph:gmatch("%S+") do
-                table.insert(words, word)
-            end
-            
-            for i, word in ipairs(words) do
-                local testLine = currentLine
-                if #currentLine > 0 then
-                    testLine = testLine .. " " .. word
-                else
-                    testLine = word
-                end
-                
-                -- Check if adding this word exceeds the limit
-                if #testLine > maxCharsPerLine then
-                    -- If current line has content, save it and start new line
-                    if #currentLine > 0 then
-                        table.insert(lines, currentLine)
-                        currentLine = word
-                    else
-                        -- Word itself is too long, force break it
-                        table.insert(lines, word)
-                        currentLine = ""
-                    end
-                else
-                    currentLine = testLine
-                end
-            end
-            
-            -- Save the last line of this paragraph
-            if #currentLine > 0 then
-                table.insert(lines, currentLine)
-                currentLine = ""
-            end
-        end
-        
-        return table.concat(lines, "\n")
-    end
-
-    txt = formatTextWithWordWrap(txt, maxWidth)
+    txt = self:WrapText(txt, maxWidth)
 
     -- Draw text
     local line, charPos = 0, 0
@@ -142,16 +146,28 @@ function Utils:AddLogEntry(log, spriteSheet, spriteX, spriteY, text)
   })
 end
 
+-- Alto en px de una entrada del log: mismas líneas que pinta Tprint (28 chars, 7 px por línea).
+-- Con icono, mínimo 8 px para que el icono (8x8) no se monte con el de la entrada siguiente.
+function Utils:GetLogEntryHeight(entry)
+    local wrapped = self:WrapText(entry.text, 28)
+    local _, breaks = wrapped:gsub("\n", "")
+    local height = (breaks + 1) * 7
+    if entry.spriteSheet then
+        height = math.max(height, 8)
+    end
+    return height
+end
+
 function Utils:PrintLogEntries(log, chip, pos, font, scrollOffset)
     chip:Clear(color.black)
-    
-    local screenHeight, charLimit, lineHeight = 32, 28, 8
+
+    local screenHeight = 32
     local currentY = pos.Y + screenHeight + scrollOffset
 
     -- Recorrer el log en orden inverso para imprimir los más recientes primero
     for i = #log, 1, -1 do
         local entry = log[i]
-        local logHeight = math.ceil(#entry.text / charLimit) * lineHeight
+        local logHeight = self:GetLogEntryHeight(entry)
         currentY = currentY - logHeight
 
         -- Print solo si está dentro del área visible
@@ -166,7 +182,7 @@ end
 function Utils:CalculateTotalLogHeight(log)
     local totalHeight = 0
     for _, entry in ipairs(log) do
-        totalHeight = totalHeight + (math.ceil(#entry.text / 28) * 8)
+        totalHeight = totalHeight + self:GetLogEntryHeight(entry)
     end
     return totalHeight
 end
@@ -234,7 +250,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
                 spr = {6, 0},
                 effectTags = {"Unequip"},
                 price = 0,
-                description = "Remueve el objeto equipado actualmente"
+                description = "Take off the equipped item."
             }
         })
     end
@@ -245,37 +261,45 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         if data then table.insert(items, {name = name, quantity = qty, data = data}) end
     end
 
-    -- Ordenar manteniendo "UNEQUIP" primero
+    -- Ordenar manteniendo "UNEQUIP" primero (32 = ancho de itemSprites en celdas;
+    -- el mismo orden en GetConfirmedItem y buildFilteredItemsList)
     table.sort(items, function(a, b)
-        return (a.data.type == "unequip" and true) or 
+        return (a.data.type == "unequip" and true) or
                (b.data.type == "unequip" and false) or
-               (a.data.spr[2] * 10 + a.data.spr[1]) < (b.data.spr[2] * 10 + b.data.spr[1])
+               (a.data.spr[2] * 32 + a.data.spr[1]) < (b.data.spr[2] * 32 + b.data.spr[1])
     end)
+
+    -- Scroll: se ven 4 filas; con el cursor en la 5ª se desplaza una fila.
+    -- Los índices (selectedIndex/confirmedIndex) son absolutos, filas 1..5.
+    local scroll = math.max(0, selectedIndex.y - 4)
 
     -- Dibujar ítems filtrados
     local activeItem, visibleCount = nil, 0
     for i, item in ipairs(items) do
         -- Show UNEQUIP type only if equipSlot was provided
         local allowUnequip = equipSlot ~= nil and item.data.type == "unequip"
-        
+
         local showItem = not itemType or item.data.type == itemType or allowUnequip
         showItem = showItem and (not itemSubType or item.data.subType == itemSubType or allowUnequip)
-        
+
         if showItem then
             local row = math.floor(visibleCount / 5)
             local col = visibleCount % 5
-            local pos = vec2(2 + col * 13, 2 + row * 13)
+            local screenRow = row - scroll
 
-            local drawPos = item.data.type == "unequip" and (pos + vec2(1,1)) or pos
+            if screenRow >= 0 and screenRow <= 3 then
+                local pos = vec2(2 + col * 13, 2 + screenRow * 13)
+                local drawPos = item.data.type == "unequip" and (pos + vec2(1,1)) or pos
 
-            videoPrincipal:DrawSprite(drawPos, 
-                item.data.type == "unequip" and guiIcons or itemSpr,
-                item.data.spr[1], item.data.spr[2], 
-                color.white, color.clear)
+                videoPrincipal:DrawSprite(drawPos,
+                    item.data.type == "unequip" and guiIcons or itemSpr,
+                    item.data.spr[1], item.data.spr[2],
+                    color.white, color.clear)
 
-            if item.data.type ~= "unequip" then
-                self:Tprint(videoPrincipal, pos + vec2(item.quantity < 10 and 6 or 2, 4), 
-                          gameFontAlter1, nil, nil, nil, tostring(item.quantity))
+                if item.data.type ~= "unequip" then
+                    self:Tprint(videoPrincipal, pos + vec2(item.quantity < 10 and 6 or 2, 4),
+                              gameFontAlter1, nil, nil, nil, tostring(item.quantity))
+                end
             end
 
             -- Verificar selección
@@ -288,21 +312,33 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         end
     end
 
-    -- Dibujar selectores
+    -- Dibujar selectores (solo si su fila está a la vista)
     if visibleCount > 0 then
         local function drawSel(index, frame)
-            videoPrincipal:DrawSprite(vec2((index.x - 1) * 13, (index.y - 1) * 13), 
-                                    guiSelectors, frame, 0, color.white, color.clear)
+            local screenRow = index.y - 1 - scroll
+            if screenRow >= 0 and screenRow <= 3 then
+                videoPrincipal:DrawSprite(vec2((index.x - 1) * 13, screenRow * 13),
+                                        guiSelectors, frame, 0, color.white, color.clear)
+            end
         end
         drawSel(selectedIndex, 0)
         if confirmedIndex then drawSel(confirmedIndex, 1) end
     end
 
-    -- Mostrar detalles del ítem activo
+    -- Flechas de scroll en la franja negra bajo la rejilla, si hay filas ocultas
+    local totalRows = math.ceil(visibleCount / 5)
+    if scroll > 0 then
+        videoPrincipal:FillTriangle(vec2(28, 56), vec2(26, 58), vec2(30, 58), color.white)
+    end
+    if totalRows > scroll + 4 then
+        videoPrincipal:FillTriangle(vec2(34, 56), vec2(38, 56), vec2(36, 58), color.white)
+    end
+
+    -- Mostrar detalles del ítem activo (columna derecha: 15 caracteres de ancho)
     if activeItem then
         local desc = #activeItem.effectTags > 0 and table.concat(activeItem.effectTags, ", ") or activeItem.description
-        self:Tprint(videoPrincipal, vec2(68, 8), gameFontAlter1, nil, nil, nil, activeItem.name)
-        self:Tprint(videoPrincipal, vec2(68, 24), gameFontAlter1, nil, nil, nil, desc)
+        self:Tprint(videoPrincipal, vec2(68, 8), gameFontAlter1, nil, nil, nil, activeItem.name, nil, 15)
+        self:Tprint(videoPrincipal, vec2(68, 24), gameFontAlter1, nil, nil, nil, desc, nil, 15)
         self:Tprint(videoPrincipal, vec2(68, 40), gameFontAlter1, nil, nil, nil, tostring(activeItem.price))
     end
 end
@@ -446,17 +482,36 @@ end
 ---------------------------------------------------------------------------
 -- options system
 
+-- Lista de opciones (icono logIcons 5 = seleccionada, 4 = no) en filas de 8 px desde y=2.
+-- Si no caben todas en la pantalla, se desplaza para que la seleccionada siempre se vea
+-- y pinta flechas a la derecha (arriba/abajo) cuando hay opciones ocultas.
+local OPTION_ROW_H = 8
+local ARROW_COLOR = Color(249, 194, 43)   -- amarillo de Resurrect 64
+
 function Utils:ShowOptions(chip, options, selectedIndex)
     chip:Clear(color.black)
-    local startY = 2
-    for i, option in ipairs(options) do
-        local iconX, iconY = 4, 0  -- Icono por defecto (logIcons 4,0)
-        if i == selectedIndex then
-            iconX, iconY = 5, 0  -- Icono seleccionado (logIcons 5,0)
-        end
-        
-        -- Dibujar icono + texto
-        self:Tprint(chip, vec2(2, startY + (i-1)*8), gameFont, logIcons, iconX, iconY, option.text)
+    local n = #options
+    local visible = math.max(1, math.floor((chip.Height - 2) / OPTION_ROW_H))
+    local offset = 0
+    if n > visible then
+        offset = math.max(0, math.min((selectedIndex or 1) - visible, n - visible))
+    end
+
+    for row = 1, math.min(visible, n) do
+        local i = row + offset
+        local option = options[i]
+        local iconX = (i == selectedIndex) and 5 or 4
+        self:Tprint(chip, vec2(2, 2 + (row - 1) * OPTION_ROW_H), gameFont, logIcons, iconX, 0, option.text)
+    end
+
+    -- Flechas de scroll (triángulos de 5 px de ancho en el borde derecho)
+    local ax = chip.Width - 7
+    if offset > 0 then
+        chip:FillTriangle(vec2(ax + 2, 1), vec2(ax, 4), vec2(ax + 4, 4), ARROW_COLOR)
+    end
+    if offset + visible < n then
+        local by = chip.Height - 2
+        chip:FillTriangle(vec2(ax + 2, by), vec2(ax, by - 3), vec2(ax + 4, by - 3), ARROW_COLOR)
     end
 end
 
@@ -559,7 +614,9 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
             -- 1. Imprimir la fórmula base según el número de ingredientes
             local ingredients = self:ParseIngredients(recipe.ingredients)
             local formulaText = ""
-            if #ingredients == 2 then
+            if #ingredients == 1 then
+                formulaText = "    ="          -- "=" en x=27, resultado en x=36
+            elseif #ingredients == 2 then
                 formulaText = "    +     ="
             elseif #ingredients == 3 then
                 formulaText = "    +     +     ="
@@ -708,7 +765,12 @@ function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, g
         if player.skillPoints < 1 then
             canLearn = false
         end
-        
+
+        -- Check required level
+        if skillData.requiredLevel and player.level < skillData.requiredLevel then
+            canLearn = false
+        end
+
         -- Check required skill
         if skillData.requiredSkill then
             local hasRequiredSkill = false
@@ -788,36 +850,118 @@ function Utils:DrawSkillInfo(skillData, player)
     end
 end
 
-function Utils:PrintCombatScreen(player, enemy, enemyFrame, gameFont, gameFontAlter2, guiIcons, enemySpr)
+-- Pantalla de combate (encima del fondo). Hasta 3 enemigos repartidos cada 40 px:
+-- sprite 16x16 en y=14, corazón y HP en y=31, iconos de estado en y=40.
+-- targetIndex: enemigo apuntado (flechas parpadeantes a los lados) o nil si no se está eligiendo.
+-- Ojo: la barra de estados del HUD (guiPlayerConstants) tapa y=0..12 y se pinta después,
+-- así que nada del combate puede ir por encima de y=13.
+local CURSOR_COLOR = Color(249, 194, 43)   -- amarillo de Resurrect 64
+local HIT_TINT = Color(255, 70, 70)
+
+function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)
     -- Don't clear - background is already drawn in update()
-    
-    -- Pintar sprite del enemigo centrado (con animación)
-    local enemyX = 56  -- Centrado en 128px
-    local enemyY = 10
-    videoPrincipal:DrawSprite(
-        vec2(enemyX, enemyY),
-        enemySpr,
-        enemyFrame, enemy.spriteRow,
-        color.white, color.clear
-    )
-    
-    -- HP del enemigo debajo del sprite
-    local hpText = tostring(enemy.health)
-    local heartX = 52
-    local heartY = 30
-    
-    -- Icono corazón
-    videoPrincipal:DrawSprite(vec2(heartX, heartY), guiIcons, 0, 0, color.white, color.clear)
-    
-    -- Texto HP (alineado a la derecha del corazón)
-    local hpX = heartX + 8
-    self:Tprint(videoPrincipal, vec2(hpX, heartY), gameFont, nil, nil, nil, hpText)
-    
-    -- Draw enemy status effects below HP
-    local statusIconsSprite = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
-    if statusIconsSprite then
-        self:DrawEnemyStatusList(enemy, heartX, heartY + 8, statusIconsSprite, gameFont)
+    local n = #enemies
+    if n == 0 then return end
+
+    local blink = math.floor(gdt.CPU0.Time * 4) % 2 == 0
+    local maxStatus = (n > 1) and 3 or 6   -- con varios enemigos, 3 iconos (30 px) para no pisar al vecino
+
+    for i, enemy in ipairs(enemies) do
+        local x = math.floor(56 + (i - (n + 1) / 2) * 40)
+        local y = 14
+
+        if enemy.health > 0 then
+            -- Sprite: tinte de la variante; al recibir un golpe, rojo y temblor de 1 px
+            local tint = color.white
+            if enemy.tint then
+                tint = Color(enemy.tint[1], enemy.tint[2], enemy.tint[3])
+            end
+            local sx = x
+            if enemy.hitTimer and enemy.hitTimer > 0 then
+                tint = HIT_TINT
+                sx = x + ((math.floor(enemy.hitTimer * 30) % 2 == 0) and 1 or -1)
+            end
+            videoPrincipal:DrawSprite(vec2(sx, y), enemySpr, (enemy.spriteCol or 0) + enemyFrame, enemy.spriteRow, tint, color.clear)
+
+            -- Corazón y HP debajo del sprite
+            videoPrincipal:DrawSprite(vec2(x - 4, 31), guiIcons, 0, 0, color.white, color.clear)
+            self:Tprint(videoPrincipal, vec2(x + 4, 31), gameFont, nil, nil, nil, tostring(enemy.health))
+
+            -- Buffs y debuffs activos
+            self:DrawEnemyStatusRow(enemy, x - 4, 40, maxStatus)
+
+            -- Objetivo: "> sprite <", dos flechas de 4x8 px a 2 px del sprite, centradas en su altura.
+            -- Columna k (0 = la más lejana): alto 8 - 2k. Con 3 enemigos (x = 16, 56, 96) caben sin tocarse.
+            if targetIndex == i and blink then
+                for k = 0, 3 do
+                    local y0, y1 = y + 4 + k, y + 11 - k
+                    videoPrincipal:FillRect(vec2(x - 6 + k, y0), vec2(x - 6 + k, y1), CURSOR_COLOR)
+                    videoPrincipal:FillRect(vec2(x + 21 - k, y0), vec2(x + 21 - k, y1), CURSOR_COLOR)
+                end
+            end
+        end
+
+        -- Número flotante (daño en rojo, curación en verde): sube unos 8 px mientras dura,
+        -- de y=22 a y=14, siempre por debajo de la barra del HUD
+        -- Se pinta también si el enemigo acaba de morir, para ver el golpe final
+        if enemy.popup then
+            local p = enemy.popup
+            local rise = math.min(8, math.floor((0.9 - p.timer) * 9))
+            local txt = p.heal and ("+"..p.text) or p.text
+            local font = p.heal and gameFontAlter3 or gameFontAlter2
+            self:Tprint(videoPrincipal, vec2(x + 8 - #txt * 2, 22 - rise), font, nil, nil, nil, txt)
+        end
     end
+end
+
+-- Fila de iconos de estado de un enemigo: primero buffs y luego debuffs, en orden alfabético
+-- (estable entre ticks). Turnos restantes en (+5,+4); 999 = permanente, sin número.
+function Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    local list = {}
+    for _, group in ipairs({enemy.buffs or {}, enemy.debuffs or {}}) do
+        local names = {}
+        for name, turns in pairs(group) do
+            if turns > 0 then table.insert(names, name) end
+        end
+        table.sort(names)
+        for _, name in ipairs(names) do
+            table.insert(list, {name = name, turns = group[name]})
+        end
+    end
+
+    for k, s in ipairs(list) do
+        if k > maxIcons then break end
+        local statusData = CombatSystem.StatusEffects[s.name]
+        if statusData then
+            local ix = posX + (k - 1) * 10
+            videoPrincipal:DrawSprite(vec2(ix, posY), statusIcons,
+                statusData.sprite[1], statusData.sprite[2], color.white, color.clear)
+            if s.turns < 999 then
+                self:Tprint(videoPrincipal, vec2(ix + 5, posY + 4), gameFontAlter1, nil, nil, nil, tostring(s.turns))
+            end
+        end
+    end
+end
+
+-- video3 mientras se elige objetivo: nombre, vida y controles
+function Utils:PrintTargetSelection(enemy)
+    videoOptions:Clear(color.black)
+    if not enemy then return end
+    self:Tprint(videoOptions, vec2(2, 2), gameFont, logIcons, 5, 0, "Choose target")
+    self:Tprint(videoOptions, vec2(2, 10), gameFontAlter1, nil, nil, nil, "< "..enemy.name.." >")
+    videoOptions:DrawSprite(vec2(2, 18), guiIcons, 0, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(12, 18), gameFont, nil, nil, nil, enemy.health.."/"..enemy.maxHealth)
+    self:Tprint(videoOptions, vec2(2, 26), gameFont, nil, nil, nil, "Z: OK  X: Back")
+end
+
+-- video3 mientras el juego espera Z para seguir: botón Z parpadeante y "Continue"
+function Utils:PrintContinueHint()
+    videoOptions:Clear(color.black)
+    if math.floor(gdt.CPU0.Time * 2) % 2 == 0 then
+        videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
+    end
+    self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, "Continue")
 end
 
 function Utils:PrintSkillButtons(player, Skill, skillSpr)
@@ -852,22 +996,8 @@ function Utils:PrintSkillButtons(player, Skill, skillSpr)
 end
 
 function Utils:PrintDecisionOptions(options, selectedIndex)
-    local video3 = gdt.VideoChip2
-    
-    
-    video3:Clear(color.black)
-    
-    local startY = 2
-    for i, option in ipairs(options) do
-        local iconX, iconY = 4, 0  -- Icon not selected
-        if i == selectedIndex then
-            iconX, iconY = 5, 0  -- Icon selected
-        end
-        
-        
-        -- Draw icon + text (same as ShowOptions)
-        self:Tprint(video3, vec2(2, startY + (i-1)*8), gameFont, logIcons, iconX, iconY, option.text)
-    end
+    -- Misma lista que ShowOptions, en video3 (decisiones, tienda y menú de combate)
+    self:ShowOptions(gdt.VideoChip2, options, selectedIndex)
 end
 
 function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons)
@@ -921,7 +1051,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
     local debuffPositions = {70, 79, 88, 97, 106, 115}
     local debuffNames = {"bleeding", "poison", "burn", "freeze", "paralyze", "confusion"}
     
-    local y = 1  -- Y position for all icons
+    local y = 2  -- Y position for all icons (1 px bajo el borde)
     
     -- Draw buffs
     for i, buffName in ipairs(buffNames) do
@@ -930,7 +1060,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
             local isActive = player.buffs and player.buffs[buffName] and player.buffs[buffName] > 0
             
             -- Usar color.white para activos, gris para inactivos
-            local spriteColor = isActive and color.white or vec3(60, 60, 60)
+            local spriteColor = isActive and color.white or Color(60, 60, 60)
             
             videoPrincipal:DrawSprite(
                 vec2(buffPositions[i], y),
@@ -954,7 +1084,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
             local isActive = player.debuffs and player.debuffs[debuffName] and player.debuffs[debuffName] > 0
             
             -- Usar color.white para activos, gris para inactivos
-            local spriteColor = isActive and color.white or vec3(60, 60, 60)
+            local spriteColor = isActive and color.white or Color(60, 60, 60)
             
             videoPrincipal:DrawSprite(
                 vec2(debuffPositions[i], y),
@@ -967,86 +1097,6 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
             if isActive then
                 self:Tprint(videoPrincipal, vec2(debuffPositions[i] + 5, y + 4), 
                           gameFontAlter1, nil, nil, nil, tostring(player.debuffs[debuffName]))
-            end
-        end
-    end
-end
-
-function Utils:DrawEnemyStatusList(enemy, posX, posY, statusIconsSprite, font)
-    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
-    local currentY = posY
-    
-    -- Count active buffs and debuffs
-    local hasBuffs = false
-    local hasDebuffs = false
-    
-    if enemy.buffs then
-        for _, turns in pairs(enemy.buffs) do
-            if turns > 0 then hasBuffs = true break end
-        end
-    end
-    
-    if enemy.debuffs then
-        for _, turns in pairs(enemy.debuffs) do
-            if turns > 0 then hasDebuffs = true break end
-        end
-    end
-    
-    -- Draw buffs
-    if hasBuffs then
-        self:Tprint(videoPrincipal, vec2(posX, currentY), font, nil, nil, nil, "Buffs:")
-        currentY = currentY + 7
-        
-        local iconX = posX
-        for buffName, turns in pairs(enemy.buffs) do
-            if turns > 0 then
-                local statusData = CombatSystem.StatusEffects[buffName]
-                if statusData then
-                    -- Draw icon con color.white
-                    videoPrincipal:DrawSprite(
-                        vec2(iconX, currentY),
-                        statusIconsSprite,
-                        statusData.sprite[1], statusData.sprite[2],
-                        color.white, color.clear
-                    )
-                    
-                    -- Draw turns (skip if permanent)
-                    if turns < 999 then
-                        self:Tprint(videoPrincipal, vec2(iconX + 5, currentY + 4), 
-                                  gameFontAlter1, nil, nil, nil, tostring(turns))
-                    end
-                    
-                    iconX = iconX + 10  -- Next icon
-                end
-            end
-        end
-        currentY = currentY + 10
-    end
-    
-    -- Draw debuffs
-    if hasDebuffs then
-        self:Tprint(videoPrincipal, vec2(posX, currentY), font, nil, nil, nil, "Debuffs:")
-        currentY = currentY + 7
-        
-        local iconX = posX
-        for debuffName, turns in pairs(enemy.debuffs) do
-            if turns > 0 then
-                local statusData = CombatSystem.StatusEffects[debuffName]
-                if statusData then
-                    -- Draw icon con color.white
-                    videoPrincipal:DrawSprite(
-                        vec2(iconX, currentY),
-                        statusIconsSprite,
-                        statusData.sprite[1], statusData.sprite[2],
-                        color.white, color.clear
-                    )
-                    
-                    -- Draw turns
-                    self:Tprint(videoPrincipal, vec2(iconX + 5, currentY + 4), 
-                              gameFontAlter1, nil, nil, nil, tostring(turns))
-                    
-                    iconX = iconX + 10  -- Next icon
-                end
             end
         end
     end
