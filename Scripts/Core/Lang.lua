@@ -96,7 +96,6 @@ local console = {
         ["%s is enraged!"] = "%s se enfurece!",
         ["%s calls for help!"] = "%s pide ayuda!",
         ["%s heals %s HP!"] = "%s recupera %s HP!",
-        ["%s gains %s!"] = "%s gana %s!",
         ["%s gathers its strength..."] = "%s reune fuerzas...",
         ["You search the area..."] = "Registras la zona...",
         ["You find nothing of use."] = "No encuentras nada util.",

@@ -409,7 +409,7 @@ C1Chapters.CHAPTER_1 = {
         -- ===== PLAZA =====
         [0] = {
             type = "dialogue",
-            text = "You climb into daylight. A walled town of timber houses and smoking chimneys lies ahead.",
+            text = "You climb into daylight. A walled town of timber and smoking chimneys lies ahead.",
             nextEvent = 1
         },
 
@@ -1192,7 +1192,7 @@ C1Chapters.CHAPTER_1 = {
         [68] = {
             type = "dialogue",
             reveal = {"whisperwood"},
-            text = "By the churchyard wall you find a brass mask and boot prints. They lead west, to Whisperwood.",
+            text = "By the churchyard wall: a brass mask and boot prints, heading west to Whisperwood.",
             nextEvent = 69
         },
 
@@ -2207,7 +2207,7 @@ C1Chapters.CHAPTER_2 = {
 -- GUARIDA (sin vuelta atras): 110 -> 111 -> 112 {Speak to him: 113 branch [miners_freed: 114 -> 115 branch
 --   [dunstan_done: 116 -> 130 (paz) | 117 -> combate 123 (a medias)] | 118 -> 120 -> combate 122 (entero)]
 --   | Draw steel: 120}; combates -> 140 -> 141;  130 -> 141;  141 -> 142 -> 143 -> 144 -> 99 fin
---   (no hay capitulo 4 todavia: HandleChapterEnd escribe "To be continued...")
+--   (99 pasa al capitulo 4, Gearford, por su evento 0)
 
 C1Chapters.CHAPTER_3 = {
     id = 3,
@@ -2339,7 +2339,7 @@ C1Chapters.CHAPTER_3 = {
             type = "dialogue",
             npc = "maud",
             setFlag = "met_camp",
-            text = "In a wide cavern, miners huddle round a single stove. A broad woman with a lamp on her cap watches you.",
+            text = "In a wide cavern, miners huddle round a stove. A broad woman with a cap lamp watches you.",
             nextEvent = 190
         },
         [190] = {
@@ -2413,7 +2413,7 @@ C1Chapters.CHAPTER_3 = {
         [15] = {
             type = "dialogue",
             npc = "maud",
-            text = "'A hundred years we dug iron for the Order. Now masks with whips dig black iron for a key.'",
+            text = "'We dug iron for the Order for a century. Now masks with whips dig black iron for a key.'",
             nextEvent = 11
         },
         [17] = {
@@ -2433,7 +2433,7 @@ C1Chapters.CHAPTER_3 = {
             npc = "maud",
             setFlag = "maud_quest",
             questStart = "Trapped in the gas",
-            text = "'My brother Tobb and five men went into the gas gallery. A beam fell. Take a respirator, if you go.'",
+            text = "'My brother Tobb and five men went into the gas gallery. A beam fell. Take a mask if you go.'",
             nextEvent = 11
         },
         [28] = {
@@ -2465,7 +2465,7 @@ C1Chapters.CHAPTER_3 = {
             type = "dialogue",
             npc = "dunstan",
             setFlag = "met_dunstan",
-            text = "By a cold anvil sits an old smith with a grey beard. 'Dunstan. The masks took my coal, not my hands.'",
+            text = "By a cold anvil sits an old grey-bearded smith. 'Dunstan. They took my coal, not my hands.'",
             nextEvent = 19
         },
         [19] = {
@@ -2615,7 +2615,7 @@ C1Chapters.CHAPTER_3 = {
             type = "reward",
             setFlag = "miners_freed",
             exp = 30,
-            text = "Six miners crawl out coughing. Tobb grips your arm. 'Grist's smelter has a flue at the back. Nobody watches it.'",
+            text = "Six miners crawl out coughing. Tobb: 'Grist's smelter has a back flue. Nobody watches it.'",
             nextEvent = 41
         },
         [41] = {
@@ -2775,7 +2775,7 @@ C1Chapters.CHAPTER_3 = {
         },
         [74] = {
             type = "dialogue",
-            text = "You squeeze through the old flue and come out above a furnace hall. It is pitch black. A light would help.",
+            text = "You squeeze through the old flue into a furnace hall. It is pitch black. A light would help.",
             nextEvent = 75
         },
         [75] = {
@@ -2902,7 +2902,7 @@ C1Chapters.CHAPTER_3 = {
         -- ==================== GUARIDA ====================
         [110] = {
             type = "dialogue",
-            text = "The door opens on a tomb cut into the rock. A knight in a miner's apron sits on a stone bench, a lamp lit at his belt.",
+            text = "The door opens on a rock tomb. A knight in a miner's apron sits there, a lamp at his belt.",
             nextEvent = 111
         },
         [111] = {
@@ -2937,7 +2937,7 @@ C1Chapters.CHAPTER_3 = {
         },
         [116] = {
             type = "dialogue",
-            text = "You lay Dunstan's pick on the bench. Harrow turns it in his hands. 'He always cut the bit too thin.' He almost smiles.",
+            text = "You lay Dunstan's pick down. Harrow turns it over. 'He always cut it too thin.' He almost smiles.",
             nextEvent = 130
         },
         [117] = {
@@ -2991,7 +2991,7 @@ C1Chapters.CHAPTER_3 = {
         },
         [142] = {
             type = "dialogue",
-            text = "Mist rises from the bench: a knight with a lamp. 'Captain,' he says, and salutes. 'Eleven came home. Good.'",
+            text = "Mist rises from the bench: a knight with a lamp. 'Captain.' He salutes. 'Eleven came home. Good.'",
             nextEvent = 143
         },
         [143] = {
@@ -3002,7 +3002,7 @@ C1Chapters.CHAPTER_3 = {
         },
         [144] = {
             type = "dialogue",
-            text = "Up in the camp, the hammering has stopped. For the first time in months, the miners stand in daylight.",
+            text = "Up in the camp the hammering has stopped. For the first time in months, miners see daylight.",
             nextEvent = 99
         },
         [99] = {
@@ -3022,12 +3022,1087 @@ do
     table.sort(ids)
 end
 
+---------------------------------------------------------------------------
+-- CHAPTER 4: "Gearford"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+--
+-- Se entra por el chapter_end del capitulo 3 (99 -> startEvent 0): el camino a los tumulos
+-- cruza el rio por Gearford. Mapa zoom "city" (C1Map, hoja mapCity), fondo foundryBG, musica
+-- por lugar y del jefe (music.bosses.mourner) en C1Main.
+-- Historia: los relojes de Gearford se pararon a medianoche. El gremio de relojeros esconde,
+-- bajo su sala, el taller de Vell (fue su maestra y le pagan una deuda en silencio). En el
+-- taller: su diario (el Gran Mecanismo, los siete sellos dados la vuelta, su hija Lisette) y
+-- la Doliente de laton, una automata con la cara de Lisette. Vell se va en barcaza a Saltmere.
+--
+-- Flags:
+--   ford_arrived / ford_miner / toll_paid         vado (minero de Ironhollow si miners_freed)
+--   met_pell / met_corra / met_sluice / met_slag  primeras visitas
+--   nim_quest -> nim_saved -> nim_done            mision "The lost apprentice" (Pell, esclusas)
+--   slag_quest -> corra_done (+ corra_trust)      mision "Slag coal" (Corra, escoriales)
+--   corra_trust                                   Corra forja hasta +3 (dunstan_done, harrow_peace o la mision)
+--   clock_quest / clock_look -> clock_fixed       mision "The Ford Clock" (da la Winding key)
+--   sallow_warn                                   Sallow avisa de la trampa (spared_sallow del cap. 2)
+--   guild_in / guild_books / cellar_clear         gremio (carta del tinker, puerta trasera o Coyle)
+--   read_journal / mourner_peace / knows_vell     taller y final
+--
+-- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
+-- VADO: 0 -> 1 -> 2 branch [miners_freed y no ford_miner: 4 regalo] -> 3
+--   3 {Into town [toll_paid]: 5 | Toll keeper [no toll_paid]: 7 | Scavenger: 6 tienda}
+--   7 -> 9 {Pay 10 gold: 160 -> 3 | Refuse: 161 -> combate 100 (2 perros; huir: 3) -> 162 -> 3 | Back: 3}
+--   5 {Copper Kettle: 10 | Forge Row: 20 | Ford Clock: 30 | Other streets: 8}
+--   8 {The Sluice: 40 | Slag Pits: 50 | Guild Hall: 60 | Main streets: 5 | The Ford: 3}
+-- POSADA: 10 branch [met_pell: 12 | 11 -> 12]  12 {Trade: 163 | Talk: 13 | Rest: 14 | Back: 5}
+--   14 branch [blessed: 165 gratis | 15 {Pay 8 gold: 167}] -> 166 descanso -> 12
+--   13 {The clocks: 16 | The Guild: 17 | Your apprentice [no nim_done]: 18 branch [nim_saved: 170
+--      recompensa | 19 branch [no nim_quest: 171 mision | 172 pista]] | Never mind: 12}
+-- FORGE ROW: 20 branch [met_corra: 22 | 21 -> 23 branch [dunstan_done o (25) harrow_peace: 24 corra_trust] -> 22]
+--   22 {Forge: 26 branch [corra_trust: 175 forja +3 | 174 forja +2] | Trade: 173 | Talk: 27 | Back: 5}
+--   27 branch [corra_done: 178 | 176 branch [no slag_quest: 29 mision | 28 branch [3 Slag coal: 177 -> 168 | 179]]]
+-- RELOJ: 30 branch [clock_fixed: 34 | 32 branch [clock_quest: 33 | 31 mision -> 33]]
+--   33 {Fix the clock [3 Brass gear]: 35 branch [tinker_done: 36 INT 11 | 37 INT 13] {39 llave | 150 -> 33}
+--      | Look closer [no clock_look]: 38 | Back: 5};  34 {Listen: 151 | Back: 5}
+-- ESCLUSAS (frio): 40 branch [met_sluice | 41] -> 42 branch [spared_sallow y no sallow_warn: 44 -> 48] -> 43
+--   43 {Search the grates [nim_quest, no nim_saved]: 45 -> combate 101 (2 sanguijuelas) -> 46 -> 47 -> 43
+--      | Explore: 180 | Back stair [nim_saved]: 152 | Back: 8}
+--   152 branch [guild_in: 66 | 153 branch [sallow_warn: 154 AGI 9 | 155 AGI 12] {156 | 157 -8 HP} -> 66]
+-- ESCORIALES (calor): 50 branch [met_slag | 51] -> 52 {Dig for coal: 53 STR 10 {55 | 56 -> combate 102 -> 57}
+--   | Explore: 181 | Foundry yard: 54 -> combate 103 (automata) | Back: 8}
+-- GREMIO: 60 branch [guild_in: 66 | 61 {Show the letter [tinker_done]: 62 | Force the doors: 63 -> combate
+--   104 (Coyle, jefe) -> 64 | Back: 8}]
+--   66 {Read the ledgers [no guild_books]: 67 INT 12 {69 | 65} | Cellar stair: 68 | Leave: 8}
+--   68 branch [cellar_clear: 72 | 71 -> combate 105 (perro y sargento) -> 70 (revela workshop)] -> 72 {Go down: 80 | Go back: 66}
+-- TALLER (oscuridad, sin vuelta atras): 80 -> 81 -> 82 {Read the journal [no read_journal]: 83 INT 10
+--   {84 | 85} -> 86 -> 87 -> 82 | The far door: 88}
+--   88 -> 89 -> 90 {Wind her down [Winding key]: 91 branch [read_journal: 92 -> 130 (paz) | 93 -> combate
+--   106 (a medias)] | Draw steel: 94 -> combate 107 (entera)};  combates -> 139 -> 140;  130 -> 140
+--   140 -> 141 -> 142 (knows_vell, revela saltmere) -> 143 branch [clock_fixed: 144 | 145] -> 99 fin
+--   (no hay capitulo 5 todavia: HandleChapterEnd escribe "To be continued...")
+
+C1Chapters.CHAPTER_4 = {
+    id = 4,
+    name = "Gearford",
+
+    phases = {
+        [1] = {
+            name = "Gearford",
+            background = "foundryBG",
+            events = {}  -- se rellena abajo con todos los ids de events
+        }
+    },
+
+    -- Lugares del mapa "city" (C1Map) -> eventos
+    places = {
+        ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162},
+        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172},
+        forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179},
+        clocktower = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 151},
+        sluice = {40, 41, 42, 43, 44, 45, 46, 47, 48, 101, 152, 153, 154, 155, 156, 157, 180},
+        slagpits = {50, 51, 52, 53, 54, 55, 56, 57, 102, 103, 181},
+        guildhall = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 104, 105},
+        workshop = {80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 106, 107, 130, 139, 140, 141, 142, 143, 144, 145, 99},
+    },
+
+    -- Viaje rapido desde el mapa: lugar -> evento de entrada (el taller no tiene)
+    hubs = {
+        ford = 3,
+        kettle = 10,
+        forgerow = 20,
+        clocktower = 30,
+        sluice = 40,
+        slagpits = 50,
+        guildhall = 60,
+    },
+
+    -- Peligros de zona (Chapters.HAZARDS): calor en los escoriales (COOL: Frost charm o Welder's
+    -- mask), frio en las esclusas (WARM: Fur cloak) y oscuridad en el taller (LIGHT: Lantern o
+    -- Miner's helm; resta 3 a las tiradas)
+    hazards = {
+        slagpits = "heat",
+        sluice = "cold",
+        workshop = "dark",
+    },
+
+    -- Diario (A en el mapa). Pistas <= 2 lineas de 31
+    quests = {
+        {
+            name = "The lost apprentice",
+            start = "nim_quest",
+            done = "nim_done",
+            hints = {
+                { ifFlag = "nim_saved", text = "Nim is safe. Tell Pell at the Copper Kettle." },
+                { text = "Nim is lost in the icy sluice. Dress warm." }
+            },
+            doneText = "Nim is home, and Pell owes you."
+        },
+        {
+            name = "Slag coal",
+            start = "slag_quest",
+            done = "corra_done",
+            hints = {
+                { ifItem = "Slag coal", ifCount = 3, text = "You have the coal. Take it to Corra." },
+                { text = "Dig 3 slag coal in the Slag Pits. A cold charm helps." }
+            },
+            doneText = "Corra's forge burns for you."
+        },
+        {
+            name = "The Ford Clock",
+            start = "clock_quest",
+            done = "clock_fixed",
+            hints = {
+                { ifItem = "Brass gear", ifCount = 3, text = "You have 3 gears. Fix the Ford Clock." },
+                { text = "The clock needs 3 brass gears. Automatons carry them." }
+            },
+            doneText = "The Ford Clock ticks again."
+        },
+        {
+            name = "The Guild's secret",
+            start = "ford_arrived",
+            done = "knows_vell",
+            hints = {
+                { ifFlag = "cellar_clear", text = "Go down to the workshop below the Guild Hall." },
+                { ifFlag = "guild_in", text = "Something is hidden in the Guild cellar." },
+                { text = "Get into the Guild Hall: a letter, a back stair or force." }
+            },
+            doneText = "You know who Vell is now."
+        },
+    },
+
+    events = {
+        -- ==================== EL VADO (llegada, peaje y chatarrero) ====================
+        [0] = {
+            type = "dialogue",
+            setFlag = "ford_arrived",
+            text = "The road to the barrow fields crosses a wide river. On the far bank: Gearford, all chimneys.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "Every clock on every tower shows midnight. The forges still roar, but nobody rings the hour.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "branch",
+            ifFlag = "miners_freed",
+            ifNotFlag = "ford_miner",
+            onTrue = 4,
+            onFalse = 3
+        },
+        [4] = {
+            type = "reward",
+            setFlag = "ford_miner",
+            items = {"Health Potion", "Health Potion"},
+            text = "A miner from Ironhollow waves at you. 'You got Tobb out! Here, for the road.'",
+            nextEvent = 3
+        },
+        [3] = {
+            type = "decision",
+            question = "The Ford. Carts queue at the bridge.",
+            options = {
+                { ifFlag = "toll_paid", text = "Into town", nextEvent = 5 },
+                { ifNotFlag = "toll_paid", text = "Toll keeper", nextEvent = 7 },
+                { text = "Scavenger", nextEvent = 6 }
+            }
+        },
+        [6] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'You again! I follow the coin, and the coin follows you.'",
+            nextEvent = 3
+        },
+        [7] = {
+            type = "dialogue",
+            text = "A Guild clerk in a blue coat blocks the bridge. 'Toll is ten coins. Guild rules.'",
+            nextEvent = 9
+        },
+        [9] = {
+            type = "decision",
+            question = "'Ten coins, or turn back.'",
+            options = {
+                { ifGold = 10, text = "Pay 10 gold", nextEvent = 160 },
+                { text = "Refuse", nextEvent = 161 },
+                { text = "Back", nextEvent = 3 }
+            }
+        },
+        [160] = {
+            type = "reward",
+            setFlag = "toll_paid",
+            gold = -10,
+            text = "The clerk bites the coin and lifts the bar. 'Welcome to Gearford.'",
+            nextEvent = 3
+        },
+        [161] = {
+            type = "dialogue",
+            text = "'No coin?' The clerk whistles. Two brass hounds clank out of the gatehouse.",
+            nextEvent = 100
+        },
+        [100] = {
+            type = "combat",
+            enemyIds = {30, 30},
+            onVictory = 162,
+            onDefeat = "game_over",
+            onFlee = 3
+        },
+        [162] = {
+            type = "reward",
+            setFlag = "toll_paid",
+            text = "The clerk drops his ledger and runs. The bar is up.",
+            nextEvent = 3
+        },
+        [5] = {
+            type = "decision",
+            question = "Gearford's streets. Steam, soot and silent clocks.",
+            options = {
+                { text = "Copper Kettle", nextEvent = 10 },
+                { text = "Forge Row", nextEvent = 20 },
+                { text = "Ford Clock", nextEvent = 30 },
+                { text = "Other streets", nextEvent = 8 }
+            }
+        },
+        [8] = {
+            type = "decision",
+            question = "Back lanes and canals.",
+            options = {
+                { text = "The Sluice", nextEvent = 40 },
+                { text = "Slag Pits", nextEvent = 50 },
+                { text = "Guild Hall", nextEvent = 60 },
+                { text = "Main streets", nextEvent = 5 },
+                { text = "The Ford", nextEvent = 3 }
+            }
+        },
+
+        -- ==================== THE COPPER KETTLE (posada de Pell: tienda, cama y mision del aprendiz) ====================
+        [10] = {
+            type = "branch",
+            ifFlag = "met_pell",
+            onTrue = 12,
+            onFalse = 11
+        },
+        [11] = {
+            type = "dialogue",
+            npc = "pell",
+            setFlag = "met_pell",
+            text = "A warm inn that smells of soup and oil. A thin man polishes mugs. 'Pell. Bed, food, gossip.'",
+            nextEvent = 12
+        },
+        [12] = {
+            type = "decision",
+            npc = "pell",
+            question = "The Copper Kettle.",
+            options = {
+                { text = "Trade", nextEvent = 163 },
+                { text = "Talk", nextEvent = 13 },
+                { text = "Rest", nextEvent = 14 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [163] = {
+            type = "shop",
+            npc = "pell",
+            trader = "pell",
+            text = "'Hot soup, cold charms, warm cloaks. Pick.'",
+            nextEvent = 12
+        },
+        [14] = {
+            type = "branch",
+            ifFlag = "blessed",
+            onTrue = 165,
+            onFalse = 15
+        },
+        [165] = {
+            type = "reward",
+            npc = "pell",
+            text = "Pell sees the chapel mark on you. 'Blessed folk sleep free here.'",
+            nextEvent = 166
+        },
+        [15] = {
+            type = "decision",
+            npc = "pell",
+            question = "'A bed is eight coins.'",
+            options = {
+                { ifGold = 8, text = "Pay 8 gold", nextEvent = 167 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [167] = {
+            type = "reward",
+            npc = "pell",
+            gold = -8,
+            text = "You pay eight coins. The sheets smell of soot and lavender.",
+            nextEvent = 166
+        },
+        [166] = {
+            type = "rest",
+            npc = "pell",
+            text = "You sleep under a stopped clock. Nobody wakes you at dawn.",
+            nextEvent = 12
+        },
+        [13] = {
+            type = "decision",
+            npc = "pell",
+            question = "'What do you want to know?'",
+            options = {
+                { text = "The clocks", nextEvent = 16 },
+                { text = "The Guild", nextEvent = 17 },
+                { ifNotFlag = "nim_done", text = "Your apprentice", nextEvent = 18 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [16] = {
+            type = "dialogue",
+            npc = "pell",
+            text = "'Stopped at midnight, all of them. The Guild says maintenance. Maintenance my eye.'",
+            nextEvent = 13
+        },
+        [17] = {
+            type = "dialogue",
+            npc = "pell",
+            text = "'The Clockmakers' Guild runs this town. Since the clocks died, they keep their doors shut.'",
+            nextEvent = 13
+        },
+        [18] = {
+            type = "branch",
+            ifFlag = "nim_saved",
+            onTrue = 170,
+            onFalse = 19
+        },
+        [19] = {
+            type = "branch",
+            ifNotFlag = "nim_quest",
+            onTrue = 171,
+            onFalse = 172
+        },
+        [171] = {
+            type = "dialogue",
+            npc = "pell",
+            setFlag = "nim_quest",
+            questStart = "The lost apprentice",
+            text = "'My boy Nim went down to the sluice for scrap. Three days ago. Please, find him.'",
+            nextEvent = 13
+        },
+        [172] = {
+            type = "dialogue",
+            npc = "pell",
+            text = "'Nim went down the sluice by the old canal. It's freezing there. Wear something warm.'",
+            nextEvent = 13
+        },
+        [170] = {
+            type = "reward",
+            npc = "pell",
+            setFlag = "nim_done",
+            questDone = "The lost apprentice",
+            items = {"Guild coat"},
+            gold = 40,
+            exp = 40,
+            text = "Pell hugs Nim, then you. 'Take my old Guild coat. I was one of them, once.'",
+            nextEvent = 13
+        },
+
+        -- ==================== FORGE ROW (la maestra Corra: forja, tienda y mision del carbon) ====================
+        [20] = {
+            type = "branch",
+            ifFlag = "met_corra",
+            onTrue = 22,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            npc = "corra",
+            setFlag = "met_corra",
+            text = "Hammers ring down a street of anvils. A tall woman in a leather apron looks up. 'Corra.'",
+            nextEvent = 23
+        },
+        [23] = {
+            type = "branch",
+            ifFlag = "dunstan_done",
+            onTrue = 24,
+            onFalse = 25
+        },
+        [25] = {
+            type = "branch",
+            ifFlag = "harrow_peace",
+            onTrue = 24,
+            onFalse = 22
+        },
+        [24] = {
+            type = "dialogue",
+            npc = "corra",
+            setFlag = "corra_trust",
+            text = "'You smell of Ironhollow. Dunstan's friend?' She grins. 'Then I'll forge steel for you.'",
+            nextEvent = 22
+        },
+        [22] = {
+            type = "decision",
+            npc = "corra",
+            question = "Forge Row. Sparks fly.",
+            options = {
+                { text = "Forge", nextEvent = 26 },
+                { text = "Trade", nextEvent = 173 },
+                { text = "Talk", nextEvent = 27 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [173] = {
+            type = "shop",
+            npc = "corra",
+            trader = "corra",
+            text = "'Good metal isn't cheap. Cheap metal isn't good.'",
+            nextEvent = 22
+        },
+        [26] = {
+            type = "branch",
+            ifFlag = "corra_trust",
+            onTrue = 175,
+            onFalse = 174
+        },
+        [174] = {
+            type = "forge",
+            npc = "corra",
+            text = "Corra heats the forge. 'Iron, I'll do. Steel needs trust.'",
+            question = "'What needs work?'",
+            maxLevel = 2,
+            nextEvent = 22
+        },
+        [175] = {
+            type = "forge",
+            npc = "corra",
+            text = "Corra blows the coals white. 'Anything, up to steel.'",
+            question = "'What needs work?'",
+            maxLevel = 3,
+            nextEvent = 22
+        },
+        [27] = {
+            type = "branch",
+            ifFlag = "corra_done",
+            onTrue = 178,
+            onFalse = 176
+        },
+        [176] = {
+            type = "branch",
+            ifNotFlag = "slag_quest",
+            onTrue = 29,
+            onFalse = 28
+        },
+        [29] = {
+            type = "dialogue",
+            npc = "corra",
+            setFlag = "slag_quest",
+            questStart = "Slag coal",
+            text = "'The Guild took my coal. Bring me 3 slag coal from the pits and I'll make it worth it.'",
+            nextEvent = 22
+        },
+        [28] = {
+            type = "branch",
+            ifItem = "Slag coal",
+            ifCount = 3,
+            onTrue = 177,
+            onFalse = 179
+        },
+        [177] = {
+            type = "reward",
+            npc = "corra",
+            setFlag = "corra_done",
+            questDone = "Slag coal",
+            removeItems = {{"Slag coal", 3}},
+            items = {"Welder's mask"},
+            exp = 40,
+            text = "Corra grins at the black lumps. 'Take my spare mask. It keeps the heat off.'",
+            nextEvent = 168
+        },
+        [168] = {
+            type = "dialogue",
+            npc = "corra",
+            setFlag = "corra_trust",
+            text = "'And my forge is yours now: steel and all. Bring ingots.'",
+            nextEvent = 22
+        },
+        [179] = {
+            type = "dialogue",
+            npc = "corra",
+            text = "'Three lumps of slag coal, from the pits. Mind the heat: a cold charm helps.'",
+            nextEvent = 22
+        },
+        [178] = {
+            type = "dialogue",
+            npc = "corra",
+            text = "'The Guild bought my steel for years. Now they buy brass. Lots of it. For what?'",
+            nextEvent = 22
+        },
+
+        -- ==================== FORD CLOCK (mision del reloj: 3 engranajes y tirada de INT) ====================
+        [30] = {
+            type = "branch",
+            ifFlag = "clock_fixed",
+            onTrue = 34,
+            onFalse = 32
+        },
+        [32] = {
+            type = "branch",
+            ifFlag = "clock_quest",
+            onTrue = 33,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            setFlag = "clock_quest",
+            questStart = "The Ford Clock",
+            text = "The great clock's door hangs open. Inside, a gap where three brass gears should be.",
+            nextEvent = 33
+        },
+        [33] = {
+            type = "decision",
+            question = "The Ford Clock. Its hands point at midnight.",
+            options = {
+                { ifItem = "Brass gear", ifCount = 3, text = "Fix the clock", nextEvent = 35 },
+                { ifNotFlag = "clock_look", text = "Look closer", nextEvent = 38 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [38] = {
+            type = "dialogue",
+            setFlag = "clock_look",
+            text = "Scratched on the casing: 'L. - wound by her mother.' The scratch is old, but careful.",
+            nextEvent = 33
+        },
+        [35] = {
+            type = "branch",
+            ifFlag = "tinker_done",
+            onTrue = 36,
+            onFalse = 37
+        },
+        [36] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 11,
+            text = "The tinker's tricks from Cogwick help. You fit the gears, tooth by tooth.",
+            onPass = 39,
+            onFail = 150
+        },
+        [37] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 13,
+            text = "You fit the gears tooth by tooth, guessing at the order.",
+            onPass = 39,
+            onFail = 150
+        },
+        [39] = {
+            type = "reward",
+            setFlag = "clock_fixed",
+            questDone = "The Ford Clock",
+            removeItems = {{"Brass gear", 3}},
+            items = {"Winding key"},
+            exp = 50,
+            text = "The clock coughs and ticks. From the casing, a small key falls free: a winding key.",
+            nextEvent = 34
+        },
+        [150] = {
+            type = "reward",
+            health = -4,
+            text = "A spring snaps back and bites your fingers. Try again.",
+            nextEvent = 33
+        },
+        [34] = {
+            type = "decision",
+            question = "The Ford Clock ticks again.",
+            options = {
+                { text = "Listen", nextEvent = 151 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [151] = {
+            type = "dialogue",
+            text = "Tick, tock. Down by the river, a dog stops howling. The town breathes easier.",
+            nextEvent = 34
+        },
+
+        -- ==================== THE SLUICE (frio: el aprendiz, explorar y la puerta trasera del gremio) ====================
+        [40] = {
+            type = "branch",
+            ifFlag = "met_sluice",
+            onTrue = 42,
+            onFalse = 41
+        },
+        [41] = {
+            type = "dialogue",
+            setFlag = "met_sluice",
+            text = "Stone steps lead under the town to the sluice gates. The water is black and icy.",
+            nextEvent = 42
+        },
+        [42] = {
+            type = "branch",
+            ifFlag = "spared_sallow",
+            ifNotFlag = "sallow_warn",
+            onTrue = 44,
+            onFalse = 43
+        },
+        [44] = {
+            type = "dialogue",
+            text = "A thin figure waits by a grate: Sallow, his mask in his hand. 'I owe you. Listen.'",
+            nextEvent = 48
+        },
+        [48] = {
+            type = "dialogue",
+            setFlag = "sallow_warn",
+            text = "'The Guild's back stair is trapped. Skip the third step.' He slips away into the dark.",
+            nextEvent = 43
+        },
+        [43] = {
+            type = "decision",
+            question = "The Sluice. Your breath steams.",
+            options = {
+                { ifFlag = "nim_quest", ifNotFlag = "nim_saved", text = "Search the grates", nextEvent = 45 },
+                { text = "Explore", nextEvent = 180 },
+                { ifFlag = "nim_saved", text = "Back stair", nextEvent = 152 },
+                { text = "Back", nextEvent = 8 }
+            }
+        },
+        [45] = {
+            type = "dialogue",
+            text = "Behind a grate, a boy clings to a chain. Around him, the water writhes with leeches.",
+            nextEvent = 101
+        },
+        [101] = {
+            type = "combat",
+            enemyIds = {34, 34},
+            onVictory = 46,
+            onDefeat = "game_over",
+            onFlee = 43
+        },
+        [46] = {
+            type = "reward",
+            setFlag = "nim_saved",
+            exp = 20,
+            text = "You pull the boy out. 'I'm Nim! The Guild has a back stair down here. Look!'",
+            nextEvent = 47
+        },
+        [47] = {
+            type = "dialogue",
+            text = "Nim points at a rusted hatch. 'It goes up to the Guild cellar. Tell Pell I'm fine!'",
+            nextEvent = 43
+        },
+        [152] = {
+            type = "branch",
+            ifFlag = "guild_in",
+            onTrue = 66,
+            onFalse = 153
+        },
+        [153] = {
+            type = "branch",
+            ifFlag = "sallow_warn",
+            onTrue = 154,
+            onFalse = 155
+        },
+        [154] = {
+            type = "check",
+            stat = "agility",
+            dc = 9,
+            text = "You climb the stair, skipping the third step as Sallow said.",
+            onPass = 156,
+            onFail = 157
+        },
+        [155] = {
+            type = "check",
+            stat = "agility",
+            dc = 12,
+            text = "You climb the narrow stair to the hatch in the dark.",
+            onPass = 156,
+            onFail = 157
+        },
+        [156] = {
+            type = "reward",
+            setFlag = "guild_in",
+            text = "You lift the hatch quietly. You are inside the Guild Hall.",
+            nextEvent = 66
+        },
+        [157] = {
+            type = "reward",
+            setFlag = "guild_in",
+            health = -8,
+            text = "A step gives way. Spikes graze your leg. You haul yourself into the Guild Hall.",
+            nextEvent = 66
+        },
+        [180] = {
+            type = "explore",
+            chance = 45,
+            text = "You wade through the icy channels.",
+            enemies = {
+                { ids = {34}, weight = 3 },
+                { ids = {34, 34}, weight = 1 }
+            },
+            finds = {
+                { items = {"Red herb"}, text = "A red herb on a mossy ledge.", weight = 2 },
+                { items = {"Iron ore"}, text = "Scrap iron, washed down from the forges.", weight = 2 },
+                { items = {"Fish"}, text = "A fish, stunned in a sluice gate.", weight = 1 },
+                { gold = 7, text = "Coins glint in the silt.", weight = 1 },
+                { text = "Cold water and rust. Nothing else.", weight = 2 }
+            },
+            nextEvent = 43
+        },
+
+        -- ==================== SLAG PITS (calor: carbon de escoria, explorar y el patio de la fundicion) ====================
+        [50] = {
+            type = "branch",
+            ifFlag = "met_slag",
+            onTrue = 52,
+            onFalse = 51
+        },
+        [51] = {
+            type = "dialogue",
+            setFlag = "met_slag",
+            text = "Beyond the forges, heaps of glowing slag smoke under a red sky. The air burns your throat.",
+            nextEvent = 52
+        },
+        [52] = {
+            type = "decision",
+            question = "The Slag Pits. The heat is fierce.",
+            options = {
+                { text = "Dig for coal", nextEvent = 53 },
+                { text = "Explore", nextEvent = 181 },
+                { text = "Foundry yard", nextEvent = 54 },
+                { text = "Back", nextEvent = 8 }
+            }
+        },
+        [53] = {
+            type = "check",
+            stat = "strength",
+            dc = 10,
+            text = "You rake the hot slag for black, glassy lumps.",
+            onPass = 55,
+            onFail = 56
+        },
+        [55] = {
+            type = "reward",
+            items = {"Slag coal"},
+            hunger = -3,
+            text = "A lump of slag coal, still warm.",
+            nextEvent = 52
+        },
+        [56] = {
+            type = "dialogue",
+            text = "The slag shifts. Something with a molten back crawls out.",
+            nextEvent = 102
+        },
+        [102] = {
+            type = "combat",
+            enemyIds = {33},
+            onVictory = 57,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [57] = {
+            type = "reward",
+            items = {"Slag coal"},
+            text = "Under the crawler's nest: a lump of slag coal.",
+            nextEvent = 52
+        },
+        [54] = {
+            type = "dialogue",
+            text = "In the foundry yard, a broken automaton twitches awake and turns its furnace eye on you.",
+            nextEvent = 103
+        },
+        [103] = {
+            type = "combat",
+            enemyIds = {35},
+            onVictory = 52,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [181] = {
+            type = "explore",
+            chance = 50,
+            text = "You pick through the smoking heaps.",
+            enemies = {
+                { ids = {33}, weight = 3 },
+                { ids = {35}, weight = 1 },
+                { ids = {33, 33}, weight = 1 }
+            },
+            finds = {
+                { items = {"Slag coal"}, text = "A lump of slag coal.", weight = 2 },
+                { items = {"Copper ore"}, text = "Copper, spilled from a cart.", weight = 2 },
+                { items = {"Iron ore"}, text = "A chunk of iron ore.", weight = 1 },
+                { gold = 6, text = "A smith's lost coins, half melted.", weight = 1 },
+                { text = "Ash and hot glass. Nothing useful.", weight = 2 }
+            },
+            nextEvent = 52
+        },
+
+        -- ==================== GUILD HALL (tres entradas: carta del tinker, puerta trasera o el alcaide) ====================
+        [60] = {
+            type = "branch",
+            ifFlag = "guild_in",
+            onTrue = 66,
+            onFalse = 61
+        },
+        [61] = {
+            type = "decision",
+            question = "The Guild Hall. Brass doors, and a warden.",
+            options = {
+                { ifFlag = "tinker_done", text = "Show the letter", nextEvent = 62 },
+                { text = "Force the doors", nextEvent = 63 },
+                { text = "Back", nextEvent = 8 }
+            }
+        },
+        [62] = {
+            type = "reward",
+            setFlag = "guild_in",
+            text = "Warden Coyle reads the tinker's letter and frowns. 'A member's guest. Go in. Quietly.'",
+            nextEvent = 66
+        },
+        [63] = {
+            type = "dialogue",
+            text = "Warden Coyle raises his mace. 'No one enters the Hall. Guild orders.'",
+            nextEvent = 104
+        },
+        [104] = {
+            type = "combat",
+            enemyId = 36,
+            boss = true,
+            onVictory = 64,
+            onDefeat = "game_over"
+        },
+        [64] = {
+            type = "reward",
+            setFlag = "guild_in",
+            text = "Coyle drops his keys and limps off down the street. The brass doors swing open.",
+            nextEvent = 66
+        },
+        [66] = {
+            type = "decision",
+            question = "Inside the Guild Hall. Ledgers and dust.",
+            options = {
+                { ifNotFlag = "guild_books", text = "Read the ledgers", nextEvent = 67 },
+                { text = "Cellar stair", nextEvent = 68 },
+                { text = "Leave", nextEvent = 8 }
+            }
+        },
+        [67] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 12,
+            text = "Rows of ledgers. You look for the month the clocks stopped.",
+            onPass = 69,
+            onFail = 65
+        },
+        [69] = {
+            type = "reward",
+            setFlag = "guild_books",
+            exp = 25,
+            text = "Payments to 'V.', every month for years. A note: 'Our master's debt. Pay, and stay silent.'",
+            nextEvent = 66
+        },
+        [65] = {
+            type = "dialogue",
+            text = "The numbers swim before your eyes. You learn nothing.",
+            nextEvent = 66
+        },
+        [68] = {
+            type = "branch",
+            ifFlag = "cellar_clear",
+            onTrue = 72,
+            onFalse = 71
+        },
+        [71] = {
+            type = "dialogue",
+            text = "In the cellar, a sergeant guards an iron door. A brass hound growls at his side.",
+            nextEvent = 105
+        },
+        [105] = {
+            type = "combat",
+            enemyIds = {30, 32},
+            onVictory = 70,
+            onDefeat = "game_over",
+            onFlee = 66
+        },
+        [70] = {
+            type = "reward",
+            setFlag = "cellar_clear",
+            reveal = "workshop",
+            text = "Behind the iron door, stairs lead down into the dark. A sign: WORKSHOP. KEEP OUT.",
+            nextEvent = 72
+        },
+        [72] = {
+            type = "decision",
+            question = "The workshop stair. There is no coming back.",
+            options = {
+                { text = "Go down", nextEvent = 80 },
+                { text = "Go back", nextEvent = 66 }
+            }
+        },
+
+        -- ==================== EL TALLER DE VELL (oscuridad, sin vuelta atras: diario, la Doliente y el final) ====================
+        [80] = {
+            type = "dialogue",
+            text = "Dark rooms full of gears, springs and half-built hands. Something ticks, very softly.",
+            nextEvent = 81
+        },
+        [81] = {
+            type = "dialogue",
+            text = "On a workbench lies a thick journal, its cover stamped with a lion and a gear.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "decision",
+            question = "Vell's workshop.",
+            options = {
+                { ifNotFlag = "read_journal", text = "Read the journal", nextEvent = 83 },
+                { text = "The far door", nextEvent = 88 }
+            }
+        },
+        [83] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 10,
+            text = "You squint at small, careful handwriting.",
+            onPass = 84,
+            onFail = 85
+        },
+        [84] = {
+            type = "reward",
+            setFlag = "read_journal",
+            exp = 30,
+            text = "'The Great Mechanism keeps the dead asleep. Seven seals wind it. Wound backward...'",
+            nextEvent = 86
+        },
+        [85] = {
+            type = "reward",
+            setFlag = "read_journal",
+            text = "Too dark to read much. One line is underlined: 'Seven seals, wound backward.'",
+            nextEvent = 86
+        },
+        [86] = {
+            type = "dialogue",
+            text = "Every page is signed Vell, and every page says: 'For Lisette.'",
+            nextEvent = 87
+        },
+        [87] = {
+            type = "dialogue",
+            text = "The last page is a sketch: a girl's face, drawn again and again, in brass.",
+            nextEvent = 82
+        },
+        [88] = {
+            type = "dialogue",
+            text = "Behind the far door a music box plays. A brass girl in a mourning veil turns to you.",
+            nextEvent = 89
+        },
+        [89] = {
+            type = "dialogue",
+            text = "'Mother?' it asks, in a voice of springs. 'No. You are not Mother.' Its hands rise.",
+            nextEvent = 90
+        },
+        [90] = {
+            type = "decision",
+            question = "The Brass Mourner.",
+            options = {
+                { ifItem = "Winding key", text = "Wind her down", nextEvent = 91 },
+                { text = "Draw steel", nextEvent = 94 }
+            }
+        },
+        [91] = {
+            type = "branch",
+            ifFlag = "read_journal",
+            onTrue = 92,
+            onFalse = 93
+        },
+        [92] = {
+            type = "dialogue",
+            text = "'Lisette,' you say, and turn the key in her back. She hums. Slower. Slower.",
+            nextEvent = 130
+        },
+        [130] = {
+            type = "reward",
+            setFlag = "mourner_peace",
+            items = {"Brass locket"},
+            exp = 120,
+            text = "She sits, still as a doll. A locket drops from her hands: inside, a girl's portrait.",
+            nextEvent = 140
+        },
+        [93] = {
+            type = "dialogue",
+            text = "You turn the key. She staggers, but you don't know the words to calm her.",
+            nextEvent = 106
+        },
+        [106] = {
+            type = "combat",
+            enemyId = 38,
+            boss = "mourner",
+            onVictory = 139,
+            onDefeat = "game_over"
+        },
+        [94] = {
+            type = "dialogue",
+            text = "'Then sleep, like the others.' Her bell-head begins to ring.",
+            nextEvent = 107
+        },
+        [107] = {
+            type = "combat",
+            enemyId = 37,
+            boss = "mourner",
+            onVictory = 139,
+            onDefeat = "game_over"
+        },
+        [139] = {
+            type = "dialogue",
+            text = "The Mourner falls in a shower of springs. The music box winds down and stops.",
+            nextEvent = 140
+        },
+        [140] = {
+            type = "dialogue",
+            text = "Behind her, a hatch opens on the river. Cold air, and the creak of a barge.",
+            nextEvent = 141
+        },
+        [141] = {
+            type = "dialogue",
+            text = "On the barge, by a pile of seals, stands the hooded woman from the Cogwick tavern.",
+            nextEvent = 142
+        },
+        [142] = {
+            type = "dialogue",
+            setFlag = "knows_vell",
+            questDone = "The Guild's secret",
+            reveal = "saltmere",
+            text = "'Vell,' you say. She bows. 'Saltmere's clock is next, Captain.' The barge slides away.",
+            nextEvent = 143
+        },
+        [143] = {
+            type = "branch",
+            ifFlag = "clock_fixed",
+            onTrue = 144,
+            onFalse = 145
+        },
+        [144] = {
+            type = "dialogue",
+            text = "Up in the town, the Ford Clock strikes one. Vell looks back, just once, then is gone.",
+            nextEvent = 99
+        },
+        [145] = {
+            type = "dialogue",
+            text = "Up in the town, the clocks stay silent. The barge vanishes into the river mist.",
+            nextEvent = 99
+        },
+        [99] = {
+            type = "chapter_end",
+            text = "Gearford's secret is out. The seals sail south, toward Saltmere.",
+            nextChapter = 5,
+            nextSubchapter = 0,
+            startEvent = 0
+        }
+    }
+}
+
+-- La fase 1 lista todos los eventos del capitulo
+do
+    local ids = C1Chapters.CHAPTER_4.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_4.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
+
 -- Capitulos por numero. Para anadir uno: C1Chapters.CHAPTER_N = {...} y list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
     [1] = C1Chapters.CHAPTER_1,
     [2] = C1Chapters.CHAPTER_2,
-    [3] = C1Chapters.CHAPTER_3
+    [3] = C1Chapters.CHAPTER_3,
+    [4] = C1Chapters.CHAPTER_4
 }
 
 return C1Chapters

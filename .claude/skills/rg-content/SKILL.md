@@ -79,7 +79,6 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   - Orden en `Enemy:DecideAbility`: golpe cargado pendiente, fase 2, curacion, refuerzos, buff, cargar; si no, la IA normal. Las usan Sallow (22), Rotting oak (23) y el oak a medias (24).
 - **`itemDrops`**: ver `Enemy:GetDrops` para el formato y la probabilidad antes de añadir drops.
 - **Ítems del capítulo 2**: Whisper bell (accesorio, `3 MDEF`, `2 VIT`, (10,5); regalo de Briar por colgar las campanas) y Moonmoss (misc, (26,7); se entrega a Briar en la misión del musgo lunar).
-- **Datos sin usar**: `BD.tier*_enemies` y `BD.bosses` tienen otro esquema y nada los lee. Si se migran, pásalos a este formato.
 
 ## Skills (`BD.skills`)
 ```lua
@@ -221,3 +220,9 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - Enemigos 25-29: Iron mole, Gas crawler, Foreman Grist (invoca al 21, carga, fase 2 `strength`), Sir Harrow (90 HP, cura, carga, fase 2 invoca al 25) y Sir Harrow a medias (60 HP).
 - Ítems: Pickaxe, Miner's helm (LIGHT), Respirator (FILTER), Blackiron ore/ingot y Harrow's seal, con recetas. NPCs `maud` (tienda) y `dunstan`.
 - Estados válidos de buff: regen, shield, strength, haste, focus, berserk.
+
+## Añadidos del capítulo 4
+
+- Enemigos 30-38 (nivel 10-13): Brass hound (parálisis, inmune a sangrado y veneno), Guild guard (buff shield), Guild sergeant (tinte, sangrado), Slag crawler (quemadura), River leech (sangrado), Iron automaton (carga, suelta Brass gear), Warden Coyle (jefe: cura una vez, llama al 31 dos veces), Brass Mourner (jefa, 110 HP: carga y fase 2 que invoca al 30) y Brass Mourner a medias (75 HP).
+- Ítems: Piston hammer (dos manos, 7 DMG), Welder's mask (cabeza, 3 DEF y COOL), Guild coat (cuerpo, 4 DEF y 2 MDEF), Brass locket (accesorio, 3 INT y 3 MDEF), Brass gear, Slag coal y Winding key, con recetas (Brass gear: 1 Copper ingot y 1 Iron ingot).
+- NPCs `pell` (posadero: pociones, comida, Fur cloak y Frost charm) y `corra` (herrera: Piston hammer, Welder's mask, lingotes y Brass gear).

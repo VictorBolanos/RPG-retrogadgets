@@ -90,6 +90,91 @@ Cada capítulo tiene un lugar principal (los eventos van en `places`) y, al fina
 - **Misiones:** *Trapped in the gas* (Tobb, revela el conducto de la fundición), *Dunstan's pick* y *The blackiron key*.
 - **Final.** Harrow da el **sello**; una línea de tiza en la pared: "Barrow Fields next. -V". Revela `barrowfield`. `nextChapter = 4` no existe aún, así que sale "To be continued...".
 
+### Capítulo 4: Gearford (escrito)
+
+Nivel esperado del jugador: 10–12 al entrar, 12–13 al salir. 130 eventos (`CHAPTER_4` en `C1Chapters.lua`; el grafo y los flags están en su cabecera).
+
+- **La ciudad.** Gearford, la ciudad fundición, vive en el vado del río. Sus relojes se pararon a medianoche, como el de Cogwick. Los relojeros del gremio (la otra mitad de la Orden del León y el Engranaje) dicen que es "mantenimiento", pero han cerrado su sala y han llenado las calles de perros de latón. Bajo la sala del gremio está el **taller de Vell**. Lo esconde el gremio por miedo y por deuda, porque Vell fue su maestra.
+- **Lo que se descubre (`knows_vell`).**
+  - La encapuchada de la taberna de Cogwick es Vell.
+  - En su diario está el Gran Mecanismo: la torre, el Corazón de Ceniza y los relojes que duermen a los muertos.
+  - Quiere los siete sellos para dar cuerda hacia atrás y devolverle la vida a su hija, **Lisette**.
+  - En el taller, Vell ha construido una autómata con la cara de Lisette: **la Doliente de latón** (*Brass Mourner*). Es la guardiana del taller y el jefe final del capítulo.
+- **Lugares** (mapa nuevo `city`, zoom de `gearford`, en la hoja nueva `C1MapCity.png`; fondo nuevo `C1FoundryBG.png`):
+
+  | id | Lugar | Qué hay | Hub | Peligro |
+  |---|---|---|---|---|
+  | `ford` | The Ford (puerta y puente) | Llegada, peaje y el chatarrero (tienda) | sí | — |
+  | `kettle` | The Copper Kettle (posada) | Pell, el posadero: tienda (comida, pociones, Fur cloak y Frost charm) y cama. Misión del aprendiz | sí | — |
+  | `forgerow` | Forge Row (calle de herreros) | Maestra Corra: forja hasta +3 y misión del carbón de escoria | sí | — |
+  | `clocktower` | Ford Clock (torre del reloj parado) | Misión del reloj | sí | — |
+  | `slagpits` | Slag Pits (escoriales) | Explorar, carbón de escoria, autómatas | sí | `heat` (COOL) |
+  | `sluice` | The Sluice (esclusas bajo la ciudad) | El aprendiz perdido, explorar y la entrada trasera del gremio | sí | `cold` (WARM) |
+  | `guildhall` | Guild Hall (sala del gremio) | Guardias, el Alcaide Coyle (jefe intermedio), los libros del gremio | sí | — |
+  | `workshop` | Vell's Workshop (taller) | Diario de Vell, la Doliente (jefe) y el final. Sin vuelta atrás | no | `dark` en todo el taller (LIGHT: Lantern o el casco de minero del capítulo 3) |
+
+- **NPC.** Pell (nuevo, posadero), la maestra Corra (nueva, herrera) y el chatarrero (vuelve, como en cada capítulo). El tinker de Cogwick solo aparece si está `tinker_done`, y reutiliza su sprite.
+- **Misiones secundarias:**
+  - *The lost apprentice*. A Nim, el aprendiz de Pell, se lo llevaron a las esclusas. Al rescatarlo (combate con sanguijuelas del río) te enseña la **puerta trasera del gremio**, una forma de entrar sin el alcaide. Recompensa: oro, EXP y Guild coat.
+  - *Slag coal*. Corra pide 3 Slag coal de los escoriales (con calor). Recompensa: el Welder's mask (un casco con COOL), EXP y la confianza de Corra (`corra_trust`: forja hasta +3).
+  - *The Ford Clock*. Hay que llevar 3 Brass gear (los sueltan los autómatas) y superar una tirada de INT para arreglar el reloj. Si está `tinker_done`, los trucos del tinker ayudan (INT 11 en vez de 13). Fallar cuesta 4 HP y se puede reintentar. "Look closer" deja una pista sobre Lisette. Recompensa: la **Winding key** (clave para el final en paz) y EXP.
+- **Entrar al gremio (tres caminos):**
+  1. Con la carta del tinker (`tinker_done`): pasas sin combate.
+  2. Por la puerta trasera de las esclusas (`nim_saved`): sorteas al alcaide.
+  3. Por la puerta principal: el alcaide Coyle es jefe intermedio. Llama guardias y se cura una vez.
+  - Dentro, en los libros del gremio, una tirada de INT da `guild_books`: el gremio paga a "V." la deuda de su maestra en silencio.
+  - En el sótano, un sargento y un perro de latón guardan la puerta del taller (`cellar_clear`, revela `workshop`).
+- **El taller y el final:**
+  - Todo el taller está a oscuras. En el banco, el diario de Vell (INT 10) da `read_journal`, aunque falle la tirada. `knows_vell` se pone en el final, al verla en la barcaza.
+  - La Doliente tiene tres salidas:
+    1. **Paz** (con la Winding key y `read_journal`): le das cuerda hasta que se para y te deja una caja de música (Brass locket). Sin combate y con `mourner_peace`.
+    2. **A medias** (con la Winding key, pero sin el diario): lucha contra la Doliente debilitada.
+    3. **Entera**: dos fases (en la segunda invoca perros de latón) y golpe cargado.
+  - Después Vell aparece en la orilla, en una barcaza cargada de sellos: "El reloj de Saltmere es el siguiente". Se va río abajo. El protagonista no puede alcanzarla.
+  - Si arreglaste el reloj, el Reloj del Vado da la una mientras Vell se va.
+  - `chapter_end` con `nextChapter = 5` (todavía no existe: "To be continued..."). Revela `saltmere`.
+- **Flags heredados que cambian cosas:**
+  - `tinker_done`: la carta del gremio y ayuda en el reloj.
+  - `harrow_peace` o `dunstan_done`: Corra conoce a Dunstan y forja +3 desde el principio.
+  - `miners_freed`: en el vado, un minero de Ironhollow te reconoce y te regala pociones.
+  - `spared_sallow`: Sallow, arrepentido, aparece en las esclusas y avisa de la trampa de la escalera trasera (AGI 9 en vez de 12).
+  - `blessed`: Pell te da la cama gratis.
+- **Enemigos nuevos** (ids 30–38, nivel 10–13; sprites en las celdas libres de `C1Enemies.png`):
+  - 30 Brass hound: perro autómata, inmune a sangrado y veneno, con parálisis.
+  - 31 Guild guard: escudo.
+  - 32 Guild sergeant: el guardia con tinte.
+  - 33 Slag crawler: quemadura, en los escoriales.
+  - 34 River leech: sangrado, en las esclusas.
+  - 35 Iron automaton: golpe cargado y Brass gear.
+  - 36 Warden Coyle: jefe intermedio con refuerzos y curación. Comparte sprite con el guardia, con un tinte propio.
+  - 37 Brass Mourner: jefe, 2 fases.
+  - 38 Brass Mourner a medias: el mismo sprite.
+  - Son 6 sprites nuevos.
+- **Ítems nuevos:**
+  - Misiones: Brass gear, Slag coal y Winding key.
+  - Equipo:
+    - Welder's mask (cabeza, COOL y 3 DEF; recompensa de Corra o 70 en su tienda).
+    - Guild coat (cuerpo, 4 DEF y 2 MDEF; recompensa de Pell).
+    - Piston hammer (dos manos, 7 DMG; lo vende Corra).
+    - Brass locket (accesorio, 3 INT y 3 MDEF; solo en el final en paz).
+  - Recetas: Brass gear (1 Copper ingot y 1 Iron ingot), Piston hammer, Welder's mask y Guild coat.
+- **Música** (solo pistas que ya existen):
+  - Lugares: ford y forgerow → Town; kettle → Tavern; clocktower → Camp; slagpits → Smelter; sluice → Sewers; guildhall → Crypt; workshop → Heart.
+  - Jefes: Coyle → `boss`; la Doliente → Harrow.
+- **Ids de eventos:**
+  - 0–9: vado (llegada, peaje, chatarrero, minero).
+  - 10–19: posada.
+  - 20–29: Forge Row.
+  - 30–39: reloj.
+  - 40–49: esclusas.
+  - 50–59: escoriales.
+  - 60–79: gremio.
+  - 80–98: taller.
+  - 99: fin.
+  - 100–139: combates.
+  - 160–179: tiendas, forja y descanso.
+  - 180–189: explorar.
+
 ### Acto 3: el norte. El final.
 
 | Cap. | Título | Lugar | Qué pasa | Enemigos nuevos | Revela |

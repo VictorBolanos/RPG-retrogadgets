@@ -27,14 +27,16 @@ local C1Main = {
             cityBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"],
             catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"],
             forestBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"],
-            minesBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"]
+            minesBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"],
+            foundryBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"]
         },
         defaultBackground = "sewersBG",
         -- Mapas (celda 128x64, por map.sheet de C1Map) e iconos del mapa (celda 8x8)
         maps = {
             mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWorld.png"],
             mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapUnder.png"],
-            mapWild = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWild.png"]
+            mapWild = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWild.png"],
+            mapCity = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapCity.png"]
         },
         mapIcons = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapIcons.png"],
         -- Imagen de titulo (64x64, celda 0,0); es la misma que la pegatina del cartucho
@@ -49,7 +51,7 @@ local C1Main = {
             title = "C1MusTitle.ogg",
             battle = "C1MusBattle.ogg",
             boss = "C1MusBoss.ogg",       -- combates con boss = true
-            bosses = {harrow = "C1MusHarrow.ogg"},  -- jefes con musica propia (boss = "id")
+            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg"},  -- jefes con musica propia (boss = "id")
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
@@ -61,14 +63,22 @@ local C1Main = {
                 heartwood = "C1MusHeart.ogg",
                 -- Ironhollow (capitulo 3)
                 gasgallery = "C1MusGas.ogg",
-                smelter = "C1MusSmelter.ogg"
+                smelter = "C1MusSmelter.ogg",
+                -- Gearford (capitulo 4)
+                kettle = "C1MusTavern.ogg",
+                clocktower = "C1MusCamp.ogg",
+                slagpits = "C1MusSmelter.ogg",
+                sluice = "C1MusSewers.ogg",
+                guildhall = "C1MusCrypt.ogg",
+                workshop = "C1MusHeart.ogg"
             },
             backgrounds = {
                 sewersBG = "C1MusSewers.ogg",
                 cityBG = "C1MusTown.ogg",
                 catacombsBG = "C1MusCrypt.ogg",
                 forestBG = "C1MusForest.ogg",
-                minesBG = "C1MusMines.ogg"
+                minesBG = "C1MusMines.ogg",
+                foundryBG = "C1MusTown.ogg"
             },
             default = "C1MusTown.ogg"
         }

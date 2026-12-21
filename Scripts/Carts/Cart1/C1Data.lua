@@ -28,6 +28,8 @@ C1Data.weapons = {
     {name = "Rod", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG", "1 INT"}, price = 120, description = "A basic rod.", spr = {3, 1}},
     -- Capitulo 3: recompensa de Dunstan (Blackiron)
     {name = "Pickaxe", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG"}, price = 120, description = "Bites through anything.", spr = {11, 0}},
+    -- Capitulo 4: lo vende la maestra Corra (Forge Row) o se fabrica con acero y engranajes
+    {name = "Piston hammer", type = "weapon", subType = "twoHanded", effectTags = {"7 DMG"}, price = 180, description = "Steam does the swinging.", spr = {12, 0}},
 }
 
 C1Data.armor = {
@@ -76,6 +78,11 @@ C1Data.armor = {
     {name = "Reed mask", type = "armor", subType = "accesory", effectTags = {"FILTER"}, price = 30, description = "Filters foul air.", spr = {14, 5}},
     -- Capitulo 3: la vende Maud (filtra el gas de la galeria)
     {name = "Respirator", type = "armor", subType = "accesory", effectTags = {"FILTER", "2 MDEF"}, price = 70, description = "Miners' gas filter.", spr = {15, 5}},
+    -- Capitulo 4: solo en el final en paz con la Doliente
+    {name = "Brass locket", type = "armor", subType = "accesory", effectTags = {"3 INT", "3 MDEF"}, price = 0, description = "It hums a lullaby.", spr = {16, 5}},
+    -- Capitulo 4 (Gearford): careta de soldador (COOL, escoriales) y casaca del gremio
+    {name = "Welder's mask", type = "armor", subType = "head", effectTags = {"3 DEF", "COOL"}, price = 80, description = "Dark glass, cool steel.", spr = {6, 2}},
+    {name = "Guild coat", type = "armor", subType = "body", effectTags = {"4 DEF", "2 MDEF"}, price = 140, description = "Blue wool, brass buttons.", spr = {5, 3}},
 }
 
 C1Data.consumables = {
@@ -139,6 +146,10 @@ C1Data.misc = {
     {name = "Blackiron ore", type = "misc", subType = "", effectTags = {}, price = 20, description = "Smelt 2 into an ingot.", spr = {27, 7}},
     {name = "Blackiron ingot", type = "misc", subType = "", effectTags = {}, price = 60, description = "Dense, dark, hard to work.", spr = {28, 7}},
     {name = "Harrow's seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal, still warm.", spr = {29, 7}},
+    -- Capitulo 4 (Gearford)
+    {name = "Brass gear", type = "misc", subType = "", effectTags = {}, price = 15, description = "Cogs for clocks.", spr = {30, 7}},
+    {name = "Slag coal", type = "misc", subType = "", effectTags = {}, price = 10, description = "Burns hotter than coal.", spr = {31, 7}},
+    {name = "Winding key", type = "misc", subType = "", effectTags = {}, price = 0, description = "Fits a clock. Or a heart.", spr = {17, 5}},
 
 }
 
@@ -178,6 +189,8 @@ C1Data.weapon_recipes = {
     {name = "Pickaxe Recipe", ingredients = {"2 Blackiron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a pickaxe."},
     -- falchion recipe
     {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a falchion."},
+    -- Capitulo 4
+    {name = "Piston hammer Recipe", ingredients = {"2 Steel ingot", "3 Brass gear"}, type = "weapon", description = "Recipe to create a piston hammer."},
     -- sword recipe
     {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a sword."},
     -- greatsword recipe
@@ -209,6 +222,9 @@ C1Data.armor_recipes = {
     {name = "Skullcap Recipe", ingredients = {"1 Iron ingot"}, type = "armor", description = "Recipe to create a skullcap."},
     -- Miner's helm recipe
     {name = "Miner's helm Recipe", ingredients = {"2 Blackiron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a miner's helm."},
+    -- Capitulo 4
+    {name = "Welder's mask Recipe", ingredients = {"1 Steel ingot", "1 Glass jar"}, type = "armor", description = "Recipe to create a welder's mask."},
+    {name = "Guild coat Recipe", ingredients = {"2 Leather", "2 Brass gear", "1 Linen"}, type = "armor", description = "Recipe to create a guild coat."},
     -- Iron helmet recipe
     {name = "Iron helmet Recipe", ingredients = {"2 Iron ingot"}, type = "armor", description = "Recipe to create an iron helmet."},
     -- Steel helmet recipe
@@ -268,66 +284,11 @@ C1Data.misc_recipes = {
     {name = "Steel ingot Recipe", ingredients = {"1 Iron ingot", "1 Iron ore"}, type = "misc", description = "Refine iron into steel."},
     {name = "Blackiron ingot Recipe", ingredients = {"2 Blackiron ore"}, type = "misc", description = "Smelt blackiron ore into an ingot."},
     {name = "Wood Recipe", ingredients = {"3 Stick"}, type = "misc", description = "Bind sticks into a piece of wood."},
+    {name = "Brass gear Recipe", ingredients = {"1 Copper ingot", "1 Iron ingot"}, type = "misc", description = "Cast a brass gear."},
 }
 
 -- Todas las listas de recetas (las recorren Player:discoverRecipes y LoadGame)
 C1Data.recipeLists = {C1Data.cons_recipes, C1Data.weapon_recipes, C1Data.armor_recipes, C1Data.misc_recipes}
-
----------------------------------------------------------------------------
-
--- ENEMIES
-
--- tier 1
-C1Data.tier1_enemies = {
-    -- rat
-    {name = "Rat", health = 15, attack = 3, defense = 1, experience = 8, description = "A small rodent."},
-    -- goblin
-    {name = "Goblin", health = 20, attack = 5, defense = 2, experience = 10, description = "A small green creature."},
-}
-
--- tier 2
-C1Data.tier2_enemies = {
-    -- wolf
-    {name = "Wolf", health = 30, attack = 7, defense = 3, experience = 15, description = "A wild wolf."},
-    -- bandit
-    {name = "Bandit", health = 25, attack = 6, defense = 2, experience = 12, description = "A rogue thief."},
-}
-
--- tier 3
-C1Data.tier3_enemies = {
-    -- bear
-    {name = "Bear", health = 50, attack = 10, defense = 5, experience = 25, description = "A large bear."},
-    -- orc
-    {name = "Orc", health = 40, attack = 8, defense = 4, experience = 20, description = "A brutish creature."},
-}
-
--- boses
-C1Data.bosses = {
-    -- dragon
-    {name = "Dragon", health = 100, attack = 15, defense = 10, experience = 50, description = "A fierce dragon."},
-    -- demon
-    {name = "Demon", health = 80, attack = 12, defense = 8, experience = 40, description = "A dark demon."},
-}
-
----------------------------------------------------------------------------
-
--- SKILLS
-
--- active
-C1Data.active_skills = {
-    -- fireball
-    {name = "Fireball", effectTag = "50 DMG", mana_cost = 5, type = "magic", level = 1, description = "A powerful fire spell."},
-    -- healing
-    {name = "Healing", effectTag = "20 HP", mana_cost = 3, type = "magic", level = 1, description = "A healing spell."},
-}
-
--- passive
-C1Data.passive_skills = {
-    -- night vision
-    {name = "Night Vision", effectTag = "see in dark", type = "passive", level = 1, description = "Allows you to see in the dark."},
-    -- stealth
-    {name = "Stealth", effectTag = "avoid detection", type = "passive", level = 1, description = "Allows you to move undetected."},
-}
 
 ---------------------------------------------------------------------------
 
@@ -1742,6 +1703,275 @@ C1Data.enemies = {
             charge = {chance = 20, power = 1.6, name = "Cave-in", text = "Harrow's pick rises. The ceiling groans..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "'Twelve... where is the twelfth?' he mutters, swinging wild."}
         }
+    },
+    {
+        id = 30,
+        name = "Brass hound",
+        spriteRow = 0,
+        spriteCol = 4,                 -- Perro autómata del gremio (sprite propio)
+        level = 10,
+        health = 38,
+        maxHealth = 38,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 9,
+            agility = 9,
+            dexterity = 7,
+            intelligence = 0,
+            vitality = 5
+        },
+        expReward = 28,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Brass gear", chance = 35},
+            {name = "Copper ore", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Brass bite",
+        onHit = {status = "paralyze", chance = 20, duration = 2},
+        immunity = {"bleeding", "poison"}
+    },
+    {
+        id = 31,
+        name = "Guild guard",
+        spriteRow = 1,
+        spriteCol = 8,                 -- Guardia del gremio (sprite propio)
+        level = 10,
+        health = 44,
+        maxHealth = 44,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 9,
+            agility = 5,
+            dexterity = 7,
+            intelligence = 2,
+            vitality = 7
+        },
+        expReward = 30,
+        goldReward = 12,
+        itemDrops = {
+            {name = "Health Potion", chance = 20},
+            {name = "Iron ingot", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Halberd",
+        -- Levanta el escudo de vez en cuando
+        abilities = {
+            buff = {status = "shield", turns = 3, chance = 30}
+        }
+    },
+    {
+        id = 32,
+        name = "Guild sergeant",
+        spriteRow = 1,
+        spriteCol = 8,                 -- Mismo sprite que el guardia
+        level = 11,
+        health = 54,
+        maxHealth = 54,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 11,
+            agility = 5,
+            dexterity = 8,
+            intelligence = 3,
+            vitality = 8
+        },
+        expReward = 38,
+        goldReward = 18,
+        itemDrops = {
+            {name = "Steel ingot", chance = 40},
+            {name = "Health Potion", chance = 25}
+        },
+        aiPattern = "smart_aggressive",
+        tint = {255, 190, 160},          -- Casaca rojiza: el sargento se distingue del guardia
+        attackName = "Halberd sweep",
+        onHit = {status = "bleeding", chance = 20, duration = 2}
+    },
+    {
+        id = 33,
+        name = "Slag crawler",
+        spriteRow = 1,
+        spriteCol = 10,                -- Bicho de los escoriales (sprite propio)
+        level = 10,
+        health = 34,
+        maxHealth = 34,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 9,
+            agility = 6,
+            dexterity = 6,
+            intelligence = 0,
+            vitality = 5
+        },
+        expReward = 26,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Slag coal", chance = 50},
+            {name = "Iron ore", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Molten bite",
+        onHit = {status = "burn", chance = 30, duration = 3},
+        immunity = {"burn"}
+    },
+    {
+        id = 34,
+        name = "River leech",
+        spriteRow = 2,
+        spriteCol = 2,                 -- Sanguijuela de las esclusas (sprite propio)
+        level = 10,
+        health = 30,
+        maxHealth = 30,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 8,
+            agility = 7,
+            dexterity = 7,
+            intelligence = 0,
+            vitality = 4
+        },
+        expReward = 24,
+        goldReward = 3,
+        itemDrops = {
+            {name = "Red herb", chance = 30},
+            {name = "Fish", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Leech bite",
+        onHit = {status = "bleeding", chance = 35, duration = 3}
+    },
+    {
+        id = 35,
+        name = "Iron automaton",
+        spriteRow = 2,
+        spriteCol = 4,                 -- Autómata de fundición (sprite propio)
+        level = 11,
+        health = 50,
+        maxHealth = 50,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 12,
+            agility = 3,
+            dexterity = 6,
+            intelligence = 0,
+            vitality = 9
+        },
+        expReward = 40,
+        goldReward = 10,
+        itemDrops = {
+            {name = "Brass gear", chance = 70},
+            {name = "Iron ingot", chance = 30}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Iron fist",
+        immunity = {"bleeding", "poison"},
+        abilities = {
+            charge = {chance = 25, power = 1.7, name = "Piston punch", text = "The automaton's piston hisses back..."}
+        }
+    },
+    {
+        id = 36,
+        name = "Warden Coyle",
+        spriteRow = 1,
+        spriteCol = 8,                 -- Alcaide del gremio (jefe intermedio)
+        level = 12,
+        health = 80,
+        maxHealth = 80,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 12,
+            agility = 6,
+            dexterity = 9,
+            intelligence = 4,
+            vitality = 9
+        },
+        expReward = 90,
+        goldReward = 60,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        tint = {255, 225, 120},          -- Galones dorados: el alcaide comparte sprite con el guardia
+        attackName = "Warden's mace",
+        -- Jefe intermedio: llama a sus guardias y se cura una vez
+        abilities = {
+            heal = {below = 0.4, amount = 0.25, uses = 1, text = "Coyle gulps a flask. 'The Guild pays for its own.'"},
+            summon = {id = 31, chance = 35, uses = 2, text = "Coyle blows a whistle. A guard runs in."}
+        }
+    },
+    {
+        id = 37,
+        name = "Brass Mourner",
+        spriteRow = 2,
+        spriteCol = 8,                 -- Jefe del capitulo 4: la Doliente de latón (sprite propio)
+        level = 13,
+        health = 110,
+        maxHealth = 110,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 13,
+            agility = 7,
+            dexterity = 10,
+            intelligence = 8,
+            vitality = 9
+        },
+        expReward = 150,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Brass gear", chance = 100}
+        },
+        aiPattern = "balanced",
+        attackName = "Cold hand",
+        magicName = "Lullaby",
+        immunity = {"bleeding", "poison"},
+        -- Jefe del capitulo 4: golpe cargado con aviso; a media vida llama a los perros del taller
+        abilities = {
+            charge = {chance = 25, power = 1.8, name = "Toll of grief", text = "The Mourner's bell-head rings, louder, louder..."},
+            phase2 = {below = 0.5, summon = 30, buffs = {"strength"}, text = "'Mother?' The Mourner's springs scream. Hounds wake."}
+        }
+    },
+    {
+        id = 38,
+        name = "Brass Mourner",
+        spriteRow = 2,
+        spriteCol = 8,                 -- Misma Doliente, a medias
+        level = 13,
+        health = 75,
+        maxHealth = 75,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 11,
+            agility = 6,
+            dexterity = 9,
+            intelligence = 6,
+            vitality = 7
+        },
+        expReward = 120,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Brass gear", chance = 100}
+        },
+        aiPattern = "balanced",
+        attackName = "Cold hand",
+        magicName = "Lullaby",
+        immunity = {"bleeding", "poison"},
+        -- Variante a medias (la llave la frena, pero no sabes que decirle)
+        abilities = {
+            charge = {chance = 20, power = 1.6, name = "Toll of grief", text = "The Mourner's bell-head rings, louder, louder..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "The key turns in her back. She staggers, then swings."}
+        }
     }
 }
 
@@ -1837,6 +2067,38 @@ C1Data.npcs = {
         gold = 0,
         sellRate = 0,
         stock = {}
+    },
+
+    -- Chapter 4, el posadero de The Copper Kettle (Gearford)
+    pell = {
+        name = "Pell",
+        spriteCol = 10, spriteRow = 0,
+        gold = 160,
+        sellRate = 0.3,
+        stock = {
+            {item = "Health Potion", price = 18},
+            {item = "Mana Potion", price = 26},
+            {item = "Bread", price = 6},
+            {item = "Meat soup", price = 14},
+            {item = "Fur cloak", price = 50},
+            {item = "Frost charm", price = 50},
+            {item = "Coffee", price = 8}
+        }
+    },
+
+    -- Chapter 4, la maestra herrera de Forge Row: forja y vende metal
+    corra = {
+        name = "Corra",
+        spriteCol = 12, spriteRow = 0,
+        gold = 200,
+        sellRate = 0.35,
+        stock = {
+            {item = "Piston hammer", price = 220},
+            {item = "Welder's mask", price = 70},
+            {item = "Steel ingot", price = 55},
+            {item = "Iron ingot", price = 25},
+            {item = "Brass gear", price = 18}
+        }
     }
 }
 

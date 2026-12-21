@@ -108,3 +108,11 @@ Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo cont
 ## Celdas ocupadas por el capítulo 3
 
 - `C1Enemies.png`: columnas 12-15 (topo, reptador, Grist, Harrow). `C1Npcs.png`: columnas 6-9 (Maud, Dunstan). Iconos de mapa 39-44 (`C1MapIcons.png`). Mapa `mines` en la columna 1 de `C1MapWild.png`. Fondo `C1MinesBG.png` (128x64).
+
+## Celdas ocupadas por el capítulo 4
+
+- `C1Enemies.png`: Brass hound (4,0), Guild guard / sargento / Coyle (8,1, con tintes), Slag crawler (10,1), River leech (2,2), Iron automaton (4,2) y Brass Mourner (8,2), cada uno con su frame 1 a la derecha. Siguen libres: fila 3 cols 4–11, fila 2 cols 10–11 y lo que `info` marque.
+- `C1Npcs.png`: Pell (10,0) y Corra (12,0).
+- `C1Items.png`: Piston hammer (12,0), Welder's mask (6,2), Guild coat (5,3), Brass locket (16,5), Winding key (17,5), Brass gear (30,7) y Slag coal (31,7).
+- `C1MapIcons.png`: iconos de lugar 45–52 (fila 2, cols 13–20): vado, posada, forjas, reloj, escoriales, esclusas, gremio y taller.
+- `C1MapCity.png` (128x64, nueva): col 0 el mapa `city` (Gearford); col 1 libre. `C1MapWild.png` col 1: mapa `mines`. Fondo `C1FoundryBG.png` (128x64, `foundryBG`).

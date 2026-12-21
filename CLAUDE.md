@@ -2,6 +2,15 @@
 
 RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget es una **consola con 3 cartuchos magneticos**; el RPG es el cartucho 1 (ver [Cartuchos](#cartuchos)). La consola tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta, varios LedButtons y keypads de test. Los textos del juego están en inglés y castellano (ver [Idiomas](#idiomas)); los comentarios del código y el README, en español.
 
+## Empieza por el grafo (`docs/graph/`)
+
+Para no gastar contexto, **no abras archivos enteros al empezar**. Lee primero `docs/graph/GRAPH.md` (unos 6 KB: archivos, orden de `update()`, datos del cartucho, mapas y resumen de capítulos). Después busca con grep lo que necesites, y lee del archivo real solo esas líneas.
+
+- `docs/graph/FUNCTIONS.md`: cada función con su línea, a quién llama y quién la llama.
+- `docs/graph/CHAPTERS.md`: el grafo de eventos de cada capítulo (tipo, lugar, saltos, condiciones, flags e ítems), con la línea de cada evento en `C1Chapters.lua`. No copia los diálogos.
+- `docs/graph/graph.json`: lo mismo en JSON.
+- Se genera con `python -I tools/build_graph.py` (solo stdlib; usa `tools/lualit.py`, un lector de tablas Lua). **Regenéralo al acabar cada cambio de código o de capítulos**, antes de dárselo al usuario. Los números de línea solo valen si está al día.
+
 ## Reglas de trabajo
 
 - **No hagas commit, push ni PR** sin el OK explícito del usuario en la conversación.
@@ -33,17 +42,19 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Carts/Cart1/C1Main.lua` | Manifiesto del cartucho 1: datos, capítulos, hojas (`sheets`), evento inicial, `NewPlayer`, `Testing` (DEBUG), `itemRenames` y `playerName`. |
 | `Scripts/Carts/Cart1/C1Data.lua` | Datos del cartucho 1: ítems, recetas, skills, enemigos, NPCs (y los datos viejos sin usar). Es lo que antes era `BD.lua`. |
 | `Scripts/Carts/Cart1/C1Lang.lua` | Diccionario castellano del cartucho 1 (ítems, skills, enemigos, NPCs y capítulos), con el texto inglés como clave. |
-| `Scripts/Carts/Cart1/C1Map.lua` | Mapas del cartucho 1: `world` (Ashmoor Vale), `town` (Cogwick), `under` (Under Cogwick), `north` (The Shattered North: hielo y volcán) y `wood` (Whisperwood, zoom del bosque), con sus nodos, caminos y niebla (`fogRows`). |
-| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas; capítulo 1, ciudad y catacumbas; capítulo 2, Whisperwood; capítulo 3, Ironhollow) y `C1Chapters.list`. |
+| `Scripts/Carts/Cart1/C1Map.lua` | Mapas del cartucho 1: `world` (Ashmoor Vale), `town` (Cogwick), `under` (Under Cogwick), `north` (The Shattered North: hielo y volcán), `wood` (Whisperwood, zoom del bosque), `mines` (Ironhollow) y `city` (Gearford), con sus nodos, caminos y niebla (`fogRows`). |
+| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas; capítulo 1, ciudad y catacumbas; capítulo 2, Whisperwood; capítulo 3, Ironhollow; capítulo 4, Gearford) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
 | `Img/Icons/` | Iconos comunes: estados (`statusIcons`; fila 2, peligros de zona), log y GUI. |
-| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker y Briar) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2) y `C1MinesBG.png` (capítulo 3). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque, col 1 las minas) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
+| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker, Briar, Maud, Dunstan, Pell y Corra) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2), `C1MinesBG.png` (capítulo 3) y `C1FoundryBG.png` (capítulo 4). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque, col 1 las minas), `C1MapCity.png` (128x64: col 0 Gearford; col 1 libre) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
 | `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
 | `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
 | `Img/Debug/` | `debugSpr.png`. |
 | `Img/Effects/` | `vfxSprites.png` (16×16, 4 frames por efecto): efectos de las skills en combate. |
 | `docs/WORLD.md` | El mundo del cartucho 1 (geografía y borrador de los 3 actos). Tiene spoilers. |
+| `docs/graph/` | Grafo generado del proyecto (`GRAPH.md`, `FUNCTIONS.md`, `CHAPTERS.md`, `graph.json`). Ver [Empieza por el grafo](#empieza-por-el-grafo-docsgraph). |
+| `tools/build_graph.py` / `tools/lualit.py` | Generador del grafo y lector de tablas Lua (solo stdlib). |
 | `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
 | `mp3/` | Fuentes del audio: `loops/mp3/` (música) y `sfx/` (efectos; `gb/` y `retro/` vienen de los packs de `My Games/Retro/mp3 assets`). No van al gadget tal cual: ver [Sonido](#sonido). |
 | `tools/build_audio.py` | Convierte las fuentes de `mp3/` a OGG lo-fi (mono, 8 bits, 11025/16000 Hz) con los nombres del código y las deja en `My Games/Retro/Import/VOLTEX Audio`, de donde las sube `rgsync audio`. Necesita ffmpeg. |
@@ -152,13 +163,18 @@ Un cartucho solo lleva **conector magnético, FlashMemory y LED**. No lleva CPU:
 - **Hojas GUI con texto pintado** (`guiInventory`, `guiSkillList`, `guiPlayerSheet` y `guiExtraStats`): la columna 0 está en inglés y la 1 en castellano, y se dibujan con `Lang.index`.
 - **Selector:** pantalla LANGUAGE / IDIOMA en el primer arranque (si `FlashMemory0` no tiene `lang`). **Select** (`LedButton14`) cambia de idioma en cualquier momento. El idioma se guarda en `FlashMemory0` (`data.lang`).
 
-## Bugs conocidos (sin arreglar a 2026-12-20)
+## Bugs conocidos (a 2026-12-21)
 
-Los 14 bugs de la lista anterior están arreglados, y también la subida de nivel (ahora da vida y maná máximos), el orden del inventario (`*32`), el scroll del inventario (5 filas) y las armas `twoHanded`. Queda:
+No queda ninguno abierto. Revisión del 2026-12-21:
 
-1. **Datos sin usar** (pendiente de que el usuario decida si se usan, se borran o se dejan).
-   - `tier*_enemies`, `bosses`, `active_skills` y `passive_skills` en `C1Data.lua` (esquema antiguo; nada los lee).
-2. ~~`C1Enemies.png` (antes `enemySprites.png`) lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2, las filas 0, 2 y 3 de las columnas 4–5 y todas las columnas 6–15 (ver `rg-sprites`).
+- Los textos del log que ocupaban más de 4 líneas (en inglés o en castellano) se han recortado, porque no se veían enteros.
+- Se ha quitado una clave repetida del diccionario de la consola (`"%s gains %s!"`).
+- Se han borrado los datos sin usar de `C1Data.lua` (`tier*_enemies`, `bosses`, `active_skills` y `passive_skills`).
+- La Reed mask se llama en castellano "Careta de junco" (15 caracteres).
+- Celdas libres de `C1Enemies.png`: ver `rg-sprites` (tras el capítulo 3, las columnas 12-15 están ocupadas).
+- Límites aceptados:
+  - Los nombres de ítem en inglés de más de 15 caracteres se parten en dos líneas en el inventario, y la tienda los corta a 14.
+  - Los nombres de ataque de los enemigos en castellano de más de 15 caracteres solo salen en el log, que los parte.
 
 ## Sonido
 
@@ -218,6 +234,7 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 - **Arranque y capítulos:** al encender, `HandleIntro` (GameController) pinta la animación del logo VOLTEX RPG SYSTEM (~3,8 s, jingle `boot` = `SfxBoot.ogg`, generado por `tools/make_boot_jingle.py`) antes de cualquier otra pantalla. Al empezar un capítulo (partida nueva o tras `chapter_end`) sale su tarjeta de título (`StartChapterCard`); no se guarda nada.
 - `boss` de un evento de combate puede ser `true` (pista `boss`) o un id con pista propia en `sound.music.bosses`.
 - En el capítulo 3 (Ironhollow, mapa `mines`): campamento con Maud (tienda) y Dunstan (forja hasta +3), galería de gas (FILTER), fundición a oscuras (LIGHT), jefe Grist y jefe Sir Harrow con tres finales.
+- En el capítulo 4 (Gearford, mapa `city`, fondo `foundryBG`): peaje en el vado, posada de Pell (tienda, cama y misión del aprendiz), Corra en Forge Row (tienda, forja +2 o +3 con `corra_trust` y misión del carbón), misión del reloj (da la Winding key), esclusas con frío (WARM), escoriales con calor (COOL), tres entradas al gremio (carta del tinker, escalera trasera o el jefe Coyle) y el taller de Vell a oscuras (LIGHT) con la jefa Doliente de latón y tres salidas. Acaba en 99 sin capítulo 5 ("To be continued...").
 - En el capítulo 2: el diario tiene las 3 misiones, se puede explorar en la linde, el claro y la ciénaga, la ciénaga tiene gas (Briar vende la Reed mask) y Odo forja hasta +2 en la cabaña cuando lo rescatas. Todo funciona con guardados viejos, sin subir `SAVE_VERSION`.
 
 ## Modo de prueba (`DEBUG`)

@@ -2,7 +2,15 @@
   "C1CatacombsBG.png": "128x64",
   "C1CityBG.png": "128x64",
   "C1Enemies.png": "16x16",
+  "C1ForestBG.png": "128x64",
+  "C1FoundryBG.png": "128x64",
   "C1Items.png": "8x8",
+  "C1MapCity.png": "128x64",
+  "C1MapIcons.png": "8x8",
+  "C1MapUnder.png": "128x64",
+  "C1MapWild.png": "128x64",
+  "C1MapWorld.png": "128x64",
+  "C1MinesBG.png": "128x64",
   "C1Npcs.png": "16x16",
   "C1SewersBG.png": "128x64",
   "C1Skills.png": "9x9",
@@ -28,11 +36,5 @@
   "guiTrader.png": "128x64",
   "logIcons.png": "8x8",
   "statusIcons.png": "8x8",
-  "vfxSprites.png": "16x16",
-  "C1MapWorld.png": "128x64",
-  "C1MapUnder.png": "128x64",
-  "C1MapIcons.png": "8x8",
-  "C1MapWild.png": "128x64",
-  "C1ForestBG.png": "128x64",
-  "C1MinesBG.png": "128x64"
+  "vfxSprites.png": "16x16"
 }
