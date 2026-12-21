@@ -35,9 +35,6 @@ local FOLDERS = {"", "Audio/", "Audio/Sfx/", "Audio/Music/", "Sound/", "Sounds/"
 -- Efectos de la consola: nombre logico -> sample y volumen (0-100). Bajos a proposito:
 -- son simples (tools/make_simple_sfx.py) y no deben tapar la musica.
 Sound.sfx = {
-    move = {"SfxMove.ogg", 25},
-    confirm = {"SfxConfirm.ogg", 30},
-    back = {"SfxBack.ogg", 30},
     error = {"SfxError.ogg", 30},
     hit = {"SfxHit.ogg", 45},
     hurt = {"SfxHurt.ogg", 45},
@@ -59,7 +56,6 @@ Sound.sfx = {
     door = {"SfxDoor.ogg", 35},
     rest = {"SfxRest.ogg", 45},
     map = {"SfxMap.ogg", 30},
-    cartIn = {"SfxCartIn.ogg", 35},
     cartOut = {"SfxCartOut.ogg", 35},
     craft = {"SfxCraft.ogg", 40},
     victory = {"SfxVictory.ogg", 50},

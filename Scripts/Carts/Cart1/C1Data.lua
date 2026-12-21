@@ -1573,7 +1573,9 @@ C1Data.enemies = {
         goldReward = 6,
         itemDrops = {
             {name = "Blackiron ore", chance = 40},
-            {name = "Iron ore", chance = 35}
+            {name = "Iron ore", chance = 35},
+            {name = "Gold ore", chance = 20},
+            {name = "Amethyst", chance = 12}
         },
         aiPattern = "basic_physical",
         attackName = "Rending claws",
@@ -1601,7 +1603,8 @@ C1Data.enemies = {
         goldReward = 4,
         itemDrops = {
             {name = "Green herb", chance = 35},
-            {name = "Iron ore", chance = 25}
+            {name = "Iron ore", chance = 25},
+            {name = "Topaz", chance = 12}
         },
         aiPattern = "basic_physical",
         attackName = "Spore sting",
@@ -1630,7 +1633,8 @@ C1Data.enemies = {
         goldReward = 45,
         itemDrops = {
             {name = "Health Potion", chance = 50},
-            {name = "Iron ingot", chance = 60}
+            {name = "Iron ingot", chance = 60},
+            {name = "Gold ore", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Quota hammer",
@@ -1666,7 +1670,8 @@ C1Data.enemies = {
         goldReward = 0,
         itemDrops = {
             {name = "Blackiron ingot", chance = 100},
-            {name = "Health Potion", chance = 60}
+            {name = "Health Potion", chance = 60},
+            {name = "Diamond", chance = 100}
         },
         aiPattern = "balanced",
         attackName = "Roof-breaker",
@@ -2079,6 +2084,8 @@ C1Data.npcs = {
             {item = "Green Potion", price = 22},
             {item = "Yellow Potion", price = 40},
             {item = "Mushroom", price = 5},
+            {item = "Cherry", price = 4},
+            {item = "Carrot", price = 4},
             {item = "Reed mask", price = 18},
             {item = "Mortar", price = 12},
             {item = "Cooking pot", price = 18},
@@ -2101,6 +2108,7 @@ C1Data.npcs = {
             {item = "Respirator", price = 45},
             {item = "Lantern", price = 28},
             {item = "Iron ore", price = 12},
+            {item = "Gold ore", price = 30},
             {item = "Anvil", price = 55},
             {item = "Cooking pot", price = 18},
             {item = "Iron ingot", price = 28},
@@ -2129,6 +2137,9 @@ C1Data.npcs = {
             {item = "Mana Potion", price = 26},
             {item = "Bread", price = 6},
             {item = "Meat soup", price = 14},
+            {item = "Apple", price = 4},
+            {item = "Cheese", price = 7},
+            {item = "Turkey", price = 16},
             {item = "Fur cloak", price = 50},
             {item = "Frost charm", price = 50},
             {item = "Coffee", price = 8},
@@ -2151,6 +2162,8 @@ C1Data.npcs = {
             {item = "Steel ingot", price = 55},
             {item = "Iron ingot", price = 25},
             {item = "Brass gear", price = 18},
+            {item = "Ruby", price = 55},
+            {item = "Sapphire", price = 55},
             {item = "Anvil", price = 50},
             {item = "Jeweler's kit", price = 45},
             {item = "Leather", price = 12},

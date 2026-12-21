@@ -10,7 +10,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 |---|---|---|---|
 | `GameController.lua` | 3153 | 113 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | 4109 | 0 |  |
-| `Scripts/Carts/Cart1/C1Data.lua` | 2164 | 0 |  |
+| `Scripts/Carts/Cart1/C1Data.lua` | 2177 | 0 |  |
 | `Scripts/Carts/Cart1/C1Lang.lua` | 1023 | 0 |  |
 | `Scripts/Carts/Cart1/C1Main.lua` | 173 | 2 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
 | `Scripts/Carts/Cart1/C1Map.lua` | 189 | 0 |  |
@@ -21,7 +21,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/Core/Lang.lua` | 377 | 10 |  |
 | `Scripts/Core/Player.lua` | 916 | 39 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 | `Scripts/Core/Skill.lua` | 348 | 16 | BD.lua, Lang.lua, CombatSystem.lua |
-| `Scripts/Core/Sound.lua` | 383 | 23 |  |
+| `Scripts/Core/Sound.lua` | 379 | 23 |  |
 | `Scripts/Core/Trader.lua` | 141 | 12 | BD.lua, Lang.lua |
 | `Scripts/Core/WorldMap.lua` | 241 | 17 |  |
 | `Scripts/Data/BD.lua` | 29 | 1 |  |
@@ -35,7 +35,7 @@ UpdateSound > UpdateLanguage > UpdateCartridge > UpdateChapterCard > UpdatePlaye
 ## Cartucho Cart1
 
 Tablas de `Scripts/Carts/Cart1/C1Data.lua` (linea):
-weapons :7 (17), armor :35 (34), consumables :88 (18), misc :111 (38), cons_recipes :167 (9), weapon_recipes :189 (13), armor_recipes :222 (27), misc_recipes :285 (8), recipeLists :301 (4), skills :321 (25), enemies :851 (38), forge :2004 (0), npcs :2029 (7)
+weapons :7 (17), armor :35 (34), consumables :88 (18), misc :111 (38), cons_recipes :167 (9), weapon_recipes :189 (13), armor_recipes :222 (27), misc_recipes :285 (8), recipeLists :301 (4), skills :321 (25), enemies :851 (38), forge :2009 (0), npcs :2034 (7)
 
 Enemigos `id nombre lvl hp sprite(col,fila) [jefe]`:
 

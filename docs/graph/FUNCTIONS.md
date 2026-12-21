@@ -284,29 +284,29 @@
 - `Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)` :299  -> CombatSystem:ApplyStatus, CombatSystem:ClearAllBuffs, Lang:F, Lang:T, Utils:AddLogEntry  <- Skill:ApplySkillEffectOnly, Skill:ApplySkillHit
 
 ## Scripts/Core/Sound.lua
-- `Sound:Volume()` :106  <- Sound:Play, UpdateMusic
-- `Sound:SetLevel(n)` :111  <- ChangeSetting, UpdateSound
-- `Sound:SetMusicLevel(n)` :120  <- ChangeSetting
-- `Sound:SetMuted(m)` :125  <- UpdateSound
-- `local Chip()` :135
-- `Sound:Sample(name)` :148  <- Sound:Play, StartMusic, UpdateMusic
-- `local FreeChannel()` :179
-- `Sound:Play(name)` :190  -> Sound:Sample, Sound:Volume  <- Chapters:Forge, Chapters:TravelTo, HandleButtonZ, HandleCartTitle, HandleIntro, HandleMapScreen ...
-- `Sound:Seq(name)` :207  <- Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleReward, Chapters:HandleShop ...
-- `Sound:Jingle(name)` :212  <- Chapters:HandleChapterEnd, Chapters:HandleRest, Chapters:HandleReward, CombatSystem:HandleDefeat, CombatSystem:HandleVictory
-- `Sound:ClearQueue()` :217  <- ResetState, Sound:SetCart
-- `Sound:SetCart(cartSound)` :227  -> Sound:ClearQueue  <- Cartridge:Eject, Cartridge:Load
-- `Sound:Track(key)` :233  <- SelectMusic, StopMusic
-- `Sound:ZoneTrack(place, background)` :239  <- SelectMusic
-- `local SetMusicVolume(v)` :247
-- `local StopMusic()` :258  -> Sound:Track
-- `local StartMusic(name)` :271  -> Sound:Sample
-- `local UpdateMusic(dt, target)` :287  -> Sound:Sample, Sound:Volume
-- `Sound:ResetMusic()` :311  <- Cartridge:Load, ResetState
-- `Sound:Update(dt, target)` :318  -> Sound:Play  <- UpdateSound
-- `Sound:CycleVolume()` :340  <- UpdateSound
-- `Sound:Load(mem)` :357  <- UpdateLanguage
-- `Sound:Save(mem)` :372  <- SaveConsoleSettings, UpdateSound
+- `Sound:Volume()` :102  <- Sound:Play, UpdateMusic
+- `Sound:SetLevel(n)` :107  <- ChangeSetting, UpdateSound
+- `Sound:SetMusicLevel(n)` :116  <- ChangeSetting
+- `Sound:SetMuted(m)` :121  <- UpdateSound
+- `local Chip()` :131
+- `Sound:Sample(name)` :144  <- Sound:Play, StartMusic, UpdateMusic
+- `local FreeChannel()` :175
+- `Sound:Play(name)` :186  -> Sound:Sample, Sound:Volume  <- Chapters:Forge, Chapters:TravelTo, HandleButtonZ, HandleCartTitle, HandleIntro, HandleMapScreen ...
+- `Sound:Seq(name)` :203  <- Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleReward, Chapters:HandleShop ...
+- `Sound:Jingle(name)` :208  <- Chapters:HandleChapterEnd, Chapters:HandleRest, Chapters:HandleReward, CombatSystem:HandleDefeat, CombatSystem:HandleVictory
+- `Sound:ClearQueue()` :213  <- ResetState, Sound:SetCart
+- `Sound:SetCart(cartSound)` :223  -> Sound:ClearQueue  <- Cartridge:Eject, Cartridge:Load
+- `Sound:Track(key)` :229  <- SelectMusic, StopMusic
+- `Sound:ZoneTrack(place, background)` :235  <- SelectMusic
+- `local SetMusicVolume(v)` :243
+- `local StopMusic()` :254  -> Sound:Track
+- `local StartMusic(name)` :267  -> Sound:Sample
+- `local UpdateMusic(dt, target)` :283  -> Sound:Sample, Sound:Volume
+- `Sound:ResetMusic()` :307  <- Cartridge:Load, ResetState
+- `Sound:Update(dt, target)` :314  -> Sound:Play  <- UpdateSound
+- `Sound:CycleVolume()` :336  <- UpdateSound
+- `Sound:Load(mem)` :353  <- UpdateLanguage
+- `Sound:Save(mem)` :368  <- SaveConsoleSettings, UpdateSound
 
 ## Scripts/Core/Trader.lua
 - `local FindItem(name)` :14

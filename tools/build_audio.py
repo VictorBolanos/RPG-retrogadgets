@@ -47,9 +47,6 @@ LOOP_XFADE = 2          # segundos del fundido cruzado del bucle
 # Salen de tools/make_simple_sfx.py (simples y suaves, para no tapar la musica); el
 # jingle de arranque, de make_boot_jingle.py.
 SFX = {
-    "SfxMove.ogg": "simple/move.wav",
-    "SfxConfirm.ogg": "simple/confirm.wav",
-    "SfxBack.ogg": "simple/back.wav",
     "SfxError.ogg": "simple/error.wav",
     "SfxHit.ogg": "simple/hit.wav",
     "SfxHurt.ogg": "simple/hurt.wav",
@@ -80,7 +77,6 @@ SFX = {
     "SfxDoor.ogg": "simple/door.wav",
     "SfxRest.ogg": "simple/rest.wav",
     "SfxMap.ogg": "simple/map.wav",
-    "SfxCartIn.ogg": "simple/cartIn.wav",
     "SfxCartOut.ogg": "simple/cartOut.wav",
     "SfxCraft.ogg": "simple/craft.wav",
     "SfxVictory.ogg": "simple/victory.wav",
