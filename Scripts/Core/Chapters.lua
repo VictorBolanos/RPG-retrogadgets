@@ -3,6 +3,7 @@
 local Enemy = require("/Scripts/Core/Enemy.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
+local WorldMap = require("/Scripts/Core/WorldMap.lua")
 
 local Chapters = {}
 
@@ -40,6 +41,50 @@ function Chapters:GetCurrentPhase(chapter, eventId)
     return data.phases[1]
 end
 
+-- Lugar del mapa (WorldMap) donde ocurre el evento: el de chapter.places (id -> lista de eventos)
+-- o, si no esta en ninguno, el place de su fase. nil si el capitulo no dice nada.
+local placeIndex = setmetatable({}, {__mode = "k"})  -- cache por capitulo: eventId -> lugar
+
+function Chapters:GetPlace(chapter, eventId)
+    local data = self:GetChapter(chapter)
+    if not data then return nil end
+    local index = placeIndex[data]
+    if not index then
+        index = {}
+        for place, events in pairs(data.places or {}) do
+            for _, evId in ipairs(events) do index[evId] = place end
+        end
+        placeIndex[data] = index
+    end
+    if index[eventId] then return index[eventId] end
+    local phase = self:GetCurrentPhase(chapter, eventId)
+    return phase and phase.place or nil
+end
+
+-- Todos los lugares de un capitulo (los de places y los de sus fases)
+function Chapters:PlacesOf(chapter)
+    local data = self:GetChapter(chapter)
+    local out = {}
+    if not data then return out end
+    for place in pairs(data.places or {}) do table.insert(out, place) end
+    for _, phase in pairs(data.phases or {}) do
+        if phase.place then table.insert(out, phase.place) end
+    end
+    return out
+end
+
+-- Al cargar partida: marca sin avisar los lugares de los capitulos anteriores y el actual
+-- (las partidas de antes del mapa no los tienen)
+function Chapters:RestoreMap(gameState, chapter, eventId)
+    for c = 0, (chapter or 0) - 1 do
+        for _, place in ipairs(self:PlacesOf(c)) do
+            WorldMap:Visit(gameState, place)
+        end
+    end
+    WorldMap:Visit(gameState, self:GetPlace(chapter, eventId))
+    WorldMap.fresh = false
+end
+
 ---------------------------------------------------------------------------
 -- Event Handlers (dispatch only, no logic)
 
@@ -56,6 +101,17 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
     if event.setFlag then
         gameState.flags = gameState.flags or {}
         gameState.flags[event.setFlag] = true
+    end
+
+    -- Mapa: el lugar del evento queda visitado (la primera vez, aviso en el log);
+    -- reveal (opcional) descubre lugares en el mapa sin visitarlos
+    local newPlace = WorldMap:Visit(gameState, self:GetPlace(player.chapter, eventId))
+    if newPlace then
+        Utils:AddLogEntry(log, logIcons, 6, 0, Lang:F("New place: %s", Lang:T(newPlace.name)))
+    end
+    if event.reveal then
+        WorldMap:Reveal(gameState, event.reveal)
+        Utils:AddLogEntry(log, logIcons, 6, 0, "Your map has new places.")
     end
 
     -- Bifurcación instantánea: no cuenta como turno (sin buffs ni regeneración)

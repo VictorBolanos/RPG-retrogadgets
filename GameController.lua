@@ -9,6 +9,7 @@ local BD = require("/Scripts/Data/BD.lua")
 local Trader = require("/Scripts/Core/Trader.lua")
 local Cartridge = require("/Scripts/Core/Cartridge.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
+local WorldMap = require("/Scripts/Core/WorldMap.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -34,6 +35,7 @@ local buttonA, buttonS, buttonD, buttonZ, buttonX = gdt.LedButton5, gdt.LedButto
 local buttonLogUp, buttonLogDown = gdt.LedButton3, gdt.LedButton4
 local dPad = gdt.DPad0
 local buttonSelect, buttonStart = gdt.LedButton14, gdt.LedButton15
+local buttonM = gdt.LedButton6  -- mapa del mundo (si la placa no lo tiene, no hay mapa)
 
 -- Testing Keypads
 local keypad0 = gdt.Keypad0
@@ -103,6 +105,10 @@ local gameState = {
 -- el tick): ni el combate ni la historia (diálogos y decisiones) los vuelven a leer
 local combatInputBlocked = false
 local zHintShown = false  -- true si video3 muestra el aviso "Continue" (para limpiarlo al quitarlo)
+
+-- Mapa del mundo (tecla M): tapa video1 y video3 y para el juego mientras esta abierto
+local isMapOpen = false
+local mapJustOpened = false  -- el tick en que se abre: ese M no lo cierra
 
 -- Pantalla de título
 local isTitleOpen = false
@@ -723,6 +729,12 @@ function eventChannel1(sender, event)
         elseif event.Y > 0 then
             selectedTitleIndex = math.max(selectedTitleIndex - 1, 1)
         end
+        return
+    end
+
+    -- Mapa: la cruceta mueve el cursor de lugar en lugar
+    if isMapOpen then
+        WorldMap:Move(gameState.flags or {}, event.X, event.Y)
         return
     end
 
@@ -1759,6 +1771,11 @@ function ResetState()
     -- Efectos de skill a medias
     Utils:ClearVfx()
 
+    -- Mapa cerrado y sin aviso de "nuevo"
+    isMapOpen = false
+    WorldMap:Close()
+    WorldMap.fresh = false
+
     video3:Clear(color.black)
 end
 
@@ -1968,6 +1985,8 @@ function ContinueGame()
         return
     end
     Utils:AddLogEntry(log, logIcons, 3, 0, "Game loaded.")
+    -- Partidas de antes del mapa: marca como visitados los lugares ya recorridos
+    Chapters:RestoreMap(gameState, player.chapter, eventId)
     Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
 end
 
@@ -2020,6 +2039,7 @@ local function GameLedsOff()
     buttonZ.LedState = false
     buttonS.LedState = false
     buttonD.LedState = false
+    if buttonM then buttonM.LedState = false end
     for _, led in ipairs(skillLeds) do
         if led then led.State = false end
     end
@@ -2292,6 +2312,12 @@ function UpdateLeds(waitingZ)
     buttonD.LedColor = LED_ON
     buttonD.LedState = (player.skillPoints or 0) > 0
 
+    -- M: encendido con el mapa abierto; parpadea si hay lugares nuevos sin mirar
+    if buttonM then
+        buttonM.LedColor = LED_ON
+        buttonM.LedState = isMapOpen or (WorldMap.fresh and blink)
+    end
+
     for slot = 1, 2 do
         local led = skillLeds[slot]
         if led then
@@ -2301,6 +2327,46 @@ function UpdateLeds(waitingZ)
             led.State = data ~= nil and data.type == "active" and player.mana >= (data.manaCost or 0)
         end
     end
+end
+
+--------------------------------------------------------------------------------------
+-- MAPA DEL MUNDO (Scripts/Core/WorldMap.lua; lo pinta Utils:PrintMap)
+-- M lo abre en el mapa mas profundo donde esta el jugador. Cruceta: de lugar en lugar.
+-- Z entra en el mapa de un lugar (ciudad, subsuelo), X vuelve al mapa de arriba o cierra, M cierra.
+
+function ToggleMap()
+    if isMapOpen or not buttonM or not buttonM.ButtonDown or not WorldMap.data then return end
+    if gameState.inCombat or IsAnyMenuOpen() or isSkillConfirmationOpen or isEquipModeActive then return end
+    if WorldMap:Open(Chapters:GetPlace(player.chapter, gameState.currentEvent)) then
+        isMapOpen = true
+        mapJustOpened = true
+    end
+end
+
+function CloseMap()
+    WorldMap:Close()
+    isMapOpen = false
+    video3:Clear(color.black)
+end
+
+function HandleMapScreen()
+    local flags = gameState.flags or {}
+    local place = Chapters:GetPlace(player.chapter, gameState.currentEvent)
+    if mapJustOpened then
+        mapJustOpened = false  -- el M que lo ha abierto no lo cierra
+    elseif buttonM.ButtonDown then
+        CloseMap()
+        return
+    elseif buttonX.ButtonDown then
+        if not WorldMap:Back() then
+            CloseMap()
+            return
+        end
+    elseif buttonZ.ButtonDown then
+        WorldMap:Enter(flags)
+    end
+    Utils:PrintMap(WorldMap, flags, place)
+    Utils:PrintMapHint(WorldMap, flags, place)
 end
 
 -- Menús que tapan toda la pantalla principal: con ellos no se pinta el fondo ni los efectos
@@ -2343,6 +2409,16 @@ function update()
         HandleGameOver()
         LogController()
         UpdateLeds(true)
+        return
+    end
+
+    -- Mapa del mundo: M lo abre (fuera de combate y sin menus) y, abierto, para todo lo demas
+    ToggleMap()
+    if isMapOpen then
+        HandleMapScreen()
+        LogController()
+        DrawEquippedSkills()
+        UpdateLeds(false)
         return
     end
 

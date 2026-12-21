@@ -151,11 +151,23 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 - **Sin cartucho** (`DrawCartMessage`): video1 en negro con marco gris oscuro `DrawRect((1,1),(126,62))`, el logo `ConsoleSticker` (102×12, celda 0,0) en (13,8), el aviso fijo en amarillo centrado en y=30 (`64 - len*2`) y la pista gris parpadeando en y=42. En video3, dos líneas amarillas en (2,4) y (2,12). video2 y video4, en negro. Textos: "Insert a cartridge" / "into any slot" / "No" "cartridge", o "No game on this cartridge" / "Try another one" / "Empty" "cartridge".
 - **Título del cartucho** (`HandleCartTitle`): `BD.sheets.title` (70×28, celda 0,0) en (29,18) de video1, y "Press a key" / "to continue" parpadeando en (2,4) y (2,12) de video3. Una tecla nueva (Z, X, A, S, D o cruceta) sigue a `Init()`.
 
+### Mapa del mundo (`Utils:PrintMap` y `PrintMapHint`)
+- **video1**, por capas:
+  1. el arte (`BD.sheets.maps[map.sheet]`, celda `map.col`, 0) en (0,0);
+  2. la niebla, en celdas de 8×8;
+  3. los caminos punteados cada 2 px con el color `map.path`, sin los 5–6 px de cada extremo y solo entre nodos visibles;
+  4. los iconos 8×8 en (x-4, y-4), con tinte `Color(120,120,120)` si están revelados;
+  5. el marcador del jugador en (x-4, y-13) con bote;
+  6. las esquinas amarillas del cursor (x-6..x+5);
+  7. los rótulos sobre fondo negro: el nombre del mapa en (1,58) y el del lugar apuntado debajo del icono (encima si y ≥ 46), o "???" si es un "?".
+- **video3**: Z "Enter" en (2,1)/(16,4), solo si el lugar tiene zoom y está visitado; X "Back"/"Close" en (2,15)/(16,18); y el estado en (2,29): "You are here", "Visited", "Not visited" o "Unexplored".
+- Con el mapa abierto, `update()` sale justo después del game over: solo corren el mapa, el log, video4 y los LEDs. La cruceta va a `WorldMap:Move` antes que la tienda.
+
 ## 3. Estado de menús y prioridad de entrada
 
 Los flags están en GameController: `isInventoryOpen`, `isPlayerSheetOpen`, `isSubStatsOpen`, `showSubStatsSelector`, `isFilteredInventoryOpen` (+`filteredInventoryFromCombat`), `isOptionMenuOpen`, `isRecipesMenuOpen`, `isSkillTreeOpen`, `isSkillConfirmationOpen`, `isEquipModeActive`, y en `gameState`: `waitingForInput`, `waitingForDecision`, `combatMenuActive`.
 
-**Orden en `update()`** (importa para `ButtonDown`): `HandleTraderInput` → `HandleChapterProgression` → `HandleButtonZ` → `HandleButtonX` → Toggles (S, A, D) → skill tree → combate (`HandleCombatInput` también lee Z) → render.
+**Orden en `update()`** (importa para `ButtonDown`): `ToggleMap` (y, si está abierto, el mapa y `return`) → `HandleTraderInput` → `HandleChapterProgression` → `HandleButtonZ` → `HandleButtonX` → Toggles (S, A, D) → skill tree → combate (`HandleCombatInput` también lee Z) → render.
 
 **Cadena de Z en `HandleButtonZ`**: opciones > recetas > inventario sin confirmar (abre opciones) > sub-stats > mejora de stat > inventario filtrado > ficha (abre el inventario filtrado de ese slot).
 

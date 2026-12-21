@@ -11,6 +11,8 @@ local C1Main = {
     chapters = require("/Scripts/Carts/Cart1/C1Chapters.lua"),
     -- Traducciones de los textos del cartucho (clave: el texto en ingles)
     lang = require("/Scripts/Carts/Cart1/C1Lang.lua"),
+    -- Mapas del mundo, la ciudad y el subsuelo (tecla M)
+    map = require("/Scripts/Carts/Cart1/C1Map.lua"),
     startChapter = 0,
     startEvent = 0,
 
@@ -26,6 +28,12 @@ local C1Main = {
             catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"]
         },
         defaultBackground = "sewersBG",
+        -- Mapas (celda 128x64, por map.sheet de C1Map) e iconos del mapa (celda 8x8)
+        maps = {
+            mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWorld.png"],
+            mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapUnder.png"]
+        },
+        mapIcons = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapIcons.png"],
         -- Imagen de titulo (64x64, celda 0,0); es la misma que la pegatina del cartucho
         title = rom.User.SpriteSheets["Img/Titles/C1Title.png"]
     },

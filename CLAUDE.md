@@ -26,20 +26,23 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
 | `Scripts/Core/Chapters.lua` | **Motor** de capítulos y eventos (común a todos los cartuchos): el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. `Chapters.list` lo rellena el cartucho. |
 | `Scripts/Core/Lang.lua` | Idiomas: `Lang:T` (traduce), `Lang:F` (formatea), `Lang:Tags`, `Set`/`Next`/`Load`/`Save`, los glifos ñ/Ñ y el diccionario de la consola. |
+| `Scripts/Core/WorldMap.lua` | Mapa del mundo (tecla M): lugares visitados y revelados (flags `map_<id>` y `known_<id>`), estado de cada nodo, niebla y navegación (`Open`, `Move`, `Enter`, `Back`). Lo pinta `Utils:PrintMap`. |
 | `Scripts/Core/Cartridge.lua` | Cartuchos: los 3 huecos (conector, FlashMemory y LED de cada uno), `Detect()` (sondea cada tick), `Load(slot)` (llena `BD` y `Chapters.list` con el contenido del cartucho), `Flash()` y `UpdateLeds()`. |
 | `Scripts/Data/BD.lua` | **Registro vacío** que comparten todos los módulos. `BD:Fill(data, sheets)` lo llena en el sitio con los datos del cartucho y pone `BD.sheets` (sus hojas de sprites). |
 | `Scripts/Carts/Cart1/C1Main.lua` | Manifiesto del cartucho 1: datos, capítulos, hojas (`sheets`), evento inicial, `NewPlayer`, `Testing` (DEBUG), `itemRenames` y `playerName`. |
 | `Scripts/Carts/Cart1/C1Data.lua` | Datos del cartucho 1: ítems, recetas, skills, enemigos, NPCs (y los datos viejos sin usar). Es lo que antes era `BD.lua`. |
 | `Scripts/Carts/Cart1/C1Lang.lua` | Diccionario castellano del cartucho 1 (ítems, skills, enemigos, NPCs y capítulos), con el texto inglés como clave. |
+| `Scripts/Carts/Cart1/C1Map.lua` | Mapas del cartucho 1: `world` (Ashmoor Vale), `town` (Cogwick), `under` (Under Cogwick) y `north` (The Shattered North: hielo y volcán), con sus nodos, caminos y niebla (`fogRows`). |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
 | `Img/Icons/` | Iconos comunes: estados, log y GUI. |
-| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero y tinker) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1). |
+| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero y tinker) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar, fila 1 "?", marcador y niebla). |
 | `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
 | `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
 | `Img/Debug/` | `debugSpr.png`. |
 | `Img/Effects/` | `vfxSprites.png` (16×16, 4 frames por efecto): efectos de las skills en combate. |
+| `docs/WORLD.md` | El mundo del cartucho 1 (geografía y borrador de los 3 actos). Tiene spoilers. |
 | `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
 | `mp3/` | Audio. Todavía no se reproduce nada. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
@@ -98,6 +101,7 @@ Las convenciones de código son:
 | `buttonZ` / `buttonX` | `LedButton0` / `1` | Confirmar / cancelar. |
 | `buttonA` / `S` / `D` | `LedButton5` / `2` / `11` | Inventario / ficha / skill tree. |
 | `buttonLogUp` / `Down` | `LedButton3` / `4` | Scroll del log. |
+| `buttonM` | `LedButton6` | Mapa del mundo. Si la placa no lo tiene, no hay mapa. Su LED se enciende con el mapa abierto y parpadea si hay lugares nuevos. |
 | `dPad` | `DPad0` | Navegación por eventos en `eventChannel1`. |
 | `keypad0` / `1` | `Keypad0` / `1` | Test: alternan buffs y debuffs. |
 | (Cartridge) | `MagneticConnector0` | Ranura de la consola. Sin conexión aquí, no hay cartucho. |
@@ -154,6 +158,22 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
    - `tier*_enemies`, `bosses`, `active_skills` y `passive_skills` en `C1Data.lua` (esquema antiguo; nada los lee).
    - El audio no se usa: existe `Utils:PlayAudio`, pero nadie la llama.
 2. ~~`C1Enemies.png` (antes `enemySprites.png`) lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2, las filas 0, 2 y 3 de las columnas 4–5 y todas las columnas 6–15 (ver `rg-sprites`).
+
+## Mapa del mundo (tecla M)
+
+- **M** lo abre fuera de combate y sin menús, en el mapa más profundo donde está el jugador. Mientras está abierto, el juego se para.
+  - La cruceta salta al lugar visible más cercano en esa dirección.
+  - **Z** entra en el mapa de un lugar visitado que tiene `zoom`.
+  - **X** vuelve al mapa de arriba o cierra.
+  - **M** cierra.
+- Estados de un lugar:
+  - visitado: icono;
+  - revelado (`reveal` en un evento): icono oscurecido;
+  - unido por camino a uno visitado y no `secret`: "?";
+  - si no, no sale.
+- La niebla se despeja por zonas (`fogRows`) al visitar su lugar.
+- Cada evento de un capítulo tiene su lugar (`places` del capítulo o `place` de la fase). Al continuar una partida, `Chapters:RestoreMap` marca los lugares ya recorridos.
+- Un cartucho con mapa lo declara en su manifiesto (`map`, `sheets.maps` y `sheets.mapIcons`).
 
 ## Modo de prueba (`DEBUG`)
 

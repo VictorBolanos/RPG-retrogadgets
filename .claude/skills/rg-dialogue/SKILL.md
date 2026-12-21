@@ -90,6 +90,7 @@ Chapters.CHAPTER_0 = {
 - [ ] **Fases.** Los eventos nuevos están en el `events` de alguna fase (si no, se usa la fase 1 por defecto).
 - [ ] **Ramas.** Toda rama converge o acaba en `chapter_end`; no puede haber callejones sin salida.
 - [ ] **Flags.** Cada `ifFlag`/`ifNotFlag` tiene su `setFlag` en algún evento, y cada lugar con recompensa se esconde (`ifNotFlag`) o pasa por un `branch` cuando ya se hizo, para que no se repita.
+- [ ] **Lugares (mapa).** Cada evento nuevo está en un lugar: en `places = {id = {eventos...}}` del capítulo o en `place` de su fase. El id es un nodo de `CNMap.lua`; si el lugar es nuevo, añade el nodo (x, y, icono, nombre), sus caminos (`links`), su letra en `fogRows` y su nombre al diccionario. Para que la historia descubra un lugar sin visitarlo, usa `reveal = "id"` (o `{"id", ...}`) en el evento. Los lugares `secret` solo salen así. El mundo y los actos están en `docs/WORLD.md`.
 - [ ] **Diagrama.** Antes de escribir un capítulo, dibuja el grafo de eventos en texto, con ids y flechas, y enséñaselo al usuario.
 
 ## Ideas de tipos de evento nuevos (no implementados)

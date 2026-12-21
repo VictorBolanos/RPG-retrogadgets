@@ -5,6 +5,7 @@
 local BD = require("/Scripts/Data/BD.lua")
 local Chapters = require("/Scripts/Core/Chapters.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
+local WorldMap = require("/Scripts/Core/WorldMap.lua")
 
 local Cartridge = {}
 
@@ -113,6 +114,7 @@ function Cartridge:Load(slot)
     BD:Fill(manifest.data, manifest.sheets)
     Chapters.list = manifest.chapters.list
     Lang:SetCart(manifest.lang)  -- traducciones del cartucho (CNLang.lua), o nil
+    WorldMap:SetCart(manifest.map)  -- mapas del cartucho (CNMap.lua), o nil: sin mapa
     self.current = slot
     self.manifest = manifest
     return manifest

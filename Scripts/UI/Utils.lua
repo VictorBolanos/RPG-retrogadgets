@@ -1213,6 +1213,135 @@ function Utils:PrintContinueHint()
     self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, "Continue")
 end
 
+---------------------------------------------------------------------------
+-- Mapa del mundo (tecla M). Los datos y la navegacion estan en WorldMap; aqui solo se pinta.
+--   Capas: arte del mapa (128x64), niebla (celdas de 8x8), caminos punteados, iconos (8x8,
+--   centrados en x,y), marcador del jugador, esquinas del cursor y rotulos.
+local MAP_KNOWN_TINT = Color(120, 120, 120)  -- lugar revelado pero no visitado
+local MAP_CURSOR = Color(249, 194, 43)
+local MAP_LABEL_BG = Color(0, 0, 0)
+
+-- Rotulo con fondo negro (el texto ya traducido); x se ajusta para que quepa en pantalla
+local function MapLabel(self, x, y, txt)
+    local w = #txt * 4
+    x = math.max(1, math.min(127 - w, x))
+    videoPrincipal:FillRect(vec2(x - 1, y - 1), vec2(x + w, y + 6), MAP_LABEL_BG)
+    self:Tprint(videoPrincipal, vec2(x, y), gameFont, nil, nil, nil, txt, color.white, 32)
+end
+
+function Utils:PrintMap(WorldMap, flags, place)
+    local view = WorldMap.view
+    local map = view and WorldMap:GetMap(view.map)
+    if not map then return end
+    local icons = BD.sheets.mapIcons
+    videoPrincipal:Clear(color.black)
+    videoPrincipal:DrawSprite(vec2(0, 0), BD.sheets.maps[map.sheet], map.col, 0, color.white, color.clear)
+
+    -- Niebla: celda tapada si su lugar no esta visitado; borde si toca una despejada
+    local base = (map.fog == "dark") and 5 or 2
+    for cy = 0, 7 do
+        for cx = 0, 15 do
+            if not WorldMap:FogClear(flags, map, cx, cy) then
+                local edge = WorldMap:FogClear(flags, map, cx - 1, cy) or WorldMap:FogClear(flags, map, cx + 1, cy)
+                    or WorldMap:FogClear(flags, map, cx, cy - 1) or WorldMap:FogClear(flags, map, cx, cy + 1)
+                local col = edge and (base + 2) or (base + (cx + cy) % 2)
+                videoPrincipal:DrawSprite(vec2(cx * 8, cy * 8), icons, col, 1, color.white, color.clear)
+            end
+        end
+    end
+
+    -- Estado de cada nodo (una sola vez por frame)
+    local states, byId = {}, {}
+    for i, node in ipairs(map.nodes) do
+        states[i] = WorldMap:State(flags, map, node)
+        byId[node.id] = i
+    end
+
+    -- Caminos punteados entre dos lugares visibles, sin pisar los iconos
+    local pathColor = map.path and Color(map.path[1], map.path[2], map.path[3]) or color.white
+    for _, link in ipairs(map.links) do
+        local ia, ib = byId[link[1]], byId[link[2]]
+        if ia and ib and states[ia] and states[ib] then
+            local a, b = map.nodes[ia], map.nodes[ib]
+            local dx, dy = b.x - a.x, b.y - a.y
+            local len = math.sqrt(dx * dx + dy * dy)
+            local d = 6
+            while d < len - 5 do
+                local t = d / len
+                videoPrincipal:SetPixel(vec2(math.floor(a.x + dx * t + 0.5), math.floor(a.y + dy * t + 0.5)), pathColor)
+                d = d + 2
+            end
+        end
+    end
+
+    -- Iconos: visitado tal cual, revelado oscurecido, cercano como "?"
+    for i, node in ipairs(map.nodes) do
+        local state = states[i]
+        local pos = vec2(node.x - 4, node.y - 4)
+        if state == "visited" then
+            videoPrincipal:DrawSprite(pos, icons, node.icon, 0, color.white, color.clear)
+        elseif state == "known" then
+            videoPrincipal:DrawSprite(pos, icons, node.icon, 0, MAP_KNOWN_TINT, color.clear)
+        elseif state == "near" then
+            videoPrincipal:DrawSprite(pos, icons, 0, 1, color.white, color.clear)
+        end
+    end
+
+    -- Marcador del jugador (con bote) encima de su lugar
+    local here = WorldMap:PlayerIndex(view.map, place)
+    if here then
+        local node = map.nodes[here]
+        local bob = math.floor(gdt.CPU0.Time * 3) % 2
+        videoPrincipal:DrawSprite(vec2(node.x - 4, node.y - 13 + bob), icons, 1, 1, color.white, color.clear)
+    end
+
+    -- Cursor: cuatro esquinas alrededor del icono
+    local cur = map.nodes[view.cursor]
+    if cur then
+        local x0, y0, x1, y1 = cur.x - 6, cur.y - 6, cur.x + 5, cur.y + 5
+        for _, c in ipairs({{x0, y0, 1, 1}, {x1, y0, -1, 1}, {x0, y1, 1, -1}, {x1, y1, -1, -1}}) do
+            videoPrincipal:DrawLine(vec2(c[1], c[2]), vec2(c[1] + c[3] * 2, c[2]), MAP_CURSOR)
+            videoPrincipal:DrawLine(vec2(c[1], c[2]), vec2(c[1], c[2] + c[4] * 2), MAP_CURSOR)
+        end
+    end
+
+    -- Rotulos: nombre del mapa abajo a la izquierda; nombre del lugar apuntado junto a el
+    MapLabel(self, 1, 58, Lang:T(map.name))
+    if cur and states[view.cursor] then
+        local name = (states[view.cursor] == "near") and "???" or Lang:T(cur.name)
+        local y = (cur.y < 46) and (cur.y + 8) or (cur.y - 14)
+        MapLabel(self, cur.x - #name * 2, y, name)
+    end
+end
+
+-- Ayuda del mapa en video3: Z entra (si el lugar tiene mapa y esta visitado), X vuelve o cierra,
+-- y el estado del lugar apuntado
+function Utils:PrintMapHint(WorldMap, flags, place)
+    videoOptions:Clear(color.black)
+    local view = WorldMap.view
+    local map = view and WorldMap:GetMap(view.map)
+    local node = map and map.nodes[view.cursor]
+    if not node then return end
+    if node.zoom and WorldMap:IsVisited(flags, node) then
+        videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
+        self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, "Enter")
+    end
+    videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, map.parent and "Back" or "Close")
+    local state = WorldMap:State(flags, map, node)
+    local status
+    if WorldMap:PlayerIndex(view.map, place) == view.cursor then
+        status = "You are here"
+    elseif state == "visited" then
+        status = "Visited"
+    elseif state == "known" then
+        status = "Not visited"
+    else
+        status = "Unexplored"
+    end
+    self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil, status)
+end
+
 function Utils:PrintSkillButtons(player, Skill, skillSpr)
     local video4 = gdt.VideoChip3
     video4:Clear(color.black)

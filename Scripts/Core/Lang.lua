@@ -56,6 +56,16 @@ local console = {
         ["Game loaded."] = "Partida cargada.",
         ["Game saved."] = "Partida guardada.",
         ["Save failed: cartridge memory full?"] = "Error al guardar: memoria del cartucho llena?",
+        -- Mapa del mundo (tecla M)
+        ["New place: %s"] = "Nuevo lugar: %s",
+        ["Your map has new places."] = "Tu mapa tiene sitios nuevos.",
+        ["You are here"] = "Estas aqui",
+        ["Visited"] = "Visitado",
+        ["Not visited"] = "Sin visitar",
+        ["Unexplored"] = "Sin explorar",
+        ["Enter"] = "Entrar",
+        ["Back"] = "Volver",
+        ["Close"] = "Cerrar",
         ["Language: English"] = "Idioma: castellano",
 
         -- Inventario, ficha y recetas
