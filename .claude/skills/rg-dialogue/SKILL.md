@@ -24,7 +24,14 @@ Chapters.CHAPTER_0 = {
     [16]  = { type = "reward", setFlag = "tinker_done", removeItems = {{"Iron ore", 2}}, gold = 30, text = "...", nextEvent = 17 },
     [52]  = { type = "shop", npc = "scavenger", trader = "scavenger", text = "...", nextEvent = 51 },
     [30]  = { type = "chapter_end", text = "...", nextChapter = 1, nextSubchapter = 0, startEvent = 0 },
-  }
+    [107] = { type = "explore", chance = 35, nextEvent = 3, text = "...",         -- repetible
+              encounters = {{enemyIds = {18}, weight = 3}, {enemyIds = {18, 18}, ifNotFlag = "x"}},
+              finds = {{items = {"Stick", "Stick"}}, {gold = 4}, {text = "Nothing but mud."}} },
+    [110] = { type = "forge", text = "...", question = "...", maxLevel = 2, nextEvent = 9 },
+  },
+  quests = { {name = "The lost woodcutter", start = "odo_quest", done = "odo_done", doneText = "...",
+              hints = {{ifFlag = "odo_found", text = "..."}, {text = "..."}}} },
+  hazards = { mire = "poison" },   -- lugar -> peligro (Chapters.HAZARDS); tambien phase.hazard
 }
 ```
 - **Flags de historia (memoria).** Cualquier evento puede llevar `setFlag = "nombre"`: al entrar en él, `gameState.flags[nombre] = true`. Los flags se guardan con la partida (`data.flags`, como 1), se cargan en `LoadGame` y se borran en `ResetState`; pasan de un capítulo al siguiente. Pon el `setFlag` en la recompensa (no en el combate), para que huir no cuente como hecho.
@@ -34,6 +41,10 @@ Chapters.CHAPTER_0 = {
 - **`removeItems = {{"Ítem", N}, ...}`** en un `reward` quita esos ítems antes de dar los nuevos (entregas de encargos). Condiciona la opción que lleva ahí con `ifItem`/`ifCount`.
 - **Viaje rápido (`hubs`).** `hubs = {lugar = evento}` en el capítulo: el evento de entrada de cada lugar (normalmente su decisión principal). Con el mapa abierto (M), Z sobre un lugar visitado del capítulo, sin `zoom`, salta a su evento de hub, pero solo si el juego espera una decisión y el lugar actual también tiene hub (así no se sale a mitad de una escena ni de un sitio sin vuelta atrás). Pon hub en todos los lugares a los que se pueda volver y no en los finales.
 - **Misiones.** `questStart = "Nombre"` y `questDone = "Nombre"` en un evento escriben en el log "New quest: X" / "Quest done: X" (icono 3). Llevan la lógica con flags (`setFlag` + `ifFlag`/`branch`); el nombre necesita su entrada en `CNLang.lua` (el extractor de textos no lo coge solo).
+- **Diario (`quests` del capitulo).** Lo abre **A** con el mapa (M) abierto (`Chapters:Quests` → `Utils:PrintQuests`). No guarda nada aparte: una mision esta abierta si su flag `start` esta puesto y hecha si tambien lo esta `done`. La pista es la primera de `hints` que cumple su condicion (`CheckCondition`); la ultima, sin condicion, es la de por defecto. Pistas de 2 lineas de 31 caracteres como mucho; nombres de 26. Cada texto necesita su entrada en `CNLang.lua`.
+- **Explorar (`explore`).** Evento repetible para una opcion "Explore" que vuelve al hub (`nextEvent`). Escribe `text` (o "You search the area..."), gasta `hunger` (-3 por defecto) y tira `chance` (50 por defecto): si sale, un combate de `encounters` (victoria y huida a `nextEvent`, derrota a game over); si no, un hallazgo de `finds` (`items`, `gold`, `health`, `text`, como un `reward`). Las dos listas eligen al azar por `weight` (1 por defecto) entre las entradas que cumplen sus condiciones (`Chapters:PickWeighted`).
+- **Forja (`forge`).** El herrero sube +1 un arma o una armadura de cabeza, cuerpo o pies (los accesorios no). Coste por nivel en `BD.forge = {{item, count, gold}, ...}` (`C1Data.forge`: +1 a +3); el tope es el menor de `maxLevel` y `#BD.forge`. `HandleForge` escribe los precios en el log y monta una decision con una opcion por item mejorable (`{text = nombre, suffix = " +N", forge = nombre, forgeEvent = evento}`) mas "Leave" (a `nextEvent`). Al elegir un item, `HandleDecisionInput` llama a `Chapters:Forge` (cobra y llama a `player:SetForgeLevel`) y reabre la forja con `again = true`, sin pasar el tick de evento. El nivel va por tipo de item (`player.forge[nombre]`, se guarda en `data.forge`).
+- **Peligros de zona (`hazards`).** `hazards = {lugar = "cold" | "heat" | "dark" | "poison"}` en el capitulo, o `hazard` en la fase. Al entrar en la zona se avisa en el log (o "Your gear protects you here." si llevas el tag), y la barra de estado pinta su icono (fila 2 de `statusIcons`; gris si estas protegido). Cada `Chapters.HAZARD_EVERY` (3) eventos fuera de combate, frio, calor y gas quitan vida sin llegar a matar. La oscuridad no hace daño: resta 3 a las tiradas (`check`). Protege un ítem equipado con el tag exacto (`Player:HasTag`): WARM, COOL, LIGHT y FILTER. Los peligros se definen en `Chapters.HAZARDS` (tag, daño o penalizacion, icono y textos).
 - **`exp = N`** en un `reward` da EXP (con subida de nivel y su jingle) además de lo demás.
 - **Ids de evento.** Son claves numéricas libres. Convención actual: 0–99 para narrativa y decisiones, 100 en adelante para combates.
 - **Elegir capítulo.** `Chapters.list = { [0] = CHAPTER_0, [1] = CHAPTER_1 }`; `GetChapter`, `GetEvent` y `GetCurrentPhase` lo leen. Para añadir el capítulo 2, define `Chapters.CHAPTER_2` y añade `[2] = Chapters.CHAPTER_2` a la lista, y pon `nextChapter = 2` en el `chapter_end` (evento 69) del capítulo 1.
@@ -98,6 +109,9 @@ Chapters.CHAPTER_0 = {
 - [ ] **Lugares (mapa).** Cada evento nuevo está en un lugar: en `places = {id = {eventos...}}` del capítulo o en `place` de su fase. El id es un nodo de `CNMap.lua`; si el lugar es nuevo, añade el nodo (x, y, icono, nombre), sus caminos (`links`), su letra en `fogRows` y su nombre al diccionario. Para que la historia descubra un lugar sin visitarlo, usa `reveal = "id"` (o `{"id", ...}`) en el evento. Los lugares `secret` solo salen así. El mundo y los actos están en `docs/WORLD.md`.
 - [ ] **Sonido.** Si el lugar o la fase son nuevos, dales música en `sound.music` del manifiesto (`places` o `backgrounds`). Para un efecto puntual (una puerta, un grito...), usa `sound = "nombre"` en el evento, con un nombre de `Sound.sfx`.
 - [ ] **Diagrama.** Antes de escribir un capítulo, dibuja el grafo de eventos en texto, con ids y flechas, y enséñaselo al usuario.
+
+- [ ] **Misiones.** Si el capitulo tiene misiones secundarias, declaralas en `quests` con sus pistas.
+- [ ] **Peligros.** Si una zona tiene peligro (`hazards`), que se pueda conseguir antes el ítem que protege.
 
 ## Ideas de tipos de evento nuevos (no implementados)
 Para cada tipo nuevo hace falta un handler en `ExecuteEvent` y documentarlo aquí.

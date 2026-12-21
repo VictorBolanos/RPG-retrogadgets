@@ -45,7 +45,10 @@ local console = {
         ["New game"] = "Nueva partida",
         ["Saved game found"] = "Partida guardada",
         ["GAME OVER"] = "FIN DE PARTIDA",
-        ["Press Z to retry"] = "Z: reintentar",
+        ["Permadeath: no retries"] = "Muerte permanente",
+        ["Press Z for a new game"] = "Z: partida nueva",
+        ["You fled the fight and fell."] = "Huiste del combate y caiste.",
+        ["Permadeath: death is final."] = "Muerte permanente. Cuidado!",
         ["Insert a cartridge"] = "Inserta un cartucho",
         ["into any slot"] = "en cualquier ranura",
         ["No game on this cartridge"] = "El cartucho no tiene juego",
@@ -72,6 +75,36 @@ local console = {
         -- Misiones y recompensas de la historia
         ["New quest: %s"] = "Nueva mision: %s",
         ["Quest done: %s"] = "Mision hecha: %s",
+        ["Quests"] = "Misiones",
+        ["Explore"] = "Explorar",
+        -- Peligros de zona
+        ["Bitter cold here. Wear something WARM."] = "Hace un frio atroz. Ponte algo de ABRIGO.",
+        ["The cold bites: -%s HP"] = "El frio muerde: -%s HP",
+        ["Scorching heat. Wear something COOL."] = "Calor abrasador. Ponte algo FRESCO.",
+        ["The heat burns: -%s HP"] = "El calor quema: -%s HP",
+        ["Pitch dark. Rolls are harder without LIGHT."] = "Oscuridad total. Sin LUZ, las tiradas cuestan mas.",
+        ["Foul gas here. A FILTER mask would help."] = "Aqui hay gas. Una mascara con FILTRO ayudaria.",
+        ["The gas chokes you: -%s HP"] = "El gas te ahoga: -%s HP",
+        ["You lose %s HP"] = "Pierdes %s HP",
+        ["Your gear protects you here."] = "Tu equipo te protege aqui.",
+        -- Forja
+        ["+%s: %s %s, %s gold"] = "+%s: %s %s, %s oro",
+        ["What should I forge?"] = "Que forjo?",
+        ["Nothing to forge."] = "No hay nada que forjar.",
+        ["You need %s %s, %s gold."] = "Te faltan %s %s, %s oro.",
+        ["%s is now +%s!"] = "%s ahora es +%s!",
+        ["Hard to see: -%s to the roll."] = "No se ve: -%s a la tirada.",
+        ["%s is enraged!"] = "%s se enfurece!",
+        ["%s calls for help!"] = "%s pide ayuda!",
+        ["%s heals %s HP!"] = "%s recupera %s HP!",
+        ["%s gains %s!"] = "%s gana %s!",
+        ["%s gathers its strength..."] = "%s reune fuerzas...",
+        ["You search the area..."] = "Registras la zona...",
+        ["You find nothing of use."] = "No encuentras nada util.",
+        ["Quest done."] = "Mision hecha.",
+        ["No quests yet."] = "Aun no hay misiones.",
+        ["Map"] = "Mapa",
+        ["Open: %s  Done: %s"] = "Abiertas: %s Hechas: %s",
         ["You gained %s EXP"] = "Ganas %s EXP",
         ["Language: English"] = "Idioma: castellano",
         ["Sound: %s%%"] = "Sonido: %s%%",
@@ -236,7 +269,8 @@ local tagWords = {
     es = {
         DMG = "DAÑO", STR = "FUE", DEX = "DES", HUNG = "HAMB", SLEEP = "SUEÑO",
         Ranged = "Distancia", CLEANSE = "CURA", ALL = "TODO", poison = "veneno",
-        Unequip = "Quitar", ATK = "ATQ"
+        Unequip = "Quitar", ATK = "ATQ",
+        WARM = "ABRIGO", COOL = "FRESCO", LIGHT = "LUZ", FILTER = "FILTRO"
     }
 }
 

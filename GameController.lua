@@ -109,6 +109,9 @@ local zHintShown = false  -- true si video3 muestra el aviso "Continue" (para li
 -- Mapa del mundo (tecla M): tapa video1 y video3 y para el juego mientras esta abierto
 local isMapOpen = false
 local mapJustOpened = false  -- el tick en que se abre: ese M no lo cierra
+-- Diario de misiones: pagina del mapa (A la abre y la cierra)
+local isJournalOpen = false
+local journalIndex, journalScroll = 1, 0
 
 -- Pantalla de título
 local isTitleOpen = false
@@ -737,9 +740,13 @@ function eventChannel1(sender, event)
         return
     end
 
-    -- Mapa: la cruceta mueve el cursor de lugar en lugar
+    -- Mapa: la cruceta mueve el cursor de lugar en lugar (o la seleccion del diario)
     if isMapOpen then
-        WorldMap:Move(gameState.flags or {}, event.X, event.Y)
+        if isJournalOpen then
+            MoveJournal(event.Y)
+        else
+            WorldMap:Move(gameState.flags or {}, event.X, event.Y)
+        end
         return
     end
 
@@ -1558,11 +1565,22 @@ function HandleDecisionInput()
         local selectedOption = options[selectedDecisionIndex]
         if not selectedOption then return end
 
+        local chosenIndex = selectedDecisionIndex
         gameState.waitingForDecision = false
         gameState.currentDecision = nil
         selectedDecisionIndex = 1
         video3:Clear(color.black)
-        
+
+        -- Forja: mejora el item y vuelve a abrir la misma forja (sin el tick de evento),
+        -- con el cursor donde estaba
+        if selectedOption.forge then
+            Chapters:Forge(selectedOption, player, gameState, log, logIcons, Utils)
+            Chapters:HandleForge(selectedOption.forgeEvent, player, gameState, log, logIcons, Utils, true)
+            local count = gameState.currentDecision and #gameState.currentDecision.options or 1
+            selectedDecisionIndex = math.max(1, math.min(chosenIndex, count))
+            return
+        end
+
         -- Ejecutar siguiente evento
         if selectedOption.nextEvent then
             Chapters:ExecuteEvent(selectedOption.nextEvent, player, gameState, log, logIcons, Utils)
@@ -1720,21 +1738,33 @@ end
 --------------------------------------------------------------------------------------
 -- GAME OVER
 
--- Pinta la pantalla de game over. Z carga el último guardado (o empieza de cero si no hay).
+-- MUERTE PERMANENTE: al morir se borra la partida guardada en el mismo tick en que sale el
+-- game over (antes de que se pueda sacar el cartucho). No hay Continue ni reintento:
+-- Z solo empieza una partida nueva.
+function SealDeath()
+    gameState.deathSealed = true
+    if flashMemory then
+        -- Una tabla sin "version" no vale como partida (ReadSaveData la rechaza)
+        pcall(function() return flashMemory:Save({ dead = 1 }) end)
+    end
+end
+
+-- Pinta la pantalla de game over. Z empieza de cero.
 function HandleGameOver()
+    if not gameState.deathSealed then SealDeath() end
+
     video1:Clear(color.black)
     -- Centrados con la longitud ya traducida (4 px por caracter)
-    local title, hint = Lang:T("GAME OVER"), Lang:T("Press Z to retry")
-    Utils:Tprint(video1, vec2(64 - #title * 2, 22), gameFontAlter1, nil, nil, nil, title)
-    Utils:Tprint(video1, vec2(64 - #hint * 2, 34), gameFont, nil, nil, nil, hint)
+    local title = Lang:T("GAME OVER")
+    local note = Lang:T("Permadeath: no retries")
+    local hint = Lang:T("Press Z for a new game")
+    Utils:Tprint(video1, vec2(64 - #title * 2, 18), gameFontAlter1, nil, nil, nil, title)
+    Utils:Tprint(video1, vec2(64 - #note * 2, 32), gameFont, nil, nil, nil, note)
+    Utils:Tprint(video1, vec2(64 - #hint * 2, 42), gameFont, nil, nil, nil, hint)
     video3:Clear(color.black)
 
     if buttonZ.ButtonDown then
-        if HasSaveGame() then
-            ContinueGame()
-        else
-            ResetGame()
-        end
+        ResetGame()
     end
 end
 
@@ -1761,12 +1791,14 @@ function ResetState()
     gameState.combatFleeEvent = nil
     gameState.chapterComplete = false
     gameState.gameOver = false
+    gameState.deathSealed = false
     gameState.combatMenuActive = false
     gameState.combatOptions = {}
     gameState.selectedCombatOption = 1
     gameState.trader = nil
     gameState.npcGold = {}
     gameState.flags = {}
+    gameState.hazard, gameState.hazardTicks = nil, 0  -- peligro de la zona (Chapters:ApplyHazard)
 
     -- Menús
     isInventoryOpen, isPlayerSheetOpen, isSubStatsOpen, showSubStatsSelector = false, false, false, false
@@ -1787,6 +1819,7 @@ function ResetState()
 
     -- Mapa cerrado y sin aviso de "nuevo"
     isMapOpen = false
+    isJournalOpen = false
     WorldMap:Close()
     WorldMap.fresh = false
 
@@ -1807,6 +1840,7 @@ function StartChapter0()
     -- Primer evento del cartucho (el capítulo inicial ya lo pone CreatePlayer)
     local startEvent = Cartridge.manifest.startEvent or 0
     gameState.currentEvent = startEvent
+    Utils:AddLogEntry(log, logIcons, 0, 0, "Permadeath: death is final.")
     Chapters:ExecuteEvent(startEvent, player, gameState, log, logIcons, Utils)
 end
 
@@ -1818,7 +1852,7 @@ end
 local SAVE_VERSION = 1
 local SKILL_SLOT_EMPTY = 0   -- FlashMemory no guarda huecos nil en una lista
 
-function SaveGame()
+function SaveGame(inCombat)
     local p = player
     local recipeNames = {}
     for _, recipe in ipairs(p.recipes) do
@@ -1851,12 +1885,15 @@ function SaveGame()
         debuffs = {},
         npcGold = {},
         flags = {},
+        forge = {},
+        inCombat = inCombat and 1 or nil,   -- guardado al empezar un combate (muerte permanente)
     }
     for slot, itemName in pairs(p.equipment) do data.equipment[slot] = itemName end
     for itemName, qty in pairs(p.inventory) do data.inventory[itemName] = qty end
     for name, turns in pairs(p.buffs) do data.buffs[name] = turns end
     for name, turns in pairs(p.debuffs) do data.debuffs[name] = turns end
     for id, gold in pairs(gameState.npcGold or {}) do data.npcGold[id] = gold end
+    for itemName, level in pairs(p.forge or {}) do data.forge[itemName] = level end
     -- Flags como 1 (solo los puestos)
     for name, on in pairs(gameState.flags or {}) do
         if on then data.flags[name] = 1 end
@@ -1908,6 +1945,13 @@ function LoadGame()
         data.expToNextLevel, data.points, data.skillPoints, data.hunger, data.sleepyness,
         data.health, data.maxHealth, data.mana, data.maxMana,
         {b.strength, b.agility, b.dexterity, b.intelligence, b.vitality}, {}, {}, {}, {})
+
+    -- Niveles de forja antes del equipo, para que equipItem sume su bonus
+    -- (los guardados sin forge empiezan sin ninguno)
+    for itemName, level in pairs(data.forge or {}) do
+        level = tonumber(level)
+        if level and level > 0 then player.forge[RenamedItem(itemName)] = math.min(3, math.floor(level)) end
+    end
 
     -- Equipo primero (con el inventario vacío siempre cabe): equipItem lo saca del inventario
     for slot, itemName in pairs(data.equipment or {}) do
@@ -1993,6 +2037,13 @@ end
 -- Carga el guardado y repite la decisión donde se guardó
 function ContinueGame()
     ResetState()
+    -- Muerte permanente: un guardado con combate abierto es un combate abandonado
+    local saved = ReadSaveData()
+    if saved and saved.inCombat then
+        Utils:AddLogEntry(log, logIcons, 0, 0, "You fled the fight and fell.")
+        gameState.gameOver = true
+        return
+    end
     local eventId = LoadGame()
     if not eventId then
         ResetGame()
@@ -2002,6 +2053,21 @@ function ContinueGame()
     -- Partidas de antes del mapa: marca como visitados los lugares ya recorridos
     Chapters:RestoreMap(gameState, player.chapter, eventId)
     Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
+end
+
+-- Muerte permanente: al empezar un combate se guarda el estado con la marca inCombat
+-- (sin aviso en el log). Si luego se saca el cartucho y se continua, es game over.
+gameState.onCombatStart = function()
+    SaveGame(true)
+end
+
+-- Al ganar o huir se quita la marca; el guardado sigue siendo el del inicio del combate
+gameState.onCombatEnd = function()
+    local data = ReadSaveData()
+    if data and data.inCombat then
+        data.inCombat = nil
+        pcall(function() return flashMemory:Save(data) end)
+    end
 end
 
 -- Autoguardado al llegar a una decisión
@@ -2100,6 +2166,10 @@ end
 -- (antes de los cartuchos la partida iba en FlashMemory0)
 local function MigrateLegacySave()
     if ReadSaveData() then return end
+    -- Una memoria con algo escrito (p. ej. la marca de muerte permanente) no se pisa con
+    -- la partida vieja: solo se migra si el cartucho esta de verdad vacio
+    local okCur, current = pcall(function() return flashMemory and flashMemory:Load() end)
+    if okCur and type(current) == "table" and next(current) ~= nil then return end
     local legacy = Cartridge:LegacyFlash()
     if not legacy or not flashMemory then return end
     local ok, data = pcall(function() return legacy:Load() end)
@@ -2408,6 +2478,7 @@ end
 function CloseMap()
     WorldMap:Close()
     isMapOpen = false
+    isJournalOpen = false
     video3:Clear(color.black)
 end
 
@@ -2420,6 +2491,16 @@ function HandleMapScreen()
         CloseMap()
         Sound:Play("back")
         return
+    elseif buttonA.ButtonDown then
+        -- A: abre o cierra el diario de misiones
+        isJournalOpen = not isJournalOpen
+        journalIndex, journalScroll = 1, 0
+        Sound:Play(isJournalOpen and "map" or "back")
+    elseif isJournalOpen then
+        if buttonX.ButtonDown then
+            isJournalOpen = false
+            Sound:Play("back")
+        end
     elseif buttonX.ButtonDown then
         if not WorldMap:Back() then
             CloseMap()
@@ -2436,9 +2517,32 @@ function HandleMapScreen()
             end
         end
     end
+    if isJournalOpen then
+        local quests, openCount = Chapters:Quests(player, gameState)
+        journalIndex = math.max(1, math.min(journalIndex, #quests))
+        Utils:PrintQuests(quests, journalIndex, journalScroll)
+        Utils:PrintQuestsHint(openCount, #quests - openCount)
+        return
+    end
     local hub, _, canGo = MapTravelTarget(flags, place)
     Utils:PrintMap(WorldMap, flags, place)
     Utils:PrintMapHint(WorldMap, flags, place, hub and (canGo and "go" or "no") or nil)
+end
+
+-- Diario: arriba/abajo cambian de mision y desplazan las filas visibles
+function MoveJournal(dy)
+    if dy == 0 then return end
+    local count = #Chapters:Quests(player, gameState)
+    if dy < 0 then
+        journalIndex = math.min(journalIndex + 1, math.max(count, 1))
+    else
+        journalIndex = math.max(journalIndex - 1, 1)
+    end
+    if journalIndex > journalScroll + Utils.QUEST_ROWS then
+        journalScroll = journalIndex - Utils.QUEST_ROWS
+    elseif journalIndex <= journalScroll then
+        journalScroll = journalIndex - 1
+    end
 end
 
 -- Viaje rapido: el nodo del cursor es un lugar visitado del capitulo actual con hub (Chapters:HubOf).
@@ -2502,7 +2606,7 @@ function update()
         gameState.gameOver = true
     end
 
-    -- Game over: solo su pantalla, el log y Z para reintentar
+    -- Game over: solo su pantalla, el log y Z para una partida nueva (muerte permanente)
     if gameState.gameOver then
         HandleGameOver()
         LogController()
@@ -2604,7 +2708,8 @@ function update()
     -- Draw player constants FIRST (so inventory/playersheet draw on top)
     player:updateSubStats()
     if not isSkillTreeOpen then
-        Utils:PrintPlayerConstants(player)
+        local hazardName, hazardDef, hazardSafe = Chapters:GetHazard(player, gameState.currentEvent)
+        Utils:PrintPlayerConstants(player, hazardName and {icon = hazardDef.icon, protected = hazardSafe} or nil)
     end
 
     -- Renderizar la pantalla correcta según el estado (AFTER player constants)

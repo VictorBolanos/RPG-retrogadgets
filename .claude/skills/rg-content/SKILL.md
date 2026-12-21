@@ -20,12 +20,15 @@ description: Data schemas and balance formulas for this Retro Gadgets RPG (cartr
   - Misc: `""`.
 - **`spr = {col, fila}`** apunta a `C1Items.png` (`BD.sheets.items`). La fila debe seguir la categoría (ver `rg-sprites`).
 - **`name` es la clave** de todo: inventario, recetas y recompensas. Debe ser único, con mayúsculas exactas y solo ASCII.
-- **Equipar.** `openFilteredInventoryForEquipment` filtra por el tipo y subtipo **del slot**: las manos solo aceptan `weapon/oneHanded`. ⚠ `twoHanded` (Greatsword) no se puede equipar en ninguna mano.
+- **Equipar.** `openFilteredInventoryForEquipment` filtra por el tipo y subtipo **del slot**. Un arma `twoHanded` (Greatsword) ocupa una mano y vacia la otra (`Player:equipItem`).
+- **Forja (`BD.forge`).** Coste de cada nivel: `{{item = "Iron ingot", count = 1, gold = 20}, ...}` (`C1Data.forge`: +1 1 Iron ingot y 20 de oro, +2 2 Iron ingot y 40, +3 1 Steel ingot y 60). Cada nivel da +1 DMG a un arma o +1 DEF a una armadura de cabeza, cuerpo o pies; los accesorios no se forjan (`Player:CanForge`). El nivel va aparte, por nombre de ítem (`player.forge[nombre]`, se guarda en `data.forge`): no hay ítems nuevos, y todas las copias de un ítem comparten nivel. `processEquipEffects` suma el bonus (`Player:ForgeBonus`), y `SetForgeLevel` quita y vuelve a poner los efectos de las copias equipadas. En pantalla se ve como "Sword +2" (`Utils:ItemLabel`) y con el bonus al final de los efectos (`Utils:ItemEffects`). Lo abre el evento `forge` (ver `rg-dialogue`).
+- **Ítems contra peligros de zona** (accesorios, fila 5 de `C1Items.png`): Fur cloak (`WARM`, `1 DEF`, (11,5)), Frost charm (`COOL`, `1 MDEF`, (12,5)), Lantern (`LIGHT`, (13,5); lo vende el chatarrero) y Reed mask (`FILTER`, (14,5); la vende Briar).
 
 ### Gramática de effectTags (una tag por elemento de la tabla)
 **Equipamiento** (`Player:processEquipEffects`). Formato: `"N STAT"`, donde STAT es uno de:
 `STR AGI DEX INT VIT DMG MATK DEF MDEF SPEED DODGE HIT CRIT HEALTHR MANAR MAXHEALTH MAXMANA`.
 Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen efecto.
+**Tags de proteccion** (sin numero): `WARM`, `COOL`, `LIGHT` y `FILTER` protegen de los peligros de zona (`Chapters.HAZARDS`) mientras el ítem esta equipado (`Player:HasTag`, coincidencia exacta). Su traduccion va en `tagWords` de `Lang.lua`.
 
 **Consumibles** (`Player:useItem`):
 
@@ -67,6 +70,13 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   - **Capítulo 1**: 9 Stray dog (lvl 3; eventos 100 y 101), 10 Rabid dog (lvl 4, confusión; 101 y 104), 11 Skeleton (lvl 4, inmune a sangrado y veneno; 102, 103 y 104), 12 Bone knight (lvl 6, jefe con sprite propio en (4,1): shield inicial y congelación; 105), 13 Grave rat (lvl 3, veneno; 106), 14 Crypt bat (lvl 4, sangrado; 107), 15 Tomb spider (lvl 4, veneno; 104), 16 Skeleton guard (lvl 5, 34 HP; 108) y 17 Bone knight debilitado (mismo sprite, 40 HP, sin escudo ni congelación; 109, cuando el jugador le enseña el sello).
   - **Capítulo 2** (jugador esperado de nivel 6–8; sprites propios en `C1Enemies.png`): 18 Mist wolf (lvl 6, (6,0), congela 10%, inmune a sangrado y veneno; 100 y 101), 19 Bog wisp (lvl 6, (6,1), confusión 25%, inmune a sangrado y veneno; 102), 20 Unwound thief (lvl 6, (6,2), sangrado; 103 y 104), 21 Unwound digger (lvl 6, mismo sprite con `tint` de tierra, parálisis; 103), 22 Sallow (lvl 7, 52 HP, (8,0), `smart_aggressive`, sangrado; 104), 23 Rotting oak (lvl 8, 70 HP, jefe, (10,0), veneno; 105) y 24 Rotting oak a medias (50 HP, sin veneno; 106, cuando le devuelves el sello sin la campana).
 - **Grupos**: el evento `combat` admite `enemyIds = {2, 4}` (hasta 3 caben en pantalla) o `enemyId = N`. Las recompensas de EXP, oro y drops se suman.
+- **Habilidades de jefe (`abilities`, opcional).** Ver la cabecera "Habilidades de jefe" de `Enemy.lua`. Todas son opcionales y `uses` limita las veces:
+  - `heal = {below, amount, uses, text}`: se cura `amount` (fraccion de la vida maxima) al bajar de `below`.
+  - `summon = {id, chance, uses, max, text}`: llama a un refuerzo si hay hueco (3 enemigos como mucho). Los invocados (`summoned`) no dan EXP, oro ni drops, y actuan desde la ronda siguiente.
+  - `charge = {chance, power, name, text}`: avisa un turno (`text`) y al siguiente golpea con `power` × daño y el nombre `name`.
+  - `buff = {status, turns, chance}`: se pone un buff de `StatusEffects` si no lo tiene.
+  - `phase2 = {below, text, buffs, ai, summon}`: una vez, al bajar de `below`; es una accion gratis (avisa, buffs permanentes, cambia la IA y puede invocar).
+  - Orden en `Enemy:DecideAbility`: golpe cargado pendiente, fase 2, curacion, refuerzos, buff, cargar; si no, la IA normal. Las usan Sallow (22), Rotting oak (23) y el oak a medias (24).
 - **`itemDrops`**: ver `Enemy:GetDrops` para el formato y la probabilidad antes de añadir drops.
 - **Ítems del capítulo 2**: Whisper bell (accesorio, `3 MDEF`, `2 VIT`, (10,5); regalo de Briar por colgar las campanas) y Moonmoss (misc, (26,7); se entrega a Briar en la misión del musgo lunar).
 - **Datos sin usar**: `BD.tier*_enemies` y `BD.bosses` tienen otro esquema y nada los lee. Si se migran, pásalos a este formato.

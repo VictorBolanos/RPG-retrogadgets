@@ -49,6 +49,8 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
   - Buffs en x = 5, 14, 23, 32, 41, 50.
   - Debuffs en x = 70, 79, 88, 97, 106, 115.
   - Los inactivos se tiñen de gris. Los turnos van en `gameFontAlter1` en (+5,+4); con 999 el estado es permanente y no se pinta el número.
+  - **Peligro de zona** en el hueco del medio, (60,2): `statusIcons` fila 2 (0 frio, 1 calor, 2 oscuridad, 3 gas), en blanco si hace daño y en `Color(60,60,60)` si el equipo protege. Lo pasa GameController: `PrintPlayerConstants(player, {icon, protected})` con `Chapters:GetHazard`, o nil fuera de un peligro.
+- **Nombres de ítem con forja**: usa `Utils:ItemLabel(player, nombre)` ("Sword +2", ya traducido) y `Utils:ItemEffects(player, data)` (los effectTags con el bonus de forja al final) en el inventario, la ficha y la tienda.
 
 **Inventario (`guiInventory`)**
 - **Rejilla**: 5 columnas por 4 filas visibles, en celdas de 13 px. El ítem va en `(2 + col*13, 2 + fila*13)`.
@@ -141,7 +143,7 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 - **Scroll**: se ven `floor((chip.Height - 2) / 8)` filas. Si hay más, la lista se desplaza con la selección y unas flechas amarillas en `chip.Width - 7` (arriba y abajo) avisan de que hay más.
 - **Menú de combate** (`BuildCombatOptions`): Attack, las skills activas equipadas, Defend, Use Item y, si el evento tiene `onFlee`, "Flee (N%)".
 - **Tamaño del chip**: no está documentado en el código. Compruébalo con `video3.Width` y `video3.Height` antes de diseñar.
-- Cada opción es `{text = "...", action = "..."}` o `{text, nextEvent}` en las decisiones.
+- Cada opción es `{text = "...", action = "..."}` o `{text, nextEvent}` en las decisiones. Con `suffix` (texto sin traducir), se pinta `Lang:T(text)..suffix`: lo usa la forja para el "+2".
 
 ### video4 (`VideoChip3`): skills equipadas
 - Iconos en (4,4) y (30,4). Cursor del modo equipar: `guiSelectors` (0,3) en (2,2) o (28,2).
@@ -161,6 +163,11 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
   6. las esquinas amarillas del cursor (x-6..x+5);
   7. los rótulos sobre fondo negro: el nombre del mapa en (1,58) y el del lugar apuntado debajo del icono (encima si y ≥ 46), o "???" si es un "?".
 - **video3**: Z "Enter" en (2,1)/(16,4), solo si el lugar tiene zoom y está visitado; X "Back"/"Close" en (2,15)/(16,18); y el estado en (2,29): "You are here", "Visited", "Not visited" o "Unexplored".
+- **Diario** (A con el mapa abierto; `isJournalOpen`, `journalIndex`, `journalScroll`):
+  - **video1** (`Utils:PrintQuests(quests, index, scroll)`): titulo "Quests" centrado en amarillo en y=1; `Utils.QUEST_ROWS` (4) filas desde y=10, cada 8 px, con el marcador `logIcons` 5/4 en x=1 y el nombre en x=11 (26 caracteres; en gris si esta hecha, con el check verde `guiIcons` (0,2) en x=119); flechas de scroll; una linea en y=43 y la pista de la seleccionada en 2 lineas de 31 caracteres (y=46 y 53). Sin misiones: "No quests yet.".
+  - **video3** (`Utils:PrintQuestsHint(open, done)`): A "Map", X "Back" y "Open: N  Done: N" en (2,29).
+  - La cruceta mueve la seleccion (`MoveJournal`), A o X vuelven al mapa y M lo cierra todo.
+  - En el mapa, `PrintMapHint` pinta el boton A (`guiButtons` 1,0) y "Quests" en la fila de X.
 - Con el mapa abierto, `update()` sale justo después del game over: solo corren el mapa, el log, video4 y los LEDs. La cruceta va a `WorldMap:Move` antes que la tienda.
 
 ## 3. Estado de menús y prioridad de entrada

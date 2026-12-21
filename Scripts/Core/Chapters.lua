@@ -160,6 +160,9 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         if player.health > 0 and player.health < player.maxHealth and player.hunger >= 25 then
             player:plusHealth(math.max(1, math.floor((player.subStats.healthRegen or 0) / 2)))
         end
+
+        -- Peligro de la zona (frio, calor, oscuridad, gas): aviso al entrar y daño cada pocos eventos
+        self:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)
     end
 
     if event.type == "dialogue" then
@@ -185,6 +188,12 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
 
     elseif event.type == "chapter_end" then
         return self:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)
+
+    elseif event.type == "explore" then
+        return self:HandleExplore(event, player, gameState, log, logIcons, Utils)
+
+    elseif event.type == "forge" then
+        return self:HandleForge(event, player, gameState, log, logIcons, Utils)
     end
 end
 
@@ -209,6 +218,42 @@ function Chapters:CheckCondition(cond, player, gameState)
     if cond.ifItem and ((player.inventory or {})[cond.ifItem] or 0) < (cond.ifCount or 1) then return false end
     if cond.ifGold and (player.gold or 0) < cond.ifGold then return false end
     return true
+end
+
+-- Diario de misiones. Cada capitulo puede declarar
+--   quests = {{name = "...", start = flag, done = flag, doneText = "...",
+--              hints = {{ifFlag/ifNotFlag/ifItem/ifCount/ifGold..., text = "..."}, ..., {text = "..."}}}}
+-- El estado sale de los flags (no se guarda nada aparte): una mision esta abierta si su flag
+-- start esta puesto y cerrada si tambien lo esta done. La pista es la primera de hints que
+-- cumple su condicion (la ultima, sin condicion, es la de por defecto).
+-- Devuelve {name, done, hint}: primero las abiertas y luego las hechas, del capitulo mas nuevo al mas viejo.
+function Chapters:Quests(player, gameState)
+    local flags = gameState.flags or {}
+    local ids = {}
+    for id in pairs(self.list or {}) do table.insert(ids, id) end
+    table.sort(ids, function(a, b) return a > b end)
+    local open, closed = {}, {}
+    for _, id in ipairs(ids) do
+        for _, q in ipairs(self.list[id].quests or {}) do
+            if flags[q.start] then
+                local entry = {name = q.name, done = flags[q.done] and true or false}
+                if entry.done then
+                    entry.hint = q.doneText or "Quest done."
+                    table.insert(closed, entry)
+                else
+                    for _, h in ipairs(q.hints or {}) do
+                        if self:CheckCondition(h, player, gameState) then
+                            entry.hint = h.text
+                            break
+                        end
+                    end
+                    table.insert(open, entry)
+                end
+            end
+        end
+    end
+    for _, entry in ipairs(closed) do table.insert(open, entry) end
+    return open, #open - #closed
 end
 
 function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
@@ -274,6 +319,9 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     gameState.combatFleeEvent = event.onFlee      -- nil = no se puede huir
     gameState.combatBoss = event.boss == true     -- musica de jefe (Sound)
     gameState.playerTurn = true
+
+    -- Muerte permanente: el combate queda marcado en el guardado (abandonarlo = morir)
+    if gameState.onCombatStart then gameState.onCombatStart() end
 
     return {type = "combat_start", enemies = enemies}
 end
@@ -344,16 +392,137 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
     return {type = "reward"}
 end
 
--- Tirada de stat: stat + 1d10 >= dc
+-- Elige una entrada de la lista segun su weight (1 por defecto), solo entre las que cumplen
+-- sus condiciones (ifFlag, ifNotFlag, ifItem...). nil si no queda ninguna.
+function Chapters:PickWeighted(list, player, gameState)
+    local pool, total = {}, 0
+    for _, entry in ipairs(list or {}) do
+        if self:CheckCondition(entry, player, gameState) and (entry.weight or 1) > 0 then
+            table.insert(pool, entry)
+            total = total + (entry.weight or 1)
+        end
+    end
+    if total == 0 then return nil end
+    local roll = math.random(1, total)
+    for _, entry in ipairs(pool) do
+        roll = roll - (entry.weight or 1)
+        if roll <= 0 then return entry end
+    end
+    return pool[#pool]
+end
+
+-- Explorar (repetible, desde la decision de un hub; no pone flags salvo los de sus hallazgos):
+--   text      (opcional) lo que hace el jugador al buscar
+--   chance    % de encuentro (50 por defecto); si no, un hallazgo
+--   enemies = {{ids = {18, 18}, weight = 3, ifFlag...}, ...}   grupos posibles
+--   finds   = {{items = {...}, gold = N, health = N, text = "...", weight = 2, ifFlag...}, ...}
+--   hunger    (opcional, -3 por defecto) lo que cuesta buscar
+--   nextEvent el hub: se vuelve a el tras el hallazgo, al ganar o al huir
+-- Por dentro reutiliza HandleCombat y HandleReward con un evento hecho al vuelo.
+function Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)
+    Utils:AddLogEntry(log, logIcons, 6, 0, event.text or "You search the area...")
+    player.hunger = math.max(0, player.hunger + (event.hunger or -3))
+
+    local group = nil
+    if math.random(1, 100) <= (event.chance or 50) then
+        group = self:PickWeighted(event.enemies, player, gameState)
+    end
+    if group then
+        return self:HandleCombat({
+            enemyIds = group.ids,
+            onVictory = event.nextEvent,
+            onDefeat = "game_over",
+            onFlee = event.nextEvent
+        }, player, gameState, log, logIcons, Utils)
+    end
+
+    local find = self:PickWeighted(event.finds, player, gameState) or {}
+    return self:HandleReward({
+        items = find.items,
+        gold = find.gold,
+        health = find.health,
+        text = find.text or "You find nothing of use.",
+        nextEvent = event.nextEvent
+    }, player, gameState, log, logIcons, Utils)
+end
+
+---------------------------------------------------------------------------
+-- Peligros de zona. El capitulo los declara por lugar (hazards = {lugar = "cold"}) o por
+-- fase (phase.hazard = "dark"); el lugar manda. Un effectTag del equipo puesto lo anula
+-- (tag; ver Player:HasTag). Solo fuera de combate:
+--   damage  quita esa vida cada HAZARD_EVERY eventos (nunca mata: deja 1 HP)
+--   penalty resta a las tiradas (check)
+--   icon    columna del icono en la fila 2 de statusIcons (la barra de estados lo pinta en x=60)
+-- El aviso sale al entrar en la zona (o al cambiar de peligro). gameState.hazard no se guarda:
+-- al cargar partida se vuelve a avisar.
+Chapters.HAZARD_EVERY = 3
+Chapters.HAZARDS = {
+    cold = {tag = "WARM", damage = 3, icon = 0,
+        enter = "Bitter cold here. Wear something WARM.", hurt = "The cold bites: -%s HP"},
+    heat = {tag = "COOL", damage = 3, icon = 1,
+        enter = "Scorching heat. Wear something COOL.", hurt = "The heat burns: -%s HP"},
+    dark = {tag = "LIGHT", penalty = 3, icon = 2,
+        enter = "Pitch dark. Rolls are harder without LIGHT."},
+    poison = {tag = "FILTER", damage = 2, icon = 3,
+        enter = "Foul gas here. A FILTER mask would help.", hurt = "The gas chokes you: -%s HP"},
+}
+
+-- Nombre del peligro del evento (o nil), su definicion y si el equipo protege de el
+function Chapters:GetHazard(player, eventId)
+    local data = self:GetChapter(player.chapter)
+    if not data then return nil end
+    local place = self:GetPlace(player.chapter, eventId)
+    local name = place and data.hazards and data.hazards[place]
+    if not name then
+        local phase = self:GetCurrentPhase(player.chapter, eventId)
+        name = phase and phase.hazard
+    end
+    local def = name and self.HAZARDS[name]
+    if not def then return nil end
+    return name, def, player:HasTag(def.tag)
+end
+
+function Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)
+    local name, def, protected = self:GetHazard(player, eventId)
+    if name ~= gameState.hazard then
+        gameState.hazard = name
+        gameState.hazardTicks = 0
+        if def then
+            Utils:AddLogEntry(log, logIcons, 0, 0, protected and "Your gear protects you here." or def.enter)
+        end
+    end
+    if not def or protected or not def.damage or player.health <= 1 then return end
+    gameState.hazardTicks = (gameState.hazardTicks or 0) + 1
+    if gameState.hazardTicks >= self.HAZARD_EVERY then
+        gameState.hazardTicks = 0
+        local dmg = math.min(def.damage, player.health - 1)
+        player:minusHealth(dmg)
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F(def.hurt or "You lose %s HP", dmg))
+        Sound:Seq("hurt")
+    end
+end
+
+-- Lo que el peligro de la zona resta a las tiradas (0 si no hay o el equipo protege)
+function Chapters:HazardPenalty(player, gameState)
+    local _, def, protected = self:GetHazard(player, gameState.currentEvent)
+    if not def or protected then return 0 end
+    return def.penalty or 0
+end
+
+-- Tirada de stat: stat + 1d10 >= dc (menos la penalizacion del peligro de la zona)
 function Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)
     local statValue = math.floor(player.stats[event.stat] or 0)
     local roll = math.random(1, 10)
-    local total = statValue + roll
+    local penalty = self:HazardPenalty(player, gameState)
+    local total = statValue + roll - penalty
     local passed = total >= event.dc
 
     -- text (opcional): qué se intenta, antes del resultado
     if event.text then
         Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
+    end
+    if penalty > 0 then
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("Hard to see: -%s to the roll.", penalty))
     end
 
     local statName = event.stat:sub(1, 1):upper()..event.stat:sub(2)
@@ -427,6 +596,91 @@ function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
         popup = nil,       -- {amount, timer}: +N / -N de oro en el pie
     }
     return {type = "shop"}
+end
+
+-- Forja: el herrero sube +1 un arma o una armadura (no accesorios) que lleves, equipada o
+-- en el inventario. El nivel va aparte (player.forge[nombre], se guarda) y se ve como "Sword +2".
+--   {type = "forge", text = "...", question = "...", maxLevel = 2, nextEvent = N}
+-- Coste de cada nivel en BD.forge = {{item = "Iron ingot", count = 1, gold = 20}, ...}; el nivel
+-- maximo es el menor de maxLevel y #BD.forge. Es una decision con opciones generadas: una por
+-- item mejorable ("Sword +1") y "Leave" (a nextEvent). Al elegir un item, GameController llama a
+-- Chapters:Forge y vuelve a abrir la forja con again = true (sin pasar el tick de evento: ni
+-- regeneracion, ni hambre, ni peligro de zona).
+local FORGE_SLOTS = {"rHand", "lHand", "head", "body", "feet"}
+
+function Chapters:ForgeMax(event)
+    local costs = BD.forge or {}
+    return math.min(event.maxLevel or #costs, #costs)
+end
+
+function Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)
+    local costs = BD.forge or {}
+    local maxLevel = self:ForgeMax(event)
+
+    if not again then
+        if event.text then
+            Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
+        end
+        -- Precio de cada nivel, una linea por nivel
+        for level = 1, maxLevel do
+            local c = costs[level]
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("+%s: %s %s, %s gold", level, c.count, Lang:T(c.item), c.gold))
+        end
+        Utils:AddLogEntry(log, logIcons, 3, 0, event.question or "What should I forge?")
+    end
+
+    -- Opciones: lo equipado primero (por hueco) y luego el inventario (por nombre)
+    local options, seen = {}, {}
+    local function add(name)
+        if not name or seen[name] then return end
+        seen[name] = true
+        local level = player:ForgeLevel(name)
+        if player:CanForge(Utils:GetItemData(name)) and level < maxLevel then
+            table.insert(options, {text = name, suffix = " +"..(level + 1), forge = name, forgeEvent = event})
+        end
+    end
+    for _, slot in ipairs(FORGE_SLOTS) do add(player.equipment[slot]) end
+    local names = {}
+    for name in pairs(player.inventory or {}) do table.insert(names, name) end
+    table.sort(names)
+    for _, name in ipairs(names) do add(name) end
+
+    if #options == 0 and not again then
+        Utils:AddLogEntry(log, logIcons, 1, 0, "Nothing to forge.")
+    end
+    table.insert(options, {text = "Leave", nextEvent = event.nextEvent})
+
+    gameState.waitingForInput = false
+    gameState.nextEvent = nil
+    gameState.currentDecision = {question = event.question or "What should I forge?", options = options}
+    gameState.waitingForDecision = true
+
+    -- Autoguardado (como en las decisiones): al cargar se vuelve a abrir la forja
+    if gameState.onDecisionReached then
+        gameState.onDecisionReached()
+    end
+    return {type = "decision", options = options}
+end
+
+-- Mejora el item un nivel si llevas el material y el oro. Devuelve true si lo ha forjado.
+function Chapters:Forge(option, player, gameState, log, logIcons, Utils)
+    local name = option.forge
+    local level = player:ForgeLevel(name) + 1
+    local c = (BD.forge or {})[level]
+    if not c or level > self:ForgeMax(option.forgeEvent) then return false end
+
+    if (player.inventory[c.item] or 0) < c.count or player.gold < c.gold then
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You need %s %s, %s gold.", c.count, Lang:T(c.item), c.gold))
+        Sound:Play("error")
+        return false
+    end
+
+    player:removeItemFromInventory(c.item, c.count)
+    player.gold = player.gold - c.gold
+    player:SetForgeLevel(name, level)
+    Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s is now +%s!", Lang:T(name), level))
+    Sound:Seq("upgrade")
+    return true
 end
 
 function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)

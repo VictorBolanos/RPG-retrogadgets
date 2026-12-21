@@ -104,6 +104,10 @@ function Player:new(chapter, subChapter, gold, name, level, exp, expToNextLevel,
 
         recipes = {},
         
+        -- Mejoras de forja: forge[nombre del item] = nivel (1..3). Va por tipo de item
+        -- (todas las "Sword" comparten nivel) y se guarda con la partida (data.forge)
+        forge = {},
+
         -- Status effects
         immunity = {},      -- Player never has immunities by default
         buffs = {},         -- Active buffs
@@ -470,7 +474,51 @@ function Player:processEquipEffects(itemData, operation)
         end
     end
     
+    -- Bonus de forja: +nivel DMG en armas, +nivel DEF en armaduras (no en accesorios)
+    local field, level = self:ForgeBonus(itemData)
+    if field then
+        self.equipmentStatBonuss[field] = self.equipmentStatBonuss[field] + operation(level)
+    end
+
     self:updateSubStats()
+end
+
+---------------------------------------------------------------------------
+-- forja (evento "forge" de Chapters)
+
+-- Se puede forjar: armas y armaduras de cabeza, cuerpo y pies (los accesorios no)
+function Player:CanForge(itemData)
+    if not itemData then return false end
+    return itemData.type == "weapon" or (itemData.type == "armor" and itemData.subType ~= "accesory")
+end
+
+function Player:ForgeLevel(itemName)
+    return (self.forge or {})[itemName] or 0
+end
+
+-- Sub-stat que sube la forja y cuanto (nil si el item no esta forjado)
+function Player:ForgeBonus(itemData)
+    local level = itemData and self:ForgeLevel(itemData.name) or 0
+    if level <= 0 or not self:CanForge(itemData) then return nil end
+    return itemData.type == "weapon" and "attack" or "defense", level
+end
+
+-- Pone el nivel de forja del item. Cada copia equipada (dos espadas, una en cada mano)
+-- quita sus efectos con el nivel viejo y los vuelve a poner con el nuevo
+function Player:SetForgeLevel(itemName, level)
+    self.forge = self.forge or {}
+    local data = Utils:GetItemData(itemName)
+    local copies = 0
+    for _, name in pairs(self.equipment) do
+        if name == itemName then copies = copies + 1 end
+    end
+    if data then
+        for _ = 1, copies do self:removeEquipEffects(data) end
+    end
+    self.forge[itemName] = level > 0 and level or nil
+    if data then
+        for _ = 1, copies do self:applyEquipEffects(data) end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -799,6 +847,18 @@ end
 
 ---------------------------------------------------------------------------
 -- Hunger and Sleep Decay System
+
+-- true si algun ítem equipado lleva ese effectTag tal cual ("WARM", "LIGHT"...): peligros de zona
+function Player:HasTag(tag)
+    if not tag then return false end
+    for _, itemName in pairs(self.equipment or {}) do
+        local data = Utils:GetItemData(itemName)
+        for _, t in ipairs(data and data.effectTags or {}) do
+            if t == tag then return true end
+        end
+    end
+    return false
+end
 
 -- ¿Tiene aprendida una pasiva con este perk? (BD.skills[].perk: "iron_gut", "forager")
 function Player:HasPerk(perk)

@@ -1,20 +1,32 @@
-"""Prepara el audio del gadget para importarlo en Retro Gadgets.
+"""Prepara el audio del gadget: convierte las fuentes de mp3/ a sonido lo-fi de 8 bits.
 
-rgsync no sube audio: los sonidos se importan a mano en el juego. Este script convierte
-las fuentes de mp3/ a OGG (44.1 kHz, como pide el juego) con los nombres que espera
-el codigo (Scripts/Core/Sound.lua y el "sound" de cada CNMain.lua) y los deja en la
-carpeta Import del juego, lista para el boton "Import" de la Multitool.
+Estilo Game Boy: todo en MONO, a baja frecuencia (11025 Hz; algunos efectos a 16000 Hz
+para que no suenen sucios) y cuantizado a 8 bits (256 niveles). El volumen se normaliza
+antes de cuantizar, para que el cuantizado no se coma las partes suaves, y un limitador
+evita el clipping. Los archivos salen con los nombres que espera el codigo
+(Scripts/Core/Sound.lua y el "sound" de cada CNMain.lua) en la carpeta Import del juego.
 
-  python -I tools/build_audio.py            convierte lo que falte
-  python -I tools/build_audio.py --force    lo convierte todo otra vez
-  python -I tools/build_audio.py --out DIR  otra carpeta de salida
+Despues, rgsync los mete en el gadget (sin la Multitool):
+  tools\\rgsync.cmd audio "<VOLTEX Audio>\\C1Mus*.ogg" --folder Audio/Music
+  tools\\rgsync.cmd audio "<VOLTEX Audio>\\Sfx*.ogg" --folder Audio/Sfx
+
+  python -I tools/build_audio.py              convierte lo que falte
+  python -I tools/build_audio.py --force      lo convierte todo otra vez
+  python -I tools/build_audio.py --out DIR    otra carpeta de salida
+  python -I tools/build_audio.py --only C1MusTown.ogg --rate 16000 --out DIR
+                                              una pista suelta, a otra frecuencia (pruebas)
 
 Necesita ffmpeg en el PATH.
-  - Efectos: mono, sin el silencio del final y con un fundido corto.
-  - Musica: estereo, volumen igualado (loudnorm) para que ninguna pista destaque.
+  - Efectos: sin el silencio del final, con un fundido corto y normalizados a pico.
+  - Musica: pasa-bajos de 4,5 kHz, volumen igualado (loudnorm) entre pistas y recortada
+    a un bucle de MUSIC_LOOP segundos: los LOOP_XFADE segundos siguientes al corte se
+    mezclan en fundido con el principio, para que al repetirse (PlayLoop) no se note el salto.
+    Dentro del gadget el audio va sin comprimir (4 bytes por muestra): 60 s a 11025 Hz
+    son unos 2,6 MB por pista.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +35,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MP3 = ROOT / "mp3"
 DEFAULT_OUT = Path(os.path.expanduser("~")) / "Documents" / "My Games" / "Retro" / "Import" / "VOLTEX Audio"
+
+MUSIC_RATE = 11025      # Hz de la musica
+SFX_RATE = 11025        # Hz de los efectos
+SFX_RATE_HI = 16000     # Hz de los efectos con mucho agudo (golpes, cortes, monedas)
+MUSIC_LOWPASS = 4500    # Hz del pasa-bajos de la musica
+MUSIC_LOOP = 60         # segundos de cada pista (0 = entera, sin bucle)
+LOOP_XFADE = 2          # segundos del fundido cruzado del bucle
 
 # Efectos comunes de la consola (Sound.lua). Nombre en el gadget -> fuente en mp3/sfx
 SFX = {
@@ -67,6 +86,11 @@ SFX = {
     "SfxStart.ogg": "Fx 1.mp3",
 }
 
+# Efectos a SFX_RATE_HI: los que tienen mas energia por encima de 5 kHz (medido con
+# highpass + volumedetect: menos de 11 dB de diferencia con el total) y la moneda.
+SFX_HI = {"SfxGuard.ogg", "SfxBolt.ogg", "SfxRest.ogg", "SfxDebuff.ogg", "SfxDiscover.ogg",
+          "SfxSlash.ogg", "SfxStab.ogg", "SfxLevelUp.ogg", "SfxItem.ogg", "SfxCoin.ogg"}
+
 # Musica del cartucho 1 (C1Main.sound). Nombre en el gadget -> fuente en mp3/loops/mp3
 MUSIC = {
     "C1MusTitle.ogg": "1. Dawn of Blades.mp3",
@@ -86,19 +110,67 @@ MUSIC = {
     "C1MusHeart.ogg": "26. Echoes of Eternity.mp3",
 }
 
-# Silencio del final fuera (se da la vuelta, se quita el del principio y se vuelve a girar)
-SFX_FILTER = ("areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse,"
-              "afade=t=out:st=0:d=0.02:curve=tri,aformat=sample_rates=44100")
-MUSIC_FILTER = "loudnorm=I=-20:TP=-2:LRA=11,aformat=sample_rates=44100"
+# Cuantizado a 8 bits: aformat a u8 (256 niveles, sin dither) y de vuelta a float para el
+# codificador. El OGG se codifica con calidad alta para conservar el grano de los 8 bits.
+CRUSH = "aformat=sample_fmts=u8,aformat=sample_fmts=flt"
+LIMIT = "alimiter=limit=0.94:level=disabled"
+OGG = ["-c:a", "libvorbis", "-q:a", "7"]
 
 
-def convert(src, dst, music):
+def peak_db(src, pre):
+    """Pico (dBFS) de la fuente tras el filtro pre (para normalizar los efectos)."""
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", str(src), "-af", pre + ",volumedetect", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    m = re.search(r"max_volume: (-?[\d.]+) dB", out)
+    return float(m.group(1)) if m else 0.0
+
+
+def duration(src):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
+                         capture_output=True, text=True).stdout.strip()
+    return float(out or 0)
+
+
+def music_filter(src, rate):
+    """Grafo de filtros de la musica (entrada [0:a], salida [out])."""
+    base = ",".join([
+        "aformat=channel_layouts=mono",
+        f"lowpass=f={MUSIC_LOWPASS},lowpass=f={MUSIC_LOWPASS}",
+        "loudnorm=I=-16:TP=-1.5:LRA=7",          # sube lo suave, para que el cuantizado no lo coma
+        f"aresample={rate}",
+    ])
+    L, X = MUSIC_LOOP, LOOP_XFADE
+    if not L or duration(src) < L + X:
+        return f"[0:a]{base},{LIMIT},{CRUSH}[out]"
+    # Bucle: delante va el principio [0, X) entrando en fundido, mezclado con lo que sigue
+    # al corte [L, L+X) saliendo; detras, el cuerpo [X, L). Al acabar el cuerpo (en L)
+    # sigue justo ese trozo, y el fundido acaba en X, donde empieza el cuerpo.
+    return ";".join([
+        f"[0:a]{base},atrim=0:{L + X},asetpts=PTS-STARTPTS,asplit=3[a][b][c]",
+        f"[a]atrim={X}:{L},asetpts=PTS-STARTPTS[body]",
+        f"[b]atrim=0:{X},asetpts=PTS-STARTPTS,afade=t=in:d={X}:curve=qsin[head]",
+        f"[c]atrim={L}:{L + X},asetpts=PTS-STARTPTS,afade=t=out:d={X}:curve=qsin[tail]",
+        "[head][tail]amix=inputs=2:normalize=0:duration=shortest[xf]",
+        f"[xf][body]concat=n=2:v=0:a=1,{LIMIT},{CRUSH}[out]",
+    ])
+
+
+def sfx_filter(src, rate):
+    trim = ("aformat=channel_layouts=mono,"
+            "areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse,"
+            "afade=t=out:st=0:d=0.02:curve=tri")
+    gain = -1.0 - peak_db(src, trim)            # pico a -1 dBFS
+    return ",".join([trim, f"volume={gain:.2f}dB", f"aresample={rate}", LIMIT, CRUSH])
+
+
+def convert(src, dst, music, rate):
     if music:
-        args = ["-af", MUSIC_FILTER, "-ac", "2", "-c:a", "libvorbis", "-q:a", "3"]
+        af = ["-filter_complex", music_filter(src, rate), "-map", "[out]"]
     else:
-        args = ["-af", SFX_FILTER, "-ac", "1", "-c:a", "libvorbis", "-q:a", "4"]
+        af = ["-af", sfx_filter(src, rate)]
     tmp = dst.with_suffix(".tmp.ogg")
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-map_metadata", "-1", "-vn", *args, str(tmp)]
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-map_metadata", "-1",
+           *af, "-ac", "1", "-ar", str(rate), *OGG, str(tmp)]
     subprocess.run(cmd, check=True)
     os.replace(tmp, dst)
 
@@ -107,27 +179,35 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--only", nargs="+", metavar="NOMBRE", help="solo estos (p. ej. C1MusTown.ogg)")
+    ap.add_argument("--rate", type=int, help="frecuencia para todo lo que se convierta (pruebas)")
     a = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("falta ffmpeg en el PATH")
     a.out.mkdir(parents=True, exist_ok=True)
 
-    jobs = [(name, MP3 / "sfx" / src, False) for name, src in SFX.items()]
-    jobs += [(name, MP3 / "loops" / "mp3" / src, True) for name, src in MUSIC.items()]
-    missing = [str(src) for _, src, _ in jobs if not src.exists()]
+    jobs = [(n, MP3 / "sfx" / s, False, SFX_RATE_HI if n in SFX_HI else SFX_RATE) for n, s in SFX.items()]
+    jobs += [(n, MP3 / "loops" / "mp3" / s, True, MUSIC_RATE) for n, s in MUSIC.items()]
+    if a.only:
+        unknown = set(a.only) - {j[0] for j in jobs}
+        if unknown:
+            sys.exit("no existen: " + ", ".join(sorted(unknown)))
+        jobs = [j for j in jobs if j[0] in a.only]
+    missing = [str(src) for _, src, _, _ in jobs if not src.exists()]
     if missing:
         sys.exit("faltan fuentes:\n  " + "\n  ".join(missing))
 
     done = 0
-    for name, src, music in jobs:
+    for name, src, music, rate in jobs:
+        rate = a.rate or rate
         dst = a.out / name
-        if dst.exists() and not a.force and dst.stat().st_mtime >= src.stat().st_mtime:
+        if dst.exists() and not a.force and dst.stat().st_mtime >= max(src.stat().st_mtime, Path(__file__).stat().st_mtime):
             continue
-        convert(src, dst, music)
+        convert(src, dst, music, rate)
         done += 1
-        print(f"ok {name}")
+        print(f"ok {name}  ({rate} Hz)")
     total = sum(f.stat().st_size for f in a.out.glob("*.ogg"))
-    print(f"{done} convertidos, {len(jobs)} en total ({total / 1e6:.1f} MB) en {a.out}")
+    print(f"{done} convertidos, {len(jobs)} en total ({total / 1e6:.1f} MB de OGG) en {a.out}")
 
 
 if __name__ == "__main__":

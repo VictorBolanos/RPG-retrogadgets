@@ -75,7 +75,8 @@ El orden de pintado es el orden de llamada: lo último queda encima. El proyecto
   - Cada canal es **monofónico**. Al acabar emite `AudioChipChannelEvent` (`Channel`).
   - Los samples son `gdt.ROM.User.AudioSamples["x.ogg"]`.
     - Propiedades: `Length` (s), `Channels`, `Frequency`.
-    - Se importan desde la carpeta `Import` del juego, en OGG, WAV o MP3 a 44,1 kHz.
+    - Un sample en una carpeta se pide por su ruta, sin `/` inicial: `AudioSamples["Audio/Sfx/SfxCoin.ogg"]`.
+    - Dentro del gadget son muestras float32 sin comprimir (4 bytes por muestra), a cualquier frecuencia y con 1 o 2 canales. En este proyecto van en mono a 11025 o 16000 Hz y los sube `rgsync audio` (ver CLAUDE.md, Sonido). La Multitool del juego también los importa desde la carpeta `Import`.
   - **No llames al chip directamente:** usa `Scripts/Core/Sound.lua` (ver CLAUDE.md, Sonido). Ya controla los canales, la cola, los fundidos y los samples que falten.
 - **FlashMemory**
   - `Save(tabla)` devuelve un bool; `Load()` devuelve una tabla.

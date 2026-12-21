@@ -1227,6 +1227,7 @@ C1Chapters.CHAPTER_1 = {
 --   disguised    entro con la mascara          camp_done  vencio a Sallow    tent_done  registro su tienda
 --   spared_sallow  salvo a Sallow (para mas adelante)   wren_seal  tiene el sello   wren_peace  final sin combate
 -- Misiones secundarias (questStart / questDone, con flags):
+-- Diario (quests, abajo): "The fallen bells" empieza con grove_clear y acaba con bell_gift.
 --   "The lost woodcutter": odo_quest (el chatarrero) -> odo_found (arboleda) -> odo_done (cabaña: Axe)
 --   "Moonmoss": moss_quest (Briar) -> 3 Moonmoss (2 recogiendo + 1 de los fuegos) -> moss_done (pociones)
 --   Las campanas (bells_fixed -> bell_gift: Whisper bell) son la tercera; abren el final sin combate.
@@ -1235,13 +1236,18 @@ C1Chapters.CHAPTER_1 = {
 -- una decision en un lugar con hub. El corazon del bosque no tiene hub: no hay vuelta atras.
 --
 -- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
--- LINDE: 0 -> 1 -> 2 -> 3 {Woodcutter's hut: 6 | Follow the prints: 20 | Listen to the trees [no edge_listen]: 4 -> 5 -> 3}
+-- LINDE: 0 -> 1 -> 2 -> 3 {Woodcutter's hut: 6 | Follow the prints: 20 | Listen to the trees [no edge_listen]: 4 -> 5 -> 3
+--   | Explore: 107 explorar -> 3}
+-- Explorar (type "explore", repetible): encuentro o hallazgo al azar y vuelta al hub (al ganar o huir tambien).
 -- CABAÑA: 6 branch [odo_found y no odo_done: 18 (recompensa) -> 9] -> 7 branch [met_hut: 9 | si no: 8 -> 9]
---   9 {Trade: 10 tienda -> 9 | Talk: 11 | Rest (5 gold) [5 oro]: 16 -> 17 descanso -> 9 | Leave: 3}
+--   9 {Trade: 10 tienda -> 9 | Talk: 11 | Rest (5 gold) [5 oro]: 16 -> 17 descanso -> 9
+--      | Odo's anvil [odo_done]: 110 forja (hasta +2) -> 9 | Leave: 3}
+-- Forja (type "forge"): una opcion por arma o armadura mejorable; al forjar se queda en la forja.
+-- Peligro de zona (hazards): la cienaga tiene gas (poison); la Reed mask de Briar lo filtra.
 --   11 {The forest: 12 -> 13 branch [no odo_quest: 19 (mision) -> 11] | The masked men: 14 -> 11
 --       | That song you hum: 15 -> 11 | Never mind: 9}
 -- ARBOLEDA: 20 branch [grove_clear: 25 | si no: 21 -> 22 -> combate 100 (2 lobos; huir: 3) -> 23] -> 25
---   25 {Look around: 26 | Smoke to the north: 35 | Follow the prints: 55 | Go back: 3}
+--   25 {Look around: 26 | Smoke to the north: 35 | Follow the prints: 55 | Explore: 108 -> 25 | Go back: 3}
 --   26 {Rehang the bells [no bells_fixed]: 27 tirada DEX dc11 {pasa: 28 | falla: 29 -> combate 101
 --        (1 lobo; huir: 25) -> 30 -> 28} -> 25
 --      | Search the hollows [odo_quest, no odo_found]: 31 -> 32 -> 33 -> 25 | Never mind: 25}
@@ -1253,7 +1259,7 @@ C1Chapters.CHAPTER_1 = {
 -- CIENAGA: 55 branch [met_mire: 57 | si no: 56] -> 57
 --   57 {Follow the lights [no wisp_done]: 58 tirada INT dc11 {pasa: 59 -> 60 | falla: 61 -> combate 102
 --        (2 fuegos; huir: 57) -> 62} -> 57
---      | Gather moonmoss [no herbs_done]: 63 -> 57 | Follow the prints: 65 | Go back: 25}
+--      | Gather moonmoss [no herbs_done]: 63 -> 57 | Follow the prints: 65 | Explore: 109 -> 57 | Go back: 25}
 -- CAMPAMENTO: 65 branch [camp_done: 77 | si no: 66 branch [met_camp: 68 | si no: 67 -> 68]]
 --   68 {Sneak in: 69 tirada AGI dc12 {pasa: 70 -> 73 | falla: 71 -> combate 103} | Wear the brass mask: 72 -> 73
 --      | Charge!: combate 103 (ladron + cavador; huir: 57) -> 73 | Go back: 57}
@@ -1279,17 +1285,17 @@ C1Chapters.CHAPTER_2 = {
                       40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
                       60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
                       80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
-                      100, 101, 102, 103, 104, 105, 106}
+                      100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110}
         }
     },
 
     -- Lugares del mapa "wood" (C1Map) -> eventos
     places = {
-        woodedge = {0, 1, 2, 3, 4, 5},
-        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19},
-        bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101},
+        woodedge = {0, 1, 2, 3, 4, 5, 107},
+        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 110},
+        bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101, 108},
         hermit = {34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 98, 99},
-        mire = {55, 56, 57, 58, 59, 60, 61, 62, 63, 102},
+        mire = {55, 56, 57, 58, 59, 60, 61, 62, 63, 102, 109},
         maskcamp = {24, 46, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 103, 104},
         heartwood = {76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 105, 106},
     },
@@ -1302,6 +1308,47 @@ C1Chapters.CHAPTER_2 = {
         hermit = 35,
         mire = 55,
         maskcamp = 65,
+    },
+
+    -- Peligros de zona (Chapters.HAZARDS): el gas de la cienaga quita vida sin una mascara (FILTER;
+    -- Briar vende la Reed mask)
+    hazards = {
+        mire = "poison",
+    },
+
+    -- Diario (A en el mapa, Chapters:Quests): el estado sale de los flags. Pistas <= 2 lineas de 31.
+    quests = {
+        {
+            name = "The lost woodcutter",
+            start = "odo_quest",
+            done = "odo_done",
+            hints = {
+                { ifFlag = "odo_found", text = "Odo limped home. Visit him at the woodcutter's hut." },
+                { ifFlag = "grove_clear", text = "Search the hollow oaks in the bell grove." },
+                { text = "Odo went to the bell grove, past the forest edge." }
+            },
+            doneText = "Odo is home, safe and sound."
+        },
+        {
+            name = "Moonmoss",
+            start = "moss_quest",
+            done = "moss_done",
+            hints = {
+                { ifItem = "Moonmoss", ifCount = 3, text = "You have three moonmoss. Bring them to Briar." },
+                { text = "Find three moonmoss. It glows in the black mire." }
+            },
+            doneText = "Briar's voices sleep well now."
+        },
+        {
+            name = "The fallen bells",
+            start = "grove_clear",
+            done = "bell_gift",
+            hints = {
+                { ifFlag = "bells_fixed", text = "The bells ring again. Tell the hermit to the north." },
+                { text = "Hang the bells of the grove back on their oaks." }
+            },
+            doneText = "The bells ring. The fog listens."
+        },
     },
 
     events = {
@@ -1327,7 +1374,8 @@ C1Chapters.CHAPTER_2 = {
             options = {
                 { text = "Woodcutter's hut", nextEvent = 6 },
                 { text = "Follow the prints", nextEvent = 20 },
-                { text = "Listen to the trees", nextEvent = 4, ifNotFlag = "edge_listen" }
+                { text = "Listen to the trees", nextEvent = 4, ifNotFlag = "edge_listen" },
+                { text = "Explore", nextEvent = 107 }
             }
         },
         [4] = {
@@ -1339,6 +1387,23 @@ C1Chapters.CHAPTER_2 = {
         [5] = {
             type = "dialogue",
             text = "You know the tune. You do not know how you know it.",
+            nextEvent = 3
+        },
+
+        -- Explorar la linde (repetible): lobos sueltos o cosas del suelo del bosque
+        [107] = {
+            type = "explore",
+            text = "You wander under the pines.",
+            chance = 35,
+            enemies = {
+                { ids = {18}, weight = 1 }
+            },
+            finds = {
+                { items = {"Stick", "Stick"}, weight = 3, text = "Dry sticks. They'll make good wood." },
+                { items = {"Mushroom"}, weight = 2, text = "A brown mushroom under the needles." },
+                { gold = 4, weight = 1, text = "A lost purse, nearly empty." },
+                { weight = 2, text = "Only pine needles and fog." }
+            },
             nextEvent = 3
         },
 
@@ -1371,8 +1436,17 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Trade", nextEvent = 10 },
                 { text = "Talk", nextEvent = 11 },
                 { text = "Rest (5 gold)", nextEvent = 16, ifGold = 5 },
+                { text = "Odo's anvil", nextEvent = 110, ifFlag = "odo_done" },
                 { text = "Leave", nextEvent = 3 }
             }
+        },
+        -- Forja (type "forge", costes en C1Data.forge): Odo mejora armas y armaduras hasta +2
+        [110] = {
+            type = "forge",
+            text = "Odo drags a little anvil to the fire. 'Bring me iron, friend. I owe you.'",
+            question = "'What shall I hammer?'",
+            maxLevel = 2,
+            nextEvent = 9
         },
         [10] = {
             type = "shop",
@@ -1475,6 +1549,7 @@ C1Chapters.CHAPTER_2 = {
         [23] = {
             type = "reward",
             setFlag = "grove_clear",
+            questStart = "The fallen bells",
             text = "The wolves come apart like smoke. For a moment, the grove is silent.",
             nextEvent = 25
         },
@@ -1485,8 +1560,26 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Look around", nextEvent = 26 },
                 { text = "Smoke to the north", nextEvent = 35 },
                 { text = "Follow the prints", nextEvent = 55 },
+                { text = "Explore", nextEvent = 108 },
                 { text = "Go back", nextEvent = 3 }
             }
+        },
+        -- Explorar la arboleda: con las campanas colgadas ya no salen lobos en pareja
+        [108] = {
+            type = "explore",
+            text = "You search between the old oaks.",
+            chance = 45,
+            enemies = {
+                { ids = {18}, weight = 3 },
+                { ids = {18, 18}, weight = 1, ifNotFlag = "bells_fixed" }
+            },
+            finds = {
+                { items = {"Red herb"}, weight = 2, text = "A red herb between the roots." },
+                { items = {"Blue herb"}, weight = 2, text = "A blue herb under a fallen bell." },
+                { gold = 6, weight = 1, text = "An old coin, green with moss." },
+                { weight = 2, text = "Moss, roots and silence." }
+            },
+            nextEvent = 25
         },
         [26] = {
             type = "decision",
@@ -1560,6 +1653,7 @@ C1Chapters.CHAPTER_2 = {
             type = "reward",
             npc = "briar",
             setFlag = "bell_gift",
+            questDone = "The fallen bells",
             items = {"Whisper bell"},
             text = "Briar beams. 'You hung my bells! Take this one. The fog will know you as a friend.'",
             nextEvent = 34
@@ -1719,6 +1813,7 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Follow the lights", nextEvent = 58, ifNotFlag = "wisp_done" },
                 { text = "Gather moonmoss", nextEvent = 63, ifNotFlag = "herbs_done" },
                 { text = "Follow the prints", nextEvent = 65 },
+                { text = "Explore", nextEvent = 109 },
                 { text = "Go back", nextEvent = 25 }
             }
         },
@@ -1768,6 +1863,24 @@ C1Chapters.CHAPTER_2 = {
             setFlag = "herbs_done",
             items = {"Moonmoss", "Moonmoss", "Green herb", "Blue herb"},
             text = "You wade the shallows and pick whatever glows. Cold work. The reeds whisper.",
+            nextEvent = 57
+        },
+
+        -- Explorar la cienaga: fuegos fatuos; el musgo solo sale con el encargo de Briar abierto
+        [109] = {
+            type = "explore",
+            text = "You wade into the black water.",
+            chance = 50,
+            enemies = {
+                { ids = {19}, weight = 3 },
+                { ids = {19, 19}, weight = 1 }
+            },
+            finds = {
+                { items = {"Moonmoss"}, weight = 2, ifFlag = "moss_quest", ifNotFlag = "moss_done", text = "Moonmoss, glowing in the mud." },
+                { items = {"Green herb"}, weight = 3, text = "A green herb on a dry tussock." },
+                { items = {"Fish"}, weight = 1, text = "A fish, stranded in the reeds." },
+                { weight = 2, text = "Black water and reeds. Nothing more." }
+            },
             nextEvent = 57
         },
 

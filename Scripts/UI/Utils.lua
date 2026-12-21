@@ -198,7 +198,8 @@ end
 ---------------------------------------------------------------------------
 -- player constants
 
-function Utils:PrintPlayerConstants(player)
+-- hazard (opcional): {icon, protected}, el peligro de la zona (Chapters:GetHazard)
+function Utils:PrintPlayerConstants(player, hazard)
     -- Dibujar el fondo de las constantes
     videoPrincipal:DrawSprite(vec2(0, 0), rom.User.SpriteSheets["Img/GUI/guiPlayerConstants.png"], 0, 0, color.white, color.clear)
 
@@ -219,6 +220,11 @@ function Utils:PrintPlayerConstants(player)
     local statusIconsSprite = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
     if statusIconsSprite then
         self:DrawPlayerStatusBar(player, statusIconsSprite)
+        -- Peligro de la zona en el hueco entre buffs y debuffs: blanco si hace daño, gris si el equipo protege
+        if hazard then
+            videoPrincipal:DrawSprite(vec2(60, 2), statusIconsSprite, hazard.icon, 2,
+                hazard.protected and Color(60, 60, 60) or color.white, color.clear)
+        end
     end
 end
 
@@ -332,8 +338,8 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
 
     -- Mostrar detalles del ítem activo (columna derecha: 15 caracteres de ancho)
     if activeItem then
-        local desc = #activeItem.effectTags > 0 and Lang:Tags(activeItem.effectTags) or activeItem.description
-        self:Tprint(videoPrincipal, vec2(68, 8), gameFontAlter1, nil, nil, nil, activeItem.name, nil, 15)
+        local desc = self:ItemEffects(player, activeItem) or activeItem.description
+        self:Tprint(videoPrincipal, vec2(68, 8), gameFontAlter1, nil, nil, nil, self:ItemLabel(player, activeItem.name), nil, 15)
         self:Tprint(videoPrincipal, vec2(68, 24), gameFontAlter1, nil, nil, nil, desc, nil, 15)
         self:Tprint(videoPrincipal, vec2(68, 40), gameFontAlter1, nil, nil, nil, tostring(activeItem.price))
     end
@@ -415,8 +421,8 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         if itemName then
             local data = self:GetItemData(itemName)
             if data then
-                self:Tprint(videoPrincipal, vec2(1,39), gameFont, nil,nil,nil, data.name)
-                local effects = data.effectTags and #data.effectTags > 0 and Lang:Tags(data.effectTags) or "No special effects"
+                self:Tprint(videoPrincipal, vec2(1,39), gameFont, nil,nil,nil, self:ItemLabel(player, data.name))
+                local effects = self:ItemEffects(player, data) or "No special effects"
                 self:Tprint(videoPrincipal, vec2(1,45), gameFontAlter1, nil,nil,nil, effects)
             end
         end
@@ -484,6 +490,26 @@ end
 local OPTION_ROW_H = 8
 local ARROW_COLOR = Color(249, 194, 43)   -- amarillo de Resurrect 64
 
+-- Nombre traducido de un item con su nivel de forja: "Sword +2" (o solo "Sword")
+function Utils:ItemLabel(player, name)
+    local level = player and player.ForgeLevel and player:ForgeLevel(name) or 0
+    local label = Lang:T(name)
+    if level > 0 then label = label.." +"..level end
+    return label
+end
+
+-- Efectos de un item para los paneles de detalle, con el bonus de forja al final
+-- ("3 DMG, 2 DMG" en una Sword +2). nil si no tiene ninguno
+function Utils:ItemEffects(player, data)
+    local tags = {}
+    for _, t in ipairs(data.effectTags or {}) do table.insert(tags, t) end
+    local field, level = nil, 0
+    if player and player.ForgeBonus then field, level = player:ForgeBonus(data) end
+    if field then table.insert(tags, "+"..level..(field == "attack" and " DMG" or " DEF")) end
+    if #tags == 0 then return nil end
+    return Lang:Tags(tags)
+end
+
 function Utils:ShowOptions(chip, options, selectedIndex)
     chip:Clear(color.black)
     local n = #options
@@ -497,7 +523,9 @@ function Utils:ShowOptions(chip, options, selectedIndex)
         local i = row + offset
         local option = options[i]
         local iconX = (i == selectedIndex) and 5 or 4
-        self:Tprint(chip, vec2(2, 2 + (row - 1) * OPTION_ROW_H), gameFont, logIcons, iconX, 0, option.text)
+        -- suffix (opcional, sin traducir): el "+2" de la forja detras del nombre traducido
+        local text = option.suffix and (Lang:T(option.text)..option.suffix) or option.text
+        self:Tprint(chip, vec2(2, 2 + (row - 1) * OPTION_ROW_H), gameFont, logIcons, iconX, 0, text)
     end
 
     -- Flechas de scroll (triángulos de 5 px de ancho en el borde derecho)
@@ -607,18 +635,14 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
             local selectorIcon = (i == selectedRecipeIndex) and 5 or 4
             videoChip:DrawSprite(vec2(1, currentY), logIcons, selectorIcon, 0, color.white, color.clear)
             
-            -- 1. Imprimir la fórmula base según el número de ingredientes
+            -- 1. Simbolos de la formula: "+" entre ingredientes y "=" antes del resultado
+            --    (x = 27, 51, 75). Cada uno por separado: WrapText junta los espacios.
             local ingredients = self:ParseIngredients(recipe.ingredients)
-            local formulaText = ""
-            if #ingredients == 1 then
-                formulaText = "    ="          -- "=" en x=27, resultado en x=36
-            elseif #ingredients == 2 then
-                formulaText = "    +     ="
-            elseif #ingredients == 3 then
-                formulaText = "    +     +     ="
+            for k = 1, #ingredients do
+                local sym = (k < #ingredients) and "+" or "="
+                self:Tprint(videoChip, vec2(START_X + 16 + (k - 1) * ITEM_SPACING, currentY + FORMULA_Y_OFFSET),
+                           gameFont, nil, nil, nil, sym)
             end
-            self:Tprint(videoChip, vec2(START_X, currentY + FORMULA_Y_OFFSET), 
-                       gameFont, nil, nil, nil, formulaText)
             
             -- 2. Procesar ingredientes
             local xOffset = START_X + 1
@@ -1155,8 +1179,8 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     -- Ítem seleccionado
     if selected then
         local data = selected.data
-        local desc = (data.effectTags and #data.effectTags > 0) and Lang:Tags(data.effectTags) or Lang:T(data.description)
-        self:Tprint(videoPrincipal, vec2(70, 29), gameFontAlter1, nil, nil, nil, Lang:T(selected.name):sub(1, 14))
+        local desc = self:ItemEffects(player, data) or Lang:T(data.description)
+        self:Tprint(videoPrincipal, vec2(70, 29), gameFontAlter1, nil, nil, nil, self:ItemLabel(player, selected.name):sub(1, 14))
         for n, line in ipairs(WrappedLines(self, desc, 14, 2)) do
             self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, line)
         end
@@ -1322,7 +1346,12 @@ function Utils:PrintMapHint(WorldMap, flags, place, travel)
         self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, node.zoom and "Enter" or "Travel")
     end
     videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
-    self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, map.parent and "Back" or "Close")
+    local xText = Lang:T(map.parent and "Back" or "Close")
+    self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, xText)
+    -- A: diario de misiones, en la misma fila que X (cabe en los 94 px de las opciones)
+    local ax = 22 + #xText * 4
+    videoOptions:DrawSprite(vec2(ax, 15), guiButtons, 1, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(ax + 14, 18), gameFont, nil, nil, nil, "Quests")
     local state = WorldMap:State(flags, map, node)
     local status
     if WorldMap:PlayerIndex(view.map, place) == view.cursor then
@@ -1337,6 +1366,59 @@ function Utils:PrintMapHint(WorldMap, flags, place, travel)
         status = "Unexplored"
     end
     self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil, status)
+end
+
+-- Diario de misiones (A en el mapa), en video1.
+--   quests: lista de Chapters:Quests ({name, done, hint}); index: la seleccionada; scroll: primera fila
+-- Titulo en y=1, 4 filas de 8 px desde y=10 (marcador de opcion del log, nombre en x=11 y check
+-- verde en x=119 si esta hecha, en gris), raya en y=43 y la pista en 2 lineas de 31 en y=46 y 53.
+Utils.QUEST_ROWS = 4
+function Utils:PrintQuests(quests, index, scroll)
+    videoPrincipal:Clear(color.black)
+    local title = Lang:T("Quests")
+    self:Tprint(videoPrincipal, vec2(64 - #title * 2, 1), gameFontAlter1, nil, nil, nil, title)
+    if #quests == 0 then
+        local msg = Lang:T("No quests yet.")
+        self:Tprint(videoPrincipal, vec2(64 - #msg * 2, 28), gameFont, nil, nil, nil, msg, Color(155, 171, 178))
+        return
+    end
+    for row = 1, self.QUEST_ROWS do
+        local i = scroll + row
+        local q = quests[i]
+        if not q then break end
+        local y = 10 + (row - 1) * 8
+        videoPrincipal:DrawSprite(vec2(1, y - 1), logIcons, i == index and 5 or 4, 0, color.white, color.clear)
+        local name = Lang:T(q.name):sub(1, 26)
+        self:Tprint(videoPrincipal, vec2(11, y), gameFont, nil, nil, nil, name, q.done and Color(155, 171, 178) or nil)
+        if q.done then
+            videoPrincipal:DrawSprite(vec2(119, y - 1), guiIcons, 0, 2, color.white, color.clear)
+        end
+    end
+    -- Flechas si hay mas filas arriba o abajo
+    if scroll > 0 then
+        videoPrincipal:FillTriangle(vec2(124, 9), vec2(122, 11), vec2(126, 11), color.white)
+    end
+    if #quests > scroll + self.QUEST_ROWS then
+        videoPrincipal:FillTriangle(vec2(122, 39), vec2(126, 39), vec2(124, 41), color.white)
+    end
+    videoPrincipal:DrawLine(vec2(2, 43), vec2(125, 43), Color(62, 53, 70))
+    local q = quests[index]
+    if q and q.hint then
+        for n, line in ipairs(WrappedLines(self, Lang:T(q.hint), 31, 2)) do
+            self:Tprint(videoPrincipal, vec2(2, 39 + n * 7), gameFont, nil, nil, nil, line, q.done and Color(155, 171, 178) or nil, 32)
+        end
+    end
+end
+
+-- Pista del diario en video3: A vuelve al mapa, X tambien, y el recuento de misiones
+function Utils:PrintQuestsHint(openCount, doneCount)
+    videoOptions:Clear(color.black)
+    videoOptions:DrawSprite(vec2(2, 1), guiButtons, 1, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, "Map")
+    videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, "Back")
+    self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil,
+        Lang:F("Open: %s  Done: %s", openCount, doneCount))
 end
 
 function Utils:PrintSkillButtons(player, Skill, skillSpr)

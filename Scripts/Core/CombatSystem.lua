@@ -289,8 +289,9 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
             if not canAct then
                 Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is %s and can't act!", Lang:T(enemy.name), Lang:T(reason)))
             else
-                local enemyAction = enemy:DecideAction(player, log, logIcons, Utils)
-                enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils)
+                -- enemies: para los refuerzos (un refuerzo nuevo actua desde la ronda siguiente)
+                local enemyAction = enemy:DecideAction(player, log, logIcons, Utils, enemies)
+                enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils, enemies)
             end
         end
 
@@ -354,6 +355,7 @@ function CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)
     gdt.VideoChip2:Clear(color.black)
     gameState.waitingForInput = true
     gameState.nextEvent = gameState.combatFleeEvent
+    if gameState.onCombatEnd then gameState.onCombatEnd() end
 end
 
 ---------------------------------------------------------------------------
@@ -476,6 +478,7 @@ function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, U
     gdt.VideoChip2:Clear(color.black)
     gameState.waitingForInput = true
     gameState.nextEvent = gameState.combatVictoryEvent
+    if gameState.onCombatEnd then gameState.onCombatEnd() end
 end
 
 ---------------------------------------------------------------------------

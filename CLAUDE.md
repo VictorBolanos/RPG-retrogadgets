@@ -19,12 +19,12 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 |---|---|
 | `GameController.lua` | Script raíz del CPU (en la raíz del gadget). Contiene el mapa de hardware, el estado global (flags de menú y `gameState`), la entrada (`update()`, `eventChannel1`) y el orquestador. |
 | `Scripts/UI/Utils.lua` | Todo el **pintado**: `Tprint`, inventario, ficha, sub-stats, opciones, recetas, skill tree, combate, barra de estados, log. |
-| `Scripts/Core/Player.lua` | Clase del jugador: stats, subStats, equipo, inventario, uso de ítems, recetas, buffs y debuffs, hambre y sueño. |
+| `Scripts/Core/Player.lua` | Clase del jugador: stats, subStats, equipo, inventario, uso de ítems, recetas, buffs y debuffs, hambre y sueño, forja (`forge`) y tags de protección (`HasTag`). |
 | `Scripts/Core/Enemy.lua` | Clase del enemigo, creada desde `BD.enemies[id]`. Contiene la IA, los ataques, los estados y los drops. |
 | `Scripts/Core/CombatSystem.lua` | `StatusEffects`, `ExecuteTurn`, victoria y derrota. |
 | `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). Para aprender una skill hace falta toda su cadena de `requiredSkill`, hasta la primera del árbol. |
 | `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
-| `Scripts/Core/Chapters.lua` | **Motor** de capítulos y eventos (común a todos los cartuchos): el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. `Chapters.list` lo rellena el cartucho. |
+| `Scripts/Core/Chapters.lua` | **Motor** de capítulos y eventos (común a todos los cartuchos): el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales, los eventos `branch`, `explore` y `forge`, el diario (`Quests`) y los peligros de zona (`HAZARDS`). `Chapters.list` lo rellena el cartucho. |
 | `Scripts/Core/Lang.lua` | Idiomas: `Lang:T` (traduce), `Lang:F` (formatea), `Lang:Tags`, `Set`/`Next`/`Load`/`Save`, los glifos ñ/Ñ y el diccionario de la consola. |
 | `Scripts/Core/Sound.lua` | Controlador de sonido (ver [Sonido](#sonido)): música con fundidos y posición guardada por pista, efectos en cola (`Play`, `Seq`, `Jingle`) y volumen general. |
 | `Scripts/Core/WorldMap.lua` | Mapa del mundo (tecla M): lugares visitados y revelados (flags `map_<id>` y `known_<id>`), estado de cada nodo, niebla y navegación (`Open`, `Move`, `Enter`, `Back`). Lo pinta `Utils:PrintMap`. |
@@ -37,7 +37,7 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas; capítulo 1, ciudad y catacumbas; capítulo 2, Whisperwood) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
-| `Img/Icons/` | Iconos comunes: estados, log y GUI. |
+| `Img/Icons/` | Iconos comunes: estados (`statusIcons`; fila 2, peligros de zona), log y GUI. |
 | `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker y Briar) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
 | `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
 | `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
@@ -46,7 +46,7 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `docs/WORLD.md` | El mundo del cartucho 1 (geografía y borrador de los 3 actos). Tiene spoilers. |
 | `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
 | `mp3/` | Fuentes del audio: `loops/mp3/` (música) y `sfx/` (efectos; `gb/` y `retro/` vienen de los packs de `My Games/Retro/mp3 assets`). No van al gadget tal cual: ver [Sonido](#sonido). |
-| `tools/build_audio.py` | Convierte las fuentes de `mp3/` a OGG con los nombres del código y las deja en `My Games/Retro/Import/VOLTEX Audio` para importarlas en el juego. Necesita ffmpeg. |
+| `tools/build_audio.py` | Convierte las fuentes de `mp3/` a OGG lo-fi (mono, 8 bits, 11025/16000 Hz) con los nombres del código y las deja en `My Games/Retro/Import/VOLTEX Audio`, de donde las sube `rgsync audio`. Necesita ffmpeg. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
 | `tools/palettes/resurrect64.pal` | La paleta de la casa, **Resurrect 64**. |
 | `tools/rgsync.cmd` | Lanzador de `rgsync`, que sincroniza el código y los sprites con el gadget (doble clic = `watch`). |
@@ -72,7 +72,7 @@ La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.
 - Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | grid F WxH | backups | restore [N]`, más `--force` y `--no-create`. `F` es el nombre o la ruta, por ejemplo `Utils.lua` o `Img/Carts/Cart1/C1Items.png`.
 - Celdas: la que usa `DrawSprite(pos, hoja, col, fila)` es la del gadget, y `status` la muestra. Para cambiarla, edita `grids.json` (`watch` la sube) o usa `tools\rgsync.cmd grid NOMBRE.png WxH`. Si la cambias en el juego, se baja al JSON.
 - Un archivo que no se puede leer (un PNG roto o un `.lua` que no está en UTF-8) sale como `NO VALE` y no bloquea al resto.
-- Cada escritura deja un backup en `.rgsync/backups/` (guarda los 20 últimos), y el archivo nuevo se verifica antes de reemplazar al antiguo.
+- Cada escritura deja un backup en `.rgsync/backups/` (guarda los 3 últimos), y el archivo nuevo se verifica antes de reemplazar al antiguo.
 - **Referencias rotas.** `status`, `push` y `watch` revisan cada `SpriteSheets["..."]` y `require("...")` del código, y avisan con `REFERENCIAS ROTAS` si apuntan a algo que no existe (con una pista de dónde está).
 - Tras editar código o sprites, si `watch` no está corriendo, la IA puede hacer `tools\rgsync.cmd push`. Después le dice al usuario que guarde el gadget en el archivo y lo vuelva a sacar.
 
@@ -173,10 +173,14 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 - Un evento puede llevar `sound = "nombre"`: el efecto suena al entrar en él.
 - Las skills suenan por su efecto visual (`"skill_" .. vfx`).
 - **Volumen:** Start pasa por 100, 70, 40 y 0. Se guarda en `FlashMemory0` (`data.volume`).
-- **Los samples se importan a mano.** `rgsync` no sube audio.
-  1. `python -I tools/build_audio.py` los deja en `My Games/Retro/Import/VOLTEX Audio`.
-  2. En el juego, la Multitool los importa.
-  3. Un sample que no está simplemente no suena.
+- **Los samples se suben con `rgsync audio`** (no con `push` ni `watch`, que no tocan el audio).
+  1. `python -I tools/build_audio.py` los deja en `My Games/Retro/Import/VOLTEX Audio`. Calidad de consola portátil: mono y cuantizado a 8 bits. La música va a `MUSIC_RATE` con un paso bajo a 4,5 kHz; los efectos van a 11025 Hz, menos los de `SFX_HI`, que van a 16000 Hz porque a 11025 se ensucian. El volumen se normaliza, con un limitador para que no sature. Solo rehace lo que ha cambiado (`--force` lo rehace todo; `--only` y `--rate` sirven para pruebas).
+  2. Guarda el gadget en el archivo en el juego.
+  3. `tools\rgsync.cmd audio "<VOLTEX Audio>\C1Mus*.ogg" --folder Audio/Music` y `tools\rgsync.cmd audio "<VOLTEX Audio>\Sfx*.ogg" --folder Audio/Sfx`. Crean o reemplazan cada sample por su nombre (con backup y verificación), y no tocan los que no han cambiado.
+  4. Saca el gadget en el juego.
+  - Música en `Audio/Music` y efectos en `Audio/Sfx`. `status` resume el audio por carpeta (`--all`: uno por línea).
+  - Dentro del gadget, el audio va sin comprimir (4 bytes por muestra): es casi todo el peso del gadget, y también el de cada backup.
+  - Un sample que no está simplemente no suena.
 - `Sound:Sample` los busca en la raíz del gadget o en `Audio/`, `Audio/Sfx/`, `Audio/Music/`, `Sound/`, `Sounds/` y `Music/`.
 - **Para cambiar un sonido:** cambia la fuente en `build_audio.py` (mismo nombre de salida), vuelve a generarlo y reimpórtalo.
 - **Música nueva:** añádela en `MUSIC` de `build_audio.py` y en `sound.music` del manifiesto.
@@ -188,6 +192,7 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
   - **Z** entra en el mapa de un lugar visitado que tiene `zoom`.
   - **Z** sobre un lugar visitado sin `zoom` del capítulo actual **viaja** a él (viaje rápido), si el juego espera una decisión y el lugar donde estás tiene `hub`. Los `hubs = {lugar = evento}` del capítulo dicen a qué evento se llega. Así se puede volver atrás para las misiones secundarias.
   - **X** vuelve al mapa de arriba o cierra.
+  - **A** abre el **diario de misiones** (`quests` de cada capítulo, ver abajo); A o X vuelven al mapa.
   - **M** cierra.
 - Estados de un lugar:
   - visitado: icono;
@@ -198,8 +203,24 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 - Cada evento de un capítulo tiene su lugar (`places` del capítulo o `place` de la fase). Al continuar una partida, `Chapters:RestoreMap` marca los lugares ya recorridos.
 - Un cartucho con mapa lo declara en su manifiesto (`map`, `sheets.maps` y `sheets.mapIcons`).
 
+## Mecánicas de aventura (detalle en `rg-dialogue` y `rg-content`)
+
+- **Diario de misiones** (`quests` del capítulo): sale de los flags, sin guardar nada aparte. Cada misión tiene `start`, `done` y pistas condicionales (`hints`). Lo pinta `Utils:PrintQuests`.
+- **Explorar** (evento `explore`): opción repetible que da un combate o un hallazgo al azar, por pesos y con condiciones, y vuelve al hub.
+- **Habilidades de jefe** (`abilities` del enemigo, en `Enemy.lua`): curarse, llamar refuerzos (sin recompensa), golpe cargado con aviso, buff y segunda fase.
+- **Peligros de zona** (`hazards = {lugar = "cold" | "heat" | "dark" | "poison"}` del capítulo o `hazard` de la fase; definidos en `Chapters.HAZARDS`):
+  - Frío, calor y gas quitan vida cada 3 eventos, sin llegar a matar. La oscuridad resta 3 a las tiradas.
+  - Protege un ítem equipado con el tag exacto: WARM, COOL, LIGHT o FILTER.
+  - El icono sale en la barra de estado (`statusIcons` fila 2).
+- **Forja** (evento `forge`, costes en `BD.forge`): sube armas y armaduras (no accesorios) de +1 a +3. Cada nivel da +1 DMG o +1 DEF.
+  - El nivel va por nombre de ítem en `player.forge` y se guarda como `data.forge`.
+  - Se ve como "Sword +2" (`Utils:ItemLabel`).
+- En el capítulo 2: el diario tiene las 3 misiones, se puede explorar en la linde, el claro y la ciénaga, la ciénaga tiene gas (Briar vende la Reed mask) y Odo forja hasta +2 en la cabaña cuando lo rescatas. Todo funciona con guardados viejos, sin subir `SAVE_VERSION`.
+
 ## Modo de prueba (`DEBUG`)
 
 `local DEBUG = true` en `GameController.lua`: `Testing()` (que llama a `C1Main:Testing`) añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
 
 **Guardado:** la partida se guarda en la FlashMemory **del cartucho** (`FlashMemory3` en el 1) al llegar a cada decisión. Si falla (memoria llena), el log dice "Save failed: cartridge memory full?". La primera vez, si el cartucho está vacío, se copia la partida vieja de `FlashMemory0`. También se guardan el oro de los comerciantes (`npcGold`) y los flags de historia (`flags`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.
+
+**Muerte permanente:** morir (en combate o por hambre o veneno) es el fin de la partida. `SealDeath` (GameController) borra el guardado del cartucho en el mismo tick en que sale el game over, con `flashMemory:Save({ dead = 1 })`, que `ReadSaveData` rechaza por no tener `version`. No hay Continue ni reintento: Z solo empieza una partida nueva. `MigrateLegacySave` no copia la partida vieja de `FlashMemory0` si la memoria del cartucho ya tiene algo escrito, para no resucitarla. Al empezar una partida sale un aviso en el log. **Abandonar un combate = morir:** al empezar cada combate se guarda el estado con la marca `inCombat` (`gameState.onCombatStart`, que llama `Chapters:HandleCombat`). Al ganar o huir se quita la marca (`gameState.onCombatEnd`, en `CombatSystem`). Si se continua una partida con la marca puesta (se saco el cartucho en mitad del combate), `ContinueGame` va directo al game over. Un fallo de guardado al empezar el combate no avisa.

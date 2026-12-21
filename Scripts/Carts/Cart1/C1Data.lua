@@ -65,6 +65,11 @@ C1Data.armor = {
     {name = "Topaz necklace", type = "armor", subType = "accesory", effectTags = {"4 VIT"}, price = 200, description = "A topaz necklace.", spr = {9, 5}},
     -- Capítulo 2: regalo de Briar por volver a colgar las campanas del bosque
     {name = "Whisper bell", type = "armor", subType = "accesory", effectTags = {"3 MDEF", "2 VIT"}, price = 90, description = "The fog knows its sound.", spr = {10, 5}},
+    -- Peligros de zona (Chapters.HAZARDS): el tag sin numero protege mientras se lleva puesto
+    {name = "Fur cloak", type = "armor", subType = "accesory", effectTags = {"WARM", "1 DEF"}, price = 60, description = "Keeps the cold out.", spr = {11, 5}},
+    {name = "Frost charm", type = "armor", subType = "accesory", effectTags = {"COOL", "1 MDEF"}, price = 60, description = "Cold to the touch, always.", spr = {12, 5}},
+    {name = "Lantern", type = "armor", subType = "accesory", effectTags = {"LIGHT"}, price = 40, description = "Light for dark places.", spr = {13, 5}},
+    {name = "Reed mask", type = "armor", subType = "accesory", effectTags = {"FILTER"}, price = 30, description = "Filters foul air.", spr = {14, 5}},
 }
 
 C1Data.consumables = {
@@ -1479,7 +1484,14 @@ C1Data.enemies = {
         aiPattern = "smart_aggressive",
         attackName = "Twin knives",
         magicName = "Smoke powder",
-        onHit = {status = "bleeding", chance = 30, duration = 3}
+        onHit = {status = "bleeding", chance = 30, duration = 3},
+        -- Habilidades de jefe (Enemy.lua): llama a otro Sin Cuerda una vez, avisa antes de la
+        -- lluvia de cuchillos (defender la reduce a la mitad) y a media vida se vuelve mas rapido
+        abilities = {
+            summon = {id = 20, chance = 35, uses = 1, text = "Sallow whistles. Another mask steps out of the fog."},
+            charge = {chance = 20, power = 1.7, name = "Knife storm", text = "Sallow crouches, knives fanned out..."},
+            phase2 = {below = 0.5, buffs = {"haste"}, text = "Sallow's grin drops. Now he moves like smoke."}
+        }
     },
 
     {
@@ -1509,7 +1521,14 @@ C1Data.enemies = {
         attackName = "Root lash",
         magicName = "Rot spores",
         onHit = {status = "poison", chance = 25, duration = 2},
-        immunity = {"bleeding"}
+        immunity = {"bleeding"},
+        -- Jefe entero (pelea sin devolver el sello): golpe de raices avisado, se cura una vez
+        -- bebiendo de la tierra y a media vida suelta un fuego fatuo de la podredumbre
+        abilities = {
+            heal = {below = 0.35, amount = 0.2, uses = 1, text = "The oak drinks from the rotten earth."},
+            charge = {chance = 25, power = 1.8, name = "Crushing roots", text = "The roots coil under your feet..."},
+            phase2 = {below = 0.5, summon = 19, text = "The bark splits. A pale light crawls out of the rot."}
+        }
     },
 
     {
@@ -1538,7 +1557,12 @@ C1Data.enemies = {
         aiPattern = "balanced",
         attackName = "Root lash",
         magicName = "Rot spores",
-        immunity = {"bleeding"}   -- Variante a medias (le devuelves el sello sin la campana): sin veneno
+        immunity = {"bleeding"},  -- Variante a medias (le devuelves el sello sin la campana): sin veneno
+        -- Solo endurece la corteza (escudo) y avisa del golpe de raices, mas flojo
+        abilities = {
+            buff = {status = "shield", turns = 3, chance = 25},
+            charge = {chance = 20, power = 1.6, name = "Crushing roots", text = "The roots coil under your feet..."}
+        }
     }
 }
 
@@ -1553,6 +1577,14 @@ C1Data.enemies = {
 --     los compra). Nunca paga tanto como lo que él mismo cobra por ese ítem.
 --   stock: lo que vende, sin límite de unidades, a su precio (no al price de C1Data).
 
+-- Forja (eventos "forge" de Chapters): coste de cada nivel, +1 a +3.
+-- Cada nivel da +1 DMG a un arma o +1 DEF a una armadura (cabeza, cuerpo o pies)
+C1Data.forge = {
+    {item = "Iron ingot", count = 1, gold = 20},
+    {item = "Iron ingot", count = 2, gold = 40},
+    {item = "Steel ingot", count = 1, gold = 60},
+}
+
 C1Data.npcs = {
     scavenger = {
         name = "Scavenger",
@@ -1562,7 +1594,8 @@ C1Data.npcs = {
         stock = {
             {item = "Health Potion", price = 15},
             {item = "Bread", price = 5},
-            {item = "Katana", price = 40}
+            {item = "Katana", price = 40},
+            {item = "Lantern", price = 30}
         }
     },
 
@@ -1597,7 +1630,8 @@ C1Data.npcs = {
             {item = "Glass jar", price = 6},
             {item = "Green Potion", price = 22},
             {item = "Yellow Potion", price = 40},
-            {item = "Mushroom", price = 5}
+            {item = "Mushroom", price = 5},
+            {item = "Reed mask", price = 18}
         }
     }
 }
