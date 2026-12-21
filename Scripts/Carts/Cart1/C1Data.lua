@@ -30,6 +30,9 @@ C1Data.weapons = {
     {name = "Pickaxe", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG"}, price = 120, description = "Bites through anything.", spr = {11, 0}},
     -- Capitulo 4: lo vende la maestra Corra (Forge Row) o se fabrica con acero y engranajes
     {name = "Piston hammer", type = "weapon", subType = "twoHanded", effectTags = {"7 DMG"}, price = 180, description = "Steam does the swinging.", spr = {12, 0}},
+    -- Capitulo 5 (Saltmere): el arpon de Brann y el sable del capitan Marrow (final en paz)
+    {name = "Harpoon", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG", "1 DEX"}, price = 160, description = "Barbed, for big fish.", spr = {13, 0}},
+    {name = "Marrow's blade", type = "weapon", subType = "oneHanded", effectTags = {"6 DMG", "2 AGI"}, price = 0, description = "Salt never dulls it.", spr = {14, 0}},
 }
 
 C1Data.armor = {
@@ -83,6 +86,9 @@ C1Data.armor = {
     -- Capitulo 4 (Gearford): careta de soldador (COOL, escoriales) y casaca del gremio
     {name = "Welder's mask", type = "armor", subType = "head", effectTags = {"3 DEF", "COOL"}, price = 80, description = "Dark glass, cool steel.", spr = {6, 2}},
     {name = "Guild coat", type = "armor", subType = "body", effectTags = {"4 DEF", "2 MDEF"}, price = 140, description = "Blue wool, brass buttons.", spr = {5, 3}},
+    -- Capitulo 5 (Saltmere): la cota de Brann (encargo de los caparazones) y el catalejo del faro
+    {name = "Crabshell mail", type = "armor", subType = "body", effectTags = {"5 DEF", "1 MDEF"}, price = 150, description = "Plates of salt crab.", spr = {6, 3}},
+    {name = "Spyglass", type = "armor", subType = "accesory", effectTags = {"2 DEX", "1 INT"}, price = 80, description = "Sees ships, and lies.", spr = {18, 5}},
 }
 
 C1Data.consumables = {
@@ -106,6 +112,8 @@ C1Data.consumables = {
     {name = "Sausage whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "A sausage whipping.", spr = {15, 6}},
     {name = "Vegetable soup", type = "consumable", subType = "food", effectTags = {"25 HP", "75 HUNG"}, price = 10, description = "A vegetable soup.", spr = {16, 6}},
     {name = "Meat soup", type = "consumable", subType = "food", effectTags = {"30 HP", "90 HUNG"}, price = 10, description = "A meat soup.", spr = {17, 6}},
+    -- Capitulo 5: la vende Nessa en el Drowned Anchor
+    {name = "Salted fish", type = "consumable", subType = "food", effectTags = {"8 HP", "20 HUNG"}, price = 10, description = "Keeps for a whole voyage.", spr = {18, 6}},
 }
 
 C1Data.misc = {
@@ -150,6 +158,11 @@ C1Data.misc = {
     {name = "Brass gear", type = "misc", subType = "", effectTags = {}, price = 15, description = "Cogs for clocks.", spr = {30, 7}},
     {name = "Slag coal", type = "misc", subType = "", effectTags = {}, price = 10, description = "Burns hotter than coal.", spr = {31, 7}},
     {name = "Winding key", type = "misc", subType = "", effectTags = {}, price = 0, description = "Fits a clock. Or a heart.", spr = {17, 5}},
+    -- Capitulo 5 (Saltmere)
+    {name = "Crab shell", type = "misc", subType = "", effectTags = {}, price = 12, description = "Hard and salty. Brann wants it.", spr = {19, 5}},
+    {name = "Lamp oil", type = "misc", subType = "", effectTags = {}, price = 15, description = "Feeds a lamp, or a lighthouse.", spr = {20, 5}},
+    {name = "Tide bell", type = "misc", subType = "", effectTags = {}, price = 0, description = "It rings under water.", spr = {21, 5}},
+    {name = "Order seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal. Vell wants it.", spr = {29, 7}},
     -- Herramientas de receta (recipe.tool): no se gastan al usarlas
     {name = "Mortar", type = "misc", subType = "tool", effectTags = {}, price = 30, description = "Tool. Grind herbs for potions.", spr = {26, 5}},
     {name = "Cooking pot", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. For hot meals.", spr = {27, 5}},
@@ -197,6 +210,8 @@ C1Data.weapon_recipes = {
     {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a falchion."},
     -- Capitulo 4
     {name = "Piston hammer Recipe", ingredients = {"2 Steel ingot", "3 Brass gear"}, tool = "Anvil", type = "weapon", description = "Recipe to create a piston hammer."},
+    -- Capitulo 5
+    {name = "Harpoon Recipe", ingredients = {"1 Steel ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a harpoon."},
     -- sword recipe
     {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a sword."},
     -- greatsword recipe
@@ -1987,6 +2002,252 @@ C1Data.enemies = {
             charge = {chance = 20, power = 1.6, name = "Toll of grief", text = "The Mourner's bell-head rings, louder, louder..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "The key turns in her back. She staggers, then swings."}
         }
+    },
+
+    -- Capitulo 5 (Saltmere)
+    {
+        id = 39,
+        name = "Salt crab",
+        spriteRow = 1,
+        spriteCol = 14,              -- Cangrejo de las salinas (sprite propio)
+        level = 12,
+        health = 44,
+        maxHealth = 44,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 11,
+            agility = 5,
+            dexterity = 7,
+            intelligence = 0,
+            vitality = 8
+        },
+        expReward = 30,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Crab shell", chance = 60},
+            {name = "Fish", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Pincer",
+        immunity = {"bleeding"},
+        abilities = {
+            buff = {status = "shield", turns = 2, chance = 25}
+        }
+    },
+    {
+        id = 40,
+        name = "Smuggler",
+        spriteRow = 2,
+        spriteCol = 10,              -- Contrabandista del Grey Gull (sprite propio)
+        level = 12,
+        health = 46,
+        maxHealth = 46,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 11,
+            agility = 9,
+            dexterity = 9,
+            intelligence = 2,
+            vitality = 6
+        },
+        expReward = 32,
+        goldReward = 14,
+        itemDrops = {
+            {name = "Health Potion", chance = 25},
+            {name = "Lamp oil", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Cutlass slash",
+        onHit = {status = "bleeding", chance = 25, duration = 2}
+    },
+    {
+        id = 41,
+        name = "Cutthroat",
+        spriteRow = 2,
+        spriteCol = 10,              -- Mismo sprite que el contrabandista, tenido
+        level = 13,
+        health = 50,
+        maxHealth = 50,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 12,
+            agility = 11,
+            dexterity = 10,
+            intelligence = 2,
+            vitality = 6
+        },
+        expReward = 38,
+        goldReward = 18,
+        itemDrops = {
+            {name = "Green Potion", chance = 30},
+            {name = "Health Potion", chance = 25}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Poisoned dirk",
+        tint = {170, 200, 255},          -- Ropa azulada: el degollador comparte sprite con el contrabandista
+        onHit = {status = "poison", chance = 30, duration = 3}
+    },
+    {
+        id = 42,
+        name = "Drowned sailor",
+        spriteRow = 2,
+        spriteCol = 14,              -- Marinero ahogado (sprite propio)
+        level = 13,
+        health = 52,
+        maxHealth = 52,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 12,
+            agility = 5,
+            dexterity = 8,
+            intelligence = 4,
+            vitality = 9
+        },
+        expReward = 36,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Fish", chance = 30},
+            {name = "Silver ore", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Brine grip",
+        onHit = {status = "freeze", chance = 20, duration = 1},
+        immunity = {"bleeding", "poison"}
+    },
+    {
+        id = 43,
+        name = "Bosun Krell",
+        spriteRow = 2,
+        spriteCol = 10,              -- Contramaestre (jefe intermedio, sprite del contrabandista)
+        level = 13,
+        health = 90,
+        maxHealth = 90,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 13,
+            agility = 8,
+            dexterity = 10,
+            intelligence = 3,
+            vitality = 10
+        },
+        expReward = 100,
+        goldReward = 70,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Boarding axe",
+        tint = {255, 200, 140},          -- Curtido por el sol: comparte sprite con el contrabandista
+        -- Jefe intermedio: llama a la tripulacion y se cura una vez
+        abilities = {
+            heal = {below = 0.4, amount = 0.25, uses = 1, text = "Krell swigs from a bottle. 'Rum heals all.'"},
+            summon = {id = 40, chance = 30, uses = 2, text = "Krell bellows. A smuggler drops from the rigging."}
+        }
+    },
+    {
+        id = 44,
+        name = "Salt wraith",
+        spriteRow = 1,
+        spriteCol = 6,               -- Espectro de sal (sprite del fuego fatuo, tenido)
+        level = 13,
+        health = 38,
+        maxHealth = 38,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 6,
+            agility = 10,
+            dexterity = 9,
+            intelligence = 12,
+            vitality = 5
+        },
+        expReward = 34,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Mana Potion", chance = 30},
+            {name = "Blue herb", chance = 30}
+        },
+        aiPattern = "balanced",
+        attackName = "Salt touch",
+        tint = {230, 240, 255},          -- Blanco salitre: comparte sprite con el fuego fatuo
+        magicName = "Brine wail",
+        onHit = {status = "confusion", chance = 25, duration = 2},
+        immunity = {"bleeding", "poison"}
+    },
+    {
+        id = 45,
+        name = "Captain Marrow",
+        spriteRow = 3,
+        spriteCol = 4,               -- Jefe del capitulo 5: el capitan ahogado (sprite propio)
+        level = 15,
+        health = 140,
+        maxHealth = 140,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 15,
+            agility = 9,
+            dexterity = 12,
+            intelligence = 10,
+            vitality = 11
+        },
+        expReward = 220,
+        goldReward = 120,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 50}
+        },
+        aiPattern = "balanced",
+        attackName = "Drowned cutlass",
+        magicName = "Tidecall",
+        onHit = {status = "freeze", chance = 20, duration = 1},
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Jefe del capitulo 5: golpe cargado, llama a sus ahogados y a media vida se enfurece
+        abilities = {
+            charge = {chance = 25, power = 1.8, name = "Undertow", text = "Marrow raises his blade. The deck tilts, water rising..."},
+            summon = {id = 42, chance = 25, uses = 2, text = "Marrow whistles. A drowned sailor climbs aboard."},
+            phase2 = {below = 0.5, buffs = {"strength", "haste"}, text = "'I swore an oath to the Order!' Marrow's eyes flare green."}
+        }
+    },
+    {
+        id = 46,
+        name = "Captain Marrow",
+        spriteRow = 3,
+        spriteCol = 4,               -- Mismo capitan, a medias (la campana lo frena)
+        level = 15,
+        health = 95,
+        maxHealth = 95,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 13,
+            agility = 8,
+            dexterity = 10,
+            intelligence = 8,
+            vitality = 9
+        },
+        expReward = 170,
+        goldReward = 90,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Steel ingot", chance = 40}
+        },
+        aiPattern = "balanced",
+        attackName = "Drowned cutlass",
+        magicName = "Tidecall",
+        onHit = {status = "freeze", chance = 15, duration = 1},
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Variante a medias (la campana le recuerda quien era, pero no sabes su historia)
+        abilities = {
+            charge = {chance = 20, power = 1.6, name = "Undertow", text = "Marrow raises his blade. The deck tilts, water rising..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "The bell rings. Marrow staggers, then swings again."}
+        }
     }
 }
 
@@ -2019,10 +2280,11 @@ C1Data.forge = {
     items = {
         -- Acero
         ["Katana"] = "steel", ["Falchion"] = "steel", ["Greatsword"] = "steel", ["Piston hammer"] = "steel",
+        ["Harpoon"] = "steel", ["Marrow's blade"] = "steel",
         ["Steel helmet"] = "steel", ["Steel Chestplate"] = "steel", ["Steel boots"] = "steel",
         -- Cuero
         ["Leather cap"] = "leather", ["Leather coif"] = "leather", ["Leather shirt"] = "leather",
-        ["Leather sandals"] = "leather", ["Leather boots"] = "leather",
+        ["Leather sandals"] = "leather", ["Leather boots"] = "leather", ["Crabshell mail"] = "leather",
         -- Tela
         ["Linen shirt"] = "cloth", ["Guild coat"] = "cloth",
         -- Madera
@@ -2177,6 +2439,60 @@ C1Data.npcs = {
             {item = "Leather", price = 12},
             {item = "Wood", price = 8}
         }
+    },
+
+    -- Chapter 5, la posadera del Drowned Anchor (Saltmere): tienda y cama
+    nessa = {
+        name = "Nessa",
+        spriteCol = 14, spriteRow = 0,
+        gold = 180,
+        sellRate = 0.3,
+        slots = 6,
+        stock = {
+            {item = "Health Potion", price = 20, weight = 20},
+            {item = "Mana Potion", price = 28, weight = 15},
+            {item = "Bread", price = 6, weight = 20},
+            {item = "Fish", price = 6},
+            {item = "Salted fish", price = 9, weight = 15},
+            {item = "Meat soup", price = 14},
+            {item = "Coffee", price = 8},
+            {item = "Green Potion", price = 25},
+            {item = "Yellow Potion", price = 40},
+            {item = "Lamp oil", price = 15, fixed = true},
+            {item = "Lantern", price = 30, fixed = true},
+            {item = "Fur cloak", price = 50, fixed = true},
+            {item = "Frost charm", price = 50, fixed = true},
+            {item = "Cooking pot", price = 18, fixed = true}
+        }
+    },
+
+    -- Chapter 5, el carpintero de ribera y herrero del puerto: forja y vende metal
+    brann = {
+        name = "Brann",
+        spriteCol = 0, spriteRow = 1,
+        gold = 220,
+        sellRate = 0.35,
+        slots = 5,
+        stock = {
+            {item = "Harpoon", price = 190},
+            {item = "Steel Chestplate", price = 150},
+            {item = "Steel ingot", price = 55},
+            {item = "Iron ingot", price = 25},
+            {item = "Leather", price = 12},
+            {item = "Wood", price = 8, weight = 15},
+            {item = "Silver ingot", price = 140},
+            {item = "Anvil", price = 50, fixed = true},
+            {item = "Sewing kit", price = 18, fixed = true}
+        }
+    },
+
+    -- Chapter 5, el viejo contrabandista del muelle (padre de Nessa y Tam): solo habla y rema
+    hobb = {
+        name = "Hobb",
+        spriteCol = 2, spriteRow = 1,
+        gold = 0,
+        sellRate = 0,
+        stock = {}
     }
 }
 

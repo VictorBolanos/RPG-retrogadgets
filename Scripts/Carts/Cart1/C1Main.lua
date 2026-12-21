@@ -11,7 +11,7 @@ local C1Main = {
     chapters = require("/Scripts/Carts/Cart1/C1Chapters.lua"),
     -- Traducciones de los textos del cartucho (clave: el texto en ingles)
     lang = require("/Scripts/Carts/Cart1/C1Lang.lua"),
-    -- Mapas del mundo, la ciudad, el subsuelo, el norte y el bosque (tecla M)
+    -- Mapas del mundo, la ciudad, el subsuelo, el norte, el bosque, las minas, Gearford y Saltmere (tecla M)
     map = require("/Scripts/Carts/Cart1/C1Map.lua"),
     startChapter = 0,
     startEvent = 0,
@@ -32,7 +32,8 @@ local C1Main = {
                 catacombsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG2.png"]),
                 forestBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG2.png"]),
                 minesBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG2.png"]),
-                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG2.png"])
+                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG2.png"]),
+                harborBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1HarborBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1HarborBG2.png"])
             }
         end)(),
         defaultBackground = "sewersBG",
@@ -58,7 +59,7 @@ local C1Main = {
             title = "C1MusTitle.ogg",
             battle = "C1MusBattle.ogg",
             boss = "C1MusBoss.ogg",       -- combates con boss = true
-            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg"},  -- jefes con musica propia (boss = "id")
+            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg"},  -- jefes con musica propia (boss = "id")
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
@@ -77,7 +78,14 @@ local C1Main = {
                 slagpits = "C1MusSmelter.ogg",
                 sluice = "C1MusSewers.ogg",
                 guildhall = "C1MusCrypt.ogg",
-                workshop = "C1MusHeart.ogg"
+                workshop = "C1MusHeart.ogg",
+                -- Saltmere (capitulo 5)
+                anchor = "C1MusTavern.ogg",
+                tideclock = "C1MusCamp.ogg",
+                saltflats = "C1MusMire.ogg",
+                lighthouse = "C1MusCrypt.ogg",
+                caves = "C1MusSewers.ogg",
+                ship = "C1MusHeart.ogg"
             },
             backgrounds = {
                 sewersBG = "C1MusSewers.ogg",
@@ -85,7 +93,8 @@ local C1Main = {
                 catacombsBG = "C1MusCrypt.ogg",
                 forestBG = "C1MusForest.ogg",
                 minesBG = "C1MusMines.ogg",
-                foundryBG = "C1MusTown.ogg"
+                foundryBG = "C1MusTown.ogg",
+                harborBG = "C1MusTown.ogg"
             },
             default = "C1MusTown.ogg"
         }

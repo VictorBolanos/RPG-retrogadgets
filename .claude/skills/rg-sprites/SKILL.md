@@ -118,4 +118,12 @@ Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo cont
 - `C1Items.png`: Piston hammer (12,0), Welder's mask (6,2), Guild coat (5,3), Brass locket (16,5), Winding key (17,5), Brass gear (30,7) y Slag coal (31,7).
 - `C1Items.png`, herramientas de las recetas (fila 5): Mortar (26,5), Cooking pot (27,5), Anvil (28,5), Sewing kit (29,5) y Jeweler's kit (30,5).
 - `C1MapIcons.png`: iconos de lugar 45–52 (fila 2, cols 13–20): vado, posada, forjas, reloj, escoriales, esclusas, gremio y taller.
-- `C1MapCity.png` (128x64, nueva): col 0 el mapa `city` (Gearford); col 1 libre. `C1MapWild.png` col 1: mapa `mines`. Fondo `C1FoundryBG.png` (128x64, `foundryBG`).
+- `C1MapCity.png` (128x64, nueva): col 0 el mapa `city` (Gearford); col 1 el mapa `harbor` (capítulo 5). `C1MapWild.png` col 1: mapa `mines`. Fondo `C1FoundryBG.png` (128x64, `foundryBG`).
+
+## Celdas ocupadas por el capítulo 5
+
+- `C1Enemies.png`: Salt crab (14,1), Smuggler / Cutthroat / Krell (10,2, con tintes), Drowned sailor (14,2) y Captain Marrow (4,3), cada uno con su frame 1 a la derecha. El Salt wraith reutiliza el fuego fatuo (6,1) con tinte. Siguen libres: fila 3 cols 6–11 y lo que `info` marque.
+- `C1Npcs.png`: Nessa (14,0), Brann (0,1) y Hobb (2,1).
+- `C1Items.png`: Harpoon (13,0), Marrow's blade (14,0), Crabshell mail (6,3), Spyglass (18,5), Crab shell (19,5), Lamp oil (20,5), Tide bell (21,5) y Salted fish (18,6). El Order seal reutiliza el sello de Harrow (29,7).
+- `C1MapIcons.png`: iconos de lugar 53–60 (fila 2, cols 21–28): puerta, posada, reloj de mareas, ancla, salinas, faro, cueva y barco.
+- `C1MapCity.png` pasa a 256x64 (col 1: `harbor`). Fondo `C1HarborBG.png` + `C1HarborBG2.png` (128x64, `harborBG`).

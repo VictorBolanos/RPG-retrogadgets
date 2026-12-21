@@ -63,8 +63,8 @@ Cada capítulo tiene un lugar principal (los eventos van en `places`) y, al fina
 |---|---|---|---|---|---|
 | 2 | Whisperwood (**escrito**) | mapa `wood` (zoom de `whisperwood`) | El campamento de los Sin Cuerda en el bosque de las voces. Briar, la herbolaria, te explica qué son los sellos. Sallow, el jefe del campamento, al verte dice "otro de los suyos". Ver [Capítulo 2](#capítulo-2-whisperwood-escrito). | Lobo de niebla, fuego fatuo, ladrón y sepulturero Sin Cuerda, Sallow, roble podrido (jefe) | `ironhollow` |
 | 3 | Ironhollow (**escrito**) | `ironhollow` (mapa `mines`) | En las minas, los Sin Cuerda obligan a los mineros a sacar hierro de ceniza para la llave de Vell. Hay que liberar a los mineros, y en el fondo está la tumba de un caballero ya despierto. | Topos de hierro, capataz Sin Cuerda, caballero minero (jefe) | `barrowfield` |
-| 4 | Gearford | `gearford` | En la ciudad fundición, el gremio de relojeros esconde el taller de Vell. Se descubre el Gran Mecanismo, que Vell es la encapuchada y qué quiere hacer con los sellos. | Autómatas de fundición, guardia del gremio | — (Saltmere ya está revelado) |
-| 5 | Saltmere | `saltmere` | Los sellos salen del valle en barco, hacia el norte. Hay que asaltar el barco de contrabando: se recuperan dos sellos, pero Vell ya tiene cinco. | Cangrejos de sal, contrabandistas, el capitán ahogado (jefe) | — |
+| 4 | Gearford (**escrito**) | mapa `city` (zoom de `gearford`) | En la ciudad fundición, el gremio de relojeros esconde el taller de Vell. Se descubre el Gran Mecanismo, que Vell es la encapuchada y qué quiere hacer con los sellos. | Autómatas de fundición, guardia del gremio | — (Saltmere ya está revelado) |
+| 5 | Saltmere (**escrito**) | mapa `harbor` (zoom de `saltmere`) | Los sellos salen del valle en barco, hacia el norte. Hay que asaltar el barco de contrabando: se recuperan dos sellos, pero Vell ya tiene cinco. Ver [Capítulo 5](#capítulo-5-saltmere-escrito). | Cangrejos de sal, contrabandistas, el contramaestre Krell, el capitán ahogado (jefe) | — |
 | 6 | Barrow Fields | `barrowfield` | Los túmulos de la Orden: todas las tumbas están abiertas. La última lleva **tu nombre** y está vacía. Giro del acto 2: eres un renacido. El chatarrero lo confiesa: te reconoció en las alcantarillas. | Tumularios, caballeros de la Orden | `lionsgate` |
 
 ### Capítulo 2: Whisperwood (escrito)
@@ -174,6 +174,46 @@ Nivel esperado del jugador: 10–12 al entrar, 12–13 al salir. 130 eventos (`C
   - 100–139: combates.
   - 160–179: tiendas, forja y descanso.
   - 180–189: explorar.
+
+### Capítulo 5: Saltmere (escrito)
+
+Nivel esperado del jugador: 12–13 al entrar, 14–15 al salir. Unos 140 eventos (`CHAPTER_5` en `C1Chapters.lua`; el grafo y los flags están en su cabecera).
+
+- **El puerto.** Saltmere vive de la sal y del mar. Su Reloj de Mareas, en el malecón, se paró a medianoche y le falta la campana. Bajo el reloj dormía el sello del **almirante Marrow**, de la Orden. Los Sin Cuerda se lo llevaron, y Marrow despertó ahogado y furioso. Ahora manda en el **Grey Gull**, el barco de contrabando de Krell que lleva los sellos de Vell al norte. Vell ya zarpó en un barco rápido con cinco sellos; en el Gull quedan dos.
+- **Lugares** (mapa nuevo `harbor`, zoom de `saltmere`, en la columna 1 de `C1MapCity.png`; fondo nuevo `C1HarborBG.png`, el muelle al atardecer con el faro y el Gull):
+
+  | id | Lugar | Qué hay | Hub | Peligro |
+  |---|---|---|---|---|
+  | `saltgate` | Salt Gate (puerta) | Llegada y el chatarrero (tienda) | sí | — |
+  | `anchor` | The Drowned Anchor (posada) | Nessa: tienda (aceite, Lantern, Fur cloak, Frost charm, comida), cama y la misión de su hermano | sí | — |
+  | `tideclock` | Tide Clock (reloj de mareas) | La placa de Marrow (INT) y la cripta con la Tide bell | sí | — |
+  | `docks` | The Docks (muelles) | Brann (astillero: tienda y forja), el viejo Hobb (bote) y el muelle de Krell | sí | — |
+  | `saltflats` | Salt Flats (salinas) | Cangrejos, la choza del salinero y explorar | sí | `heat` (COOL) |
+  | `lighthouse` | Lighthouse (faro) | Espectros de sal y la lámpara | sí | `dark` (LIGHT) |
+  | `caves` | Sea Caves (cuevas) | Tam, la cadena del ancla y explorar | sí | `cold` (WARM) |
+  | `ship` | The Grey Gull (secreto) | Bodega, camarote de Marrow y el final. Sin vuelta atrás | no | — |
+
+- **NPC.** Nessa (nueva, posadera), Brann (nuevo, carpintero de ribera y herrero), Hobb (nuevo, viejo contrabandista, padre de Nessa y de Tam) y el chatarrero.
+- **Misiones secundarias:**
+  - *Nessa's brother*. Tam espió el barco y lo tienen atado en las cuevas heladas (combate). Al rescatarlo te cuenta lo de la **cadena del ancla** (`chain_found`). Nessa da el Sapphire necklace, oro y EXP. Hobb, agradecido, rema gratis y cuenta la historia de Marrow.
+  - *Crab shells*. Brann pide 3 Crab shell de las salinas (con calor). Da la Crabshell mail (cuerpo, 5 DEF y 1 MDEF) y su confianza (`brann_trust`: forja hasta +3). Con `corra_trust` del capítulo 4, Brann forja +3 desde el principio.
+  - *The dark lighthouse*. Hay que limpiar la escalera de espectros (a oscuras) y llevar 2 Lamp oil. Da el Spyglass y EXP, revela el Gull en el mapa y Hobb ya puede remar hasta él.
+- **Subir al Gull (tres caminos, sin vuelta atrás):**
+  1. Por el muelle de Krell: el contramaestre Krell es jefe intermedio (se cura y llama refuerzos). Su lancha es ruidosa: en cubierta te esperan dos contrabandistas, pero la bodega está libre.
+  2. En el bote de Hobb (con el faro encendido): gratis si salvaste a Tam o por 50 de oro.
+  3. Por la cadena del ancla (`chain_found`, AGI 12; fallar cuesta 10 HP y se reintenta).
+  - Por el bote o la cadena, en la bodega hay que abrir la caja en silencio (DES 11); fallar despierta a un degollador.
+  - En la bodega: un sello y el manifiesto de Vell ("Cinco al norte en el barco rápido. Dos con el capitán").
+- **El final.** Marrow, en el camarote, tiene tres salidas:
+  1. **Paz** (Tide bell y `knows_marrow`, de la placa del reloj o de Hobb): tocas la campana, lo llamas por su nombre y se hunde en paz. Te deja su sable (Marrow's blade) y su sello (`marrow_peace`).
+  2. **A medias** (con la campana, sin saber su nombre): lucha contra Marrow debilitado (95 HP).
+  3. **Entero** (140 HP): golpe cargado (Undertow), llama marinos ahogados y segunda fase.
+  - Los dos sellos (`seals_saved`). Las cartas de Marrow marcan rumbo norte. Si hubo paz, el Reloj de Mareas da la una. Si salvaste a Tam, Hobb y Tam vienen a buscarte.
+  - `chapter_end` con `nextChapter = 6` (todavía no existe: "To be continued...").
+- **Enemigos nuevos** (ids 39–46, nivel 12–15): Salt crab (escudo; suelta Crab shell), Smuggler (sangrado), Cutthroat (veneno, tinte), Drowned sailor (congelación), Bosun Krell (jefe intermedio, tinte), Salt wraith (el fuego fatuo con tinte; confusión), Captain Marrow (jefe, 2 fases) y Marrow a medias. Son 4 sprites nuevos: cangrejo, contrabandista, ahogado y Marrow.
+- **Ítems nuevos:** Harpoon (una mano, 5 DMG y 1 DEX; Brann o receta), Marrow's blade (6 DMG y 2 AGI; solo en paz), Crabshell mail, Spyglass (accesorio, 2 DEX y 1 INT), Salted fish, Crab shell, Lamp oil, Tide bell y Order seal.
+- **Música** (solo pistas que ya existen): anchor → Tavern; tideclock → Camp; saltflats → Mire; lighthouse → Crypt; caves → Sewers; ship → Heart; el resto, Town (la del fondo). Jefes: Krell → `boss`; Marrow → Harrow.
+- **Ids de eventos:** 0–9 puerta, 10–19 y 160–172 posada, 20–29 y 140–164 y 191–195 muelles, 30–39 reloj, 40–45 salinas, 50–59 y 121–124 faro, 60–69 cuevas, 70–98 y 130 barco, 99 fin, 101–110 combates y 180–181 explorar.
 
 ### Acto 3: el norte. El final.
 

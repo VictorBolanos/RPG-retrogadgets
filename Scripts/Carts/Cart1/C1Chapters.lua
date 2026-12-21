@@ -4096,13 +4096,1171 @@ do
     table.sort(ids)
 end
 
+---------------------------------------------------------------------------
+-- CHAPTER 5: "Saltmere"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+--
+-- Se entra por el chapter_end del capitulo 4 (99 -> startEvent 0): Vell se fue rio abajo, a
+-- Saltmere. Mapa zoom "harbor" (C1Map, hoja mapCity col 1), fondo harborBG, musica por lugar y
+-- del jefe (music.bosses.marrow) en C1Main.
+-- Historia: el reloj de mareas del puerto se paro a medianoche. Los Sin Cuerda robaron el sello
+-- del almirante Marrow, de la Orden, enterrado bajo el reloj; Marrow desperto ahogado y furioso y
+-- se adueño del Grey Gull, el barco de contrabando de Krell que lleva los sellos de Vell al norte.
+-- Vell ya se fue en un barco rapido con cinco sellos; en el Gull quedan dos.
+--
+-- Flags:
+--   salt_arrived                                  llegada (empieza "The Grey Gull")
+--   met_nessa / met_docks / met_brann / met_hobb / met_clock / met_flats / met_light / met_caves
+--   tam_quest -> tam_saved -> tam_done            mision "Nessa's brother" (cuevas; chain_found)
+--   crab_quest -> brann_done (+ brann_trust)      mision "Crab shells" (Brann, salinas)
+--   brann_trust                                   Brann forja hasta +3 (corra_trust del cap. 4 o la mision)
+--   light_quest -> lamp_clear -> lighthouse_lit   mision "The dark lighthouse" (revela ship; Hobb rema)
+--   knows_marrow                                  la historia de Marrow (placa del reloj o Hobb)
+--   bell_taken                                    la Tide bell de la cripta del reloj
+--   flats_shack                                   la choza de las salinas (aceite)
+--   krell_down / board_pier / board_boat / board_chain   como se sube al Gull
+--   hold_done / marrow_peace / seals_saved        el barco y el final
+--
+-- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
+-- PUERTA: 0 -> 1 -> 2 -> 7 -> 3 {Harbor streets: 5 | Scavenger: 6 tienda}
+--   5 {Drowned Anchor: 10 | Tide Clock: 30 | The Docks: 20 | Salt Flats: 40 | Salt Gate: 3}
+-- POSADA: 10 branch [met_nessa: 12 | 11 -> 12]  12 {Trade: 160 | Talk: 13 | Rest: 14 | Back: 5}
+--   13 {The smugglers: 16 | Your brother [no tam_done]: 17 branch [tam_saved: 170 recompensa |
+--      18 branch [tam_quest: 172 pista | 171 mision]] | Never mind: 12}
+--   14 branch [blessed: 165 gratis | 15 {Pay 10 gold: 167}] -> 166 descanso -> 12
+-- MUELLES: 20 branch [met_docks: 22 | 21 -> 22]
+--   22 {Brann's yard: 23 | Old Hobb: 24 | Smugglers' pier: 25 | Lighthouse: 50 | Sea caves: 60 | Town: 5}
+--   23 branch [met_brann: 27 | 26 -> 141 branch [corra_trust: 142 brann_trust] -> 27]
+--   27 {Forge: 28 branch [brann_trust: 164 forja +3 | 163 forja +2] | Trade: 162 | Talk: 29 | Back: 22}
+--   29 branch [brann_done: 143 | 144 branch [crab_quest: 145 branch [3 Crab shell: 147 -> 149 | 148] | 146 mision]]
+--   24 branch [met_hobb: 151 | 150 -> 151]
+--   151 {Row me out [lighthouse_lit]: 152 branch [tam_saved: 156 | 157 {Pay 50 gold: 158 | Not now: 151}]
+--        -> BARCO 70 | The lighthouse [no lighthouse_lit]: 153 | The Grey Gull: 154
+--        | Captain Marrow [no knows_marrow]: 155 branch [tam_saved: 159 knows_marrow | 140] | Back: 22}
+--   25 branch [krell_down: 193 | 191 -> 192 {Fight: combate 103 (Krell, jefe; huir: 22) -> 194 | Back: 22}]
+--   193 {Row out: 195 -> BARCO 70 | Back: 22}
+-- RELOJ: 30 branch [met_clock: 32 | 31 -> 32]
+--   32 {Read the plaque [no knows_marrow]: 33 branch [clock_fixed: 35 INT 10 | 36 INT 12] {37 -> 39 | 38}
+--      | Crypt stair [no bell_taken]: 34 -> combate 104 (2 ahogados; huir: 32) -> 120 Tide bell | Back: 5}
+-- SALINAS (calor): 40 branch [met_flats: 42 | 41 -> 42]
+--   42 {Hunt crabs [crab_quest]: 43 -> combate 101 (huir: 42) -> 45 | Salt shacks [no flats_shack]: 44
+--      | Explore: 180 | Back: 5}
+-- FARO (oscuridad): 50 branch [lighthouse_lit: 58 | 51 branch [met_light: 52 | 53 -> 55 -> 52]]
+--   52 {Climb the stairs: 56 branch [lamp_clear: 57 | 59 -> combate 105 (huir: 52) -> 121 -> 57] | Back: 20}
+--   57 {Pour the oil [2 Lamp oil]: 122 -> 123 (revela ship) -> 58 | Back down: 52}
+--   58 {Look out: 124 -> 58 | Back: 20}
+-- CUEVAS (frio): 60 branch [met_caves: 62 | 61 -> 62]
+--   62 {Go deeper [no tam_saved]: 63 -> combate 106 (huir: 62) -> 64 -> 65 -> 68 -> 62
+--      | Climb the chain [chain_found]: 66 AGI 12 {67 -> BARCO 70 | 69 -10 HP -> 62} | Explore: 181 | Back: 20}
+-- BARCO (sin vuelta atras): 70 (revela ship) -> 71 branch [board_pier: 72 -> combate 107 | 73]
+--   73 {The hold [no hold_done]: 74 branch [board_pier: 77 | 75 DES 11 {77 | 76 -> combate 108 -> 77}]
+--      -> 78 -> 73 | Captain's cabin: 80}
+--   80 -> 81 -> 82 -> 83 {Ring the Tide bell [Tide bell]: 84 branch [knows_marrow: 85 -> 130 (paz)
+--      | 86 -> combate 109 (a medias)] | Draw steel: 87 -> combate 110 (entero)};  combates -> 89
+--   89 / 130 -> 90 (seals_saved) -> 91 branch [hold_done: 92 | 93 -> 92] -> 95 branch [marrow_peace: 96 | 97]
+--   -> 98 branch [tam_saved: 88 | 79] -> 99 fin (no hay capitulo 6 todavia: "To be continued...")
+
+C1Chapters.CHAPTER_5 = {
+    id = 5,
+    name = "Saltmere",
+
+    phases = {
+        [1] = {
+            name = "Saltmere",
+            background = "harborBG",
+            events = {}  -- se rellena abajo con todos los ids de events
+        }
+    },
+
+    -- Lugares del mapa "harbor" (C1Map) -> eventos
+    places = {
+        saltgate = {0, 1, 2, 3, 5, 6, 7},
+        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172},
+        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195},
+        tideclock = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 104, 120},
+        saltflats = {40, 41, 42, 43, 44, 45, 101, 180},
+        lighthouse = {50, 51, 52, 53, 55, 56, 57, 58, 59, 105, 121, 122, 123, 124},
+        caves = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 106, 181},
+        ship = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 97, 98, 107, 108, 109, 110, 130, 99},
+    },
+
+    -- Viaje rapido desde el mapa: lugar -> evento de entrada (el barco no tiene)
+    hubs = {
+        saltgate = 3,
+        anchor = 10,
+        docks = 20,
+        tideclock = 30,
+        saltflats = 40,
+        lighthouse = 50,
+        caves = 60,
+    },
+
+    -- Peligros de zona (Chapters.HAZARDS): calor en las salinas (COOL), oscuridad en el faro
+    -- (LIGHT) y frio en las cuevas (WARM; Nessa vende la Fur cloak)
+    hazards = {
+        saltflats = "heat",
+        lighthouse = "dark",
+        caves = "cold",
+    },
+
+    -- Diario (A en el mapa). Pistas <= 2 lineas de 31
+    quests = {
+        {
+            name = "Nessa's brother",
+            start = "tam_quest",
+            done = "tam_done",
+            hints = {
+                { ifFlag = "tam_saved", text = "Tam is safe. Tell Nessa at the Drowned Anchor.", place = "anchor" },
+                { text = "Tam is held in the icy sea caves. Dress warm.", place = "caves" }
+            },
+            doneText = "Tam is home with his sister."
+        },
+        {
+            name = "Crab shells",
+            start = "crab_quest",
+            done = "brann_done",
+            hints = {
+                { ifItem = "Crab shell", ifCount = 3, text = "You have 3 shells. Take them to Brann.", place = "docks" },
+                { text = "Hunt salt crabs on the Salt Flats. Keep cool.", place = "saltflats" }
+            },
+            doneText = "Brann made you crab mail."
+        },
+        {
+            name = "The dark lighthouse",
+            start = "light_quest",
+            done = "lighthouse_lit",
+            hints = {
+                { ifItem = "Lamp oil", ifCount = 2, text = "You have the oil. Climb to the lamp room.", place = "lighthouse" },
+                { text = "The lamp needs 2 lamp oil. Nessa sells it.", place = "anchor" }
+            },
+            doneText = "The light sweeps the bay again."
+        },
+        {
+            name = "The Grey Gull",
+            start = "salt_arrived",
+            done = "seals_saved",
+            hints = {
+                { ifFlag = "lighthouse_lit", text = "Hobb will row you to the Gull now.", place = "docks" },
+                { ifFlag = "chain_found", text = "Climb the anchor chain in the sea caves.", place = "caves" },
+                { text = "Board the Gull: Krell's pier, a boat or a chain.", place = "docks" }
+            },
+            doneText = "Two seals saved from the Gull."
+        },
+    },
+
+    events = {
+        -- ==================== SALT GATE (llegada y chatarrero) ====================
+        [0] = {
+            type = "dialogue",
+            setFlag = "salt_arrived",
+            text = "The river ends at the sea. Saltmere: white salt hills, grey docks, gulls.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "The Tide Clock on the sea wall shows midnight. Its bell is gone. The boats stay tied up.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            text = "Vell's barge lies empty at the quay. Fresh crate marks lead to the water.",
+            nextEvent = 7
+        },
+        [7] = {
+            type = "dialogue",
+            text = "A gate warden: 'Smugglers rule the night. Their ship, the Grey Gull, hides in the fog.'",
+            nextEvent = 3
+        },
+        [3] = {
+            type = "decision",
+            question = "Salt Gate. Carts of salt roll in.",
+            options = {
+                { text = "Harbor streets", nextEvent = 5 },
+                { text = "Scavenger", nextEvent = 6 }
+            }
+        },
+        [6] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'Salt and seals, eh? I go where the story goes.'",
+            nextEvent = 3
+        },
+        [5] = {
+            type = "decision",
+            question = "Saltmere harbor. Fog, gulls and fish.",
+            options = {
+                { text = "Drowned Anchor", nextEvent = 10 },
+                { text = "Tide Clock", nextEvent = 30 },
+                { text = "The Docks", nextEvent = 20 },
+                { text = "Salt Flats", nextEvent = 40 },
+                { text = "Salt Gate", nextEvent = 3 }
+            }
+        },
+
+        -- ==================== THE DROWNED ANCHOR (posada de Nessa: tienda, cama y mision de Tam) ====================
+        [10] = {
+            type = "branch",
+            ifFlag = "met_nessa",
+            onTrue = 12,
+            onFalse = 11
+        },
+        [11] = {
+            type = "dialogue",
+            npc = "nessa",
+            setFlag = "met_nessa",
+            text = "An inn hung with nets. A red-haired woman wipes the bar. 'Nessa. You look like you need soup.'",
+            nextEvent = 12
+        },
+        [12] = {
+            type = "decision",
+            npc = "nessa",
+            question = "The Drowned Anchor.",
+            options = {
+                { text = "Trade", nextEvent = 160 },
+                { text = "Talk", nextEvent = 13 },
+                { text = "Rest", nextEvent = 14 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [160] = {
+            type = "shop",
+            npc = "nessa",
+            trader = "nessa",
+            text = "'Fish, oil, potions. Pay in coin, not stories.'",
+            nextEvent = 12
+        },
+        [13] = {
+            type = "decision",
+            npc = "nessa",
+            question = "'What's on your mind?'",
+            options = {
+                { text = "The smugglers", nextEvent = 16 },
+                { ifNotFlag = "tam_done", text = "Your brother", nextEvent = 17 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [16] = {
+            type = "dialogue",
+            npc = "nessa",
+            text = "'Krell's crew ships crates north for a hooded woman. Ask my father, Hobb, on the docks.'",
+            nextEvent = 13
+        },
+        [17] = {
+            type = "branch",
+            ifFlag = "tam_saved",
+            onTrue = 170,
+            onFalse = 18
+        },
+        [170] = {
+            type = "reward",
+            npc = "nessa",
+            setFlag = "tam_done",
+            questDone = "Nessa's brother",
+            items = {"Sapphire necklace"},
+            gold = 60,
+            exp = 60,
+            text = "Nessa hugs Tam, then you. 'Mother's necklace. Take it. I insist.'",
+            nextEvent = 13
+        },
+        [18] = {
+            type = "branch",
+            ifFlag = "tam_quest",
+            onTrue = 172,
+            onFalse = 171
+        },
+        [171] = {
+            type = "dialogue",
+            npc = "nessa",
+            setFlag = "tam_quest",
+            text = "'My brother Tam spied on their ship. They dragged him to the sea caves. Please, find him.'",
+            nextEvent = 13
+        },
+        [172] = {
+            type = "dialogue",
+            npc = "nessa",
+            text = "'Tam is somewhere in the sea caves. Dress warm, the spray freezes.'",
+            nextEvent = 13
+        },
+        [14] = {
+            type = "branch",
+            ifFlag = "blessed",
+            onTrue = 165,
+            onFalse = 15
+        },
+        [165] = {
+            type = "reward",
+            npc = "nessa",
+            text = "Nessa sees the chapel mark on you. 'Blessed folk sleep free. Mother's rule.'",
+            nextEvent = 166
+        },
+        [15] = {
+            type = "decision",
+            npc = "nessa",
+            question = "'A bed is ten coins.'",
+            options = {
+                { ifGold = 10, text = "Pay 10 gold", nextEvent = 167 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [167] = {
+            type = "reward",
+            npc = "nessa",
+            gold = -10,
+            text = "You pay ten coins. The room smells of salt and tar.",
+            nextEvent = 166
+        },
+        [166] = {
+            type = "rest",
+            npc = "nessa",
+            text = "Waves slap the pilings all night. You sleep like a drowned man.",
+            nextEvent = 12
+        },
+
+        -- ==================== THE DOCKS (Brann, Hobb y el muelle de Krell) ====================
+        [20] = {
+            type = "branch",
+            ifFlag = "met_docks",
+            onTrue = 22,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            setFlag = "met_docks",
+            text = "Grey docks over black water. Out in the fog, a lantern bobs: the Grey Gull.",
+            nextEvent = 22
+        },
+        [22] = {
+            type = "decision",
+            question = "The Docks. Ropes creak.",
+            options = {
+                { text = "Brann's yard", nextEvent = 23 },
+                { text = "Old Hobb", nextEvent = 24 },
+                { text = "Smugglers' pier", nextEvent = 25 },
+                { text = "Lighthouse", nextEvent = 50 },
+                { text = "Sea caves", nextEvent = 60 },
+                { text = "Town", nextEvent = 5 }
+            }
+        },
+        -- Brann: forja (+2, o +3 con brann_trust), tienda y mision de los caparazones
+        [23] = {
+            type = "branch",
+            ifFlag = "met_brann",
+            onTrue = 27,
+            onFalse = 26
+        },
+        [26] = {
+            type = "dialogue",
+            npc = "brann",
+            setFlag = "met_brann",
+            text = "A huge man planes a keel. 'Brann. I build boats and mend blades. Both float, mostly.'",
+            nextEvent = 141
+        },
+        [141] = {
+            type = "branch",
+            ifFlag = "corra_trust",
+            ifNotFlag = "brann_trust",
+            onTrue = 142,
+            onFalse = 27
+        },
+        [142] = {
+            type = "reward",
+            npc = "brann",
+            setFlag = "brann_trust",
+            text = "'Corra wrote about you. Her friends get my best work.' He will forge up to +3.",
+            nextEvent = 27
+        },
+        [27] = {
+            type = "decision",
+            npc = "brann",
+            question = "Brann's yard.",
+            options = {
+                { text = "Forge", nextEvent = 28 },
+                { text = "Trade", nextEvent = 162 },
+                { text = "Talk", nextEvent = 29 },
+                { text = "Back", nextEvent = 22 }
+            }
+        },
+        [28] = {
+            type = "branch",
+            ifFlag = "brann_trust",
+            onTrue = 164,
+            onFalse = 163
+        },
+        [163] = {
+            type = "forge",
+            npc = "brann",
+            text = "Brann stokes the forge. 'Up to +2. The best work is for friends.'",
+            question = "'What needs work?'",
+            maxLevel = 2,
+            nextEvent = 27
+        },
+        [164] = {
+            type = "forge",
+            npc = "brann",
+            text = "Brann grins. 'Bring it here. I'll make it sing.'",
+            question = "'What needs work?'",
+            maxLevel = 3,
+            nextEvent = 27
+        },
+        [162] = {
+            type = "shop",
+            npc = "brann",
+            trader = "brann",
+            text = "'Harpoons, steel, timber. Good for boats, and for bones.'",
+            nextEvent = 27
+        },
+        [29] = {
+            type = "branch",
+            ifFlag = "brann_done",
+            onTrue = 143,
+            onFalse = 144
+        },
+        [143] = {
+            type = "dialogue",
+            npc = "brann",
+            text = "'That mail fits you like a shell fits a crab.'",
+            nextEvent = 27
+        },
+        [144] = {
+            type = "branch",
+            ifFlag = "crab_quest",
+            onTrue = 145,
+            onFalse = 146
+        },
+        [146] = {
+            type = "dialogue",
+            npc = "brann",
+            setFlag = "crab_quest",
+            text = "'Salt crab shell is harder than steel. Bring me three and I'll make you mail.'",
+            nextEvent = 27
+        },
+        [145] = {
+            type = "branch",
+            ifItem = "Crab shell",
+            ifCount = 3,
+            onTrue = 147,
+            onFalse = 148
+        },
+        [147] = {
+            type = "reward",
+            npc = "brann",
+            setFlag = "brann_done",
+            questDone = "Crab shells",
+            removeItems = {{"Crab shell", 3}},
+            items = {"Crabshell mail"},
+            exp = 50,
+            text = "Brann rivets the shells onto leather. 'Wear it well.'",
+            nextEvent = 149
+        },
+        [149] = {
+            type = "reward",
+            npc = "brann",
+            setFlag = "brann_trust",
+            text = "'And from now on, I forge anything you bring.' He will forge up to +3.",
+            nextEvent = 27
+        },
+        [148] = {
+            type = "dialogue",
+            npc = "brann",
+            text = "'Three shells. The crabs on the Salt Flats grow them thick.'",
+            nextEvent = 27
+        },
+        -- Hobb: el viejo contrabandista, padre de Nessa y Tam. Rema hasta el Gull con el faro encendido
+        [24] = {
+            type = "branch",
+            ifFlag = "met_hobb",
+            onTrue = 151,
+            onFalse = 150
+        },
+        [150] = {
+            type = "dialogue",
+            npc = "hobb",
+            setFlag = "met_hobb",
+            text = "An old man mends nets by a boat. 'Hobb. I rowed for smugglers once. Not anymore.'",
+            nextEvent = 151
+        },
+        [151] = {
+            type = "decision",
+            npc = "hobb",
+            question = "'What do you want?'",
+            options = {
+                { ifFlag = "lighthouse_lit", text = "Row me out", nextEvent = 152 },
+                { ifNotFlag = "lighthouse_lit", text = "The lighthouse", nextEvent = 153 },
+                { text = "The Grey Gull", nextEvent = 154 },
+                { ifNotFlag = "knows_marrow", text = "Captain Marrow", nextEvent = 155 },
+                { text = "Back", nextEvent = 22 }
+            }
+        },
+        [152] = {
+            type = "branch",
+            ifFlag = "tam_saved",
+            onTrue = 156,
+            onFalse = 157
+        },
+        [156] = {
+            type = "reward",
+            npc = "hobb",
+            setFlag = "board_boat",
+            text = "'You brought my boy home. I row for free.' Hobb pushes off. The oars barely splash.",
+            nextEvent = 70
+        },
+        [157] = {
+            type = "decision",
+            npc = "hobb",
+            question = "'Fifty coins. No way back.'",
+            options = {
+                { ifGold = 50, text = "Pay 50 gold", nextEvent = 158 },
+                { text = "Not now", nextEvent = 151 }
+            }
+        },
+        [158] = {
+            type = "reward",
+            npc = "hobb",
+            setFlag = "board_boat",
+            gold = -50,
+            text = "Hobb pockets the coins and pushes off. The oars barely splash.",
+            nextEvent = 70
+        },
+        [153] = {
+            type = "dialogue",
+            npc = "hobb",
+            setFlag = "light_quest",
+            text = "'Krell's men killed the light. Relight it and the Gull can't hide. Then I'll row you out.'",
+            nextEvent = 151
+        },
+        [154] = {
+            type = "dialogue",
+            npc = "hobb",
+            text = "'Krell's ship. But her captain is no man now. They say he walks under the water.'",
+            nextEvent = 151
+        },
+        [155] = {
+            type = "branch",
+            ifFlag = "tam_saved",
+            onTrue = 159,
+            onFalse = 140
+        },
+        [159] = {
+            type = "dialogue",
+            npc = "hobb",
+            setFlag = "knows_marrow",
+            text = "'Marrow, the Order's admiral. His seal slept under the Tide Clock. Its bell called him home.'",
+            nextEvent = 151
+        },
+        [140] = {
+            type = "dialogue",
+            npc = "hobb",
+            text = "'Bring my boy Tam home from the caves. Then I'll tell you about Marrow.'",
+            nextEvent = 151
+        },
+        -- El muelle de Krell: el jefe intermedio y su lancha (subida ruidosa)
+        [25] = {
+            type = "branch",
+            ifFlag = "krell_down",
+            onTrue = 193,
+            onFalse = 191
+        },
+        [191] = {
+            type = "dialogue",
+            text = "Krell's longboat at the far pier. A sunburnt bosun hefts an axe. 'Lost, landlubber?'",
+            nextEvent = 192
+        },
+        [192] = {
+            type = "decision",
+            question = "Bosun Krell blocks the pier.",
+            options = {
+                { text = "Fight", nextEvent = 103 },
+                { text = "Back", nextEvent = 22 }
+            }
+        },
+        [103] = {
+            type = "combat",
+            enemyIds = {43, 40},
+            boss = true,
+            onVictory = 194,
+            onDefeat = "game_over",
+            onFlee = 22
+        },
+        [194] = {
+            type = "reward",
+            setFlag = "krell_down",
+            text = "Krell topples into the harbor. His longboat bobs, empty.",
+            nextEvent = 193
+        },
+        [193] = {
+            type = "decision",
+            question = "Krell's longboat. No way back.",
+            options = {
+                { text = "Row out", nextEvent = 195 },
+                { text = "Back", nextEvent = 22 }
+            }
+        },
+        [195] = {
+            type = "reward",
+            setFlag = "board_pier",
+            text = "You row hard. Lanterns swing on the Gull's deck. They see you coming.",
+            nextEvent = 70
+        },
+
+        -- ==================== THE TIDE CLOCK (historia de Marrow y la Tide bell) ====================
+        [30] = {
+            type = "branch",
+            ifFlag = "met_clock",
+            onTrue = 32,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            setFlag = "met_clock",
+            text = "A stone clock on the sea wall, stuck at midnight. Under it, a shrine to drowned sailors.",
+            nextEvent = 32
+        },
+        [32] = {
+            type = "decision",
+            question = "The Tide Clock.",
+            options = {
+                { ifNotFlag = "knows_marrow", text = "Read the plaque", nextEvent = 33 },
+                { ifNotFlag = "bell_taken", text = "Crypt stair", nextEvent = 34 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [33] = {
+            type = "branch",
+            ifFlag = "clock_fixed",
+            onTrue = 35,
+            onFalse = 36
+        },
+        [35] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 10,
+            text = "The Ford Clock taught you how these old shrines read.",
+            onPass = 37,
+            onFail = 38
+        },
+        [36] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 12,
+            text = "Salt has eaten half the letters. You try to piece them together.",
+            onPass = 37,
+            onFail = 38
+        },
+        [37] = {
+            type = "reward",
+            setFlag = "knows_marrow",
+            exp = 30,
+            text = "'Admiral Marrow of the Order. Sleep under the tide. The bell calls you home.'",
+            nextEvent = 39
+        },
+        [39] = {
+            type = "dialogue",
+            text = "So the bell was his. Without it, and without his seal, he woke up angry.",
+            nextEvent = 32
+        },
+        [38] = {
+            type = "dialogue",
+            text = "You can't make out the words. Maybe old Hobb, on the docks, knows the tale.",
+            nextEvent = 32
+        },
+        [34] = {
+            type = "dialogue",
+            text = "Steps down to a flooded crypt. A bronze bell lies in the water. Two shapes rise beside it.",
+            nextEvent = 104
+        },
+        [104] = {
+            type = "combat",
+            enemyIds = {42, 42},
+            onVictory = 120,
+            onDefeat = "game_over",
+            onFlee = 32
+        },
+        [120] = {
+            type = "reward",
+            setFlag = "bell_taken",
+            items = {"Tide bell"},
+            text = "You lift the bell. It rings softly, though nobody shakes it. The seal niche is empty.",
+            nextEvent = 32
+        },
+
+        -- ==================== SALT FLATS (calor: cangrejos, choza y explorar) ====================
+        [40] = {
+            type = "branch",
+            ifFlag = "met_flats",
+            onTrue = 42,
+            onFalse = 41
+        },
+        [41] = {
+            type = "dialogue",
+            setFlag = "met_flats",
+            text = "White salt pans under a hard sun. The glare burns. Crabs the size of shields click about.",
+            nextEvent = 42
+        },
+        [42] = {
+            type = "decision",
+            question = "The Salt Flats. The air shimmers.",
+            options = {
+                { ifFlag = "crab_quest", text = "Hunt crabs", nextEvent = 43 },
+                { ifNotFlag = "flats_shack", text = "Salt shacks", nextEvent = 44 },
+                { text = "Explore", nextEvent = 180 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [43] = {
+            type = "dialogue",
+            text = "You stalk the pans. Two crabs rear up, claws wide.",
+            nextEvent = 101
+        },
+        [101] = {
+            type = "combat",
+            enemyIds = {39, 39},
+            onVictory = 45,
+            onDefeat = "game_over",
+            onFlee = 42
+        },
+        [45] = {
+            type = "reward",
+            items = {"Crab shell"},
+            text = "You crack the crabs open. Their shells are thick as plate.",
+            nextEvent = 42
+        },
+        [44] = {
+            type = "reward",
+            setFlag = "flats_shack",
+            items = {"Lamp oil"},
+            gold = 15,
+            text = "An empty salter's shack. A can of lamp oil and a few coins.",
+            nextEvent = 42
+        },
+        [180] = {
+            type = "explore",
+            chance = 45,
+            text = "You cross the blinding pans.",
+            enemies = {
+                { ids = {39}, weight = 3 },
+                { ids = {39, 39}, weight = 1 }
+            },
+            finds = {
+                { items = {"Crab shell"}, text = "An old crab shell, bleached white.", weight = 2 },
+                { items = {"Fish"}, text = "A fish, dried stiff in the salt.", weight = 1 },
+                { gold = 8, text = "A salter's purse, half buried.", weight = 1 },
+                { text = "Salt, sun and nothing else.", weight = 2 }
+            },
+            nextEvent = 42
+        },
+
+        -- ==================== THE LIGHTHOUSE (oscuridad: espectros y la lampara) ====================
+        [50] = {
+            type = "branch",
+            ifFlag = "lighthouse_lit",
+            onTrue = 58,
+            onFalse = 51
+        },
+        [51] = {
+            type = "branch",
+            ifFlag = "met_light",
+            onTrue = 52,
+            onFalse = 53
+        },
+        [53] = {
+            type = "dialogue",
+            setFlag = "met_light",
+            text = "The lighthouse on the cape is dark. Its door hangs open on black stairs.",
+            nextEvent = 55
+        },
+        [55] = {
+            type = "dialogue",
+            setFlag = "light_quest",
+            text = "Someone smashed the oil tank. Two cans of lamp oil would light it again.",
+            nextEvent = 52
+        },
+        [52] = {
+            type = "decision",
+            question = "The dark lighthouse.",
+            options = {
+                { text = "Climb the stairs", nextEvent = 56 },
+                { text = "Back", nextEvent = 20 }
+            }
+        },
+        [56] = {
+            type = "branch",
+            ifFlag = "lamp_clear",
+            onTrue = 57,
+            onFalse = 59
+        },
+        [59] = {
+            type = "dialogue",
+            text = "Cold whispers on the stairs. Ghosts of salt drift down, wailing.",
+            nextEvent = 105
+        },
+        [105] = {
+            type = "combat",
+            enemyIds = {44, 44},
+            onVictory = 121,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [121] = {
+            type = "reward",
+            setFlag = "lamp_clear",
+            text = "The ghosts scatter into white dust. The stairs are quiet now.",
+            nextEvent = 57
+        },
+        [57] = {
+            type = "decision",
+            question = "The lamp room. Cold glass.",
+            options = {
+                { ifItem = "Lamp oil", ifCount = 2, text = "Pour the oil", nextEvent = 122 },
+                { text = "Back down", nextEvent = 52 }
+            }
+        },
+        [122] = {
+            type = "reward",
+            setFlag = "lighthouse_lit",
+            questDone = "The dark lighthouse",
+            removeItems = {{"Lamp oil", 2}},
+            items = {"Spyglass"},
+            exp = 60,
+            text = "The wick catches. Light pours over the bay. In the keeper's chest: a spyglass.",
+            nextEvent = 123
+        },
+        [123] = {
+            type = "dialogue",
+            reveal = "ship",
+            text = "The beam sweeps the fog. Behind the rocks sits the Grey Gull, caught like a moth.",
+            nextEvent = 58
+        },
+        [58] = {
+            type = "decision",
+            question = "The lighthouse burns bright.",
+            options = {
+                { text = "Look out", nextEvent = 124 },
+                { text = "Back", nextEvent = 20 }
+            }
+        },
+        [124] = {
+            type = "dialogue",
+            text = "Through the spyglass: smugglers on the Gull's deck, and a still figure at the helm.",
+            nextEvent = 58
+        },
+
+        -- ==================== SEA CAVES (frio: Tam, la cadena del ancla y explorar) ====================
+        [60] = {
+            type = "branch",
+            ifFlag = "met_caves",
+            onTrue = 62,
+            onFalse = 61
+        },
+        [61] = {
+            type = "dialogue",
+            setFlag = "met_caves",
+            text = "Sea caves under the cliffs. The spray freezes on your skin. Crate marks lead deeper.",
+            nextEvent = 62
+        },
+        [62] = {
+            type = "decision",
+            question = "The Sea Caves. Water drips.",
+            options = {
+                { ifNotFlag = "tam_saved", text = "Go deeper", nextEvent = 63 },
+                { ifFlag = "chain_found", text = "Climb the chain", nextEvent = 66 },
+                { text = "Explore", nextEvent = 181 },
+                { text = "Back", nextEvent = 20 }
+            }
+        },
+        [63] = {
+            type = "dialogue",
+            text = "Torchlight. Two smugglers guard a boy tied to a post.",
+            nextEvent = 106
+        },
+        [106] = {
+            type = "combat",
+            enemyIds = {40, 41},
+            onVictory = 64,
+            onDefeat = "game_over",
+            onFlee = 62
+        },
+        [64] = {
+            type = "reward",
+            setFlag = "tam_saved",
+            exp = 40,
+            text = "You cut the boy free. 'I'm Tam! Nessa's brother. Thank you!'",
+            nextEvent = 65
+        },
+        [65] = {
+            type = "dialogue",
+            setFlag = "chain_found",
+            text = "'The Gull's anchor chain runs into the cave pool. You can climb it to the deck.'",
+            nextEvent = 68
+        },
+        [68] = {
+            type = "dialogue",
+            setFlag = "tam_quest",
+            text = "Tam runs off home, to the Drowned Anchor.",
+            nextEvent = 62
+        },
+        [66] = {
+            type = "check",
+            stat = "agility",
+            dc = 12,
+            text = "Wet iron and freezing water. You climb hand over hand.",
+            onPass = 67,
+            onFail = 69
+        },
+        [67] = {
+            type = "reward",
+            setFlag = "board_chain",
+            text = "You haul yourself over the rail. Nobody saw you.",
+            nextEvent = 70
+        },
+        [69] = {
+            type = "reward",
+            health = -10,
+            text = "Your hand slips. You splash into the icy pool and crawl out, shaking.",
+            nextEvent = 62
+        },
+        [181] = {
+            type = "explore",
+            chance = 45,
+            text = "You wade through the freezing caves.",
+            enemies = {
+                { ids = {42}, weight = 2 },
+                { ids = {40}, weight = 2 },
+                { ids = {42, 42}, weight = 1 }
+            },
+            finds = {
+                { items = {"Lamp oil"}, text = "A smuggler's can of lamp oil.", weight = 1 },
+                { items = {"Silver ore"}, text = "Silver ore glints in the rock.", weight = 1 },
+                { items = {"Fish"}, text = "A fish, trapped in a rock pool.", weight = 1 },
+                { gold = 12, text = "A sodden purse, dropped by a smuggler.", weight = 1 },
+                { text = "Ice, salt and echoes.", weight = 2 }
+            },
+            nextEvent = 62
+        },
+
+        -- ==================== THE GREY GULL (sin vuelta atras: bodega, Marrow y el final) ====================
+        [70] = {
+            type = "dialogue",
+            reveal = "ship",
+            text = "The Grey Gull. Wet planks, torn sails and a smell of the deep sea.",
+            nextEvent = 71
+        },
+        [71] = {
+            type = "branch",
+            ifFlag = "board_pier",
+            onTrue = 72,
+            onFalse = 73
+        },
+        [72] = {
+            type = "dialogue",
+            text = "Smugglers rush the rail, blades out!",
+            nextEvent = 107
+        },
+        [107] = {
+            type = "combat",
+            enemyIds = {40, 41},
+            onVictory = 73,
+            onDefeat = "game_over"
+        },
+        [73] = {
+            type = "decision",
+            question = "The deck of the Grey Gull.",
+            options = {
+                { ifNotFlag = "hold_done", text = "The hold", nextEvent = 74 },
+                { text = "Captain's cabin", nextEvent = 80 }
+            }
+        },
+        [74] = {
+            type = "branch",
+            ifFlag = "board_pier",
+            onTrue = 77,
+            onFalse = 75
+        },
+        [75] = {
+            type = "check",
+            stat = "dexterity",
+            dc = 11,
+            text = "The crew sleeps in the hold. You pry a crate open, slow and quiet.",
+            onPass = 77,
+            onFail = 76
+        },
+        [76] = {
+            type = "dialogue",
+            text = "The lid cracks loud. A cutthroat wakes, knife in hand!",
+            nextEvent = 108
+        },
+        [108] = {
+            type = "combat",
+            enemyId = 41,
+            onVictory = 77,
+            onDefeat = "game_over"
+        },
+        [77] = {
+            type = "reward",
+            setFlag = "hold_done",
+            items = {"Order seal"},
+            exp = 30,
+            text = "Straw and salt. Inside: an iron seal, a lion and a gear. The other crates are empty.",
+            nextEvent = 78
+        },
+        [78] = {
+            type = "dialogue",
+            text = "A manifest: 'Seven seals. Five north on the fast boat. Two stay with the captain. -V'",
+            nextEvent = 73
+        },
+        [80] = {
+            type = "dialogue",
+            text = "The cabin door swings open by itself. Water drips from the ceiling.",
+            nextEvent = 81
+        },
+        [81] = {
+            type = "dialogue",
+            text = "At the chart table sits a drowned man in an admiral's coat. A seal hangs on his chest.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "dialogue",
+            text = "'Another thief?' His voice is the sea in a shell. 'Vell stole my rest. Not my ship.'",
+            nextEvent = 83
+        },
+        [83] = {
+            type = "decision",
+            question = "Captain Marrow rises.",
+            options = {
+                { ifItem = "Tide bell", text = "Ring the Tide bell", nextEvent = 84 },
+                { text = "Draw steel", nextEvent = 87 }
+            }
+        },
+        [84] = {
+            type = "branch",
+            ifFlag = "knows_marrow",
+            onTrue = 85,
+            onFalse = 86
+        },
+        [85] = {
+            type = "dialogue",
+            text = "The bell rings. 'Admiral Marrow. Your crew is home. Sleep.' He lowers his blade.",
+            nextEvent = 130
+        },
+        [130] = {
+            type = "reward",
+            setFlag = "marrow_peace",
+            items = {"Marrow's blade"},
+            exp = 150,
+            text = "He bows. 'Take my blade and my seal. Stop her.' He sinks away like water.",
+            nextEvent = 90
+        },
+        [86] = {
+            type = "dialogue",
+            text = "The bell rings. Marrow staggers, but you don't know his name. He screams and attacks!",
+            nextEvent = 109
+        },
+        [109] = {
+            type = "combat",
+            enemyId = 46,
+            boss = "marrow",
+            onVictory = 89,
+            onDefeat = "game_over"
+        },
+        [87] = {
+            type = "dialogue",
+            text = "'So be it.' Water pours from his coat. Drowned sailors climb in through the windows.",
+            nextEvent = 110
+        },
+        [110] = {
+            type = "combat",
+            enemyId = 45,
+            boss = "marrow",
+            onVictory = 89,
+            onDefeat = "game_over"
+        },
+        [89] = {
+            type = "dialogue",
+            text = "Marrow crumbles into salt and seawater. His seal clatters on the floor.",
+            nextEvent = 90
+        },
+        [90] = {
+            type = "reward",
+            setFlag = "seals_saved",
+            questDone = "The Grey Gull",
+            items = {"Order seal"},
+            text = "You take the admiral's seal. Cold iron, a lion and a gear.",
+            nextEvent = 91
+        },
+        [91] = {
+            type = "branch",
+            ifFlag = "hold_done",
+            onTrue = 92,
+            onFalse = 93
+        },
+        [93] = {
+            type = "reward",
+            setFlag = "hold_done",
+            items = {"Order seal"},
+            text = "On your way out, you check the hold. One crate holds another seal.",
+            nextEvent = 92
+        },
+        [92] = {
+            type = "dialogue",
+            text = "Marrow's charts show a course north. Vell's fast boat left days ago, with five seals.",
+            nextEvent = 95
+        },
+        [95] = {
+            type = "branch",
+            ifFlag = "marrow_peace",
+            onTrue = 96,
+            onFalse = 97
+        },
+        [96] = {
+            type = "dialogue",
+            text = "Across the bay, the Tide Clock tolls one. The fishing boats light their lamps.",
+            nextEvent = 98
+        },
+        [97] = {
+            type = "dialogue",
+            text = "The Tide Clock stays silent. Without its admiral, the sea forgets the hour.",
+            nextEvent = 98
+        },
+        [98] = {
+            type = "branch",
+            ifFlag = "tam_saved",
+            onTrue = 88,
+            onFalse = 79
+        },
+        [88] = {
+            type = "dialogue",
+            text = "Hobb and Tam row out to fetch you. 'Saltmere owes you,' says the old smuggler.",
+            nextEvent = 99
+        },
+        [79] = {
+            type = "dialogue",
+            text = "You sail the Gull back to the docks yourself, badly. Nobody laughs.",
+            nextEvent = 99
+        },
+        [99] = {
+            type = "chapter_end",
+            text = "Two seals are safe. Five sail north with Vell. The barrow fields wait.",
+            nextChapter = 6,
+            nextSubchapter = 0,
+            startEvent = 0
+        }
+    }
+}
+
+-- La fase 1 lista todos los eventos del capitulo
+do
+    local ids = C1Chapters.CHAPTER_5.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_5.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
+
 -- Capitulos por numero. Para anadir uno: C1Chapters.CHAPTER_N = {...} y list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
     [1] = C1Chapters.CHAPTER_1,
     [2] = C1Chapters.CHAPTER_2,
     [3] = C1Chapters.CHAPTER_3,
-    [4] = C1Chapters.CHAPTER_4
+    [4] = C1Chapters.CHAPTER_4,
+    [5] = C1Chapters.CHAPTER_5
 }
 
 return C1Chapters
