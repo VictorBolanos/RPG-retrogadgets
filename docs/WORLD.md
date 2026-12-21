@@ -62,7 +62,7 @@ Cada capítulo tiene un lugar principal (los eventos van en `places`) y, al fina
 | Cap. | Título | Lugar | Qué pasa | Enemigos nuevos | Revela |
 |---|---|---|---|---|---|
 | 2 | Whisperwood (**escrito**) | mapa `wood` (zoom de `whisperwood`) | El campamento de los Sin Cuerda en el bosque de las voces. Briar, la herbolaria, te explica qué son los sellos. Sallow, el jefe del campamento, al verte dice "otro de los suyos". Ver [Capítulo 2](#capítulo-2-whisperwood-escrito). | Lobo de niebla, fuego fatuo, ladrón y sepulturero Sin Cuerda, Sallow, roble podrido (jefe) | `ironhollow` |
-| 3 | Ironhollow | `ironhollow` | En las minas, los Sin Cuerda obligan a los mineros a sacar hierro de ceniza para la llave de Vell. Hay que liberar a los mineros, y en el fondo está la tumba de un caballero ya despierto. | Topos de hierro, capataz Sin Cuerda, caballero minero (jefe) | `barrowfield` |
+| 3 | Ironhollow (**escrito**) | `ironhollow` (mapa `mines`) | En las minas, los Sin Cuerda obligan a los mineros a sacar hierro de ceniza para la llave de Vell. Hay que liberar a los mineros, y en el fondo está la tumba de un caballero ya despierto. | Topos de hierro, capataz Sin Cuerda, caballero minero (jefe) | `barrowfield` |
 | 4 | Gearford | `gearford` | En la ciudad fundición, el gremio de relojeros esconde el taller de Vell. Se descubre el Gran Mecanismo, que Vell es la encapuchada y qué quiere hacer con los sellos. | Autómatas de fundición, guardia del gremio | — (Saltmere ya está revelado) |
 | 5 | Saltmere | `saltmere` | Los sellos salen del valle en barco, hacia el norte. Hay que asaltar el barco de contrabando: se recuperan dos sellos, pero Vell ya tiene cinco. | Cangrejos de sal, contrabandistas, el capitán ahogado (jefe) | — |
 | 6 | Barrow Fields | `barrowfield` | Los túmulos de la Orden: todas las tumbas están abiertas. La última lleva **tu nombre** y está vacía. Giro del acto 2: eres un renacido. El chatarrero lo confiesa: te reconoció en las alcantarillas. | Tumularios, caballeros de la Orden | `lionsgate` |
@@ -79,6 +79,16 @@ Cada capítulo tiene un lugar principal (los eventos van en `places`) y, al fina
   - *Moonmoss*: Briar pide 3 musgos lunares (2 se recogen en la ciénaga y 1 sale donde mueren los fuegos fatuos); da pociones.
   - *Las campanas*: colgarlas (tirada de DEX) hace que Briar te regale la **Whisper bell**, y con ella el final del roble es sin combate.
 - **Final.** En el corazón, Sallow está atrapado por las raíces: salvarlo (`spared_sallow`, tirada de FUE) o coger el sello. Luego el roble: devolver el sello con la campana (paz, `wren_peace`), sin ella (jefe a medias, 50 HP) o luchar (jefe entero, 70 HP). Acaba en el claro de Briar y revela `ironhollow`.
+
+### Capítulo 3: Ironhollow (escrito)
+
+- **Las minas.** Los Sin Cuerda obligan a los mineros a sacar hierro negro para la llave de Vell. Grist, el capataz, tiene la fundición atrancada y las lámparas cortadas.
+- **Lugares** (mapa `mines`, fondo `C1MinesBG.png`): entrada (`gate`), campamento (`hollow`: Maud comercia y alquila litera, Dunstan forja hasta +2, o +3 al acabar su misión), galería de gas (`gasgallery`, peligro `poison`), pozo viejo (`shaft`), fundición (`smelter`, peligro `dark`), sala de escombros (`rubble`) y guarida (`lair`).
+- **Maud** es la hermana de Tobb, atrapado en la galería con cinco mineros. **Dunstan**, herrero, pide 4 de mineral negro del pozo y a cambio forja con acero (+3).
+- **Respirador** (tag FILTER): lo vende Maud; sin él, la galería envenena. **Casco minero** (tag LIGHT): se fabrica con lingotes negros y hace falta en la fundición.
+- **Sir Harrow**, el caballero minero, no deja de preguntar por sus once hombres. Jefe de dos fases con pista propia (`bosses.harrow`). Tres salidas según flags: paz (hablarle, con el pico de Dunstan), a medias (60 HP) o entero (90 HP).
+- **Misiones:** *Trapped in the gas* (Tobb, revela el conducto de la fundición), *Dunstan's pick* y *The blackiron key*.
+- **Final.** Harrow da el **sello**; una línea de tiza en la pared: "Barrow Fields next. -V". Revela `barrowfield`. `nextChapter = 4` no existe aún, así que sale "To be continued...".
 
 ### Acto 3: el norte. El final.
 

@@ -116,3 +116,9 @@ Chapters.CHAPTER_0 = {
 ## Ideas de tipos de evento nuevos (no implementados)
 Para cada tipo nuevo hace falta un handler en `ExecuteEvent` y documentarlo aquí.
 - `give_skill_point`. (Los flags y `branch` ya están implementados: ver arriba.)
+
+## Añadidos del capítulo 3
+
+- `boss` en un evento `combat` puede ser `true` (pista `boss`) o un id de string con pista propia en `sound.music.bosses[id]` del manifiesto.
+- Un evento `forge` con `npc` y `maxLevel` limita la forja de ese herrero (Dunstan: 2, o 3 tras `dunstan_done`).
+- Al pasar de capítulo con `chapter_end`, `Chapters` pone `gameState.chapterCardFor` y la siguiente Z muestra la tarjeta de título (`StartChapterCard`) antes del evento de entrada. La partida nueva también la muestra.

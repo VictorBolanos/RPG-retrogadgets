@@ -104,3 +104,7 @@ Revisa la ocupación real con `info` antes de fiarte de esta tabla: el usuario p
 
 ## Herramientas opcionales
 Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo controlan, como `diivi/aseprite-mcp` y `willibrandon/pixel-mcp`. No son necesarios: el flujo con `.spr` y `preview` cubre la creación y la revisión.
+
+## Celdas ocupadas por el capítulo 3
+
+- `C1Enemies.png`: columnas 12-15 (topo, reptador, Grist, Harrow). `C1Npcs.png`: columnas 6-9 (Maud, Dunstan). Iconos de mapa 39-44 (`C1MapIcons.png`). Mapa `mines` en la columna 1 de `C1MapWild.png`. Fondo `C1MinesBG.png` (128x64).

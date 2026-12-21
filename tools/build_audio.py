@@ -84,11 +84,12 @@ SFX = {
     "SfxVictory.ogg": "Fx 2.mp3",
     "SfxChapter.ogg": "Fx 3.mp3",
     "SfxStart.ogg": "Fx 1.mp3",
+    "SfxBoot.ogg": "BootJingle.wav",
 }
 
 # Efectos a SFX_RATE_HI: los que tienen mas energia por encima de 5 kHz (medido con
 # highpass + volumedetect: menos de 11 dB de diferencia con el total) y la moneda.
-SFX_HI = {"SfxGuard.ogg", "SfxBolt.ogg", "SfxRest.ogg", "SfxDebuff.ogg", "SfxDiscover.ogg",
+SFX_HI = {"SfxBoot.ogg", "SfxGuard.ogg", "SfxBolt.ogg", "SfxRest.ogg", "SfxDebuff.ogg", "SfxDiscover.ogg",
           "SfxSlash.ogg", "SfxStab.ogg", "SfxLevelUp.ogg", "SfxItem.ogg", "SfxCoin.ogg"}
 
 # Musica del cartucho 1 (C1Main.sound). Nombre en el gadget -> fuente en mp3/loops/mp3
@@ -108,6 +109,11 @@ MUSIC = {
     "C1MusMire.ogg": "18. The Dark Moor.mp3",
     "C1MusCamp.ogg": "19. Call of the Raven.mp3",
     "C1MusHeart.ogg": "26. Echoes of Eternity.mp3",
+    # Ironhollow (capitulo 3)
+    "C1MusMines.ogg": "12. March of Iron.mp3",
+    "C1MusGas.ogg": "29. Arcane Whispers.mp3",
+    "C1MusSmelter.ogg": "16. Silent Citadel.mp3",
+    "C1MusHarrow.ogg": "27. The Broken Crown.mp3",
 }
 
 # Cuantizado a 8 bits: aformat a u8 (256 niveles, sin dither) y de vuelta a float para el

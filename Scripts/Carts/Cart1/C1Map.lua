@@ -11,7 +11,7 @@ return {
             path = {251, 185, 84},  -- color de los caminos
             nodes = {
                 {id = "cogwick", x = 38, y = 34, icon = 0, name = "Cogwick", zoom = "town"},
-                {id = "ironhollow", x = 15, y = 16, icon = 1, name = "Ironhollow Mines"},
+                {id = "ironhollow", x = 15, y = 16, icon = 1, name = "Ironhollow Mines", zoom = "mines"},
                 {id = "whisperwood", x = 17, y = 53, icon = 2, name = "Whisperwood", zoom = "wood"},
                 {id = "gearford", x = 70, y = 36, icon = 3, name = "Gearford"},
                 {id = "barrowfield", x = 94, y = 27, icon = 5, name = "Barrow Fields"},
@@ -131,6 +131,31 @@ return {
                 "ggggeeeeddddbbbb",
                 "ggggeeedddddbbbb",
                 "gggggeedddddbbbb",
+            },
+        },
+        mines = {
+            name = "Ironhollow Mines", sheet = "mapWild", col = 1, fog = "cloud",
+            parent = "world",
+            path = {251, 185, 84},  -- color de los caminos
+            nodes = {
+                {id = "gate", x = 112, y = 52, icon = 39, name = "Mine gate"},
+                {id = "hollow", x = 92, y = 32, icon = 34, name = "Miners' camp"},
+                {id = "gasgallery", x = 66, y = 14, icon = 40, name = "Gas gallery"},
+                {id = "shaft", x = 66, y = 50, icon = 42, name = "The old shaft"},
+                {id = "rubble", x = 40, y = 36, icon = 43, name = "Rubble hall"},
+                {id = "smelter", x = 38, y = 10, icon = 41, name = "The smelter"},
+                {id = "lair", x = 12, y = 44, icon = 44, name = "The deep lair"},
+            },
+            links = {{"gate", "hollow"}, {"hollow", "gasgallery"}, {"hollow", "shaft"}, {"gasgallery", "smelter"}, {"shaft", "rubble"}, {"rubble", "smelter"}, {"rubble", "lair"}},
+            fogRows = {
+                "fffffffcccccbbbb",
+                "gfffffcccccbbbbb",
+                "ggffffccccbbbbba",
+                "gggeeeeccbbbbbaa",
+                "gggeeeeddbbbbaaa",
+                "gggeeeedddbbaaaa",
+                "ggggeedddddaaaaa",
+                "ggggeddddddaaaaa",
             },
         },
     },

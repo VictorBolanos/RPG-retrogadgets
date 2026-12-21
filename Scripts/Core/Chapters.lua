@@ -317,7 +317,7 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     gameState.combatVictoryEvent = event.onVictory
     gameState.combatDefeatEvent = event.onDefeat
     gameState.combatFleeEvent = event.onFlee      -- nil = no se puede huir
-    gameState.combatBoss = event.boss == true     -- musica de jefe (Sound)
+    gameState.combatBoss = event.boss or false     -- musica de jefe (Sound)
     gameState.playerTurn = true
 
     return {type = "combat_start", enemies = enemies}
@@ -695,6 +695,7 @@ function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Util
         -- El fondo pasa ya a la fase del evento de entrada (si no, mientras se espera Z,
         -- se buscaría el id del chapter_end en el capítulo nuevo)
         gameState.currentEvent = startEvent
+        gameState.chapterCardFor = event.nextChapter  -- tarjeta de titulo al pulsar Z
 
         -- Z arranca el capítulo nuevo desde su evento de entrada
         gameState.waitingForInput = true

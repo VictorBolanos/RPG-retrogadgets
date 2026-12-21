@@ -64,6 +64,7 @@ Sound.sfx = {
     victory = {"SfxVictory.ogg", 100},
     chapter = {"SfxChapter.ogg", 90},
     start = {"SfxStart.ogg", 90},
+    boot = {"SfxBoot.ogg", 100},
     -- Skills: "skill_" .. efecto visual (Utils:SpawnSkillVfx)
     skill_slash = {"SfxSlash.ogg", 90},
     skill_stab = {"SfxStab.ogg", 90},
@@ -95,6 +96,30 @@ local music = {
 }
 
 Sound.level = 100           -- volumen general (VOLUME_STEPS)
+Sound.muted = false         -- silencio (Switch0); no cambia el volumen guardado
+
+-- Volumen efectivo (0-100): 0 si esta muteado
+function Sound:Volume()
+    return self.muted and 0 or self.level
+end
+
+-- Volumen general libre (Slider0), 0-100
+function Sound:SetLevel(n)
+    n = math.max(0, math.min(100, math.floor(n + 0.5)))
+    if n == self.level then return false end
+    self.level = n
+    music.lastVol = -1
+    return true
+end
+
+function Sound:SetMuted(m)
+    if m == self.muted then return end
+    self.muted = m
+    music.lastVol = -1
+    if m then
+        for ch = 1, channels - 1 do Call("Stop", ch) end
+    end
+end
 Sound.cart = nil            -- tabla "sound" del manifiesto del cartucho
 
 local function Chip()
@@ -154,7 +179,7 @@ end
 -- Suena un efecto ya. Devuelve la duracion del sample (o 0)
 function Sound:Play(name)
     local entry = self.sfx[name]
-    if not entry or self.level <= 0 or not Chip() or channels < 2 then return 0 end
+    if not entry or self:Volume() <= 0 or not Chip() or channels < 2 then return 0 end
     if lastPlay[name] and clock - lastPlay[name] < 0.05 then return 0 end
     local sample = self:Sample(entry[1])
     if not sample then return 0 end
@@ -162,7 +187,7 @@ function Sound:Play(name)
     if not ch then return 0 end
     lastPlay[name] = clock
     sfxStarted[ch] = clock
-    Call("SetChannelVolume", math.floor(entry[2] * self.level / 100), ch)
+    Call("SetChannelVolume", math.floor(entry[2] * self:Volume() / 100), ch)
     Call("Play", sample, ch)
     local okL, len = pcall(function() return sample.Length end)
     return (okL and type(len) == "number") and len or 0
@@ -268,7 +293,7 @@ local function UpdateMusic(dt, target)
 
     if music.current then
         local duck = duckTimer > 0 and DUCK_VOL or 1
-        SetMusicVolume(MUSIC_VOL * music.level * duck * Sound.level / 100)
+        SetMusicVolume(MUSIC_VOL * music.level * duck * Sound:Volume() / 100)
     end
 end
 

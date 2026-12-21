@@ -215,3 +215,9 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - [ ] **effectTags**: una por elemento y con gramática válida.
 - [ ] **Balance**: compara el contenido nuevo con sus vecinos del mismo tier. Para un enemigo, calcula sus sub-stats y el daño esperado contra un jugador de nivel 1 a 3 (stats base iniciales en `Player:new`).
 - [ ] **Referencias**: si el contenido aparece en un capítulo, el id o nombre usado allí coincide.
+
+## Añadidos del capítulo 3
+
+- Enemigos 25-29: Iron mole, Gas crawler, Foreman Grist (invoca al 21, carga, fase 2 `strength`), Sir Harrow (90 HP, cura, carga, fase 2 invoca al 25) y Sir Harrow a medias (60 HP).
+- Ítems: Pickaxe, Miner's helm (LIGHT), Respirator (FILTER), Blackiron ore/ingot y Harrow's seal, con recetas. NPCs `maud` (tienda) y `dunstan`.
+- Estados válidos de buff: regen, shield, strength, haste, focus, berserk.

@@ -1270,7 +1270,7 @@ C1Chapters.CHAPTER_1 = {
 --   87 -> 88 -> 89 {Give back the seal: 90 branch [bell_gift: 91 -> 92 | si no: 93 -> combate 106 (jefe a medias)]
 --      | Fight: combate 105 (jefe entero)}  combates -> 94 -> 95;  92 -> 95
 --   95 -> 96 -> 97 branch [tent_done: 98 | si no: 76 (revela Ironhollow) -> 98] -> 98 (ermita) -> 99 fin
---   (sin capitulo 3 todavia: "To be continued...")
+--   99 -> capitulo 3 (Ironhollow)
 
 C1Chapters.CHAPTER_2 = {
     id = 2,
@@ -2152,19 +2152,882 @@ C1Chapters.CHAPTER_2 = {
             text = "Back at the hollow, every bell is ringing. 'Whoever you were, child, you are welcome.'",
             nextEvent = 99
         },
-        -- Sin capitulo 3 todavia: HandleChapterEnd escribe "To be continued..."
         [99] = {
             type = "chapter_end",
-            text = "The wood sleeps. The trail of seals leads north, to the iron mines."
+            text = "The wood sleeps. The trail of seals leads north, to the iron mines.",
+            nextChapter = 3,
+            nextSubchapter = 0,
+            startEvent = 0
         }
     }
 }
+
+---------------------------------------------------------------------------
+-- CHAPTER 3: "Ironhollow"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+--
+-- Se entra por el chapter_end del capitulo 2 (99 -> startEvent 0): la carta de Sallow manda
+-- "todos los sellos a Ironhollow". Mapa zoom "mines" (C1Map), fondo minesBG, musica por lugar
+-- (gasgallery, smelter) y del jefe (music.bosses.harrow) en C1Main.
+-- Historia: los Sin Cuerda obligan a los mineros a sacar hierro negro para forjar la llave de
+-- Vell. El capataz Grist manda en la fundicion. En el fondo de la mina duerme (despierto) Sir
+-- Harrow, caballero minero de la Orden: busca a sus once hombres, que bajaron con el.
+-- Pista sobre el jugador: Harrow le saluda "Captain" sin que el jugador diga nada.
+--
+-- Flags:
+--   met_camp / met_dunstan / met_shaft / gate_look   primeras visitas
+--   maud_quest -> gas_clear -> miners_freed -> maud_done   mision "Trapped in the gas" (zona A)
+--   dunstan_quest -> chipped -> dunstan_done               mision "Dunstan's pick" (zona B)
+--   tobb_hint (zona A) / survey_read (zona B)    pistas: cualquiera abre la fundicion (zona C)
+--   grist_dead / foundry_done                    fundicion
+--   harrow_peace / harrow_seal                   final con y sin combate
+--
+-- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
+-- PUERTA: 0 -> 1 -> 2 -> 3 {Miners' camp: 6 | Look around [no gate_look]: 4 -> 5 -> 3}
+-- CAMPAMENTO (hub): 6 branch [miners_freed y no maud_done: 29 recompensa -> 7] -> 7 branch
+--   [met_camp: 9 | si no: 8 -> 190 -> 9]
+--   9 {Maud: 13 | Dunstan's anvil: 14 | Tunnels: 12}
+--   13 {Trade: 10 tienda | Talk: 11 | Rest (5 gold): 170 -> 171 descanso | Back: 9}
+--   11 {The mine: 15 | The foreman: 17 | The gas gallery: 18 branch [no maud_quest: 27 mision | 28] | Never mind: 13}
+--   14 branch [met_dunstan: 19 | si no: 20 -> 19]
+--   19 {Forge: 26 branch [dunstan_done: 161 forja +3 | 160 forja +2] | Talk [no dunstan_done]: 21 branch
+--      [no dunstan_quest: 22 mision | 24 branch [4 Blackiron ore: 25 entrega | 23]] | Back: 9}
+--   12 {Gas gallery: 30 | Old shaft: 50 | The smelter: 70 | Back to camp: 9}
+-- GALERIA DE GAS (A, peligro poison): 30 branch [gas_clear: 34 | si no: 31 -> 32 -> combate 180 (2 aranas
+--   de gas; huir: 12) -> 33] -> 34 {Search the gallery: 35 | Explore: 181 -> 34 | Go back: 12}
+--   35 {Free the miners [maud_quest, no miners_freed]: 36 tirada STR dc12 {pasa: 37 | falla: 38 -> combate
+--   182 -> 39 -> 37} | Never mind: 34};  37 -> 41 (tobb_hint) -> 34
+-- POZO (B): 50 branch [met_shaft: 53 | si no: 51 -> 52 -> 53] -> 53 {Search the shaft: 55 | Explore: 184 | Go back: 12}
+--   55 {Study the survey [no survey_read]: 54 tirada INT dc11 {56 | 57} | Chip blackiron [dunstan_quest, no
+--   chipped]: 58 tirada STR dc11 {59 | 60 -> combate 183 -> 61 -> 59} | Never mind: 53}
+-- FUNDICION (C, peligro dark): 70 branch [tobb_hint: 73 | 71 branch [survey_read: 73 | 72 cerrada -> 12]]
+--   73 branch [grist_dead: 78 | 74 -> 75 -> 76 -> combate 185 (Grist; huir: 12) -> 77 -> 78]
+--   78 {Search the foundry [no foundry_done]: 79 tirada DEX dc12 {80 | 81 -> 78} | Deeper: 90 | Go back: 12}
+-- DERRUMBE: 90 -> 91 -> 92 {Cross the rubble: 93 tirada AGI dc11 {94 | 95 -> 94} | Explore: 186 -> 92 | Go back: 78}
+--   94 -> 96 {Open the door: 110 | Go back: 92}
+-- GUARIDA (sin vuelta atras): 110 -> 111 -> 112 {Speak to him: 113 branch [miners_freed: 114 -> 115 branch
+--   [dunstan_done: 116 -> 130 (paz) | 117 -> combate 123 (a medias)] | 118 -> 120 -> combate 122 (entero)]
+--   | Draw steel: 120}; combates -> 140 -> 141;  130 -> 141;  141 -> 142 -> 143 -> 144 -> 99 fin
+--   (no hay capitulo 4 todavia: HandleChapterEnd escribe "To be continued...")
+
+C1Chapters.CHAPTER_3 = {
+    id = 3,
+    name = "Ironhollow",
+
+    phases = {
+        [1] = {
+            name = "Mines",
+            background = "minesBG",
+            events = {}  -- se rellena abajo con todos los ids de events
+        }
+    },
+
+    -- Lugares del mapa "mines" (C1Map) -> eventos
+    places = {
+        gate = {0, 1, 2, 3, 4, 5},
+        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190},
+        gasgallery = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 180, 181, 182},
+        shaft = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 183, 184},
+        smelter = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 185},
+        rubble = {90, 91, 92, 93, 94, 95, 96, 186},
+        lair = {110, 111, 112, 113, 114, 115, 116, 117, 118, 120, 122, 123, 130, 140, 141, 142, 143, 144, 99},
+    },
+
+    -- Viaje rapido desde el mapa: lugar -> evento de entrada (la guarida no tiene)
+    hubs = {
+        gate = 3,
+        hollow = 6,
+        gasgallery = 30,
+        shaft = 50,
+        smelter = 70,
+        rubble = 92,
+    },
+
+    -- Peligros de zona (Chapters.HAZARDS): gas en la galeria (FILTER: Respirator o Reed mask) y
+    -- oscuridad en la fundicion (LIGHT: Lantern o Miner's helm; resta 3 a las tiradas)
+    hazards = {
+        gasgallery = "poison",
+        smelter = "dark",
+    },
+
+    -- Diario (A en el mapa). Pistas <= 2 lineas de 31
+    quests = {
+        {
+            name = "Trapped in the gas",
+            start = "maud_quest",
+            done = "maud_done",
+            hints = {
+                { ifFlag = "miners_freed", text = "The miners are free. Tell Maud at the camp." },
+                { ifFlag = "gas_clear", text = "Lift the beam off the trapped miners." },
+                { text = "Tobb is in the gas gallery. Wear a respirator." }
+            },
+            doneText = "Tobb and his men breathe again."
+        },
+        {
+            name = "Dunstan's pick",
+            start = "dunstan_quest",
+            done = "dunstan_done",
+            hints = {
+                { ifItem = "Blackiron ore", ifCount = 4, text = "You have the ore. Take it to Dunstan." },
+                { text = "Bring Dunstan 4 blackiron ore from the shaft." }
+            },
+            doneText = "Dunstan's anvil rings for you now."
+        },
+        {
+            name = "The blackiron key",
+            start = "met_camp",
+            done = "harrow_seal",
+            hints = {
+                { ifFlag = "grist_dead", text = "The foreman is down. Dig deeper, past the rubble." },
+                { text = "Grist guards the smelter. Find a way in." }
+            },
+            doneText = "The seal of Ironhollow is yours."
+        },
+    },
+
+    events = {
+        -- ==================== PUERTA DE LA MINA ====================
+        [0] = {
+            type = "dialogue",
+            text = "Iron rails climb a grey hillside to a black mouth in the rock. The prints end here.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "Nothing moves. Somewhere deep inside, a hammer rings: slow, tired, steady.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            text = "A scratched wooden sign says IRONHOLLOW. Under it, in fresh paint: QUOTA.",
+            nextEvent = 3
+        },
+        [3] = {
+            type = "decision",
+            question = "The mine gate.",
+            options = {
+                { text = "Miners' camp", nextEvent = 6 },
+                { text = "Look around", nextEvent = 4, ifNotFlag = "gate_look" }
+            }
+        },
+        [4] = {
+            type = "dialogue",
+            setFlag = "gate_look",
+            text = "Fresh cart tracks go in loaded with shovels. They come out with sacks of grey ash.",
+            nextEvent = 5
+        },
+        [5] = {
+            type = "dialogue",
+            text = "Not coal ash. Iron ash, the grey kind that does not burn. Someone is making something.",
+            nextEvent = 3
+        },
+
+        -- ==================== CAMPAMENTO DE LOS MINEROS (hub) ====================
+        [6] = {
+            type = "branch",
+            ifFlag = "miners_freed",
+            ifNotFlag = "maud_done",
+            onTrue = 29,
+            onFalse = 7
+        },
+        [7] = {
+            type = "branch",
+            ifFlag = "met_camp",
+            onTrue = 9,
+            onFalse = 8
+        },
+        [8] = {
+            type = "dialogue",
+            npc = "maud",
+            setFlag = "met_camp",
+            text = "In a wide cavern, miners huddle round a single stove. A broad woman with a lamp on her cap watches you.",
+            nextEvent = 190
+        },
+        [190] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "'You're not Unwound. Good. I'm Maud. This camp is all that's left of Ironhollow.'",
+            nextEvent = 9
+        },
+        [9] = {
+            type = "decision",
+            npc = "maud",
+            question = "The miners' camp. The stove still burns.",
+            options = {
+                { text = "Maud", nextEvent = 13 },
+                { text = "Dunstan's anvil", nextEvent = 14 },
+                { text = "Tunnels", nextEvent = 12 }
+            }
+        },
+        [12] = {
+            type = "decision",
+            question = "Tunnels branch off the cavern.",
+            options = {
+                { text = "Gas gallery", nextEvent = 30 },
+                { text = "Old shaft", nextEvent = 50 },
+                { text = "The smelter", nextEvent = 70 },
+                { text = "Back to camp", nextEvent = 9 }
+            }
+        },
+        [13] = {
+            type = "decision",
+            npc = "maud",
+            question = "Maud wipes her hands.",
+            options = {
+                { text = "Trade", nextEvent = 10 },
+                { text = "Talk", nextEvent = 11 },
+                { text = "Rest (5 gold)", nextEvent = 170, ifGold = 5 },
+                { text = "Back", nextEvent = 9 }
+            }
+        },
+        [10] = {
+            type = "shop",
+            npc = "maud",
+            trader = "maud",
+            text = "'Honest prices. Breathing isn't free down here.'",
+            nextEvent = 13
+        },
+        [170] = {
+            type = "reward",
+            npc = "maud",
+            gold = -5,
+            text = "You pay five coins for a bunk near the stove.",
+            nextEvent = 171
+        },
+        [171] = {
+            type = "rest",
+            npc = "maud",
+            text = "You sleep to the hiss of the stove. The hammering is far away.",
+            nextEvent = 13
+        },
+        [11] = {
+            type = "decision",
+            npc = "maud",
+            question = "'What do you want to know?'",
+            options = {
+                { text = "The mine", nextEvent = 15 },
+                { text = "The foreman", nextEvent = 17 },
+                { text = "The gas gallery", nextEvent = 18 },
+                { text = "Never mind", nextEvent = 13 }
+            }
+        },
+        [15] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "'A hundred years we dug iron for the Order. Now masks with whips dig black iron for a key.'",
+            nextEvent = 11
+        },
+        [17] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "'Grist, the foreman. He keeps the smelter barred and the lamps cut. No light, no escape.'",
+            nextEvent = 11
+        },
+        [18] = {
+            type = "branch",
+            ifNotFlag = "maud_quest",
+            onTrue = 27,
+            onFalse = 28
+        },
+        [27] = {
+            type = "dialogue",
+            npc = "maud",
+            setFlag = "maud_quest",
+            questStart = "Trapped in the gas",
+            text = "'My brother Tobb and five men went into the gas gallery. A beam fell. Take a respirator, if you go.'",
+            nextEvent = 11
+        },
+        [28] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "'The gallery is the north tunnel. Don't go without a respirator or a reed mask.'",
+            nextEvent = 11
+        },
+        [29] = {
+            type = "reward",
+            npc = "maud",
+            setFlag = "maud_done",
+            questDone = "Trapped in the gas",
+            items = {"Miner's helm"},
+            gold = 30,
+            exp = 40,
+            text = "Maud hugs you hard. 'Tobb told me everything. Take this. It was my husband's.'",
+            nextEvent = 7
+        },
+
+        -- ==================== EL YUNQUE DE DUNSTAN (forja hasta +3) ====================
+        [14] = {
+            type = "branch",
+            ifFlag = "met_dunstan",
+            onTrue = 19,
+            onFalse = 20
+        },
+        [20] = {
+            type = "dialogue",
+            npc = "dunstan",
+            setFlag = "met_dunstan",
+            text = "By a cold anvil sits an old smith with a grey beard. 'Dunstan. The masks took my coal, not my hands.'",
+            nextEvent = 19
+        },
+        [19] = {
+            type = "decision",
+            npc = "dunstan",
+            question = "Dunstan taps the anvil.",
+            options = {
+                { text = "Forge", nextEvent = 26 },
+                { text = "Talk", nextEvent = 21, ifNotFlag = "dunstan_done" },
+                { text = "Back", nextEvent = 9 }
+            }
+        },
+        [26] = {
+            type = "branch",
+            ifFlag = "dunstan_done",
+            onTrue = 161,
+            onFalse = 160
+        },
+        -- Hasta que no se le trae el hierro negro solo forja hasta +2; despues, hasta +3
+        [160] = {
+            type = "forge",
+            npc = "dunstan",
+            text = "Dunstan lights the forge. 'Iron I have. Bring me iron, I'll bring you edge.'",
+            question = "'What shall I hammer?'",
+            maxLevel = 2,
+            nextEvent = 19
+        },
+        [161] = {
+            type = "forge",
+            npc = "dunstan",
+            text = "Dunstan blows the coals white. 'Now I can work steel. Anything, lad.'",
+            question = "'What shall I hammer?'",
+            maxLevel = 3,
+            nextEvent = 19
+        },
+        [21] = {
+            type = "branch",
+            ifNotFlag = "dunstan_quest",
+            onTrue = 22,
+            onFalse = 24
+        },
+        [22] = {
+            type = "dialogue",
+            npc = "dunstan",
+            setFlag = "dunstan_quest",
+            questStart = "Dunstan's pick",
+            text = "'My pick broke on blackiron. Bring me four ore from the old shaft and I'll make you a better one.'",
+            nextEvent = 19
+        },
+        [24] = {
+            type = "branch",
+            ifItem = "Blackiron ore",
+            ifCount = 4,
+            onTrue = 25,
+            onFalse = 23
+        },
+        [23] = {
+            type = "dialogue",
+            npc = "dunstan",
+            text = "'Blackiron, in the old shaft. Four pieces. Mind the moles, they bite.'",
+            nextEvent = 19
+        },
+        [25] = {
+            type = "reward",
+            npc = "dunstan",
+            setFlag = "dunstan_done",
+            questDone = "Dunstan's pick",
+            removeItems = {{"Blackiron ore", 4}},
+            items = {"Pickaxe"},
+            exp = 40,
+            text = "Dunstan hammers all night. At dawn he hands you a pick that sings. 'My steel is yours.'",
+            nextEvent = 19
+        },
+
+        -- ==================== GALERIA DE GAS (zona A) ====================
+        [30] = {
+            type = "branch",
+            ifFlag = "gas_clear",
+            onTrue = 34,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            text = "A long gallery, props bowed. A sweet green haze hangs at head height.",
+            nextEvent = 32
+        },
+        [32] = {
+            type = "dialogue",
+            text = "The haze moves. Things all legs and pale mouths uncurl from the ceiling.",
+            nextEvent = 180
+        },
+        [180] = {
+            type = "combat",
+            enemyIds = {26, 26},
+            onVictory = 33,
+            onDefeat = "game_over",
+            onFlee = 12
+        },
+        [33] = {
+            type = "reward",
+            setFlag = "gas_clear",
+            text = "The last crawler curls up and goes still. The haze thins a little.",
+            nextEvent = 34
+        },
+        [34] = {
+            type = "decision",
+            question = "The gas gallery. Something taps on rock, far off.",
+            options = {
+                { text = "Search the gallery", nextEvent = 35 },
+                { text = "Explore", nextEvent = 181 },
+                { text = "Go back", nextEvent = 12 }
+            }
+        },
+        [181] = {
+            type = "explore",
+            text = "You creep along the props.",
+            chance = 45,
+            enemies = {
+                { ids = {26}, weight = 3 },
+                { ids = {26, 26}, weight = 1, ifNotFlag = "miners_freed" }
+            },
+            finds = {
+                { items = {"Green herb"}, weight = 2, text = "A green herb grows from a crack." },
+                { items = {"Iron ore"}, weight = 2, text = "A vein of iron, half dug." },
+                { gold = 8, weight = 1, text = "A miner's pay pouch, dropped in a hurry." },
+                { weight = 2, text = "Dust, props and green haze." }
+            },
+            nextEvent = 34
+        },
+        [35] = {
+            type = "decision",
+            question = "You walk along the props.",
+            options = {
+                { text = "Free the miners", nextEvent = 36, ifFlag = "maud_quest", ifNotFlag = "miners_freed" },
+                { text = "Never mind", nextEvent = 34 }
+            }
+        },
+        [36] = {
+            type = "check",
+            stat = "strength",
+            dc = 12,
+            text = "Behind a cave-in, voices cough. You brace a shoulder under the fallen beam.",
+            onPass = 37,
+            onFail = 38
+        },
+        [37] = {
+            type = "reward",
+            setFlag = "miners_freed",
+            exp = 30,
+            text = "Six miners crawl out coughing. Tobb grips your arm. 'Grist's smelter has a flue at the back. Nobody watches it.'",
+            nextEvent = 41
+        },
+        [41] = {
+            type = "reward",
+            setFlag = "tobb_hint",
+            text = "'Take the flue through the gallery wall. And tell Maud we owe her a stove.'",
+            nextEvent = 34
+        },
+        [38] = {
+            type = "reward",
+            health = -6,
+            text = "The beam slips and bites your shoulder. The crash wakes something in the haze.",
+            nextEvent = 182
+        },
+        [182] = {
+            type = "combat",
+            enemyIds = {26},
+            onVictory = 39,
+            onDefeat = "game_over",
+            onFlee = 34
+        },
+        [39] = {
+            type = "dialogue",
+            text = "You set your feet and heave again. This time the beam rises.",
+            nextEvent = 37
+        },
+
+        -- ==================== POZO VIEJO (zona B) ====================
+        [50] = {
+            type = "branch",
+            ifFlag = "met_shaft",
+            onTrue = 53,
+            onFalse = 51
+        },
+        [51] = {
+            type = "dialogue",
+            setFlag = "met_shaft",
+            text = "A vertical shaft, rusted ladders and a dead lift. Old rails run into side tunnels.",
+            nextEvent = 52
+        },
+        [52] = {
+            type = "dialogue",
+            text = "Claws have scored the walls. Black ore glints in the cuts.",
+            nextEvent = 53
+        },
+        [53] = {
+            type = "decision",
+            question = "The old shaft. Water drips far below.",
+            options = {
+                { text = "Search the shaft", nextEvent = 55 },
+                { text = "Explore", nextEvent = 184 },
+                { text = "Go back", nextEvent = 12 }
+            }
+        },
+        [184] = {
+            type = "explore",
+            text = "You follow the rails into the side tunnels.",
+            chance = 45,
+            enemies = {
+                { ids = {25}, weight = 3 },
+                { ids = {25, 25}, weight = 1 }
+            },
+            finds = {
+                { items = {"Blackiron ore"}, weight = 2, text = "A lump of blackiron, fallen from the wall." },
+                { items = {"Iron ore"}, weight = 2, text = "Iron ore in a rusted cart." },
+                { items = {"Stick"}, weight = 1, text = "A broken prop. Good for wood." },
+                { weight = 2, text = "Rails, rust and dripping water." }
+            },
+            nextEvent = 53
+        },
+        [55] = {
+            type = "decision",
+            question = "Chalk marks, and ore in the cuts.",
+            options = {
+                { text = "Study the survey", nextEvent = 54, ifNotFlag = "survey_read" },
+                { text = "Chip blackiron", nextEvent = 58, ifFlag = "dunstan_quest", ifNotFlag = "chipped" },
+                { text = "Never mind", nextEvent = 53 }
+            }
+        },
+        [54] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 11,
+            text = "You trace the old chalk marks: depths, vents, flues.",
+            onPass = 56,
+            onFail = 57
+        },
+        [56] = {
+            type = "reward",
+            setFlag = "survey_read",
+            exp = 20,
+            text = "A flue climbs past the smelter door and comes out at the back. A way in.",
+            nextEvent = 55
+        },
+        [57] = {
+            type = "dialogue",
+            text = "A century of damp has smeared the chalk. You can't make it out. Maybe try again.",
+            nextEvent = 55
+        },
+        [58] = {
+            type = "check",
+            stat = "strength",
+            dc = 11,
+            text = "You wedge your boot and pry at a black seam.",
+            onPass = 59,
+            onFail = 60
+        },
+        [59] = {
+            type = "reward",
+            setFlag = "chipped",
+            items = {"Blackiron ore", "Blackiron ore"},
+            text = "The seam cracks. Two lumps of blackiron roll out, heavy as lead.",
+            nextEvent = 55
+        },
+        [60] = {
+            type = "reward",
+            health = -5,
+            text = "The rock gives all at once. A mole, woken by the noise, comes snarling.",
+            nextEvent = 183
+        },
+        [183] = {
+            type = "combat",
+            enemyIds = {25},
+            onVictory = 61,
+            onDefeat = "game_over",
+            onFlee = 53
+        },
+        [61] = {
+            type = "dialogue",
+            text = "The mole lies still. The seam is still there, waiting.",
+            nextEvent = 59
+        },
+
+        -- ==================== FUNDICION (zona C) ====================
+        [70] = {
+            type = "branch",
+            ifFlag = "tobb_hint",
+            onTrue = 73,
+            onFalse = 71
+        },
+        [71] = {
+            type = "branch",
+            ifFlag = "survey_read",
+            onTrue = 73,
+            onFalse = 72
+        },
+        [72] = {
+            type = "dialogue",
+            text = "The smelter door is barred with a beam of black iron. There must be another way in.",
+            nextEvent = 12
+        },
+        [73] = {
+            type = "branch",
+            ifFlag = "grist_dead",
+            onTrue = 78,
+            onFalse = 74
+        },
+        [74] = {
+            type = "dialogue",
+            text = "You squeeze through the old flue and come out above a furnace hall. It is pitch black. A light would help.",
+            nextEvent = 75
+        },
+        [75] = {
+            type = "dialogue",
+            text = "A man in a yellow cap and a brass mask hammers a glowing bar. 'More! The key won't forge itself!'",
+            nextEvent = 76
+        },
+        [76] = {
+            type = "dialogue",
+            text = "Grey miners work the bellows. Grist turns, hammer high. 'Visitor! Quota, quota!'",
+            nextEvent = 185
+        },
+        [185] = {
+            type = "combat",
+            enemyId = 27,
+            boss = true,
+            onVictory = 77,
+            onDefeat = "game_over",
+            onFlee = 12
+        },
+        [77] = {
+            type = "reward",
+            setFlag = "grist_dead",
+            exp = 20,
+            text = "Grist falls with a clang. The miners drop the bellows and stare at you, then at the door.",
+            nextEvent = 78
+        },
+        [78] = {
+            type = "decision",
+            question = "The smelter. The forges hiss in the dark.",
+            options = {
+                { text = "Search the foundry", nextEvent = 79, ifNotFlag = "foundry_done" },
+                { text = "Deeper", nextEvent = 90 },
+                { text = "Go back", nextEvent = 12 }
+            }
+        },
+        [79] = {
+            type = "check",
+            stat = "dexterity",
+            dc = 12,
+            text = "You feel along the forge racks in the dark.",
+            onPass = 80,
+            onFail = 81
+        },
+        [80] = {
+            type = "reward",
+            setFlag = "foundry_done",
+            items = {"Steel ingot", "Blackiron ingot"},
+            exp = 25,
+            text = "Under a rack, wrapped in cloth: a steel ingot and a bar of blackiron.",
+            nextEvent = 78
+        },
+        [81] = {
+            type = "reward",
+            health = -4,
+            text = "You grab a bar still hot. Maybe a lamp would help.",
+            nextEvent = 78
+        },
+
+        -- ==================== SALA DEL DERRUMBE ====================
+        [90] = {
+            type = "dialogue",
+            text = "A long hall, half collapsed. The hammering you heard is louder here, and slower.",
+            nextEvent = 91
+        },
+        [91] = {
+            type = "dialogue",
+            text = "Beyond the rubble, a faint warm light. Someone has kept a lamp lit here for a very long time.",
+            nextEvent = 92
+        },
+        [92] = {
+            type = "decision",
+            question = "The rubble hall. Cold air from below.",
+            options = {
+                { text = "Cross the rubble", nextEvent = 93 },
+                { text = "Explore", nextEvent = 186 },
+                { text = "Go back", nextEvent = 78 }
+            }
+        },
+        [186] = {
+            type = "explore",
+            text = "You pick through the fallen stone.",
+            chance = 50,
+            enemies = {
+                { ids = {25}, weight = 3 },
+                { ids = {25, 25}, weight = 2 }
+            },
+            finds = {
+                { items = {"Blackiron ore"}, weight = 2, text = "Blackiron in the rubble." },
+                { items = {"Health Potion"}, weight = 1, text = "A miner's flask under a slab." },
+                { gold = 10, weight = 1, text = "A cracked purse." },
+                { weight = 2, text = "Stone on stone." }
+            },
+            nextEvent = 92
+        },
+        [93] = {
+            type = "check",
+            stat = "agility",
+            dc = 11,
+            text = "You climb across the shifting slabs.",
+            onPass = 94,
+            onFail = 95
+        },
+        [95] = {
+            type = "reward",
+            health = -6,
+            text = "A slab slides. You land hard, but you land on the far side.",
+            nextEvent = 94
+        },
+        [94] = {
+            type = "dialogue",
+            text = "Beyond the last cave-in, a door of black iron. It is warm to the touch.",
+            nextEvent = 96
+        },
+        [96] = {
+            type = "decision",
+            question = "A door of black iron, warm to the touch.",
+            options = {
+                { text = "Open the door", nextEvent = 110 },
+                { text = "Go back", nextEvent = 92 }
+            }
+        },
+
+        -- ==================== GUARIDA ====================
+        [110] = {
+            type = "dialogue",
+            text = "The door opens on a tomb cut into the rock. A knight in a miner's apron sits on a stone bench, a lamp lit at his belt.",
+            nextEvent = 111
+        },
+        [111] = {
+            type = "dialogue",
+            text = "A seal of iron ash glows in his chest. 'Twelve,' he says. 'Twelve of us went down. Where are my eleven?'",
+            nextEvent = 112
+        },
+        [112] = {
+            type = "decision",
+            question = "Sir Harrow does not look at you.",
+            options = {
+                { text = "Speak to him", nextEvent = 113 },
+                { text = "Draw steel", nextEvent = 120 }
+            }
+        },
+        [113] = {
+            type = "branch",
+            ifFlag = "miners_freed",
+            onTrue = 114,
+            onFalse = 118
+        },
+        [114] = {
+            type = "dialogue",
+            text = "'Your men live. Tobb, Maud, all of them. They are at the camp, breathing.'",
+            nextEvent = 115
+        },
+        [115] = {
+            type = "branch",
+            ifFlag = "dunstan_done",
+            onTrue = 116,
+            onFalse = 117
+        },
+        [116] = {
+            type = "dialogue",
+            text = "You lay Dunstan's pick on the bench. Harrow turns it in his hands. 'He always cut the bit too thin.' He almost smiles.",
+            nextEvent = 130
+        },
+        [117] = {
+            type = "dialogue",
+            text = "'Everyone says they live.' He lifts his pick. 'Prove it.'",
+            nextEvent = 123
+        },
+        [118] = {
+            type = "dialogue",
+            text = "'You have nothing to say. Then you are another digger.' The lamp flares.",
+            nextEvent = 120
+        },
+        [120] = {
+            type = "dialogue",
+            text = "Harrow rises. The ceiling shivers.",
+            nextEvent = 122
+        },
+        [122] = {
+            type = "combat",
+            enemyId = 28,
+            boss = "harrow",
+            onVictory = 140,
+            onDefeat = "game_over"
+        },
+        [123] = {
+            type = "combat",
+            enemyId = 29,
+            boss = "harrow",
+            onVictory = 140,
+            onDefeat = "game_over"
+        },
+        [130] = {
+            type = "reward",
+            setFlag = "harrow_peace",
+            exp = 100,
+            text = "Harrow sets down the pick. The seal slides from his chest into your hand, warm as bread.",
+            nextEvent = 141
+        },
+        [140] = {
+            type = "dialogue",
+            text = "Harrow sags onto the bench. The lamp gutters. A seal rolls from his chest into your hand.",
+            nextEvent = 141
+        },
+        [141] = {
+            type = "reward",
+            setFlag = "harrow_seal",
+            questDone = "The blackiron key",
+            items = {"Harrow's seal"},
+            text = "An iron seal, ash-grey and still warm.",
+            nextEvent = 142
+        },
+        [142] = {
+            type = "dialogue",
+            text = "Mist rises from the bench: a knight with a lamp. 'Captain,' he says, and salutes. 'Eleven came home. Good.'",
+            nextEvent = 143
+        },
+        [143] = {
+            type = "dialogue",
+            reveal = "barrowfield",
+            text = "He fades. On the wall, a fresh chalk line: 'Barrow Fields next. -V'",
+            nextEvent = 144
+        },
+        [144] = {
+            type = "dialogue",
+            text = "Up in the camp, the hammering has stopped. For the first time in months, the miners stand in daylight.",
+            nextEvent = 99
+        },
+        [99] = {
+            type = "chapter_end",
+            text = "Ironhollow is quiet. The trail of seals runs east, to the barrow fields.",
+            nextChapter = 4,
+            nextSubchapter = 0,
+            startEvent = 0
+        }
+    }
+}
+
+-- La fase 1 lista todos los eventos del capitulo
+do
+    local ids = C1Chapters.CHAPTER_3.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_3.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
 
 -- Capitulos por numero. Para anadir uno: C1Chapters.CHAPTER_N = {...} y list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
     [1] = C1Chapters.CHAPTER_1,
-    [2] = C1Chapters.CHAPTER_2
+    [2] = C1Chapters.CHAPTER_2,
+    [3] = C1Chapters.CHAPTER_3
 }
 
 return C1Chapters

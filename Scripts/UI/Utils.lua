@@ -266,9 +266,12 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
     -- Ordenar manteniendo "UNEQUIP" primero (32 = ancho de itemSprites en celdas;
     -- el mismo orden en GetConfirmedItem y buildFilteredItemsList)
     table.sort(items, function(a, b)
-        return (a.data.type == "unequip" and true) or
-               (b.data.type == "unequip" and false) or
-               (a.data.spr[2] * 32 + a.data.spr[1]) < (b.data.spr[2] * 32 + b.data.spr[1])
+        local au, bu = a.data.type == "unequip", b.data.type == "unequip"
+        if au or bu then return au and not bu end
+        local ka = a.data.spr[2] * 32 + a.data.spr[1]
+        local kb = b.data.spr[2] * 32 + b.data.spr[1]
+        if ka ~= kb then return ka < kb end
+        return a.name < b.name
     end)
 
     -- Scroll: se ven 4 filas; con el cursor en la 5ª se desplaza una fila.

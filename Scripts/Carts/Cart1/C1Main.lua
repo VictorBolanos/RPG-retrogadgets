@@ -26,7 +26,8 @@ local C1Main = {
             sewersBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"],
             cityBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"],
             catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"],
-            forestBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"]
+            forestBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"],
+            minesBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"]
         },
         defaultBackground = "sewersBG",
         -- Mapas (celda 128x64, por map.sheet de C1Map) e iconos del mapa (celda 8x8)
@@ -48,6 +49,7 @@ local C1Main = {
             title = "C1MusTitle.ogg",
             battle = "C1MusBattle.ogg",
             boss = "C1MusBoss.ogg",       -- combates con boss = true
+            bosses = {harrow = "C1MusHarrow.ogg"},  -- jefes con musica propia (boss = "id")
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
@@ -56,13 +58,17 @@ local C1Main = {
                 hermit = "C1MusHermit.ogg",
                 mire = "C1MusMire.ogg",
                 maskcamp = "C1MusCamp.ogg",
-                heartwood = "C1MusHeart.ogg"
+                heartwood = "C1MusHeart.ogg",
+                -- Ironhollow (capitulo 3)
+                gasgallery = "C1MusGas.ogg",
+                smelter = "C1MusSmelter.ogg"
             },
             backgrounds = {
                 sewersBG = "C1MusSewers.ogg",
                 cityBG = "C1MusTown.ogg",
                 catacombsBG = "C1MusCrypt.ogg",
-                forestBG = "C1MusForest.ogg"
+                forestBG = "C1MusForest.ogg",
+                minesBG = "C1MusMines.ogg"
             },
             default = "C1MusTown.ogg"
         }

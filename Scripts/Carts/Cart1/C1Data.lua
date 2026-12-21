@@ -26,6 +26,8 @@ C1Data.weapons = {
     {name = "Crossbow", type = "weapon", subType = "oneHanded", effectTags = {"4 DMG", "Ranged"}, price = 120, description = "A basic crossbow.", spr = {2, 1}},
 
     {name = "Rod", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG", "1 INT"}, price = 120, description = "A basic rod.", spr = {3, 1}},
+    -- Capitulo 3: recompensa de Dunstan (Blackiron)
+    {name = "Pickaxe", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG"}, price = 120, description = "Bites through anything.", spr = {11, 0}},
 }
 
 C1Data.armor = {
@@ -35,6 +37,8 @@ C1Data.armor = {
     {name = "Skullcap", type = "armor", subType = "head", effectTags = {"3 DEF"}, price = 50, description = "A basic skullcap.", spr = {2, 2}},
     {name = "Iron helmet", type = "armor", subType = "head", effectTags = {"4 DEF"}, price = 50, description = "An iron helmet.", spr = {3, 2}},
     {name = "Steel helmet", type = "armor", subType = "head", effectTags = {"5 DEF"}, price = 50, description = "A steel helmet.", spr = {4, 2}},
+    -- Capitulo 3: casco de minero con lampara (tag LIGHT: vence a la oscuridad de la fundicion)
+    {name = "Miner's helm", type = "armor", subType = "head", effectTags = {"3 DEF", "LIGHT"}, price = 90, description = "A lamp on an iron cap.", spr = {5, 2}},
 
     ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -70,6 +74,8 @@ C1Data.armor = {
     {name = "Frost charm", type = "armor", subType = "accesory", effectTags = {"COOL", "1 MDEF"}, price = 60, description = "Cold to the touch, always.", spr = {12, 5}},
     {name = "Lantern", type = "armor", subType = "accesory", effectTags = {"LIGHT"}, price = 40, description = "Light for dark places.", spr = {13, 5}},
     {name = "Reed mask", type = "armor", subType = "accesory", effectTags = {"FILTER"}, price = 30, description = "Filters foul air.", spr = {14, 5}},
+    -- Capitulo 3: la vende Maud (filtra el gas de la galeria)
+    {name = "Respirator", type = "armor", subType = "accesory", effectTags = {"FILTER", "2 MDEF"}, price = 70, description = "Miners' gas filter.", spr = {15, 5}},
 }
 
 C1Data.consumables = {
@@ -129,6 +135,10 @@ C1Data.misc = {
     {name = "Linen", type = "misc", subType = "", effectTags = {}, price = 10, description = "For a linen shirt.", spr = {25, 7}},
     -- Capítulo 2: musgo de la ciénaga (encargo de Briar)
     {name = "Moonmoss", type = "misc", subType = "", effectTags = {}, price = 8, description = "Glows faintly. Briar wants it.", spr = {26, 7}},
+    -- Capitulo 3: hierro negro de Ironhollow y el sello del caballero minero
+    {name = "Blackiron ore", type = "misc", subType = "", effectTags = {}, price = 20, description = "Smelt 2 into an ingot.", spr = {27, 7}},
+    {name = "Blackiron ingot", type = "misc", subType = "", effectTags = {}, price = 60, description = "Dense, dark, hard to work.", spr = {28, 7}},
+    {name = "Harrow's seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal, still warm.", spr = {29, 7}},
 
 }
 
@@ -164,6 +174,8 @@ C1Data.weapon_recipes = {
     {name = "Knife Recipe", ingredients = {"1 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a knife."},
     -- axe recipe
     {name = "Katana Recipe", ingredients = {"2 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a katana."},
+    -- pickaxe recipe
+    {name = "Pickaxe Recipe", ingredients = {"2 Blackiron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a pickaxe."},
     -- falchion recipe
     {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a falchion."},
     -- sword recipe
@@ -195,6 +207,8 @@ C1Data.armor_recipes = {
     {name = "Leather coif Recipe", ingredients = {"2 Leather"}, type = "armor", description = "Recipe to create a leather coif."},
     -- Skullcap recipe
     {name = "Skullcap Recipe", ingredients = {"1 Iron ingot"}, type = "armor", description = "Recipe to create a skullcap."},
+    -- Miner's helm recipe
+    {name = "Miner's helm Recipe", ingredients = {"2 Blackiron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a miner's helm."},
     -- Iron helmet recipe
     {name = "Iron helmet Recipe", ingredients = {"2 Iron ingot"}, type = "armor", description = "Recipe to create an iron helmet."},
     -- Steel helmet recipe
@@ -252,6 +266,7 @@ C1Data.misc_recipes = {
     {name = "Silver ingot Recipe", ingredients = {"2 Silver ore"}, type = "misc", description = "Smelt silver ore into an ingot."},
     {name = "Gold ingot Recipe", ingredients = {"2 Gold ore"}, type = "misc", description = "Smelt gold ore into an ingot."},
     {name = "Steel ingot Recipe", ingredients = {"1 Iron ingot", "1 Iron ore"}, type = "misc", description = "Refine iron into steel."},
+    {name = "Blackiron ingot Recipe", ingredients = {"2 Blackiron ore"}, type = "misc", description = "Smelt blackiron ore into an ingot."},
     {name = "Wood Recipe", ingredients = {"3 Stick"}, type = "misc", description = "Bind sticks into a piece of wood."},
 }
 
@@ -1563,6 +1578,170 @@ C1Data.enemies = {
             buff = {status = "shield", turns = 3, chance = 25},
             charge = {chance = 20, power = 1.6, name = "Crushing roots", text = "The roots coil under your feet..."}
         }
+    },
+
+    -- ==================== CAPÍTULO 3 ====================
+    {
+        id = 25,
+        name = "Iron mole",
+        spriteRow = 0,
+        spriteCol = 12,                  -- Topo con placas de hierro en el lomo (sprite propio)
+        level = 8,
+        health = 34,
+        maxHealth = 34,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 8,
+            agility = 3,
+            dexterity = 4,
+            intelligence = 0,
+            vitality = 6
+        },
+        expReward = 22,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Blackiron ore", chance = 40},
+            {name = "Iron ore", chance = 35}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Rending claws",
+        immunity = {"bleeding"}
+    },
+
+    {
+        id = 26,
+        name = "Gas crawler",
+        spriteRow = 1,
+        spriteCol = 12,                  -- Insecto de la galeria: le alimenta el gas (sprite propio)
+        level = 8,
+        health = 26,
+        maxHealth = 26,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 6,
+            agility = 7,
+            dexterity = 6,
+            intelligence = 0,
+            vitality = 3
+        },
+        expReward = 20,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Green herb", chance = 35},
+            {name = "Iron ore", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Spore sting",
+        onHit = {status = "poison", chance = 30, duration = 3},
+        immunity = {"poison"}
+    },
+
+    {
+        id = 27,
+        name = "Foreman Grist",
+        spriteRow = 2,
+        spriteCol = 12,                  -- Capataz de los Sin Cuerda: casco amarillo y martillo (sprite propio)
+        level = 10,
+        health = 62,
+        maxHealth = 62,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 11,
+            agility = 5,
+            dexterity = 7,
+            intelligence = 3,
+            vitality = 6
+        },
+        expReward = 60,
+        goldReward = 45,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Iron ingot", chance = 60}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Quota hammer",
+        magicName = "Slag splash",
+        onHit = {status = "bleeding", chance = 20, duration = 2},
+        -- Habilidades de jefe (Enemy.lua): grita a un cavador, golpe cargado con aviso y se
+        -- enfurece a media vida
+        abilities = {
+            summon = {id = 21, chance = 30, uses = 1, text = "Grist bellows. A digger drops his shovel and charges."},
+            charge = {chance = 25, power = 1.7, name = "Quota smash", text = "Grist lifts the hammer over his head..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "'The key WILL be forged!' Grist roars."}
+        }
+    },
+
+    {
+        id = 28,
+        name = "Sir Harrow",
+        spriteRow = 0,
+        spriteCol = 14,                  -- Jefe del capitulo 3: caballero minero de la Orden (sprite propio)
+        level = 11,
+        health = 90,
+        maxHealth = 90,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 12,
+            agility = 4,
+            dexterity = 8,
+            intelligence = 5,
+            vitality = 8
+        },
+        expReward = 110,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Blackiron ingot", chance = 100},
+            {name = "Health Potion", chance = 60}
+        },
+        aiPattern = "balanced",
+        attackName = "Roof-breaker",
+        magicName = "Lamp flare",
+        immunity = {"bleeding", "poison"},
+        -- Jefe de dos fases: guarda con el escudo y se cura una vez; a media vida llama a su cuadrilla
+        -- de topos y golpea con la fuerza del derrumbe
+        abilities = {
+            heal = {below = 0.35, amount = 0.2, uses = 1, text = "Harrow raises his lamp. The dust settles on his wounds."},
+            charge = {chance = 25, power = 1.8, name = "Cave-in", text = "Harrow's pick rises. The ceiling groans..."},
+            phase2 = {below = 0.5, summon = 25, buffs = {"strength"}, text = "'Twelve! Back to the face!' The tunnel shakes."}
+        }
+    },
+
+    {
+        id = 29,
+        name = "Sir Harrow",
+        spriteRow = 0,
+        spriteCol = 14,
+        level = 11,
+        health = 60,
+        maxHealth = 60,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 10,
+            agility = 4,
+            dexterity = 7,
+            intelligence = 4,
+            vitality = 6
+        },
+        expReward = 90,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Blackiron ingot", chance = 100},
+            {name = "Health Potion", chance = 50}
+        },
+        aiPattern = "balanced",
+        attackName = "Roof-breaker",
+        magicName = "Lamp flare",
+        immunity = {"bleeding", "poison"},
+        -- Variante a medias (le das el sello sin conocer su historia): no entiende, pero duda
+        abilities = {
+            charge = {chance = 20, power = 1.6, name = "Cave-in", text = "Harrow's pick rises. The ceiling groans..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "'Twelve... where is the twelfth?' he mutters, swinging wild."}
+        }
     }
 }
 
@@ -1633,6 +1812,31 @@ C1Data.npcs = {
             {item = "Mushroom", price = 5},
             {item = "Reed mask", price = 18}
         }
+    },
+
+    -- Chapter 3, el campamento de los mineros (Ironhollow)
+    maud = {
+        name = "Maud",
+        spriteCol = 6, spriteRow = 0,
+        gold = 140,
+        sellRate = 0.3,
+        stock = {
+            {item = "Health Potion", price = 18},
+            {item = "Mana Potion", price = 26},
+            {item = "Bread", price = 6},
+            {item = "Respirator", price = 45},
+            {item = "Lantern", price = 28},
+            {item = "Iron ore", price = 12}
+        }
+    },
+
+    -- Chapter 3, el herrero viejo del campamento: solo forja (no comercia)
+    dunstan = {
+        name = "Dunstan",
+        spriteCol = 8, spriteRow = 0,
+        gold = 0,
+        sellRate = 0,
+        stock = {}
     }
 }
 

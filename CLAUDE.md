@@ -34,11 +34,11 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Carts/Cart1/C1Data.lua` | Datos del cartucho 1: ítems, recetas, skills, enemigos, NPCs (y los datos viejos sin usar). Es lo que antes era `BD.lua`. |
 | `Scripts/Carts/Cart1/C1Lang.lua` | Diccionario castellano del cartucho 1 (ítems, skills, enemigos, NPCs y capítulos), con el texto inglés como clave. |
 | `Scripts/Carts/Cart1/C1Map.lua` | Mapas del cartucho 1: `world` (Ashmoor Vale), `town` (Cogwick), `under` (Under Cogwick), `north` (The Shattered North: hielo y volcán) y `wood` (Whisperwood, zoom del bosque), con sus nodos, caminos y niebla (`fogRows`). |
-| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas; capítulo 1, ciudad y catacumbas; capítulo 2, Whisperwood) y `C1Chapters.list`. |
+| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas; capítulo 1, ciudad y catacumbas; capítulo 2, Whisperwood; capítulo 3, Ironhollow) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
 | `Img/Icons/` | Iconos comunes: estados (`statusIcons`; fila 2, peligros de zona), log y GUI. |
-| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker y Briar) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
+| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker y Briar) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2) y `C1MinesBG.png` (capítulo 3). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque, col 1 las minas) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
 | `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
 | `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
 | `Img/Debug/` | `debugSpr.png`. |
@@ -116,7 +116,7 @@ Las convenciones de código son:
 
 Un cartucho solo lleva **conector magnético, FlashMemory y LED**. No lleva CPU: la consola (`CPU0`) lo ejecuta todo.
 
-`buttonSelect` (`LedButton14`) cambia de idioma y `buttonStart` (`LedButton15`) el volumen. `AudioChip0` lo usa `Sound.lua` (sin él, el juego va mudo y no falla). Declarado pero sin usar: `ligthSwitch`.
+`buttonSelect` (`LedButton14`) cambia de idioma y `buttonStart` (`LedButton15`) el volumen. `AudioChip0` lo usa `Sound.lua` (sin él, el juego va mudo y no falla). `Slider0` (`volumeSlider`) fija el volumen general de 0 a 100 (se guarda al soltarlo) y `Switch0` (`muteSwitch`) lo mutea: encendido suena, apagado silencio (`Sound:SetLevel`, `Sound:SetMuted`). Start sigue cambiando el volumen por pasos.
 
 ## Skills del proyecto (`.claude/skills/`)
 
@@ -215,6 +215,9 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 - **Forja** (evento `forge`, costes en `BD.forge`): sube armas y armaduras (no accesorios) de +1 a +3. Cada nivel da +1 DMG o +1 DEF.
   - El nivel va por nombre de ítem en `player.forge` y se guarda como `data.forge`.
   - Se ve como "Sword +2" (`Utils:ItemLabel`).
+- **Arranque y capítulos:** al encender, `HandleIntro` (GameController) pinta la animación del logo VOLTEX RPG SYSTEM (~3,8 s, jingle `boot` = `SfxBoot.ogg`, generado por `tools/make_boot_jingle.py`) antes de cualquier otra pantalla. Al empezar un capítulo (partida nueva o tras `chapter_end`) sale su tarjeta de título (`StartChapterCard`); no se guarda nada.
+- `boss` de un evento de combate puede ser `true` (pista `boss`) o un id con pista propia en `sound.music.bosses`.
+- En el capítulo 3 (Ironhollow, mapa `mines`): campamento con Maud (tienda) y Dunstan (forja hasta +3), galería de gas (FILTER), fundición a oscuras (LIGHT), jefe Grist y jefe Sir Harrow con tres finales.
 - En el capítulo 2: el diario tiene las 3 misiones, se puede explorar en la linde, el claro y la ciénaga, la ciénaga tiene gas (Briar vende la Reed mask) y Odo forja hasta +2 en la cabaña cuando lo rescatas. Todo funciona con guardados viejos, sin subir `SAVE_VERSION`.
 
 ## Modo de prueba (`DEBUG`)

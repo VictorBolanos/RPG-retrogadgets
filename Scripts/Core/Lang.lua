@@ -241,6 +241,8 @@ local console = {
         ["Vit"] = "Vit",
         ["HP and MP restored. +40 sleep, -10 hunger."] = "HP y MP restaurados. +40 sueño, -10 hambre.",
         ["End of Chapter %s"] = "Fin del capitulo %s",
+        ["CHAPTER %s"] = "CAPITULO %s",
+        ["PROLOGUE"] = "PROLOGO",
         ["To be continued..."] = "Continuara...",
 
         -- Tienda (Trader)

@@ -16,7 +16,7 @@ local Sound = require("/Scripts/Core/Sound.lua")
 Utils = Utils:new()
 
 -- DEBUG = true: equipo de prueba en Testing() y keypads de buffs/debuffs en TestingUpdate()
-local DEBUG = true
+local DEBUG = false
 
 -- Chip inits
 local rom = gdt.ROM
@@ -29,7 +29,8 @@ local video1, video2, video3, video4 = gdt.VideoChip0, gdt.VideoChip1, gdt.Video
 local skillLeds = {gdt.Led8, gdt.Led9}
 
 -- Input
-local ligthSwitch = gdt.Switch0
+local volumeSlider = gdt.Slider0   -- volumen general (0-100)
+local muteSwitch = gdt.Switch0     -- encendido: suena; apagado: mute
 local screenButtonSkills = {gdt.ScreenButton0, gdt.ScreenButton1}
 local buttonA, buttonS, buttonD, buttonZ, buttonX = gdt.LedButton5, gdt.LedButton2, gdt.LedButton11, gdt.LedButton0, gdt.LedButton1
 local buttonLogUp, buttonLogDown = gdt.LedButton3, gdt.LedButton4
@@ -70,6 +71,7 @@ local isCartTitleOpen = false  -- pantalla de titulo del cartucho ("Press a key 
 local cartTitleKeysHeld = true -- habia una tecla pulsada: hay que soltarla antes de aceptar otra
 
 -- Idioma (ver la seccion IDIOMA, al final)
+local chapterCard = nil         -- cinematica de capitulo en curso (StartChapterCard)
 local langScreenOpen = nil     -- nil: aun sin decidir (primer tick); true: pantalla LANGUAGE / IDIOMA
 local selectedLangIndex = 1
 
@@ -328,6 +330,7 @@ function ToggleInventory()
         -- **Abrir o cerrar el inventario normal**
         isInventoryOpen = not isInventoryOpen
         showSubStatsSelector = false -- **Cerrar el selector de subestadísticas**
+        selectedStatIndex, selectedEquipmentIndex = nil, "lHand"
 
         -- **Resetear la posición de selección en inventario normal**
         if isInventoryOpen then
@@ -358,6 +361,8 @@ function TogglePlayerSheet()
         
         isPlayerSheetOpen = not isPlayerSheetOpen
         selectedStatIndex = nil
+        showSubStatsSelector = false
+        selectedEquipmentIndex = "lHand"
         if isPlayerSheetOpen then
             selectedEquipmentIndex = "lHand"
             
@@ -396,7 +401,10 @@ local function GetConfirmedItem()
     
     -- Ordenar igual que en PrintInventory (32 = ancho de itemSprites en celdas)
     table.sort(items, function(a, b)
-        return (a.data.spr[2] * 32 + a.data.spr[1]) < (b.data.spr[2] * 32 + b.data.spr[1])
+        local ka = a.data.spr[2] * 32 + a.data.spr[1]
+        local kb = b.data.spr[2] * 32 + b.data.spr[1]
+        if ka ~= kb then return ka < kb end
+        return a.name < b.name
     end)
 
     -- confirmedItemIndex es absoluto (fila 1..5), no depende del scroll
@@ -587,9 +595,12 @@ function buildFilteredItemsList()
     
     -- Sort items by sprite position (same as PrintInventory)
     table.sort(items, function(a, b)
-        return (a.data.type == "unequip" and true) or 
-               (b.data.type == "unequip" and false) or
-               (a.data.spr[2] * 32 + a.data.spr[1]) < (b.data.spr[2] * 32 + b.data.spr[1])
+        local au, bu = a.data.type == "unequip", b.data.type == "unequip"
+        if au or bu then return au and not bu end
+        local ka = a.data.spr[2] * 32 + a.data.spr[1]
+        local kb = b.data.spr[2] * 32 + b.data.spr[1]
+        if ka ~= kb then return ka < kb end
+        return a.name < b.name
     end)
     
     return items
@@ -924,7 +935,12 @@ function handlePlayerSheetNavigation(event)
         showSubStatsSelector, selectedStatIndex = true, nil
         return
     elseif showSubStatsSelector and event.X < 0 then
-        showSubStatsSelector, selectedStatIndex = false, "vitality"
+        showSubStatsSelector = false
+        if player.points > 0 then
+            selectedStatIndex = "vitality"
+        else
+            selectedStatIndex, selectedEquipmentIndex = nil, "rHand"
+        end
         return
     end
 
@@ -1151,6 +1167,7 @@ function ToggleSkillTree()
         -- Close other menus
         isInventoryOpen = false
         isPlayerSheetOpen = false
+        showSubStatsSelector, selectedStatIndex, selectedEquipmentIndex = false, nil, "lHand"
         
         isSkillTreeOpen = not isSkillTreeOpen
         if isSkillTreeOpen then
@@ -1315,7 +1332,7 @@ end
 -- true si Z, X y la cruceta son de un menú: la historia (seguir diálogos, elegir decisiones)
 -- no los lee. Incluye el tick en que se cierra un menú (combatInputBlocked).
 function IsAdventureInputBlocked()
-    return combatInputBlocked or IsAnyMenuOpen() or confirmedItemIndex ~= nil
+    return chapterCard ~= nil or combatInputBlocked or IsAnyMenuOpen() or confirmedItemIndex ~= nil
         or selectedStatIndex ~= nil or isSkillConfirmationOpen or isEquipModeActive
 end
 
@@ -1536,7 +1553,14 @@ function HandleChapterProgression()
         gameState.waitingForInput = false
         local nextEv = gameState.nextEvent  -- Save before clearing
         gameState.nextEvent = nil  -- Clear to prevent re-execution
-        if nextEv then
+        local cardFor = gameState.chapterCardFor
+        gameState.chapterCardFor = nil
+        if nextEv and cardFor then
+            -- Capitulo nuevo: primero su tarjeta de titulo, luego el evento de entrada
+            StartChapterCard(cardFor, function()
+                Chapters:ExecuteEvent(nextEv, player, gameState, log, logIcons, Utils)
+            end)
+        elseif nextEv then
             Chapters:ExecuteEvent(nextEv, player, gameState, log, logIcons, Utils)
         end
         return -- Don't process decisions in same frame
@@ -1770,6 +1794,7 @@ end
 
 -- Deja el estado de capítulo, combate, menús y log como al arrancar
 function ResetState()
+    chapterCard = nil
     -- Sonido: sin efectos pendientes y la musica de cada lugar desde el principio
     Sound:ClearQueue()
     Sound:ResetMusic()
@@ -1841,7 +1866,122 @@ function StartChapter0()
     local startEvent = Cartridge.manifest.startEvent or 0
     gameState.currentEvent = startEvent
     Utils:AddLogEntry(log, logIcons, 0, 0, "Permadeath: death is final.")
-    Chapters:ExecuteEvent(startEvent, player, gameState, log, logIcons, Utils)
+    StartChapterCard(player.chapter, function()
+        Chapters:ExecuteEvent(startEvent, player, gameState, log, logIcons, Utils)
+    end)
+end
+
+--------------------------------------------------------------------------------------
+-- CINEMATICA DE CAPITULO (tarjeta de titulo)
+-- Al empezar un capitulo (partida nueva o tras chapter_end) el juego se para ~4,3 s en
+-- video1: el fondo de su primera fase, en penumbra y con barras de cine que se abren; las
+-- lineas del filete se extienden desde el centro, sale "CAPITULO N" y el nombre se escribe
+-- letra a letra con un destello al acabar. Z lo acorta (a partir de 1,2 s). Cuando acaba,
+-- ejecuta el evento de entrada (onDone). No guarda nada: es solo presentacion.
+
+local CARD_TOTAL = 4.3
+local CARD_SKIP = 1.2
+local CARD_GOLD = Color(249, 194, 43)
+
+function StartChapterCard(chapterId, onDone)
+    local data = Chapters.list and Chapters.list[chapterId]
+    if not data then
+        onDone()
+        return
+    end
+    local label = chapterId == 0 and Lang:T("PROLOGUE") or Lang:F("CHAPTER %s", chapterId)
+    local phase = data.phases and data.phases[1]
+    chapterCard = {
+        t = 0, onDone = onDone, label = label, name = Lang:T(data.name or ""),
+        bg = phase and phase.background, typed = 0,
+    }
+    Sound:Play("discover")
+    video2:Clear(color.black)
+    video3:Clear(color.black)
+end
+
+local function CardCentered(y, text, col)
+    Utils:Tprint(video1, vec2(64 - #text * 2, y), gameFont, nil, nil, nil, text, col, 32)
+end
+
+-- true mientras la tarjeta esta en pantalla (el juego espera)
+function UpdateChapterCard()
+    local c = chapterCard
+    if not c then return false end
+    c.t = c.t + cpu.DeltaTime
+    local t = c.t
+
+    if (t > CARD_SKIP and t < CARD_TOTAL - 0.5 and buttonZ.ButtonDown) then
+        c.t = CARD_TOTAL - 0.5
+        t = c.t
+    end
+    if t >= CARD_TOTAL then
+        chapterCard = nil
+        video1:Clear(color.black)
+        c.onDone()
+        return false
+    end
+
+    local fade = math.min(1, t / 0.6)
+    if t > CARD_TOTAL - 0.5 then fade = (CARD_TOTAL - t) / 0.5 end
+    local v = math.floor(255 * fade)
+
+    video1:Clear(color.black)
+    -- Fondo en penumbra (el de la primera fase del capitulo)
+    local bgs = BD.sheets.backgrounds
+    local bg = bgs and (bgs[c.bg] or bgs[BD.sheets.defaultBackground])
+    if bg then
+        local d = math.floor(70 * fade)
+        video1:DrawSprite(vec2(0, 0), bg, 0, 0, Color(d, d, d + 8), color.clear)
+    end
+
+    -- Barras de cine: se abren al principio y se vuelven a cerrar al final
+    local bar = 14
+    if t < 0.8 then bar = 32 - math.floor(18 * (t / 0.8)) end
+    if t > CARD_TOTAL - 0.5 then bar = 14 + math.floor(18 * (1 - fade)) end
+    video1:FillRect(vec2(0, 0), vec2(127, bar - 1), color.black)
+    video1:FillRect(vec2(0, 64 - bar), vec2(127, 63), color.black)
+    local lineC = Color(math.floor(249 * fade), math.floor(194 * fade), math.floor(43 * fade))
+    video1:DrawLine(vec2(0, bar), vec2(127, bar), lineC)
+    video1:DrawLine(vec2(0, 63 - bar), vec2(127, 63 - bar), lineC)
+
+    -- "CAPITULO N", con filetes que se abren desde el centro
+    if t >= 0.6 then
+        local u = math.min(1, (t - 0.6) / 0.5)
+        local half = math.floor(56 * u)
+        if half > 0 then
+            video1:DrawLine(vec2(64 - half, 24), vec2(64 + half, 24), lineC)
+        end
+        local shown = math.min(#c.label, math.floor((t - 0.7) / 0.05))
+        if shown > 0 then
+            CardCentered(18, c.label:sub(1, shown), Color(v, math.floor(v * 0.76), math.floor(v * 0.17)))
+        end
+    end
+
+    -- El nombre, letra a letra (un tic suave cada dos letras)
+    if t >= 1.4 then
+        local shown = math.min(#c.name, math.floor((t - 1.4) / 0.07) + 1)
+        if shown > c.typed then
+            if shown % 2 == 0 then Sound:Play("move") end
+            c.typed = shown
+        end
+        local txt = c.name:sub(1, shown)
+        local w = #c.name * 4
+        Utils:Tprint(video1, vec2(64 - w // 2 + 1, 33), gameFont, nil, nil, nil, txt, color.black, 32)
+        Utils:Tprint(video1, vec2(64 - w // 2, 32), gameFont, nil, nil, nil, txt, Color(v, v, v), 32)
+        local doneAt = 1.4 + #c.name * 0.07
+        if t > doneAt then
+            local ru = math.min(1, (t - doneAt) / 0.4)
+            local half = math.floor((w // 2 + 6) * ru)
+            video1:DrawLine(vec2(64 - half, 42), vec2(64 + half, 42), lineC)
+            -- Destello que recorre el nombre
+            if t < doneAt + 0.6 then
+                local gx = math.floor(64 - w // 2 + w * ((t - doneAt) / 0.6))
+                video1:DrawLine(vec2(gx + 2, 31), vec2(gx - 2, 39), color.white)
+            end
+        end
+    end
+    return true
 end
 
 --------------------------------------------------------------------------------------
@@ -2288,12 +2428,163 @@ function HandleLanguageScreen()
     end
 end
 
+--------------------------------------------------------------------------------------
+-- ANIMACION DE ARRANQUE (antes de cualquier otra pantalla, una vez por encendido)
+-- ~3,8 s en video1: VOLTEX entra desde la izquierda con lineas de velocidad y aterriza
+-- con un temblor; un relampago ilumina la pantalla y aparece "RPG SYSTEM" debajo; un
+-- destello recorre el logo y todo se funde a negro. El jingle es "SfxBoot" (Sound.sfx),
+-- sincronizado con estos tiempos (tools/make_boot_jingle.py). Cualquier tecla lo acorta.
+-- El logo (ConsoleSticker.png, 102x12) se parte en VOLTEX (x 0..59) y RPG SYSTEM (60..101)
+-- con DrawCustomSprite; si el motor lo rechaza, se pinta entero tras el relampago.
+
+local introTime = nil        -- nil: sin empezar; numero: segundos; false: terminada
+local introSplitOk = true
+
+local INTRO_LAND = 0.9       -- VOLTEX aterriza
+local INTRO_BOLT = 1.3       -- relampago
+local INTRO_FADE = 3.4       -- empieza el fundido
+local INTRO_END = 3.8
+local INTRO_ORANGE = Color(247, 150, 23)
+local INTRO_GOLD = Color(249, 194, 43)
+local INTRO_CYAN = Color(143, 211, 255)
+
+local function DrawLogoPart(x, y, px, w, tint)
+    if introSplitOk then
+        local ok = pcall(function()
+            video1:DrawCustomSprite(vec2(x, y), consoleLogo, vec2(px, 0), vec2(w, 12), tint, color.clear)
+        end)
+        if ok then return end
+        introSplitOk = false
+    end
+    -- Sin recorte: el logo entero, una sola vez (al pintar la parte de la izquierda)
+    if px == 0 then
+        video1:DrawSprite(vec2(13, y + 8), consoleLogo, 0, 0, tint, color.clear)
+    end
+end
+
+local function Fade(v)
+    return Color(math.floor(255 * v), math.floor(255 * v), math.floor(255 * v))
+end
+
+local function HandleIntro()
+    if not introTime then
+        introTime = 0
+        Sound:Play("boot")
+    end
+    local dt = cpu.DeltaTime
+    introTime = introTime + dt
+    local t = introTime
+
+    -- Cualquier tecla acorta: salta al fundido
+    if t > 0.6 and t < INTRO_FADE and AnyKeyHeld() then
+        introTime = INTRO_FADE
+        t = INTRO_FADE
+    end
+    if t >= INTRO_END then
+        introTime = false
+        video1:Clear(color.black)
+        return
+    end
+
+    GameLedsOff()
+    video2:Clear(color.black)
+    video3:Clear(color.black)
+    video4:Clear(color.black)
+
+    local v = 1
+    if t > INTRO_FADE then v = 1 - (t - INTRO_FADE) / (INTRO_END - INTRO_FADE) end
+    local tint = Fade(v)
+
+    -- Relampago: dos fogonazos blancos seguidos
+    local flash = (t >= INTRO_BOLT and t < INTRO_BOLT + 0.07) or (t >= INTRO_BOLT + 0.12 and t < INTRO_BOLT + 0.17)
+    if flash then
+        video1:Clear(color.white)
+        return
+    end
+    video1:Clear(color.black)
+
+    -- Temblor al aterrizar (y un poco en el relampago)
+    local ox, oy = 0, 0
+    if t >= INTRO_LAND and t < INTRO_LAND + 0.2 then
+        local k = math.floor((t - INTRO_LAND) * 40)
+        ox, oy = (k % 2 == 0) and 2 or -2, (k % 3 == 0) and 1 or -1
+    elseif t >= INTRO_BOLT + 0.17 and t < INTRO_BOLT + 0.3 then
+        ox = (math.floor(t * 60) % 2 == 0) and 1 or -1
+    end
+
+    -- VOLTEX: entra desde la izquierda con freno suave
+    local fx, fy = 34, 16
+    local x = fx
+    if t < INTRO_LAND then
+        local u = math.max(0, (t - 0.2) / (INTRO_LAND - 0.2))
+        local e = 1 - (1 - u) ^ 3
+        x = math.floor(-64 + (fx + 64) * e)
+        -- Lineas de velocidad detras del logo mientras frena
+        if u > 0 and u < 1 then
+            local len = math.floor(30 * (1 - e)) + 4
+            for i = 0, 3 do
+                local ly = fy + 1 + i * 3
+                video1:DrawLine(vec2(x - len - i * 3, ly), vec2(x - 2, ly), i % 2 == 0 and INTRO_ORANGE or INTRO_GOLD)
+            end
+        end
+    end
+    local boltPhase = t >= INTRO_BOLT and t < INTRO_BOLT + 0.45
+    local volTint = (boltPhase and math.floor(t * 30) % 2 == 0) and color.white or tint
+    if t >= 0.2 then
+        DrawLogoPart(x + ox, fy + oy, 0, 60, volTint)
+    end
+
+    -- Rayo en zigzag del borde de arriba hasta el sitio de RPG SYSTEM
+    if boltPhase and t >= INTRO_BOLT + 0.17 then
+        local pts = {{70, 0}, {58, 12}, {68, 22}, {56, 34}, {64, 40}}
+        local c = (math.floor(t * 40) % 2 == 0) and color.white or INTRO_CYAN
+        for i = 1, #pts - 1 do
+            video1:DrawLine(vec2(pts[i][1] + ox, pts[i][2]), vec2(pts[i + 1][1] + ox, pts[i + 1][2]), c)
+            video1:DrawLine(vec2(pts[i][1] + 1 + ox, pts[i][2]), vec2(pts[i + 1][1] + 1 + ox, pts[i + 1][2]), c)
+        end
+    end
+
+    -- RPG SYSTEM debajo, con parpadeo al aparecer
+    if t >= INTRO_BOLT + 0.17 then
+        local since = t - (INTRO_BOLT + 0.17)
+        if since > 0.25 or math.floor(since * 40) % 2 == 0 then
+            DrawLogoPart(43 + ox, 34 + oy, 60, 42, tint)
+        end
+    end
+
+    -- Filete que se abre desde el centro, y un destello que cruza VOLTEX
+    if t >= 1.9 then
+        local u = math.min(1, (t - 1.9) / 0.4)
+        local half = math.floor(30 * u)
+        local lc = Fade(v)
+        video1:DrawLine(vec2(64 - half, 52), vec2(64 + half, 52), v >= 1 and INTRO_ORANGE or lc)
+    end
+    if t >= 2.1 and t < 2.6 then
+        local u = (t - 2.1) / 0.5
+        local gx = math.floor(34 + u * 62)
+        video1:DrawLine(vec2(gx + 3, fy), vec2(gx - 3, fy + 11), color.white)
+        video1:DrawLine(vec2(gx + 4, fy), vec2(gx - 2, fy + 11), INTRO_CYAN)
+    end
+end
+
+-- true mientras la animacion corre (el juego espera)
+function UpdateIntro()
+    if introTime == false then return false end
+    if not consoleLogo then introTime = false return false end
+    HandleIntro()
+    return introTime ~= false
+end
+
 -- Al principio de cada update(), antes del cartucho. Devuelve false mientras esta la pantalla de idioma.
 function UpdateLanguage()
     if langScreenOpen == nil then
         Lang:Load(settingsMemory)
         Sound:Load(settingsMemory)
         langScreenOpen = not Lang.chosen
+    end
+    -- La animacion de arranque va antes de cualquier otra pantalla
+    if UpdateIntro() then
+        return false
     end
     if langScreenOpen then
         HandleLanguageScreen()
@@ -2318,7 +2609,10 @@ function SelectMusic()
     if not player then return nil end
     if gameState.gameOver then return Sound:Track("gameover") end
     if gameState.inCombat then
-        return Sound:Track(gameState.combatBoss and "boss" or "battle") or Sound:Track("battle")
+        -- combatBoss: false, true (pista "boss") o el id de un jefe con pista propia (music.bosses)
+        local boss = gameState.combatBoss
+        local own = type(boss) == "string" and Sound.cart and Sound.cart.music.bosses and Sound.cart.music.bosses[boss]
+        return own or Sound:Track(boss and "boss" or "battle") or Sound:Track("battle")
     end
     if gameState.trader then return Sound:Track("shop") or Sound:ZoneTrack(nil, nil) end
     local place = Chapters:GetPlace(player.chapter, gameState.currentEvent)
@@ -2326,7 +2620,30 @@ function SelectMusic()
     return Sound:ZoneTrack(place, phase and phase.background)
 end
 
+local sliderLast, sliderSaveTimer = nil, 0
+
 function UpdateSound()
+    -- Switch0: mute / desmute (encendido = suena). Slider0: volumen; al soltarlo (1 s sin
+    -- moverlo) se guarda. Si la placa no los tiene, no pasa nada (Start sigue valiendo).
+    if muteSwitch then
+        Sound:SetMuted(not muteSwitch.State)
+    end
+    if volumeSlider then
+        local val = volumeSlider.Value
+        if val ~= sliderLast then
+            if sliderLast ~= nil then
+                local top = (volumeSlider.Interval or 0) > 1 and (volumeSlider.Interval - 1) or 1
+                if Sound:SetLevel(100 * val / top) then
+                    sliderSaveTimer = 1
+                end
+            end
+            sliderLast = val
+        end
+        if sliderSaveTimer > 0 then
+            sliderSaveTimer = sliderSaveTimer - cpu.DeltaTime
+            if sliderSaveTimer <= 0 then Sound:Save(settingsMemory) end
+        end
+    end
     if buttonStart and buttonStart.ButtonDown then
         local level = Sound:CycleVolume()
         Sound:Save(settingsMemory)
@@ -2563,6 +2880,11 @@ function update()
 
     -- Cartucho: sin él (o en su título) no corre nada más
     if not UpdateCartridge() then
+        return
+    end
+
+    -- Cinematica de capitulo: el juego espera hasta que acaba
+    if UpdateChapterCard() then
         return
     end
 
