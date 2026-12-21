@@ -1,0 +1,1382 @@
+-- C1Data.lua - Base de datos del cartucho 1: items, recetas, skills, enemigos y NPCs.
+-- Al meter el cartucho, Cartridge:Load copia estas tablas en BD (Scripts/Data/BD.lua),
+-- que es la que leen todos los scripts. En el codigo se usa siempre BD.xxx, no C1Data.
+local C1Data = {}
+
+-- ITEMS
+C1Data.weapons = {
+    {name = "Knife", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG"}, price = 80, description = "A basic knife.", spr = {0, 0}},
+    {name = "Katana", type = "weapon", subType = "oneHanded", effectTags = {"2 DMG"}, price = 100, description = "A basic katana.", spr = {1, 0}},
+    {name = "Falchion", type = "weapon", subType = "oneHanded", effectTags = {"4 DMG"}, price = 120, description = "A basic falchion.", spr = {2, 0}},
+    {name = "Sword", type = "weapon", subType = "oneHanded", effectTags = {"3 DMG"}, price = 100, description = "A basic sword.", spr = {3, 0}},
+    {name = "Greatsword", type = "weapon", subType = "twoHanded", effectTags = {"5 DMG"}, price = 150, description = "A basic greatsword.", spr = {4, 0}},
+
+    {name = "Hatchet", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG"}, price = 80, description = "A basic hatchet.", spr = {5, 0}},
+    {name = "Axe", type = "weapon", subType = "oneHanded", effectTags = {"4 DMG"}, price = 120, description = "A basic axe.", spr = {6, 0}},
+
+    {name = "Flail", type = "weapon", subType = "oneHanded", effectTags = {"2 DMG"}, price = 100, description = "A basic flail.", spr = {7, 0}},
+    {name = "Mace", type = "weapon", subType = "oneHanded", effectTags = {"3 DMG"}, price = 120, description = "A basic mace.", spr = {8, 0}},
+    {name = "Hammer", type = "weapon", subType = "oneHanded", effectTags = {"4 DMG"}, price = 150, description = "A basic hammer.", spr = {9, 0}},
+    {name = "Spear", type = "weapon", subType = "oneHanded", effectTags = {"2 DMG"}, price = 100, description = "A basic spear.", spr = {10, 0}},
+
+    ----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    {name = "Slingshot", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG", "Ranged"}, price = 80, description = "A basic slingshot.", spr = {0, 1}},
+    {name = "Bow", type = "weapon", subType = "oneHanded", effectTags = {"3 DMG", "Ranged"}, price = 100, description = "A basic bow.", spr = {1, 1}},
+    {name = "Crossbow", type = "weapon", subType = "oneHanded", effectTags = {"4 DMG", "Ranged"}, price = 120, description = "A basic crossbow.", spr = {2, 1}},
+
+    {name = "Rod", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG", "1 INT"}, price = 120, description = "A basic rod.", spr = {3, 1}},
+}
+
+C1Data.armor = {
+    {name = "Leather cap", type = "armor", subType = "head", effectTags = {"1 DEF"}, price = 50, description = "A basic cap.", spr = {0, 2}},
+    {name = "Leather coif", type = "armor", subType = "head", effectTags = {"2 DEF"}, price = 50, description = "A basic coif.", spr = {1, 2}},
+
+    {name = "Skullcap", type = "armor", subType = "head", effectTags = {"3 DEF"}, price = 50, description = "A basic skullcap.", spr = {2, 2}},
+    {name = "Iron helmet", type = "armor", subType = "head", effectTags = {"4 DEF"}, price = 50, description = "An iron helmet.", spr = {3, 2}},
+    {name = "Steel helmet", type = "armor", subType = "head", effectTags = {"5 DEF"}, price = 50, description = "A steel helmet.", spr = {4, 2}},
+
+    ----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    {name = "Linen shirt", type = "armor", subType = "body", effectTags = {"1 DEF"}, price = 50, description = "A basic shirt.", spr = {0, 3}},
+    {name = "Leather shirt", type = "armor", subType = "body", effectTags = {"2 DEF"}, price = 50, description = "A basic shirt.", spr = {1, 3}},
+
+    {name = "Spaulders", type = "armor", subType = "body", effectTags = {"3 DEF"}, price = 50, description = "A basic spaulder.", spr = {2, 3}},
+    {name = "Iron Chestplate", type = "armor", subType = "body", effectTags = {"3 DEF"}, price = 100, description = "A basic chestplate.", spr = {3, 3}},
+    {name = "Steel Chestplate", type = "armor", subType = "body", effectTags = {"4 DEF"}, price = 100, description = "A steel chestplate.", spr = {4, 3}},
+
+    ----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    {name = "Leather sandals", type = "armor", subType = "feet", effectTags = {"1 DEF"}, price = 30, description = "A pair of sandals.", spr = {0, 4}},
+    {name = "Leather boots", type = "armor", subType = "feet", effectTags = {"1 DEF"}, price = 30, description = "A basic pair of boots.", spr = {1, 4}},
+    {name = "Iron boots", type = "armor", subType = "feet", effectTags = {"2 DEF"}, price = 30, description = "A pair of iron boots.", spr = {2, 4}},
+    {name = "Steel boots", type = "armor", subType = "feet", effectTags = {"3 DEF"}, price = 30, description = "A pair of steel boots.", spr = {3, 4}},
+
+    {name = "Ruby pendant", type = "armor", subType = "accesory", effectTags = {"2 STR"}, price = 120, description = "A ruby pendant.", spr = {0, 5}},
+    {name = "Emerald pendant", type = "armor", subType = "accesory", effectTags = {"2 AGI"}, price = 120, description = "An emerald pendant.", spr = {1, 5}},
+    {name = "Sapphire pendant", type = "armor", subType = "accesory", effectTags = {"2 DEX"}, price = 120, description = "A sapphire pendant.", spr = {2, 5}},
+    {name = "Amethyst pendant", type = "armor", subType = "accesory", effectTags = {"2 INT"}, price = 120, description = "An amethyst pendant.", spr = {3, 5}},
+    {name = "Topaz pendant", type = "armor", subType = "accesory", effectTags = {"2 VIT"}, price = 120, description = "A topaz pendant.", spr = {4, 5}},
+
+    {name = "Ruby necklace", type = "armor", subType = "accesory", effectTags = {"4 STR"}, price = 200, description = "A ruby necklace.", spr = {5, 5}},
+    {name = "Emerald necklace", type = "armor", subType = "accesory", effectTags = {"4 AGI"}, price = 200, description = "An emerald necklace.", spr = {6, 5}},
+    {name = "Sapphire necklace", type = "armor", subType = "accesory", effectTags = {"4 DEX"}, price = 200, description = "A sapphire necklace.", spr = {7, 5}},
+    {name = "Amethyst necklace", type = "armor", subType = "accesory", effectTags = {"4 INT"}, price = 200, description = "An amethyst necklace.", spr = {8, 5}},
+    {name = "Topaz necklace", type = "armor", subType = "accesory", effectTags = {"4 VIT"}, price = 200, description = "A topaz necklace.", spr = {9, 5}},
+}
+
+C1Data.consumables = {
+    {name = "Health Potion", type = "consumable", subType = "potion", effectTags = {"50 HP"}, price = 25, description = "Restores health.", spr = {0, 6}},
+    {name = "Mana Potion", type = "consumable", subType = "potion", effectTags = {"50 MANA"}, price = 30, description = "Restores mana.", spr = {1, 6}},
+    {name = "Green Potion", type = "consumable", subType = "potion", effectTags = {"CLEANSE poison", "20 HP"}, price = 30, description = "An antidote.", spr = {2, 6}},
+    {name = "Yellow Potion", type = "consumable", subType = "potion", effectTags = {"CLEANSE ALL", "10 HP"}, price = 50, description = "Cures all ailments.", spr = {3, 6}},
+    {name = "Coffee", type = "consumable", subType = "food", effectTags = {"25 SLEEP"}, price = 10, description = "Keeps you awake.", spr = {4, 6}},
+
+    {name = "Mushroom", type = "consumable", subType = "food", effectTags = {"1 HP", "2 HUNG"}, price = 10, description = "A brown mushroom.", spr = {5, 6}},
+    {name = "Cherry", type = "consumable", subType = "food", effectTags = {"2 HP", "4 HUNG"}, price = 10, description = "A red cherry.", spr = {6, 6}},
+    {name = "Carrot", type = "consumable", subType = "food", effectTags = {"3 HP", "6 HUNG"}, price = 10, description = "An orange carrot.", spr = {7, 6}},
+    {name = "Apple", type = "consumable", subType = "food", effectTags = {"4 HP", "8 HUNG"}, price = 10, description = "A red apple.", spr = {8, 6}},
+    {name = "Cheese", type = "consumable", subType = "food", effectTags = {"5 HP", "10 HUNG"}, price = 10, description = "A piece of cheese.", spr = {9, 6}},
+    {name = "Bread", type = "consumable", subType = "food", effectTags = {"5 HP", "15 HUNG"}, price = 10, description = "A piece of bread.", spr = {10, 6}},
+    {name = "Fish", type = "consumable", subType = "food", effectTags = {"5 HP", "15 HUNG"}, price = 10, description = "A piece of fish.", spr = {11, 6}},
+    {name = "Sausage", type = "consumable", subType = "food", effectTags = {"10 HP", "25 HUNG"}, price = 10, description = "A piece of sausage.", spr = {12, 6}},
+    {name = "Turkey", type = "consumable", subType = "food", effectTags = {"20 HP", "40 HUNG"}, price = 10, description = "A piece of turkey.", spr = {13, 6}},
+
+    {name = "Cheese whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "A cheese whipping.", spr = {14, 6}},
+    {name = "Sausage whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "A sausage whipping.", spr = {15, 6}},
+    {name = "Vegetable soup", type = "consumable", subType = "food", effectTags = {"25 HP", "75 HUNG"}, price = 10, description = "A vegetable soup.", spr = {16, 6}},
+    {name = "Meat soup", type = "consumable", subType = "food", effectTags = {"30 HP", "90 HUNG"}, price = 10, description = "A meat soup.", spr = {17, 6}},
+}
+
+C1Data.misc = {
+    {name = "Rock", type = "misc", subType = "", effectTags = {}, price = 1, description = "Just a rock.", spr = {0, 7}},
+    {name = "Copper ore", type = "misc", subType = "", effectTags = {}, price = 15, description = "Smelt 2 into an ingot.", spr = {1, 7}},
+    {name = "Iron ore", type = "misc", subType = "", effectTags = {}, price = 15, description = "Smelt 2 into an ingot.", spr = {2, 7}},
+    {name = "Silver ore", type = "misc", subType = "", effectTags = {}, price = 25, description = "Smelt 2 into an ingot.", spr = {3, 7}},
+    {name = "Gold ore", type = "misc", subType = "", effectTags = {}, price = 25, description = "Smelt 2 into an ingot.", spr = {4, 7}},
+
+    {name = "Copper ingot", type = "misc", subType = "", effectTags = {}, price = 30, description = "A copper ingot.", spr = {5, 7}},
+    {name = "Iron ingot", type = "misc", subType = "", effectTags = {}, price = 30, description = "Forge iron gear.", spr = {6, 7}},
+    {name = "Steel ingot", type = "misc", subType = "", effectTags = {}, price = 50, description = "For steel armor.", spr = {7, 7}},
+    {name = "Silver ingot", type = "misc", subType = "", effectTags = {}, price = 150, description = "For pendants and necklaces.", spr = {8, 7}},
+    {name = "Gold ingot", type = "misc", subType = "", effectTags = {}, price = 200, description = "Pure gold. Sells well.", spr = {9, 7}},
+
+    {name = "Ruby", type = "misc", subType = "", effectTags = {}, price = 50, description = "A red gem.", spr = {10, 7}},
+    {name = "Emerald", type = "misc", subType = "", effectTags = {}, price = 50, description = "A green gem.", spr = {11, 7}},
+    {name = "Sapphire", type = "misc", subType = "", effectTags = {}, price = 50, description = "A blue gem.", spr = {12, 7}},
+    {name = "Amethyst", type = "misc", subType = "", effectTags = {}, price = 50, description = "A purple gem.", spr = {13, 7}},
+    {name = "Topaz", type = "misc", subType = "", effectTags = {}, price = 50, description = "A yellow gem.", spr = {14, 7}},
+    {name = "Diamond", type = "misc", subType = "", effectTags = {}, price = 300, description = "A clear gem.", spr = {15, 7}},
+    
+    {name = "Stick", type = "misc", subType = "", effectTags = {}, price = 1, description = "Bind 3 into wood.", spr = {16, 7}},
+    {name = "Wood", type = "misc", subType = "", effectTags = {}, price = 10, description = "For hilts and handles.", spr = {17, 7}},
+
+    {name = "Glass jar", type = "misc", subType = "", effectTags = {}, price = 10, description = "Holds potions and soups.", spr = {18, 7}},
+    {name = "Red herb", type = "misc", subType = "", effectTags = {}, price = 5, description = "Brew a health potion.", spr = {19, 7}},
+    {name = "Blue herb", type = "misc", subType = "", effectTags = {}, price = 5, description = "Brew a mana potion.", spr = {20, 7}},
+    {name = "Green herb", type = "misc", subType = "", effectTags = {}, price = 5, description = "Brew an antidote.", spr = {21, 7}},
+    {name = "Yellow herb", type = "misc", subType = "", effectTags = {}, price = 5, description = "Brew a cleanser.", spr = {22, 7}},
+    {name = "Coffee bean", type = "misc", subType = "", effectTags = {}, price = 5, description = "Brew a coffee.", spr = {23, 7}},
+
+    {name = "Leather", type = "misc", subType = "", effectTags = {}, price = 10, description = "For leather gear.", spr = {24, 7}},
+    {name = "Linen", type = "misc", subType = "", effectTags = {}, price = 10, description = "For a linen shirt.", spr = {25, 7}},
+
+}
+
+---------------------------------------------------------------------------
+
+-- RECIPES
+
+-- consumables
+C1Data.cons_recipes = {
+    -- health potion recipe
+    {name = "Health Potion Recipe", ingredients = {"1 Glass jar", "1 Red herb"}, type = "potion", description = "Recipe to create a health potion."},
+    -- mana potion recipe
+    {name = "Mana Potion Recipe", ingredients = {"1 Glass jar", "1 Blue herb"}, type = "potion", description = "Recipe to create a mana potion."},
+    -- green potion recipe
+    {name = "Green Potion Recipe", ingredients = {"1 Glass jar", "1 Green herb"}, type = "potion", description = "Recipe to create a green potion."},
+    -- yellow potion recipe
+    {name = "Yellow Potion Recipe", ingredients = {"1 Glass jar", "1 Yellow herb"}, type = "potion", description = "Recipe to create a yellow potion."},
+    -- coffee recipe
+    {name = "Coffee Recipe", ingredients = {"1 Glass jar", "1 Coffee bean"}, type = "potion", description = "Recipe to create a coffee."},
+    -- Cheese whipping recipe
+    {name = "Cheese whipping Recipe", ingredients = {"1 Bread", "1 Cheese"}, type = "potion", description = "Recipe to create a cheese whipping."},
+    -- Sausage whipping recipe
+    {name = "Sausage whipping Recipe", ingredients = {"1 Bread", "1 Sausage"}, type = "potion", description = "Recipe to create a sausage whipping."},
+    -- Vegetable soup recipe
+    {name = "Vegetable soup Recipe", ingredients = {"1 Glass jar", "1 Mushroom", "1 Carrot"}, type = "potion", description = "Recipe to create a vegetable soup."},
+    -- Meat soup recipe
+    {name = "Meat soup Recipe", ingredients = {"1 Glass jar", "1 Carrot", "1 Turkey"}, type = "potion", description = "Recipe to create a meat soup."},
+}
+
+-- weapons
+C1Data.weapon_recipes = {
+    -- sword recipe
+    {name = "Knife Recipe", ingredients = {"1 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a knife."},
+    -- axe recipe
+    {name = "Katana Recipe", ingredients = {"2 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a katana."},
+    -- falchion recipe
+    {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a falchion."},
+    -- sword recipe
+    {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a sword."},
+    -- greatsword recipe
+    {name = "Greatsword Recipe", ingredients = {"5 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a greatsword."},
+
+    -- hatchet recipe
+    {name = "Hatchet Recipe", ingredients = {"1 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a hatchet."},
+    -- axe recipe
+    {name = "Axe Recipe", ingredients = {"2 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create an axe."},
+    
+    -- flail recipe
+    {name = "Flail Recipe", ingredients = {"3 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a flail."},
+    -- mace recipe
+    {name = "Mace Recipe", ingredients = {"4 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a mace."},
+    -- hammer recipe
+    {name = "Hammer Recipe", ingredients = {"5 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a hammer."},
+    -- spear recipe
+    {name = "Spear Recipe", ingredients = {"2 Iron ingot", "3 Wood"}, type = "weapon", description = "Recipe to create a spear."},
+
+}
+
+-- armor 
+C1Data.armor_recipes = {
+    -- Leather cap recipe
+    {name = "Leather cap Recipe", ingredients = {"1 Leather"}, type = "armor", description = "Recipe to create a leather cap."},
+    -- Leather coif recipe
+    {name = "Leather coif Recipe", ingredients = {"2 Leather"}, type = "armor", description = "Recipe to create a leather coif."},
+    -- Skullcap recipe
+    {name = "Skullcap Recipe", ingredients = {"1 Iron ingot"}, type = "armor", description = "Recipe to create a skullcap."},
+    -- Iron helmet recipe
+    {name = "Iron helmet Recipe", ingredients = {"2 Iron ingot"}, type = "armor", description = "Recipe to create an iron helmet."},
+    -- Steel helmet recipe
+    {name = "Steel helmet Recipe", ingredients = {"1 Steel ingot"}, type = "armor", description = "Recipe to create a steel helmet."},
+
+    -- Linen shirt recipe
+    {name = "Linen shirt Recipe", ingredients = {"1 Linen"}, type = "armor", description = "Recipe to create a linen shirt."},
+    -- Leather shirt recipe
+    {name = "Leather shirt Recipe", ingredients = {"3 Leather"}, type = "armor", description = "Recipe to create a leather shirt."},
+    -- Spaulders recipe
+    {name = "Spaulders Recipe", ingredients = {"1 Iron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a spaulder."},
+    -- Iron Chestplate recipe
+    {name = "Iron Chestplate Recipe", ingredients = {"2 Iron ingot", "1 Leather"}, type = "armor", description = "Recipe to create an iron chestplate."},
+    -- Steel Chestplate recipe
+    {name = "Steel Chestplate Recipe", ingredients = {"2 Steel ingot", "1 Leather"}, type = "armor", description = "Recipe to create a steel chestplate."},
+
+    -- Leather sandals recipe
+    {name = "Leather sandals Recipe", ingredients = {"2 Leather"}, type = "armor", description = "Recipe to create a pair of sandals."},
+    -- Leather boots recipe
+    {name = "Leather boots Recipe", ingredients = {"3 Leather"}, type = "armor", description = "Recipe to create a pair of boots."},
+    -- Iron boots recipe
+    {name = "Iron boots Recipe", ingredients = {"1 Iron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a pair of iron boots."},
+    -- Steel boots recipe
+    {name = "Steel boots Recipe", ingredients = {"1 Steel ingot", "1 Leather"}, type = "armor", description = "Recipe to create a pair of steel boots."},
+
+    -- Ruby pendant recipe
+    {name = "Ruby pendant Recipe", ingredients = {"1 Silver ingot", "1 Ruby"}, type = "armor", description = "Recipe to create a ruby pendant."},
+    -- Emerald pendant recipe
+    {name = "Emerald pendant Recipe", ingredients = {"1 Silver ingot", "1 Emerald"}, type = "armor", description = "Recipe to create an emerald pendant."},
+    -- Sapphire pendant recipe
+    {name = "Sapphire pendant Recipe", ingredients = {"1 Silver ingot", "1 Sapphire"}, type = "armor", description = "Recipe to create a sapphire pendant."},
+    -- Amethyst pendant recipe
+    {name = "Amethyst pendant Recipe", ingredients = {"1 Silver ingot", "1 Amethyst"}, type = "armor", description = "Recipe to create an amethyst pendant."},
+    -- Topaz pendant recipe
+    {name = "Topaz pendant Recipe", ingredients = {"1 Silver ingot", "1 Topaz"}, type = "armor", description = "Recipe to create a topaz pendant."},
+
+    -- Ruby necklace recipe
+    {name = "Ruby necklace Recipe", ingredients = {"2 Silver ingot", "1 Ruby"}, type = "armor", description = "Recipe to create a ruby necklace."},
+    -- Emerald necklace recipe
+    {name = "Emerald necklace Recipe", ingredients = {"2 Silver ingot", "1 Emerald"}, type = "armor", description = "Recipe to create an emerald necklace."},
+    -- Sapphire necklace recipe
+    {name = "Sapphire necklace Recipe", ingredients = {"2 Silver ingot", "1 Sapphire"}, type = "armor", description = "Recipe to create a sapphire necklace."},
+    -- Amethyst necklace recipe
+    {name = "Amethyst necklace Recipe", ingredients = {"2 Silver ingot", "1 Amethyst"}, type = "armor", description = "Recipe to create an amethyst necklace."},
+    -- Topaz necklace recipe
+    {name = "Topaz necklace Recipe", ingredients = {"2 Silver ingot", "1 Topaz"}, type = "armor", description = "Recipe to create a topaz necklace."},
+
+}
+
+-- misc: fundición (mineral -> lingote) y carpintería. Sin estas recetas los lingotes y la
+-- madera que piden las armas y armaduras solo se conseguían comprándolos o como botín.
+C1Data.misc_recipes = {
+    {name = "Copper ingot Recipe", ingredients = {"2 Copper ore"}, type = "misc", description = "Smelt copper ore into an ingot."},
+    {name = "Iron ingot Recipe", ingredients = {"2 Iron ore"}, type = "misc", description = "Smelt iron ore into an ingot."},
+    {name = "Silver ingot Recipe", ingredients = {"2 Silver ore"}, type = "misc", description = "Smelt silver ore into an ingot."},
+    {name = "Gold ingot Recipe", ingredients = {"2 Gold ore"}, type = "misc", description = "Smelt gold ore into an ingot."},
+    {name = "Steel ingot Recipe", ingredients = {"1 Iron ingot", "1 Iron ore"}, type = "misc", description = "Refine iron into steel."},
+    {name = "Wood Recipe", ingredients = {"3 Stick"}, type = "misc", description = "Bind sticks into a piece of wood."},
+}
+
+-- Todas las listas de recetas (las recorren Player:discoverRecipes y LoadGame)
+C1Data.recipeLists = {C1Data.cons_recipes, C1Data.weapon_recipes, C1Data.armor_recipes, C1Data.misc_recipes}
+
+---------------------------------------------------------------------------
+
+-- ENEMIES
+
+-- tier 1
+C1Data.tier1_enemies = {
+    -- rat
+    {name = "Rat", health = 15, attack = 3, defense = 1, experience = 8, description = "A small rodent."},
+    -- goblin
+    {name = "Goblin", health = 20, attack = 5, defense = 2, experience = 10, description = "A small green creature."},
+}
+
+-- tier 2
+C1Data.tier2_enemies = {
+    -- wolf
+    {name = "Wolf", health = 30, attack = 7, defense = 3, experience = 15, description = "A wild wolf."},
+    -- bandit
+    {name = "Bandit", health = 25, attack = 6, defense = 2, experience = 12, description = "A rogue thief."},
+}
+
+-- tier 3
+C1Data.tier3_enemies = {
+    -- bear
+    {name = "Bear", health = 50, attack = 10, defense = 5, experience = 25, description = "A large bear."},
+    -- orc
+    {name = "Orc", health = 40, attack = 8, defense = 4, experience = 20, description = "A brutish creature."},
+}
+
+-- boses
+C1Data.bosses = {
+    -- dragon
+    {name = "Dragon", health = 100, attack = 15, defense = 10, experience = 50, description = "A fierce dragon."},
+    -- demon
+    {name = "Demon", health = 80, attack = 12, defense = 8, experience = 40, description = "A dark demon."},
+}
+
+---------------------------------------------------------------------------
+
+-- SKILLS
+
+-- active
+C1Data.active_skills = {
+    -- fireball
+    {name = "Fireball", effectTag = "50 DMG", mana_cost = 5, type = "magic", level = 1, description = "A powerful fire spell."},
+    -- healing
+    {name = "Healing", effectTag = "20 HP", mana_cost = 3, type = "magic", level = 1, description = "A healing spell."},
+}
+
+-- passive
+C1Data.passive_skills = {
+    -- night vision
+    {name = "Night Vision", effectTag = "see in dark", type = "passive", level = 1, description = "Allows you to see in the dark."},
+    -- stealth
+    {name = "Stealth", effectTag = "avoid detection", type = "passive", level = 1, description = "Allows you to move undetected."},
+}
+
+---------------------------------------------------------------------------
+
+-- TEXT
+
+-- intro
+
+
+-- dialogues
+
+
+-- options
+
+
+-- gameplay
+
+---------------------------------------------------------------------------
+-- SKILLS DATABASE
+
+C1Data.skills = {
+    -- ==================== ÁRBOL FÍSICO (Naranja) ====================
+    -- target: nil = un enemigo (se elige), "all" = todos los enemigos vivos, "self" = el que la lanza
+    -- debuffChance: % de aplicar applyDebuff a cada objetivo golpeado (100 si no se indica)
+    -- skillCost: puntos de skill para aprenderla (sube con el nivel: 1, 2, 3, 4 y 5 la definitiva)
+    -- vfx: efecto en pantalla (Img/Effects/vfxSprites.png): slash, smash, stab, fire, bolt, ice,
+    --   fog (sobre el enemigo), aura y heal (propios, encima del HUD). vfxTint = {r,g,b} lo tiñe.
+    --   Sin vfx se elige uno según target/damageType (Utils:SpawnSkillVfx).
+    {
+        id = 1,
+        name = "Power Strike",
+        tree = "physical",
+        treeColumn = 0,
+        gridRow = 0,
+        spriteX = 0, 
+        spriteY = 0,
+        type = "active",
+        vfx = "slash",
+        manaCost = 4,
+        description = "Powerful physical blow",
+        requiredLevel = 1,
+        skillCost = 1,
+        requiredSkill = nil,
+        damageMultiplier = 1.6,
+        damageType = "physical"
+    },
+    
+    {
+        id = 2,
+        name = "Brute Force",
+        tree = "physical",
+        treeColumn = 0,
+        gridRow = 1,
+        spriteX = 1, 
+        spriteY = 0,
+        type = "passive",
+        manaCost = 0,
+        description = "Permanent +3 ATK",
+        requiredLevel = 2,
+        skillCost = 2,
+        requiredSkill = 1,
+        statBonus = {attack = 3}
+    },
+    
+    {
+        id = 3,
+        name = "Spinning Slash",
+        tree = "physical",
+        treeColumn = 0,
+        gridRow = 2,
+        spriteX = 2, 
+        spriteY = 0,
+        type = "active",
+        vfx = "slash",
+        manaCost = 8,
+        description = "Hits all enemies, may cause bleeding",
+        requiredLevel = 4,
+        skillCost = 4,
+        requiredSkill = 2,
+        damageMultiplier = 1.2,
+        damageType = "physical",
+        target = "all",
+        applyDebuff = "bleeding",
+        debuffChance = 60
+    },
+
+    {
+        id = 8,
+        name = "Battle Cry",
+        tree = "physical",
+        treeColumn = 0,
+        gridRow = 3,
+        spriteX = 3,
+        spriteY = 0,
+        type = "active",
+        vfx = "aura",
+        vfxTint = {245, 125, 74},
+        manaCost = 5,
+        description = "Gain Strength for 3 turns",
+        requiredLevel = 3,
+        skillCost = 3,
+        requiredSkill = 2,
+        target = "self",
+        applyBuff = "strength",
+        buffDuration = 4    -- el turno en que se lanza ya descuenta 1: quedan 3 ataques con buff
+    },
+    
+    -- ==================== MAGIC TREE (Cyan) ====================
+    {
+        id = 4,
+        name = "Fireball",
+        tree = "magic",
+        treeColumn = 2,
+        gridRow = 0,
+        spriteX = 0, 
+        spriteY = 2,
+        type = "active",
+        vfx = "fire",
+        manaCost = 6,
+        description = "Basic magic projectile",
+        requiredLevel = 1,
+        skillCost = 1,
+        requiredSkill = nil,
+        damageMultiplier = 1.5,
+        damageType = "magical"
+    },
+    
+    {
+        id = 5,
+        name = "Sharp Mind",
+        tree = "magic",
+        treeColumn = 2,
+        gridRow = 1,
+        spriteX = 1, 
+        spriteY = 2,
+        type = "passive",
+        manaCost = 0,
+        description = "Permanent +3 mATK",
+        requiredLevel = 2,
+        skillCost = 2,
+        requiredSkill = 4,
+        statBonus = {mAttack = 3}
+    },
+    
+    {
+        id = 6,
+        name = "Lightning Bolt",
+        tree = "magic",
+        treeColumn = 2,
+        gridRow = 2,
+        spriteX = 2, 
+        spriteY = 2,
+        type = "active",
+        vfx = "bolt",
+        manaCost = 10,
+        description = "Fast electric discharge",
+        requiredLevel = 4,
+        skillCost = 4,
+        requiredSkill = 5,
+        damageMultiplier = 1.8,
+        damageType = "magical",
+        applyDebuff = "paralyze"  -- antes "stun", que no existe
+    },
+
+    {
+        id = 7,
+        name = "Flame Wave",
+        tree = "magic",
+        treeColumn = 2,
+        gridRow = 3,
+        spriteX = 3,
+        spriteY = 2,
+        type = "active",
+        vfx = "fire",
+        manaCost = 12,
+        description = "Burns all enemies, may set them on fire",
+        requiredLevel = 4,
+        skillCost = 4,
+        requiredSkill = 5,
+        damageMultiplier = 1.0,
+        damageType = "magical",
+        target = "all",
+        applyDebuff = "burn",
+        debuffChance = 50
+    },
+    -- ==================== ROGUE (Morado, columna 1) ====================
+    -- bonusCrit: % de critico extra. stealGold: roba la mitad del oro del enemigo (1 vez)
+
+    {
+        id = 9,
+        name = "Backstab",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 0,
+        spriteX = 0,
+        spriteY = 1,
+        type = "active",
+        vfx = "stab",
+        manaCost = 4,
+        description = "Sneaky stab, high crit chance",
+        requiredLevel = 1,
+        skillCost = 1,
+        requiredSkill = nil,
+        damageMultiplier = 1.3,
+        damageType = "physical",
+        bonusCrit = 40
+    },
+
+    {
+        id = 10,
+        name = "Light Feet",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 1,
+        spriteX = 1,
+        spriteY = 1,
+        type = "passive",
+        manaCost = 0,
+        description = "Permanent +4 Dodge, +2 Speed",
+        requiredLevel = 2,
+        skillCost = 2,
+        requiredSkill = 9,
+        statBonus = {dodge = 4, speed = 2}
+    },
+
+    {
+        id = 11,
+        name = "Mug",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 2,
+        spriteX = 3,
+        spriteY = 1,
+        type = "active",
+        vfx = "stab",
+        vfxTint = {249, 194, 43},
+        manaCost = 5,
+        description = "Hit and steal gold from the enemy",
+        requiredLevel = 4,
+        skillCost = 4,
+        requiredSkill = 10,
+        damageMultiplier = 1.1,
+        damageType = "physical",
+        stealGold = true
+    },
+
+    {
+        id = 12,
+        name = "Venom Blade",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 3,
+        spriteX = 2,
+        spriteY = 1,
+        type = "active",
+        vfx = "stab",
+        vfxTint = {145, 219, 105},
+        manaCost = 6,
+        description = "Poisoned cut, always poisons",
+        requiredLevel = 3,
+        skillCost = 3,
+        requiredSkill = 10,
+        damageMultiplier = 1.0,
+        damageType = "physical",
+        applyDebuff = "poison"
+    },
+
+    -- ==================== CONTROL (Rosa, columna 3) ====================
+    -- Sin damageMultiplier: tira el acierto y aplica solo el efecto. dispel: quita los buffs
+
+    {
+        id = 13,
+        name = "Frost Bolt",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 0,
+        spriteX = 0,
+        spriteY = 3,
+        type = "active",
+        vfx = "ice",
+        manaCost = 5,
+        description = "Icy bolt, may freeze the enemy",
+        requiredLevel = 1,
+        skillCost = 1,
+        requiredSkill = nil,
+        damageMultiplier = 1.0,
+        damageType = "magical",
+        applyDebuff = "freeze",
+        debuffChance = 35
+    },
+
+    {
+        id = 14,
+        name = "Mana Flow",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 1,
+        spriteX = 1,
+        spriteY = 3,
+        type = "passive",
+        manaCost = 0,
+        description = "Permanent +2 mana regen",
+        requiredLevel = 2,
+        skillCost = 2,
+        requiredSkill = 13,
+        statBonus = {manaRegen = 2}
+    },
+
+    {
+        id = 15,
+        name = "Mind Fog",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 2,
+        spriteX = 2,
+        spriteY = 3,
+        type = "active",
+        vfx = "fog",
+        manaCost = 8,
+        description = "Confuses all enemies, no damage",
+        requiredLevel = 4,
+        skillCost = 4,
+        requiredSkill = 14,
+        target = "all",
+        applyDebuff = "confusion",
+        debuffChance = 70
+    },
+
+    {
+        id = 16,
+        name = "Dispel",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 3,
+        spriteX = 3,
+        spriteY = 3,
+        type = "active",
+        vfx = "fog",
+        manaCost = 6,
+        description = "Strips enemy buffs, may paralyze",
+        requiredLevel = 3,
+        skillCost = 3,
+        requiredSkill = 14,
+        dispel = true,
+        applyDebuff = "paralyze",
+        debuffChance = 40
+    },
+
+    -- ==================== SURVIVAL (Verde, columna 4) ====================
+    -- healPercent: cura % de la vida maxima. cleanse: quita todos los debuffs.
+    -- perk: efecto de pasiva programado a mano (Skill:HasPerk): "iron_gut", "forager"
+
+    {
+        id = 17,
+        name = "First Aid",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 0,
+        spriteX = 0,
+        spriteY = 4,
+        type = "active",
+        vfx = "heal",
+        manaCost = 5,
+        description = "Heal 30% of your max HP",
+        requiredLevel = 1,
+        skillCost = 1,
+        requiredSkill = nil,
+        target = "self",
+        healPercent = 30
+    },
+
+    {
+        id = 18,
+        name = "Iron Gut",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 1,
+        spriteX = 1,
+        spriteY = 4,
+        type = "passive",
+        manaCost = 0,
+        description = "Hunger and sleep drop half as fast",
+        requiredLevel = 2,
+        skillCost = 2,
+        requiredSkill = 17,
+        perk = "iron_gut"
+    },
+
+    {
+        id = 19,
+        name = "Second Wind",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 2,
+        spriteX = 2,
+        spriteY = 4,
+        type = "active",
+        vfx = "aura",
+        vfxTint = {145, 219, 105},
+        manaCost = 8,
+        description = "Cure all ailments and gain Regen",
+        requiredLevel = 4,
+        skillCost = 4,
+        requiredSkill = 18,
+        target = "self",
+        cleanse = true,
+        applyBuff = "regen",
+        buffDuration = 4
+    },
+
+    {
+        id = 20,
+        name = "Forager",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 3,
+        spriteX = 3,
+        spriteY = 4,
+        type = "passive",
+        manaCost = 0,
+        description = "Food and potions heal 50% more",
+        requiredLevel = 3,
+        skillCost = 3,
+        requiredSkill = 18,
+        perk = "forager"
+    },
+
+    -- ==================== DEFINITIVAS (fila 4, nivel 6) ====================
+    -- Una por árbol; requieren la skill de la fila 2. debuffDuration: turnos del debuff
+
+    {
+        id = 21,
+        name = "Titan Smash",
+        tree = "physical",
+        treeColumn = 0,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 0,
+        type = "active",
+        vfx = "smash",
+        manaCost = 14,
+        description = "Crushing blow x3, may paralyze",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 3,
+        damageMultiplier = 3.0,
+        damageType = "physical",
+        applyDebuff = "paralyze",
+        debuffChance = 60
+    },
+
+    {
+        id = 22,
+        name = "Assassinate",
+        tree = "rogue",
+        treeColumn = 1,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 1,
+        type = "active",
+        vfx = "stab",
+        vfxTint = {232, 59, 59},
+        manaCost = 12,
+        description = "Deadly strike, always critical",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 11,
+        damageMultiplier = 2.0,
+        damageType = "physical",
+        bonusCrit = 100
+    },
+
+    {
+        id = 23,
+        name = "Meteor",
+        tree = "magic",
+        treeColumn = 2,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 2,
+        type = "active",
+        vfx = "fire",
+        manaCost = 18,
+        description = "Burns and crushes all enemies",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 6,
+        damageMultiplier = 2.0,
+        damageType = "magical",
+        target = "all",
+        applyDebuff = "burn"
+    },
+
+    {
+        id = 24,
+        name = "Time Stop",
+        tree = "control",
+        treeColumn = 3,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 3,
+        type = "active",
+        vfx = "ice",
+        manaCost = 14,
+        description = "Freezes all enemies for 2 turns",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 15,
+        target = "all",
+        applyDebuff = "freeze",
+        debuffDuration = 2
+    },
+
+    {
+        id = 25,
+        name = "Rebirth",
+        tree = "survival",
+        treeColumn = 4,
+        gridRow = 4,
+        spriteX = 4,
+        spriteY = 4,
+        type = "active",
+        vfx = "aura",
+        vfxTint = {249, 194, 43},
+        manaCost = 16,
+        description = "Full heal, cure all and gain Shield",
+        requiredLevel = 6,
+        skillCost = 5,
+        requiredSkill = 19,
+        target = "self",
+        healPercent = 100,
+        cleanse = true,
+        applyBuff = "shield",
+        buffDuration = 4
+    }
+}
+
+---------------------------------------------------------------------------
+-- ENEMIES DATABASE
+-- Sprite: Img/Carts/Cart1/C1Enemies.png (16x16). spriteRow = fila; spriteCol = columna del frame 0 (por
+-- defecto 0), el frame 1 va en spriteCol + 1. Ocupado: cols 0-1 (rata, murcielago, babosa,
+-- cucaracha) y cols 2-3 (perro, esqueleto, -, arana). Libre: fila 2 cols 2+, y cols 4-15.
+-- Campos opcionales:
+--   tint = {r, g, b}      tinte del sprite (variantes de una especie en la misma fila)
+--   attackName / magicName nombre del ataque físico / mágico en el log
+--   onHit = {status, chance, duration}  estado que puede aplicar al golpear
+--   itemDrops = {{name, chance}}       chance en %
+--   immunity, initialBuffs (permanentes)
+-- Sub-stats: attack = 2*STR, defense = floor(1.5*VIT + 0.5*STR). Ver rg-content.
+
+C1Data.enemies = {
+    -- ==================== CAPÍTULO 0 ====================
+    {
+        id = 1,
+        name = "Weak rat",
+        spriteRow = 0,
+        level = 1,
+        health = 12,
+        maxHealth = 12,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 4,
+            agility = 3,
+            dexterity = 2,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 6,
+        goldReward = 3,
+        itemDrops = {
+            {name = "Red herb", chance = 25},
+            {name = "Leather", chance = 15}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Bite"
+    },
+    
+    {
+        id = 2,
+        name = "Rat",
+        spriteRow = 0,
+        level = 2,
+        health = 18,
+        maxHealth = 18,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 4,
+            dexterity = 3,
+            intelligence = 0,
+            vitality = 0
+        },
+        expReward = 8,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Red herb", chance = 30},
+            {name = "Leather", chance = 25}
+        },
+        aiPattern = "balanced",
+        attackName = "Bite"
+    },
+    
+    {
+        id = 3,
+        name = "Alpha Rat",
+        spriteRow = 0,
+        tint = {255, 170, 150},          -- Pelaje rojizo: el jefe se distingue de las ratas normales
+        level = 4,
+        health = 40,
+        maxHealth = 40,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 4,
+            agility = 5,
+            dexterity = 4,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 30,
+        goldReward = 25,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Leather", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Claw",
+        onHit = {status = "bleeding", chance = 30, duration = 2},
+        immunity = {"poison"},
+        initialBuffs = {"strength"}
+    },
+
+    {
+        id = 4,
+        name = "Sewer bat",
+        spriteRow = 1,
+        level = 1,
+        health = 10,
+        maxHealth = 10,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 4,
+            agility = 8,
+            dexterity = 6,
+            intelligence = 0,
+            vitality = 0
+        },
+        expReward = 7,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Leather", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Bite",
+        onHit = {status = "bleeding", chance = 25, duration = 2}
+    },
+
+    {
+        id = 5,
+        name = "Green slime",
+        spriteRow = 2,
+        level = 2,
+        health = 20,
+        maxHealth = 20,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 4,
+            agility = 1,
+            dexterity = 2,
+            intelligence = 2,
+            vitality = 1
+        },
+        expReward = 10,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Glass jar", chance = 40},
+            {name = "Green herb", chance = 30}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Slam",
+        onHit = {status = "poison", chance = 30, duration = 2},
+        immunity = {"poison"}
+    },
+
+    {
+        id = 6,
+        name = "Giant roach",
+        spriteRow = 3,
+        level = 3,
+        health = 14,
+        maxHealth = 14,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 5,
+            dexterity = 3,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 12,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Rock", chance = 40},
+            {name = "Iron ore", chance = 15}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Gnaw"
+    },
+
+    {
+        id = 7,
+        name = "Plague rat",
+        spriteRow = 0,
+        tint = {150, 255, 130},          -- Rata verdosa: variante venenosa
+        level = 2,
+        health = 14,
+        maxHealth = 14,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 4,
+            agility = 4,
+            dexterity = 2,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 9,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Green herb", chance = 30},
+            {name = "Red herb", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Bite",
+        onHit = {status = "poison", chance = 20, duration = 2}
+    },
+
+    {
+        id = 8,
+        name = "Sewer spider",
+        spriteRow = 3,
+        spriteCol = 2,
+        level = 2,
+        health = 13,
+        maxHealth = 13,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 4,
+            agility = 7,
+            dexterity = 5,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 9,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Linen", chance = 35},
+            {name = "Green herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Sticky bite",
+        onHit = {status = "paralyze", chance = 20, duration = 1}
+    },
+
+    -- ==================== CAPÍTULO 1 (listos para usar) ====================
+    {
+        id = 9,
+        name = "Stray dog",
+        spriteRow = 0,
+        spriteCol = 2,
+        level = 3,
+        health = 20,
+        maxHealth = 20,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 6,
+            agility = 6,
+            dexterity = 3,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 12,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Leather", chance = 40},
+            {name = "Sausage", chance = 15}
+        },
+        aiPattern = "balanced",
+        attackName = "Bite",
+        onHit = {status = "bleeding", chance = 20, duration = 2}
+    },
+
+    {
+        id = 10,
+        name = "Rabid dog",
+        spriteRow = 0,
+        spriteCol = 2,
+        tint = {190, 255, 160},          -- Pelo verdoso y espuma: variante enferma del perro
+        level = 4,
+        health = 22,
+        maxHealth = 22,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 7,
+            agility = 6,
+            dexterity = 4,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 15,
+        goldReward = 7,
+        itemDrops = {
+            {name = "Leather", chance = 40},
+            {name = "Green herb", chance = 25}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Frenzied bite",
+        onHit = {status = "confusion", chance = 20, duration = 2}
+    },
+
+    {
+        id = 11,
+        name = "Skeleton",
+        spriteRow = 1,
+        spriteCol = 2,
+        level = 4,
+        health = 26,
+        maxHealth = 26,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 6,
+            agility = 3,
+            dexterity = 4,
+            intelligence = 0,
+            vitality = 3
+        },
+        expReward = 16,
+        goldReward = 10,
+        itemDrops = {
+            {name = "Iron ore", chance = 35},
+            {name = "Copper ore", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Rusty slash",
+        immunity = {"bleeding", "poison"}   -- Sin sangre ni carne
+    },
+
+    {
+        id = 12,
+        name = "Bone knight",
+        spriteRow = 1,
+        spriteCol = 4,                   -- Sprite propio: esqueleto con yelmo, escudo y espada (jefe)
+        level = 6,
+        health = 55,
+        maxHealth = 55,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 7,
+            agility = 4,
+            dexterity = 5,
+            intelligence = 3,
+            vitality = 4
+        },
+        expReward = 40,
+        goldReward = 35,
+        itemDrops = {
+            {name = "Iron ingot", chance = 60},
+            {name = "Silver ore", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Cleave",
+        magicName = "Grave chill",
+        onHit = {status = "freeze", chance = 15, duration = 1},
+        immunity = {"bleeding", "poison"},
+        initialBuffs = {"shield"}
+    },
+
+    {
+        id = 13,
+        name = "Grave rat",
+        spriteRow = 0,
+        spriteCol = 0,
+        tint = {170, 170, 190},          -- Pelo gris de tierra de tumba
+        level = 3,
+        health = 14,
+        maxHealth = 14,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 6,
+            dexterity = 5,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 9,
+        goldReward = 3,
+        itemDrops = {
+            {name = "Leather", chance = 20},
+            {name = "Red herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Filthy bite",
+        onHit = {status = "poison", chance = 20, duration = 2}
+    },
+
+    {
+        id = 14,
+        name = "Crypt bat",
+        spriteRow = 1,
+        spriteCol = 0,
+        tint = {210, 210, 255},          -- Pálido, de no ver nunca el sol
+        level = 4,
+        health = 14,
+        maxHealth = 14,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 9,
+            dexterity = 7,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 11,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Leather", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Screech bite",
+        onHit = {status = "bleeding", chance = 25, duration = 2}
+    },
+
+    {
+        id = 15,
+        name = "Tomb spider",
+        spriteRow = 3,
+        spriteCol = 2,
+        tint = {255, 230, 190},          -- Color hueso
+        level = 4,
+        health = 18,
+        maxHealth = 18,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 7,
+            dexterity = 6,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 13,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Linen", chance = 35},
+            {name = "Green herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Venom bite",
+        onHit = {status = "poison", chance = 25, duration = 2}
+    },
+
+    {
+        id = 16,
+        name = "Skeleton guard",
+        spriteRow = 1,
+        spriteCol = 2,
+        tint = {170, 200, 255},          -- Hueso azulado: guardia de la armería
+        level = 5,
+        health = 34,
+        maxHealth = 34,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 7,
+            agility = 3,
+            dexterity = 5,
+            intelligence = 0,
+            vitality = 4
+        },
+        expReward = 22,
+        goldReward = 14,
+        itemDrops = {
+            {name = "Iron ore", chance = 40},
+            {name = "Copper ore", chance = 30}
+        },
+        aiPattern = "balanced",
+        attackName = "Spear thrust",
+        immunity = {"bleeding", "poison"}
+    },
+
+    {
+        id = 17,
+        name = "Bone knight",
+        spriteRow = 1,
+        spriteCol = 4,
+        level = 6,
+        health = 40,
+        maxHealth = 40,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 6,
+            agility = 4,
+            dexterity = 5,
+            intelligence = 3,
+            vitality = 3
+        },
+        expReward = 45,
+        goldReward = 35,
+        itemDrops = {
+            {name = "Iron ingot", chance = 60},
+            {name = "Silver ore", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Cleave",
+        magicName = "Grave chill",
+        immunity = {"bleeding", "poison"}   -- Variante debilitada del jefe (el sello): sin escudo ni congelación
+    }
+}
+
+---------------------------------------------------------------------------
+-- NPCs (comerciantes y personajes con retrato). El evento lleva npc = "id" para pintarlo
+-- en video1, y los eventos "shop" llevan trader = "id" para abrir su tienda.
+--   spriteCol/spriteRow: celda del frame 0 en Img/Carts/Cart1/C1Npcs.png (16x16); el frame 1
+--     es spriteCol + 1, como los enemigos.
+--   gold: oro inicial del comerciante (el actual se guarda en gameState.npcGold y en la
+--     partida). Con él paga lo que le vende el jugador; no puede pagar más de lo que tiene.
+--   sellRate: fracción del price de C1Data que paga por un ítem (mínimo 1; los de price 0 no
+--     los compra). Nunca paga tanto como lo que él mismo cobra por ese ítem.
+--   stock: lo que vende, sin límite de unidades, a su precio (no al price de C1Data).
+
+C1Data.npcs = {
+    scavenger = {
+        name = "Scavenger",
+        spriteCol = 0, spriteRow = 0,
+        gold = 60,
+        sellRate = 0.25,
+        stock = {
+            {item = "Health Potion", price = 15},
+            {item = "Bread", price = 5},
+            {item = "Katana", price = 40}
+        }
+    },
+
+    -- Chapter 1, mercado de la ciudad
+    tinker = {
+        name = "Tinker",
+        spriteCol = 2, spriteRow = 0,
+        gold = 120,
+        sellRate = 0.35,
+        stock = {
+            {item = "Mana Potion", price = 25},
+            {item = "Green Potion", price = 25},
+            {item = "Glass jar", price = 6},
+            {item = "Leather coif", price = 35},
+            {item = "Leather boots", price = 22},
+            {item = "Mace", price = 70},
+            {item = "Coffee", price = 8}
+        }
+    }
+}
+
+---------------------------------------------------------------------------
+
+return C1Data

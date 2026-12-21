@@ -27,7 +27,7 @@ local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
 local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]
 local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
 local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
-local itemSpr = rom.User.SpriteSheets["Img/Icons/itemSprites.png"]
+-- Las hojas propias del cartucho (items, skills, enemigos, NPCs y fondos) estan en BD.sheets
 local guiSelectors = rom.User.SpriteSheets["Img/GUI/guiSelectors.png"]
 local guiOptionSelector = rom.User.SpriteSheets["Img/GUI/guiOptionSelector.png"]
 local guiInventory = rom.User.SpriteSheets["Img/GUI/guiInventory.png"]
@@ -294,7 +294,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
                 local drawPos = item.data.type == "unequip" and (pos + vec2(1,1)) or pos
 
                 videoPrincipal:DrawSprite(drawPos,
-                    item.data.type == "unequip" and guiIcons or itemSpr,
+                    item.data.type == "unequip" and guiIcons or BD.sheets.items,
                     item.data.spr[1], item.data.spr[2],
                     color.white, color.clear)
 
@@ -346,7 +346,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
 end
 
 function Utils:PrintInventoryItem(pos, itemData, quantity)
-    videoPrincipal:DrawSprite(pos, itemSpr, itemData.spr[1], itemData.spr[2], color.white, color.clear)
+    videoPrincipal:DrawSprite(pos, BD.sheets.items, itemData.spr[1], itemData.spr[2], color.white, color.clear)
     local quantityPos = pos + vec2(quantity < 10 and 6 or 2, 4)
     self:Tprint(videoPrincipal, quantityPos, gameFontAlter1, nil, nil, nil, tostring(quantity))
 end
@@ -376,7 +376,7 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         if itemName then
             local itemData = self:GetItemData(itemName)
             if itemData and itemData.spr then
-                videoPrincipal:DrawSprite(slot.pos, itemSpr, itemData.spr[1], itemData.spr[2], color.white, color.clear)
+                videoPrincipal:DrawSprite(slot.pos, BD.sheets.items, itemData.spr[1], itemData.spr[2], color.white, color.clear)
             else
                 videoPrincipal:DrawSprite(slot.pos, guiIcons, slot.defaultSpr[1], slot.defaultSpr[2], color.white, color.clear)
             end
@@ -635,7 +635,7 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
                     -- 3. Dibujar sprite del item
                     videoChip:DrawSprite(
                         vec2(xOffset, currentY + ITEM_Y_OFFSET),
-                        itemSpr,
+                        BD.sheets.items,
                         itemData.spr[1],
                         itemData.spr[2],
                         color.white,
@@ -677,7 +677,7 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
             if resultItem then
                 videoChip:DrawSprite(
                     vec2(resultXOffset - 10, currentY + ITEM_Y_OFFSET),  -- Restamos 6 píxeles a la posición X
-                    itemSpr,
+                    BD.sheets.items,
                     resultItem.spr[1],
                     resultItem.spr[2],
                     color.white,
@@ -692,7 +692,7 @@ end
 -- SKILL SYSTEM UI
 
 function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
-    local skillSpr = rom.User.SpriteSheets["Img/Icons/skillSpr.png"]
+    local skillSpr = BD.sheets.skills
     local guiSkillList = rom.User.SpriteSheets["Img/GUI/guiSkillList.png"]
     local guiSelectors = rom.User.SpriteSheets["Img/GUI/guiSelectors.png"]
     
@@ -1055,7 +1055,6 @@ end
 -- NPCs y tienda (guiTrader: celda 0 = pantalla de la tienda, celda 1 = placas del NPC)
 
 local guiTrader = rom.User.SpriteSheets["Img/GUI/guiTrader.png"]
-local npcSpr = rom.User.SpriteSheets["Img/NPCs/npcSprites.png"]
 local TAB_FILL = Color(62, 53, 70)        -- fondo de la pestaña activa (#3e3546)
 local TAB_CURSOR = Color(249, 194, 43)    -- marco amarillo de la pestaña con el cursor
 local TAB_OFF = Color(140, 140, 140)      -- texto de la pestaña inactiva
@@ -1075,7 +1074,7 @@ end
 -- Va antes del HUD (guiPlayerConstants), que se pinta encima.
 function Utils:PrintNpcScene(npc, npcGold, playerGold, frame)
     videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 1, 0, color.white, color.clear)
-    videoPrincipal:DrawSprite(vec2(56, 14), npcSpr, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(56, 14), BD.sheets.npcs, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
     -- Nombre centrado en x=64 (4 px por carácter)
     self:Tprint(videoPrincipal, vec2(64 - #npc.name * 2, 35), gameFontAlter1, nil, nil, nil, npc.name)
     -- Oro del NPC (placa derecha, moneda ya dibujada en 48) y del jugador (placa izquierda)
@@ -1121,7 +1120,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
             if entry then
                 local pos = vec2(2 + col * 13, 14 + row * 13)
                 local affordable = (selling and npcGold >= entry.price) or (not selling and player.gold >= entry.price)
-                videoPrincipal:DrawSprite(pos, itemSpr, entry.data.spr[1], entry.data.spr[2],
+                videoPrincipal:DrawSprite(pos, BD.sheets.items, entry.data.spr[1], entry.data.spr[2],
                     affordable and color.white or color.gray, color.clear)
                 if selling and entry.owned > 1 then
                     self:Tprint(videoPrincipal, pos + vec2(entry.owned < 10 and 6 or 2, 4),
@@ -1151,7 +1150,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     end
 
     -- Panel del comerciante
-    videoPrincipal:DrawSprite(vec2(70, 8), npcSpr, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(70, 8), BD.sheets.npcs, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
     self:Tprint(videoPrincipal, vec2(89, 8), gameFontAlter1, nil, nil, nil, npc.name)
     self:Tprint(videoPrincipal, vec2(97, 17), gameFontAlter1, nil, nil, nil, tostring(npcGold))
 

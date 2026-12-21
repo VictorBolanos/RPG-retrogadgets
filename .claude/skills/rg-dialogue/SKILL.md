@@ -5,7 +5,9 @@ description: Chapter / event / dialogue / decision system of this Retro Gadgets 
 
 # Capítulos, diálogos y decisiones
 
-## Modelo de datos (`Chapters.lua`)
+## Modelo de datos (capítulos del cartucho)
+
+Los capítulos son del cartucho: los del 1 están en `Scripts/Carts/Cart1/C1Chapters.lua` (`C1Chapters.CHAPTER_0`, `CHAPTER_1` y `C1Chapters.list`). El motor (`ExecuteEvent`, handlers, flags) es común y está en `Scripts/Core/Chapters.lua`; `Cartridge:Load` pone `Chapters.list = manifiesto.chapters.list`. En los ejemplos, `Chapters.CHAPTER_0` equivale a `C1Chapters.CHAPTER_0`. Un capítulo nuevo se añade a `C1Chapters.list`.
 ```lua
 Chapters.CHAPTER_0 = {
   id = 0, name = "Awakening",
@@ -35,9 +37,9 @@ Chapters.CHAPTER_0 = {
 - **Capítulos actuales.**
   - **0 "Awakening"** (alcantarillas, `sewersBG`). Acaba en 30 (escaleras → capítulo 1, `startEvent = 0`) o 40 (túnel → capítulo 1, `startEvent = 60`).
   - **1 "The Surface"** (ciudad medieval con toques steampunk; usa flags). Ciudad (`cityBG`): plaza 3 con mercado y tinker (10–17, encargo de 2 Iron ore), taberna The Rusty Cog (20–28, 4–6 y 18: habitación, alguacil, desconocida y pulso), callejones (30–40, 7–9 y 19: perro, tejados, el chatarrero con el sello de Aldric y la reja del túnel) y cementerio (50–59: capilla y bendición, tumbas, reja de la cripta). Catacumbas (`catacombsBG`): túnel 60–65 (entrada desde el capítulo 0, con escalera a la ciudad), sala 70–78 (cripta, osario con el sello), galerías 80–86 (sala inundada, armería) y tumba 90–98. El jefe Sir Aldric (Bone knight) tiene tres salidas: luchar (105), enseñar el sello (109, sin escudo) o, con sello y bendición, dejarle descansar sin combate (98–89). El final (99, 87, 88, 66, 84) vuelve a la ciudad: recompensa del alguacil y el reloj, según los flags. El grafo completo y la lista de flags están en el comentario de cabecera de `CHAPTER_1`. Acaba en 69 sin `nextChapter` ("To be continued...").
-- **Fondos.** `phase.background` es una clave de `bgsSpr` en GameController (`sewersBG`, `cityBG` y `catacombsBG`). `DrawBackground` usa las alcantarillas si la clave no existe. Para un fondo nuevo:
-  - Añade el PNG de 128×64 a `Img/Backgrounds/`.
-  - Añade la entrada a `bgsSpr`, por ejemplo `cityBG = rom.User.SpriteSheets["Img/Backgrounds/cityBG.png"]`.
+- **Fondos.** `phase.background` es una clave de `BD.sheets.backgrounds`, que viene de `sheets.backgrounds` en el manifiesto (`C1Main.lua`: `sewersBG`, `cityBG` y `catacombsBG`). `DrawBackground` usa `sheets.defaultBackground` (las alcantarillas) si la clave no existe. Para un fondo nuevo:
+  - Añade el PNG de 128×64 a `Img/Carts/Cart1/` con el prefijo `C1` (por ejemplo `C1ForestBG.png`) y su celda `128x64` en `grids.json`.
+  - Añade la entrada a `sheets.backgrounds` en `C1Main.lua`, por ejemplo `forestBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"]`.
 
 ## Flujo en ejecución
 1. `Chapters:ExecuteEvent(id, player, gameState, log, logIcons, Utils)`:
@@ -61,7 +63,7 @@ Chapters.CHAPTER_0 = {
    - `rest`: cura el 50% de la vida, llena el maná, +40 de sueño y -10 de hambre.
    - `shop`: abre la tienda del comerciante `trader` (un id de `BD.npcs`, que tiene su `stock`, `gold` y `sellRate`). `Chapters:HandleShop` crea `gameState.trader = {npc, nextEvent, tab, index, onTabs, scroll, popup}` y GameController la maneja (`HandleTraderInput`, `HandleTraderDPad`, `DrawTraderScreen`): pestañas BUY/SELL, Z compra o vende una unidad y X sale a `nextEvent`. La lógica está en `Trader.lua`. Sin `trader` válido, el evento solo espera Z y sigue.
    - **`npc = "id"`** (en cualquier evento): mientras sea el evento actual y no haya combate, video1 pinta ese NPC encima del fondo con su nombre, tu oro y el suyo (`DrawNpcScene` → `Utils:PrintNpcScene`). Ponlo en todos los eventos de la escena (diálogo, decisión, descanso, tienda).
-7. **Guardado (FlashMemory).** Al llegar a cada `decision`, Chapters llama a `gameState.onDecisionReached`, que hace `SaveGame()` (log "Game saved."). Al arrancar con partida guardada sale la pantalla de título (Continue / New game). Continuar repite esa decisión. El guardado es plano: stats base, nivel, vida, inventario, equipo, skills, recetas, estados y `currentEvent`. Si cambia el formato, sube `SAVE_VERSION` en GameController (los guardados viejos se ignoran).
+7. **Guardado (FlashMemory del cartucho, `FlashMemory3` en el 1).** Al llegar a cada `decision`, Chapters llama a `gameState.onDecisionReached`, que hace `SaveGame()` (log "Game saved.", o "Save failed: cartridge memory full?" si `Save` falla). Al arrancar con partida guardada sale la pantalla de título (Continue / New game). Continuar repite esa decisión. El guardado es plano: stats base, nivel, vida, inventario, equipo, skills, recetas, estados y `currentEvent`. Si cambia el formato, sube `SAVE_VERSION` en GameController (los guardados viejos se ignoran).
 5. **Avance con Z.** Lo hace `HandleChapterProgression()`, la primera función de `update()`:
    - Está bloqueado con `IsAdventureInputBlocked()`: cualquier menú abierto (`IsAnyMenuOpen()`, que incluye la tienda), ítem confirmado, selección de stat, confirmación de skill, modo equipar, o un menú que se cerró en este mismo tick (`combatInputBlocked`). La misma guarda protege `HandleDecisionInput` y la cruceta de las decisiones.
    - Con `waitingForInput` y Z, ejecuta `nextEvent` y hace `return` para no procesar una decisión en el mismo tick.

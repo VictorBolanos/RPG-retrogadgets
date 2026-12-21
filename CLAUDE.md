@@ -1,6 +1,6 @@
 # CLAUDE.md — RPG-retrogadgets
 
-RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta, varios LedButtons y keypads de test. Los textos del juego están en inglés; los comentarios del código y el README, en español.
+RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget es una **consola con 3 cartuchos magneticos**; el RPG es el cartucho 1 (ver [Cartuchos](#cartuchos)). La consola tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta, varios LedButtons y keypads de test. Los textos del juego están en inglés; los comentarios del código y el README, en español.
 
 ## Reglas de trabajo
 
@@ -24,16 +24,20 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Core/CombatSystem.lua` | `StatusEffects`, `ExecuteTurn`, victoria y derrota. |
 | `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). Para aprender una skill hace falta toda su cadena de `requiredSkill`, hasta la primera del árbol. |
 | `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
-| `Scripts/Data/Chapters.lua` | Datos de capítulos y eventos (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas), más el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. |
-| `Scripts/Data/BD.lua` | Base de datos: ítems, recetas, skills, enemigos. |
+| `Scripts/Core/Chapters.lua` | **Motor** de capítulos y eventos (común a todos los cartuchos): el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. `Chapters.list` lo rellena el cartucho. |
+| `Scripts/Core/Cartridge.lua` | Cartuchos: los 3 huecos (conector, FlashMemory y LED de cada uno), `Detect()` (sondea cada tick), `Load(slot)` (llena `BD` y `Chapters.list` con el contenido del cartucho), `Flash()` y `UpdateLeds()`. |
+| `Scripts/Data/BD.lua` | **Registro vacío** que comparten todos los módulos. `BD:Fill(data, sheets)` lo llena en el sitio con los datos del cartucho y pone `BD.sheets` (sus hojas de sprites). |
+| `Scripts/Carts/Cart1/C1Main.lua` | Manifiesto del cartucho 1: datos, capítulos, hojas (`sheets`), evento inicial, `NewPlayer`, `Testing` (DEBUG), `itemRenames` y `playerName`. |
+| `Scripts/Carts/Cart1/C1Data.lua` | Datos del cartucho 1: ítems, recetas, skills, enemigos, NPCs (y los datos viejos sin usar). Es lo que antes era `BD.lua`. |
+| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
-| `Img/Icons/` | Iconos: ítems, skills, estados, log y GUI. |
-| `Img/Enemies/` | `enemySprites.png`. |
-| `Img/Backgrounds/` | Fondos de escena de 128×64: `sewersBG.png` (capítulo 0), `cityBG.png` y `catacombsBG.png` (capítulo 1). |
+| `Img/Icons/` | Iconos comunes: estados, log y GUI. |
+| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero y tinker) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1). |
+| `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
+| `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
 | `Img/Debug/` | `debugSpr.png`. |
 | `Img/Effects/` | `vfxSprites.png` (16×16, 4 frames por efecto): efectos de las skills en combate. |
-| `Img/NPCs/` | `npcSprites.png` (16×16, 2 frames por NPC): chatarrero y tinker. |
 | `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
 | `mp3/` | Audio. Todavía no se reproduce nada. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
@@ -45,7 +49,7 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.py`, fuera de este repo (ver su `README.md`). El código y las hojas de sprites viven dentro de `Documents\My Games\Retro\Gadgets\E8EE4DC4.rgadget`; `rgsync` lee y reescribe directamente esos assets, **y sus carpetas**. Este proyecto está enlazado en `.rgsync/config.json`, que no se versiona.
 
 - **Funciona con el juego abierto.** El juego escribe el gadget al guardarlo en el archivo y lo lee del disco al sacarlo. Para cargar cambios: guardar el gadget y volver a sacarlo.
-- Sincroniza todos los `*.lua` y `*.png` del proyecto, en cualquier subcarpeta (menos `tools/`, `Backups/`, `mp3/` y las carpetas que empiezan por `.`), y `grids.json`, que guarda la **celda** (el corte, `gridSize`) de cada hoja, como `"itemSprites.png": "8x8"`.
+- Sincroniza todos los `*.lua` y `*.png` del proyecto, en cualquier subcarpeta (menos `tools/`, `Backups/`, `mp3/` y las carpetas que empiezan por `.`), y `grids.json`, que guarda la **celda** (el corte, `gridSize`) de cada hoja, como `"C1Items.png": "8x8"`.
 - **La carpeta del repo es la carpeta del gadget.** `Scripts/Core/Player.lua` está en la carpeta `Scripts/Core` del gadget.
   - Mover un archivo en el repo lo mueve en el gadget (y crea las carpetas que falten), y moverlo en el juego lo mueve en el repo.
   - El archivo se identifica por su **nombre**, así que no puede haber dos con el mismo nombre aunque estén en carpetas distintas: salen como `NO VALE`.
@@ -58,7 +62,7 @@ La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.
   - Se crea en la misma carpeta que tenga en el repo.
   - Una hoja nueva usa la celda que diga `grids.json`. Si no aparece ahí, hereda la de otra hoja y se apunta.
   - Un `.lua` nuevo solo se ejecuta si alguien lo carga con `require`.
-- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | grid F WxH | backups | restore [N]`, más `--force` y `--no-create`. `F` es el nombre o la ruta, por ejemplo `Utils.lua` o `Img/Icons/itemSprites.png`.
+- Comandos: `tools\rgsync.cmd status | push [F] | pull [F] | grid F WxH | backups | restore [N]`, más `--force` y `--no-create`. `F` es el nombre o la ruta, por ejemplo `Utils.lua` o `Img/Carts/Cart1/C1Items.png`.
 - Celdas: la que usa `DrawSprite(pos, hoja, col, fila)` es la del gadget, y `status` la muestra. Para cambiarla, edita `grids.json` (`watch` la sube) o usa `tools\rgsync.cmd grid NOMBRE.png WxH`. Si la cambias en el juego, se baja al JSON.
 - Un archivo que no se puede leer (un PNG roto o un `.lua` que no está en UTF-8) sale como `NO VALE` y no bloquea al resto.
 - Cada escritura deja un backup en `.rgsync/backups/` (guarda los 20 últimos), y el archivo nuevo se verifica antes de reemplazar al antiguo.
@@ -69,10 +73,11 @@ La herramienta es compartida por todos los gadgets y está en `..\rgsync\rgsync.
 
 Comprobado in-game y en la [documentación de `require`](https://docs.retrogadgets.game/interfaces/require.html):
 
-- **Sprites:** `rom.User.SpriteSheets["Img/Icons/itemSprites.png"]`. Es la ruta desde la raíz del gadget, **sin `/` inicial**. Ni el nombre solo (`"itemSprites.png"`) ni `"/Img/..."` funcionan.
+- **Sprites:** `rom.User.SpriteSheets["Img/Carts/Cart1/C1Items.png"]`. Es la ruta desde la raíz del gadget, **sin `/` inicial**. Ni el nombre solo (`"C1Items.png"`) ni `"/Img/..."` funcionan.
 - **Scripts:** `require("/Scripts/Core/Player.lua")`. La `/` inicial es la raíz del gadget. Sin ella, la ruta es relativa a la carpeta del script que llama (`./` y `../` también valen). El `.lua` es opcional. En este proyecto se usa siempre la ruta absoluta con `/`.
 - **Si mueves o renombras un archivo o una carpeta, hay que cambiar sus referencias en el código.** `rgsync` avisa de las que se rompen, pero no las arregla.
-- Un archivo nuevo va en la carpeta que le toque: lógica en `Scripts/Core`, datos en `Scripts/Data`, pintado en `Scripts/UI`, y cada hoja en su carpeta de `Img/`.
+- Un archivo nuevo va en la carpeta que le toque: lógica común en `Scripts/Core`, pintado en `Scripts/UI`, y cada hoja común en su carpeta de `Img/`. Todo lo que es de un cartucho (datos, capítulos, hojas) va en `Scripts/Carts/CartN/` e `Img/Carts/CartN/`, con el prefijo `CN` (los nombres no pueden repetirse entre carpetas).
+- **Colores de una hoja nueva:** una hoja nueva solo se crea si sus colores caben en la paleta de la hoja plantilla (unos 230). Si sale "la imagen tiene mas de 256 colores", fusiona los colores casi iguales (diferencia de 1) en un temporal y súbelo.
 
 Las convenciones de código son:
 - `require("/Scripts/.../X.lua")` devuelve una tabla.
@@ -93,8 +98,15 @@ Las convenciones de código son:
 | `buttonLogUp` / `Down` | `LedButton3` / `4` | Scroll del log. |
 | `dPad` | `DPad0` | Navegación por eventos en `eventChannel1`. |
 | `keypad0` / `1` | `Keypad0` / `1` | Test: alternan buffs y debuffs. |
+| (Cartridge) | `MagneticConnector0` | Ranura de la consola. Sin conexión aquí, no hay cartucho. |
+| (Cartridge) | `MagneticConnector1` / `2` / `3` | Conector de cada cartucho (1, 2 y 3). |
+| (Cartridge) | `FlashMemory3` / `2` / `4` | Partida guardada de cada cartucho (1, 2 y 3). |
+| (Cartridge) | `LedButton13` / `16` / `17` | LED de cada cartucho: verde mientras está metido y tiene juego. Vale un `Led` simple: si el nombre no existe, `Cartridge` busca el primer `Led*` de la placa del cartucho (igual con `FlashMemory*`). |
+| `settingsMemory` | `FlashMemory0` | De la consola. Antes guardaba la partida; ahora solo se lee para migrarla al cartucho 1. |
 
 **LEDs** (`UpdateLeds` en GameController): el LED de Z parpadea cuando el juego espera Z para seguir (historia, título y game over), los de S y D se encienden si quedan puntos de stat o de skill, y `skillLeds` (`Led8`/`Led9`) se encienden en azul si la skill equipada en ese hueco es activa y hay maná para lanzarla.
+
+Un cartucho solo lleva **conector magnético, FlashMemory y LED**. No lleva CPU: la consola (`CPU0`) lo ejecuta todo.
 
 Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `ligthSwitch` y `audio`.
 
@@ -108,17 +120,29 @@ Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `
 | `rg-dialogue` | Sistema de capítulos, eventos, diálogos y decisiones (`gameState`), el log y cómo añadir historia. |
 | `rg-content` | Esquemas de BD (ítems, effectTags, recetas, enemigos, skills, estados) y fórmulas de combate y progresión. |
 
+## Cartuchos
+
+- **Común (consola):** `GameController.lua`, `Scripts/Core/*`, `Scripts/UI/*`, `Scripts/Data/BD.lua` (registro vacío) y las hojas de `Img/Fonts`, `Img/GUI`, `Img/Icons`, `Img/Effects` e `Img/Debug`.
+- **De cada cartucho:** el manifiesto `CNMain.lua`, sus datos y capítulos, sus hojas y su título (`Img/Titles/CNTitle.png`).
+- **Flujo** (`UpdateCartridge`, al principio de `update()`):
+  - Sin cartucho: logo, "Insert a cartridge" en video1 y "No cartridge" en video3; el log y las skills en negro, y el juego parado.
+  - Cartucho sin juego (`load = nil`): "No game on this cartridge".
+  - Cartucho nuevo: `StartCartridge` (carga, migra la partida vieja, crea el jugador) y su título con "Press a key to continue". Después, el título de siempre (Continue / New game) o la partida nueva.
+  - Al sacarlo, `Cartridge:Eject()` lo olvida: al volver a meterlo arranca de cero (su título y Continue / New game).
+- **El código no puede leer `BD.items`, `BD.sheets`… al cargar el módulo**, solo dentro de funciones: hasta que hay cartucho, `BD` está vacío. Y nunca guardes `BD.x` en un `local` de módulo, porque `BD:Fill` lo cambia.
+- **Cartucho nuevo:** crea `Scripts/Carts/CartN/CNMain.lua` (copia la forma de `C1Main.lua`), sus datos, capítulos y hojas, y pon `load` en su hueco de `Cartridge.slots`.
+
 ## Bugs conocidos (sin arreglar a 2026-12-20)
 
 Los 14 bugs de la lista anterior están arreglados, y también la subida de nivel (ahora da vida y maná máximos), el orden del inventario (`*32`), el scroll del inventario (5 filas) y las armas `twoHanded`. Queda:
 
 1. **Datos sin usar** (pendiente de que el usuario decida si se usan, se borran o se dejan).
-   - `BD.tier*_enemies`, `BD.bosses`, `BD.active_skills` y `BD.passive_skills` (esquema antiguo; nada los lee).
+   - `tier*_enemies`, `bosses`, `active_skills` y `passive_skills` en `C1Data.lua` (esquema antiguo; nada los lee).
    - El audio no se usa: existe `Utils:PlayAudio`, pero nadie la llama.
-2. ~~`enemySprites.png` lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2, las filas 0, 2 y 3 de las columnas 4–5 y todas las columnas 6–15 (ver `rg-sprites`).
+2. ~~`C1Enemies.png` (antes `enemySprites.png`) lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2, las filas 0, 2 y 3 de las columnas 4–5 y todas las columnas 6–15 (ver `rg-sprites`).
 
 ## Modo de prueba (`DEBUG`)
 
-`local DEBUG = true` en `GameController.lua`: `Testing()` añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
+`local DEBUG = true` en `GameController.lua`: `Testing()` (que llama a `C1Main:Testing`) añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
 
-**Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión (también el oro de los comerciantes, `npcGold`, y los flags de historia, `flags`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.
+**Guardado:** la partida se guarda en la FlashMemory **del cartucho** (`FlashMemory3` en el 1) al llegar a cada decisión. Si falla (memoria llena), el log dice "Save failed: cartridge memory full?". La primera vez, si el cartucho está vacío, se copia la partida vieja de `FlashMemory0`. También se guardan el oro de los comerciantes (`npcGold`) y los flags de historia (`flags`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.

@@ -1,9 +1,11 @@
 ---
 name: rg-content
-description: Data schemas and balance formulas for this Retro Gadgets RPG (BD.lua) - items and the effectTags mini-language, recipes, enemies, skills (active/passive trees), status effects, combat damage/hit/initiative, player and enemy sub-stats, EXP curve and level rewards, hunger/sleep. Use when adding or balancing items, enemies, skills, recipes or status effects.
+description: Data schemas and balance formulas for this Retro Gadgets RPG (cartridge data, e.g. Scripts/Carts/Cart1/C1Data.lua, loaded into BD) - items and the effectTags mini-language, recipes, enemies, skills (active/passive trees), status effects, combat damage/hit/initiative, player and enemy sub-stats, EXP curve and level rewards, hunger/sleep. Use when adding or balancing items, enemies, skills, recipes or status effects.
 ---
 
 # Contenido: BD, effectTags y fórmulas
+
+**Dónde están los datos.** Son del cartucho: los del cartucho 1 están en `Scripts/Carts/Cart1/C1Data.lua` (tabla `C1Data`). Al meter el cartucho, `BD:Fill` los copia en `BD` (`Scripts/Data/BD.lua`, registro común), así que en el código se leen siempre como `BD.weapons`, `BD.skills`… y solo dentro de funciones. En esta skill, `BD.x` quiere decir "la tabla `x` de los datos del cartucho".
 
 ## Ítems (`BD.weapons`, `BD.armor`, `BD.consumables`, `BD.misc`)
 ```lua
@@ -16,7 +18,7 @@ description: Data schemas and balance formulas for this Retro Gadgets RPG (BD.lu
   - Armaduras: `head`, `body`, `feet` o `accesory` (con una sola s).
   - Consumibles: `potion` o `food`.
   - Misc: `""`.
-- **`spr = {col, fila}`** apunta a `itemSprites.png`. La fila debe seguir la categoría (ver `rg-sprites`).
+- **`spr = {col, fila}`** apunta a `C1Items.png` (`BD.sheets.items`). La fila debe seguir la categoría (ver `rg-sprites`).
 - **`name` es la clave** de todo: inventario, recetas y recompensas. Debe ser único, con mayúsculas exactas y solo ASCII.
 - **Equipar.** `openFilteredInventoryForEquipment` filtra por el tipo y subtipo **del slot**: las manos solo aceptan `weapon/oneHanded`. ⚠ `twoHanded` (Greatsword) no se puede equipar en ninguna mano.
 
@@ -57,7 +59,7 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   expReward = 8, goldReward = 5, itemDrops = {}, aiPattern = "basic_physical" }
 ```
 - **`aiPattern`**: `basic_physical`, `balanced` o `smart_aggressive` (ver `Enemy:DecideAction`).
-- **`spriteRow` y `spriteCol`** dan la celda del frame 0 en `enemySprites.png` (16×16); el frame 1 es `spriteCol + 1`, y `spriteCol` vale 0 si no se pone.
+- **`spriteRow` y `spriteCol`** dan la celda del frame 0 en `C1Enemies.png` (`BD.sheets.enemies`, 16×16); el frame 1 es `spriteCol + 1`, y `spriteCol` vale 0 si no se pone.
   - Ocupación: col 0 → rata, murciélago, babosa, cucaracha (filas 0–3); col 2 → perro (fila 0), esqueleto (1) y araña (3).
   - Las variantes de una especie comparten celda y se distinguen con **`tint = {r,g,b}`** (Alpha Rat rojiza, Plague rat verdosa, Rabid dog verdoso, Grave rat gris, Crypt bat pálido, Tomb spider color hueso, Skeleton guard azulado).
 - **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
@@ -110,7 +112,7 @@ BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold
   |---|---|---|---|---|---|
   | `scavenger` | Capítulo 0, eventos 50–57 | (0,0) | 60 | 0.25 | Health Potion 15, Bread 5, Katana 40 |
   | `tinker` | Capítulo 1, mercado (eventos 3–6) | (2,0) | 120 | 0.35 | Mana Potion 25, Green Potion 25, Glass jar 6, Leather coif 35, Leather boots 22, Mace 70, Coffee 8 |
-- **Sprite**: `spriteCol`/`spriteRow` en `Img/NPCs/npcSprites.png` (16×16); el frame 1 es `spriteCol + 1`.
+- **Sprite**: `spriteCol`/`spriteRow` en `Img/Carts/Cart1/C1Npcs.png` (`BD.sheets.npcs`, 16×16); el frame 1 es `spriteCol + 1`.
 - **`stock`**: lo que vende, sin límite, al precio indicado (no al `price` de BD). Los nombres deben existir en BD.
 - **Venta del jugador** (`Trader:GetSellPrice`): `max(1, floor(price * sellRate))`, pero nunca igual o más que lo que el NPC cobra por ese ítem. Los ítems con `price` 0 no los compra. Lo equipado no sale (no está en el inventario).
 - **Oro**: el NPC empieza con `gold`, gana lo que le compras y paga lo que le vendes; no puede pagar más de lo que tiene. El actual vive en `gameState.npcGold[id]` y se guarda con la partida.

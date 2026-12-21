@@ -3,10 +3,11 @@ local Utils = require("/Scripts/UI/Utils.lua")
 local Player = require("/Scripts/Core/Player.lua")
 local Skill = require("/Scripts/Core/Skill.lua")
 local Enemy = require("/Scripts/Core/Enemy.lua")
-local Chapters = require("/Scripts/Data/Chapters.lua")
+local Chapters = require("/Scripts/Core/Chapters.lua")
 local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Trader = require("/Scripts/Core/Trader.lua")
+local Cartridge = require("/Scripts/Core/Cartridge.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -18,7 +19,8 @@ local DEBUG = true
 local rom = gdt.ROM
 local audio = gdt.AudioChip0
 local cpu = gdt.CPU0
-local flashMemory = gdt.FlashMemory0
+local flashMemory = nil                -- partida: FlashMemory del cartucho cargado (Cartridge:Flash)
+local settingsMemory = gdt.FlashMemory0  -- consola: idioma y ajustes (todavia sin usar)
 local video1, video2, video3, video4 = gdt.VideoChip0, gdt.VideoChip1, gdt.VideoChip2, gdt.VideoChip3
 
 -- Output
@@ -40,9 +42,7 @@ local keypad1 = gdt.Keypad1
 local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
 local gameFontAlter1 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
 local gameFontAlter1Shadow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1Shadow.png"]
-local enemySpr = rom.User.SpriteSheets["Img/Enemies/enemySprites.png"]
-local itemSpr = rom.User.SpriteSheets["Img/Icons/itemSprites.png"]
-local skillSpr = rom.User.SpriteSheets["Img/Icons/skillSpr.png"]
+-- Las hojas propias del cartucho (items, skills, enemigos, NPCs y fondos) estan en BD.sheets
 local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
 local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
 local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]
@@ -55,17 +55,16 @@ local guiPlayerConstants = rom.User.SpriteSheets["Img/GUI/guiPlayerConstants.png
 local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
 local guiExtraWindow = rom.User.SpriteSheets["Img/GUI/guiExtraWindow.png"]
 local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
--- Fondos de escena por nombre (phase.background en Chapters). Para uno nuevo: PNG de 128x64 en Img/Backgrounds y una entrada aqui.
-local bgsSpr = {
-    sewersBG = rom.User.SpriteSheets["Img/Backgrounds/sewersBG.png"],
-    cityBG = rom.User.SpriteSheets["Img/Backgrounds/cityBG.png"],
-    catacombsBG = rom.User.SpriteSheets["Img/Backgrounds/catacombsBG.png"]
-}
 local debugSpr = rom.User.SpriteSheets["Img/Debug/debugSpr.png"]
 
 -- Game locals
 local inventorySlotDiff, needsUpdate, logScrollOffset = 14, true, 0
 local player, log = nil, {}
+
+-- Cartucho (ver la seccion CARTUCHOS, al final)
+local cartReady = false        -- true: hay un cartucho con juego y ya paso su titulo; la entrada va al juego
+local isCartTitleOpen = false  -- pantalla de titulo del cartucho ("Press a key to continue")
+local cartTitleKeysHeld = true -- habia una tecla pulsada: hay que soltarla antes de aceptar otra
 
 -- Game state para capítulos y combate
 local gameState = {
@@ -148,94 +147,23 @@ function DrawBackground()
     local phase = Chapters:GetCurrentPhase(player.chapter, gameState.currentEvent)
     
     if phase and phase.background then
-        -- Si la fase pide un fondo que no existe, se usan las alcantarillas
-        local bgSprite = bgsSpr[phase.background] or bgsSpr.sewersBG
+        -- Fondos del cartucho (BD.sheets); si la fase pide uno que no existe, el de por defecto
+        local bgs = BD.sheets.backgrounds
+        local bgSprite = bgs[phase.background] or bgs[BD.sheets.defaultBackground]
         if bgSprite then
             video1:DrawSprite(vec2(0, 0), bgSprite, 0, 0, color.white, color.clear)
         end
     end
 end
 
--- Crea el jugador inicial (siempre, con o sin DEBUG)
+-- Crea el jugador inicial del cartucho cargado (siempre, con o sin DEBUG)
 function CreatePlayer()
-    --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
-    -- stats: {str, agi, dex, int, vit}. 20 de oro, 3 puntos de stat, 5 de skill, 40 HP y 15 MP
-    player = Player:new(0, 0, 20, "SirBolas", 1, 0, 10, 3, 5, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
-
-    -- Equipo y provisiones iniciales
-    player:addItemToInventory("Knife", 1)
-    player:equipItem("Knife", "rHand")
-    player:addItemToInventory("Health Potion", 1)
-    player:addItemToInventory("Bread", 1)
-    player:updateSubStats()
+    player = Cartridge.manifest:NewPlayer(Player)
 end
 
--- Solo con DEBUG: añade equipo e ítems de prueba al jugador ya creado
+-- Solo con DEBUG: equipo e ítems de prueba del cartucho (CNMain:Testing) sobre el jugador ya creado
 function Testing()
-
-	-- 	Utils:AddLogEntry(log, logIcons, 2, 0, "You get conciusness inside a dark sewer. you must scape trought the ladder or explore another exit")
-
-	-- 	Utils:AddLogEntry(log, logIcons, 3, 0, "What do you want to do?")
-	-- 	
-	-- 	Utils:AddLogEntry(log, logIcons, 0, 0, "You noticed a suspicious shape far in the dark...")
-	-- 	
-	-- 	Utils:AddLogEntry(log, logIcons, 3, 0, "What do you want to do?")
-
-	--video1:DrawSprite(vec2(0,0), debugSpr, 0, 0, color.white, color.clear)
-	
-	--video1:DrawSprite(vec2(0,0), bgsSpr.sewersBG, 0, 0, color.white, color.clear)
-	
-	--video1:DrawSprite(vec2(0,0), guiInventory, 0, 0, color.white, color.clear)
-	
-	--video1:DrawSprite(vec2(0,0), guiPlayerSheet, 0, 0, color.white, color.clear)
-
-    player:addItemToInventory("Knife", 1)
-    player:addItemToInventory("Axe", 1)
-    player:addItemToInventory("Greatsword", 1)   -- prueba de arma a dos manos
-
-    player:addItemToInventory("Leather cap", 1)
-    player:addItemToInventory("Leather shirt", 1)
-    player:addItemToInventory("Leather boots", 1)
-
-    player:addItemToInventory("Health Potion", 1)
-    player:addItemToInventory("Mana Potion", 2)   -- prueba bug #6
-    player:addItemToInventory("Mushroom", 2)      -- prueba bug #5
-    player:addItemToInventory("Sausage whipping", 2)
-    player:addItemToInventory("Iron Chestplate", 1)
-    player:addItemToInventory("Iron boots", 1)
-    
-    player:addItemToInventory("Emerald pendant", 1)
-    player:addItemToInventory("Ruby necklace", 1)
-
-    player:addItemToInventory("Silver ingot", 8)
-    player:addItemToInventory("Emerald", 1)
-    player:addItemToInventory("Sapphire", 3)
-    player:addItemToInventory("Amethyst", 6)
-    player:addItemToInventory("Topaz", 6)
-    player:addItemToInventory("Diamond", 1)
-		
-    --player:addItemToInventory("Red herb", 1)
-    --player:addItemToInventory("Blue herb", 1)
-    --player:addItemToInventory("Green herb", 1)
-    --player:addItemToInventory("Yellow herb", 1)
-
-    -- AUTO-EQUIP ALL SLOTS
-    player:equipItem("Knife", "lHand")         -- Left hand weapon
-    player:equipItem("Axe", "rHand")           -- Right hand weapon
-    player:equipItem("Leather cap", "head")    -- Head armor
-    player:equipItem("Iron Chestplate", "body")     -- Body armor (Iron Chestplate)
-    player:equipItem("Leather boots", "feet")  -- Feet armor
-    player:equipItem("Emerald pendant", "accesory1")  -- Accessory 1
-    player:equipItem("Ruby necklace", "accesory2")   -- Accessory 2
-
-    -- Nivel 6 (113 EXP) para poder aprender todas las skills, y mana de sobra para usarlas
-    player:addExp(113)
-    player.maxMana = 30
-    player.mana = 30
-    player.skillPoints = 75   -- los 5 arboles completos (cada arbol cuesta 1+2+3+4+5 = 15)
-
-    -- StartChapter0 is now called from Init(), not here
-
+    Cartridge.manifest:Testing(player)
 end
 
 function TestingUpdate()
@@ -771,6 +699,7 @@ end
 -- **Función para manejar el evento del D-Pad**
 
 function eventChannel1(sender, event)
+    if not cartReady then return end  -- sin cartucho o en su titulo: la cruceta no mueve nada
     if event.X == 0 and event.Y == 0 then return end  -- No hay movimiento
 
     -- Pantalla de título: arriba/abajo entre Continue y New game
@@ -1827,9 +1756,10 @@ function ResetGame()
 end
 
 function StartChapter0()
-    -- Iniciar el capítulo 0
-    gameState.currentEvent = 0
-    Chapters:ExecuteEvent(0, player, gameState, log, logIcons, Utils)
+    -- Primer evento del cartucho (el capítulo inicial ya lo pone CreatePlayer)
+    local startEvent = Cartridge.manifest.startEvent or 0
+    gameState.currentEvent = startEvent
+    Chapters:ExecuteEvent(startEvent, player, gameState, log, logIcons, Utils)
 end
 
 --------------------------------------------------------------------------------------
@@ -1902,26 +1832,21 @@ function HasSaveGame()
 end
 
 -- Reconstruye el jugador desde el guardado. Devuelve el evento donde se guardó, o nil.
--- Nombres de ítems corregidos (erratas): los guardados antiguos se traducen al cargar.
+-- Nombres de ítems corregidos (erratas): los da el cartucho (CNMain.itemRenames).
 -- Las recetas se llaman "<ítem> Recipe", así que se traducen con el mismo mapa.
-local ITEM_RENAMES = {
-    ["Coffe"] = "Coffee",
-    ["Coffe bean"] = "Coffee bean",
-    ["Ruby necklance"] = "Ruby necklace",
-    ["Emerald necklance"] = "Emerald necklace",
-    ["Sapphire necklance"] = "Sapphire necklace",
-    ["Amethyst necklance"] = "Amethyst necklace",
-    ["Topaz necklance"] = "Topaz necklace"
-}
+local function ItemRenames()
+    return Cartridge.manifest.itemRenames or {}
+end
 
 local function RenamedItem(name)
-    return ITEM_RENAMES[name] or name
+    return ItemRenames()[name] or name
 end
 
 local function RenamedRecipe(name)
     local itemName = name:gsub(" Recipe$", "")
-    if ITEM_RENAMES[itemName] then
-        return ITEM_RENAMES[itemName].." Recipe"
+    local renames = ItemRenames()
+    if renames[itemName] then
+        return renames[itemName].." Recipe"
     end
     return name
 end
@@ -1931,7 +1856,7 @@ function LoadGame()
     if not data then return nil end
 
     local b = data.baseStats
-    player = Player:new(data.chapter, data.subChapter, data.gold, "SirBolas", data.level, data.exp,
+    player = Player:new(data.chapter, data.subChapter, data.gold, Cartridge.manifest.playerName or "Player", data.level, data.exp,
         data.expToNextLevel, data.points, data.skillPoints, data.hunger, data.sleepyness,
         data.health, data.maxHealth, data.mana, data.maxMana,
         {b.strength, b.agility, b.dexterity, b.intelligence, b.vitality}, {}, {}, {}, {})
@@ -2033,6 +1958,8 @@ end
 gameState.onDecisionReached = function()
     if SaveGame() then
         Utils:AddLogEntry(log, logIcons, 1, 0, "Game saved.")
+    else
+        Utils:AddLogEntry(log, logIcons, 0, 0, "Save failed: cartridge memory full?")
     end
 end
 
@@ -2059,14 +1986,152 @@ end
 --------------------------------------------------------------------------------------
 --------------------------------------------------------------------------------------
 
-CreatePlayer()
-if DEBUG then
-    Testing()
+--------------------------------------------------------------------------------------
+-- CARTUCHOS (Scripts/Core/Cartridge.lua)
+-- Sin cartucho: "Insert a cartridge" y el juego parado. Al meter uno con juego se carga su
+-- contenido, se enciende su LED y sale su título ("Press a key to continue"); después, el
+-- título de siempre (Continue / New game) o la partida nueva. Al sacarlo se olvida: al
+-- volver a meterlo (el mismo u otro) arranca de cero, desde su título.
+
+local function Blink()
+    return math.floor(cpu.Time * 2) % 2 == 0
 end
 
--- game controller
--- pre-update
-Init()
+-- Apaga los LEDs del juego (Z, S, D y skills) mientras no hay partida en marcha
+local function GameLedsOff()
+    buttonZ.LedState = false
+    buttonS.LedState = false
+    buttonD.LedState = false
+    for _, led in ipairs(skillLeds) do
+        if led then led.State = false end
+    end
+end
+
+-- Pantalla de la consola sin partida: logo, aviso fijo y una pista que parpadea en video1,
+-- el aviso corto en video3, y el log (video2) y las skills (video4) en negro
+local consoleLogo = rom.User.SpriteSheets["Img/Stickers/ConsoleSticker.png"]  -- logo VOLTEX RPG SYSTEM, celda de 102x12
+local MSG_COLOR = Color(249, 194, 43)    -- amarillo de Resurrect 64
+local HINT_COLOR = Color(155, 171, 178)  -- gris de Resurrect 64
+local FRAME_COLOR = Color(62, 53, 70)    -- gris oscuro de Resurrect 64
+
+local function CenterX(text)
+    return 64 - #text * 2
+end
+
+local function DrawCartMessage(text, hint, short1, short2)
+    video1:Clear(color.black)
+    video1:DrawRect(vec2(1, 1), vec2(126, 62), FRAME_COLOR)
+    if consoleLogo then
+        video1:DrawSprite(vec2(13, 8), consoleLogo, 0, 0, color.white, color.clear)
+    end
+    Utils:Tprint(video1, vec2(CenterX(text), 30), gameFont, nil, nil, nil, text, MSG_COLOR, 32)
+    if hint and Blink() then
+        Utils:Tprint(video1, vec2(CenterX(hint), 42), gameFont, nil, nil, nil, hint, HINT_COLOR, 32)
+    end
+
+    video2:Clear(color.black)
+    video3:Clear(color.black)
+    Utils:Tprint(video3, vec2(2, 4), gameFont, nil, nil, nil, short1, MSG_COLOR)
+    Utils:Tprint(video3, vec2(2, 12), gameFont, nil, nil, nil, short2, MSG_COLOR)
+    video4:Clear(color.black)
+end
+
+-- Si la FlashMemory del cartucho no tiene partida, copia la que había en la consola
+-- (antes de los cartuchos la partida iba en FlashMemory0)
+local function MigrateLegacySave()
+    if ReadSaveData() then return end
+    local legacy = Cartridge:LegacyFlash()
+    if not legacy or not flashMemory then return end
+    local ok, data = pcall(function() return legacy:Load() end)
+    if ok and type(data) == "table" and data.version == SAVE_VERSION then
+        pcall(function() return flashMemory:Save(data) end)
+    end
+end
+
+-- Carga el cartucho y prepara su pantalla de título
+function StartCartridge(slot)
+    Cartridge:Load(slot)
+    flashMemory = Cartridge:Flash()
+    MigrateLegacySave()
+
+    ResetState()
+    CreatePlayer()
+    if DEBUG then
+        Testing()
+    end
+
+    isTitleOpen = false
+    isCartTitleOpen = true
+    cartTitleKeysHeld = true
+    video2:Clear(color.black)
+    video3:Clear(color.black)
+    video4:Clear(color.black)
+end
+
+local function AnyKeyHeld()
+    return buttonZ.ButtonState or buttonX.ButtonState or buttonA.ButtonState or buttonS.ButtonState
+        or buttonD.ButtonState or dPad.X ~= 0 or dPad.Y ~= 0
+end
+
+-- Título del cartucho: su logo (70x28, el mismo que la pegatina) centrado en video1
+-- y "Press a key to continue" en video3. Cualquier tecla sigue.
+function HandleCartTitle()
+    video1:Clear(color.black)
+    if BD.sheets.title then
+        video1:DrawSprite(vec2(29, 18), BD.sheets.title, 0, 0, color.white, color.clear)
+    end
+    video3:Clear(color.black)
+    if Blink() then
+        Utils:Tprint(video3, vec2(2, 4), gameFont, nil, nil, nil, "Press a key")
+        Utils:Tprint(video3, vec2(2, 12), gameFont, nil, nil, nil, "to continue")
+    end
+
+    -- Una tecla nueva (no la que ya estaba pulsada al salir el título)
+    local held = AnyKeyHeld()
+    if held and not cartTitleKeysHeld then
+        isCartTitleOpen = false
+        video3:Clear(color.black)
+        Init()
+    end
+    cartTitleKeysHeld = held
+end
+
+-- Al principio de cada update(). Devuelve true si el juego puede seguir este tick.
+function UpdateCartridge()
+    local slot = Cartridge:Detect()
+    local playable = slot and slot.load and slot or nil
+    Cartridge:UpdateLeds(playable)
+
+    if not slot then
+        -- Al sacarlo se olvida: al volver a meterlo arranca de cero (título y Continue / New game)
+        cartReady = false
+        Cartridge:Eject()
+        GameLedsOff()
+        DrawCartMessage("Insert a cartridge", "into any slot", "No", "cartridge")
+        return false
+    end
+    if not playable then
+        cartReady = false
+        Cartridge:Eject()
+        GameLedsOff()
+        DrawCartMessage("No game on this cartridge", "Try another one", "Empty", "cartridge")
+        return false
+    end
+    if slot ~= Cartridge.current then
+        cartReady = false
+        GameLedsOff()
+        StartCartridge(slot)
+    end
+    if isCartTitleOpen then
+        cartReady = false
+        HandleCartTitle()
+        return false
+    end
+    cartReady = true
+    return true
+end
+
+-- El jugador y la partida se crean al meter un cartucho (StartCartridge, en update)
 
 --------------------------------------------------------------------------------------
 -- DRAW EQUIPPED SKILLS ON VIDEO4
@@ -2097,7 +2162,7 @@ function DrawEquippedSkills()
                 -- Draw skill icon
                 video4:DrawSprite(
                     vec2(posX, posY),
-                    skillSpr,
+                    BD.sheets.skills,
                     skillData.spriteX, skillData.spriteY,
                     color.white, color.clear
                 )
@@ -2160,6 +2225,11 @@ end
 
 -- update
 function update()
+    -- Cartucho: sin él (o en su título) no corre nada más
+    if not UpdateCartridge() then
+        return
+    end
+
     UpdatePlayerHitTimer()
     -- Efectos de skill: el tiempo corre siempre, aunque haya un menú encima
     Utils:UpdateVfx(cpu.DeltaTime)
@@ -2229,7 +2299,7 @@ function update()
 
         -- Si el turno acabó el combate, enemies ya está vacío y no se pinta nada
         local targetIndex = gameState.selectingTarget and gameState.targetIndex or nil
-        Utils:PrintCombatScreen(player, gameState.enemies, gameState.enemyAnimFrame, targetIndex, enemySpr)
+        Utils:PrintCombatScreen(player, gameState.enemies, gameState.enemyAnimFrame, targetIndex, BD.sheets.enemies)
 
         -- video3: elección de objetivo o menú de combate (no encima de otro menú)
         if gameState.inCombat and not IsAnyMenuOpen() then

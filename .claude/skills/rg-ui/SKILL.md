@@ -113,7 +113,7 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 
 **NPC en escena (`Utils:PrintNpcScene`; encima del fondo, debajo del HUD)**
 - `guiTrader` celda (1,0) en (0,0): placa del nombre (30,32)-(97,42), placa de tu oro (1,41)-(42,51) con moneda en (15,42) y placa del oro del NPC (46,41)-(81,51) con moneda en (48,42).
-- Sprite (`npcSprites`, celda `spriteCol + frame`, `spriteRow`) en (56,14). Nombre en `gameFontAlter1` centrado en x=64 (`64 - len*2`, y=35). Oro del NPC en (57,44); "You" en (3,44) y tu oro en (24,44).
+- Sprite (`BD.sheets.npcs`, celda `spriteCol + frame`, `spriteRow`) en (56,14). Nombre en `gameFontAlter1` centrado en x=64 (`64 - len*2`, y=35). Oro del NPC en (57,44); "You" en (3,44) y tu oro en (24,44).
 
 **Tienda (`Utils:PrintTraderScreen`; `guiTrader` celda (0,0), tapa el HUD)**
 - **Pestañas**: BUY (0,0)-(32,12) y SELL (33,0)-(65,12). La activa se rellena con `Color(62,53,70)` y su texto va en amarillo; la otra en `gameFont` teñida de gris. Con el cursor en las pestañas, la activa parpadea con marco amarillo.
@@ -140,6 +140,10 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 ### video4 (`VideoChip3`): skills equipadas
 - Iconos en (4,4) y (30,4). Cursor del modo equipar: `guiSelectors` (0,3) en (2,2) o (28,2).
 - Probablemente se ve a través de ScreenButton0/1 (pantallas de 16×16 por `Offset`). Comprueba los offsets en el gadget antes de mover nada.
+
+### Pantallas de la consola (GameController, sección CARTUCHOS)
+- **Sin cartucho** (`DrawCartMessage`): video1 en negro con marco gris oscuro `DrawRect((1,1),(126,62))`, el logo `ConsoleSticker` (102×12, celda 0,0) en (13,8), el aviso fijo en amarillo centrado en y=30 (`64 - len*2`) y la pista gris parpadeando en y=42. En video3, dos líneas amarillas en (2,4) y (2,12). video2 y video4, en negro. Textos: "Insert a cartridge" / "into any slot" / "No" "cartridge", o "No game on this cartridge" / "Try another one" / "Empty" "cartridge".
+- **Título del cartucho** (`HandleCartTitle`): `BD.sheets.title` (70×28, celda 0,0) en (29,18) de video1, y "Press a key" / "to continue" parpadeando en (2,4) y (2,12) de video3. Una tecla nueva (Z, X, A, S, D o cruceta) sigue a `Init()`.
 
 ## 3. Estado de menús y prioridad de entrada
 

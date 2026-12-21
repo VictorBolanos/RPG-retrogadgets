@@ -1,0 +1,104 @@
+-- C1Main.lua - Manifiesto del cartucho 1. Cartridge.lua lo carga al detectar el cartucho.
+-- Junta todo lo que es propio de esta historia: datos (C1Data), capitulos (C1Chapters),
+-- hojas de sprites (Img/Carts/Cart1 e Img/Titles), el jugador inicial y el equipo de prueba.
+local rom = gdt.ROM
+
+local C1Main = {
+    id = 1,
+    name = "Cartridge 1",
+
+    data = require("/Scripts/Carts/Cart1/C1Data.lua"),
+    chapters = require("/Scripts/Carts/Cart1/C1Chapters.lua"),
+    startChapter = 0,
+    startEvent = 0,
+
+    sheets = {
+        items = rom.User.SpriteSheets["Img/Carts/Cart1/C1Items.png"],
+        skills = rom.User.SpriteSheets["Img/Carts/Cart1/C1Skills.png"],
+        enemies = rom.User.SpriteSheets["Img/Carts/Cart1/C1Enemies.png"],
+        npcs = rom.User.SpriteSheets["Img/Carts/Cart1/C1Npcs.png"],
+        -- Fondos por phase.background (claves de C1Chapters)
+        backgrounds = {
+            sewersBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"],
+            cityBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"],
+            catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"]
+        },
+        defaultBackground = "sewersBG",
+        -- Imagen de titulo (64x64, celda 0,0); es la misma que la pegatina del cartucho
+        title = rom.User.SpriteSheets["Img/Titles/C1Title.png"]
+    },
+
+    -- Nombres de items corregidos (erratas): los guardados antiguos se traducen al cargar.
+    -- Las recetas se llaman "<item> Recipe", asi que se traducen con el mismo mapa.
+    itemRenames = {
+        ["Coffe"] = "Coffee",
+        ["Coffe bean"] = "Coffee bean",
+        ["Ruby necklance"] = "Ruby necklace",
+        ["Emerald necklance"] = "Emerald necklace",
+        ["Sapphire necklance"] = "Sapphire necklace",
+        ["Amethyst necklance"] = "Amethyst necklace",
+        ["Topaz necklance"] = "Topaz necklace"
+    },
+
+    playerName = "SirBolas"
+}
+
+-- Jugador inicial de una partida nueva
+function C1Main:NewPlayer(Player)
+    --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
+    -- stats: {str, agi, dex, int, vit}. 20 de oro, 3 puntos de stat, 5 de skill, 40 HP y 15 MP
+    local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, 10, 3, 5, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
+
+    -- Equipo y provisiones iniciales
+    player:addItemToInventory("Knife", 1)
+    player:equipItem("Knife", "rHand")
+    player:addItemToInventory("Health Potion", 1)
+    player:addItemToInventory("Bread", 1)
+    player:updateSubStats()
+    return player
+end
+
+-- Solo con DEBUG (GameController): equipo e items de prueba sobre el jugador ya creado
+function C1Main:Testing(player)
+    player:addItemToInventory("Knife", 1)
+    player:addItemToInventory("Axe", 1)
+    player:addItemToInventory("Greatsword", 1)   -- prueba de arma a dos manos
+
+    player:addItemToInventory("Leather cap", 1)
+    player:addItemToInventory("Leather shirt", 1)
+    player:addItemToInventory("Leather boots", 1)
+
+    player:addItemToInventory("Health Potion", 1)
+    player:addItemToInventory("Mana Potion", 2)   -- prueba bug #6
+    player:addItemToInventory("Mushroom", 2)      -- prueba bug #5
+    player:addItemToInventory("Sausage whipping", 2)
+    player:addItemToInventory("Iron Chestplate", 1)
+    player:addItemToInventory("Iron boots", 1)
+
+    player:addItemToInventory("Emerald pendant", 1)
+    player:addItemToInventory("Ruby necklace", 1)
+
+    player:addItemToInventory("Silver ingot", 8)
+    player:addItemToInventory("Emerald", 1)
+    player:addItemToInventory("Sapphire", 3)
+    player:addItemToInventory("Amethyst", 6)
+    player:addItemToInventory("Topaz", 6)
+    player:addItemToInventory("Diamond", 1)
+
+    -- Equipar todos los huecos
+    player:equipItem("Knife", "lHand")
+    player:equipItem("Axe", "rHand")
+    player:equipItem("Leather cap", "head")
+    player:equipItem("Iron Chestplate", "body")
+    player:equipItem("Leather boots", "feet")
+    player:equipItem("Emerald pendant", "accesory1")
+    player:equipItem("Ruby necklace", "accesory2")
+
+    -- Nivel 6 (113 EXP) para poder aprender todas las skills, y mana de sobra para usarlas
+    player:addExp(113)
+    player.maxMana = 30
+    player.mana = 30
+    player.skillPoints = 75   -- los 5 arboles completos (cada arbol cuesta 1+2+3+4+5 = 15)
+end
+
+return C1Main
