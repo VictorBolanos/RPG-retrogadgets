@@ -174,7 +174,7 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 - Las skills suenan por su efecto visual (`"skill_" .. vfx`).
 - **Volumen:** Start pasa por 100, 70, 40 y 0. Se guarda en `FlashMemory0` (`data.volume`).
 - **Los samples se suben con `rgsync audio`** (no con `push` ni `watch`, que no tocan el audio).
-  1. `python -I tools/build_audio.py` los deja en `My Games/Retro/Import/VOLTEX Audio`. Calidad de consola portátil: mono y cuantizado a 8 bits. La música va a `MUSIC_RATE` con un paso bajo a 4,5 kHz; los efectos van a 11025 Hz, menos los de `SFX_HI`, que van a 16000 Hz porque a 11025 se ensucian. El volumen se normaliza, con un limitador para que no sature. Solo rehace lo que ha cambiado (`--force` lo rehace todo; `--only` y `--rate` sirven para pruebas).
+  1. `python -I tools/build_audio.py` los deja en `My Games/Retro/Import/VOLTEX Audio`. Calidad de consola portátil: mono y cuantizado a 8 bits. La música va a `MUSIC_RATE` con un paso bajo a 4,5 kHz; los efectos van a 11025 Hz, menos los de `SFX_HI`, que van a 16000 Hz porque a 11025 se ensucian. El volumen se normaliza, con un limitador para que no sature, y cada efecto se comprueba al generarlo (si sale mudo o con partes en silencio, para con error). Solo rehace lo que ha cambiado (`--force` lo rehace todo; `--only` y `--rate` sirven para pruebas).
   2. Guarda el gadget en el archivo en el juego.
   3. `tools\rgsync.cmd audio "<VOLTEX Audio>\C1Mus*.ogg" --folder Audio/Music` y `tools\rgsync.cmd audio "<VOLTEX Audio>\Sfx*.ogg" --folder Audio/Sfx`. Crean o reemplazan cada sample por su nombre (con backup y verificación), y no tocan los que no han cambiado.
   4. Saca el gadget en el juego.

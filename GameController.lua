@@ -447,7 +447,7 @@ function HandleButtonZ()
         if filteredRecipes[selectedRecipeIndex] then
             local recipe = filteredRecipes[selectedRecipeIndex]
             local success, message = player:executeRecipe(recipe)
-            Sound:Play(success and "craft" or "error")
+            if success then Sound:Play("craft") end
             if success then
                 Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Crafted: %s", Lang:T((recipe.name:gsub(" Recipe", "")))))
                 -- Cerrar menú de recetas y volver al inventario
@@ -729,7 +729,6 @@ end
 function eventChannel1(sender, event)
     -- Pantalla de idioma: arriba/abajo entre English y Castellano
     if langScreenOpen then
-        if event.Y ~= 0 then Sound:Play("move") end
         if event.Y < 0 then
             selectedLangIndex = math.min(selectedLangIndex + 1, #Lang.codes)
         elseif event.Y > 0 then
@@ -739,7 +738,6 @@ function eventChannel1(sender, event)
     end
     if not cartReady then return end  -- sin cartucho o en su titulo: la cruceta no mueve nada
     if event.X == 0 and event.Y == 0 then return end  -- No hay movimiento
-    Sound:Play("move")
 
     -- Pantalla de título: arriba/abajo entre Continue y New game
     if isTitleOpen then
@@ -1229,7 +1227,6 @@ function HandleSkillTreeInput()
                     msg = Lang:F("%s needs %s skill points.", skillName, Skill:GetCost(skillData))
                 end
                 Utils:AddLogEntry(log, logIcons, 0, 0, msg)
-                Sound:Play("error")
                 return
             end
 
@@ -1294,7 +1291,7 @@ function HandleSkillConfirmation()
     if buttonZ.ButtonDown then
         -- LearnSkill comprueba requisitos, resta el punto y aplica el statBonus de las pasivas
         local learned = Skill:LearnSkill(player, skillToLearn)
-        Sound:Play(learned and "upgrade" or "error")
+        if learned then Sound:Play("upgrade") end
 
         -- Auto-equip (solo activas) en el primer slot libre
         -- If 2 skills already equipped, just learn (don't auto-equip)
@@ -1700,7 +1697,6 @@ function CloseTrader()
     local state = gameState.trader
     gameState.trader = nil
     combatInputBlocked = true  -- ese X/Z ya es de la tienda
-    Sound:Play("door")
     video3:Clear(color.black)
     if state and state.nextEvent then
         Chapters:ExecuteEvent(state.nextEvent, player, gameState, log, logIcons, Utils)
@@ -1739,7 +1735,7 @@ function HandleTraderInput()
         ok, msg = Trader:Buy(player, gameState, state.npc, entry)
     end
 
-    Sound:Play(ok and "coin" or "error")
+    if ok then Sound:Play("coin") end
     if ok then
         -- +N verde al vender, -N rojo al comprar (en el pie, 1,2 s)
         state.popup = {amount = state.tab == "sell" and entry.price or -entry.price, timer = 1.2}
@@ -1958,25 +1954,24 @@ function UpdateChapterCard()
         end
     end
 
-    -- El nombre, letra a letra (un tic suave cada dos letras)
+    -- El nombre, letra a letra
     if t >= 1.4 then
         local shown = math.min(#c.name, math.floor((t - 1.4) / 0.07) + 1)
         if shown > c.typed then
-            if shown % 2 == 0 then Sound:Play("move") end
             c.typed = shown
         end
         local txt = c.name:sub(1, shown)
         local w = #c.name * 4
-        Utils:Tprint(video1, vec2(64 - w // 2 + 1, 33), gameFont, nil, nil, nil, txt, color.black, 32)
-        Utils:Tprint(video1, vec2(64 - w // 2, 32), gameFont, nil, nil, nil, txt, Color(v, v, v), 32)
+        Utils:Tprint(video1, vec2(64 - math.floor(w / 2) + 1, 33), gameFont, nil, nil, nil, txt, color.black, 32)
+        Utils:Tprint(video1, vec2(64 - math.floor(w / 2), 32), gameFont, nil, nil, nil, txt, Color(v, v, v), 32)
         local doneAt = 1.4 + #c.name * 0.07
         if t > doneAt then
             local ru = math.min(1, (t - doneAt) / 0.4)
-            local half = math.floor((w // 2 + 6) * ru)
+            local half = math.floor((math.floor(w / 2) + 6) * ru)
             video1:DrawLine(vec2(64 - half, 42), vec2(64 + half, 42), lineC)
             -- Destello que recorre el nombre
             if t < doneAt + 0.6 then
-                local gx = math.floor(64 - w // 2 + w * ((t - doneAt) / 0.6))
+                local gx = math.floor(64 - math.floor(w / 2) + w * ((t - doneAt) / 0.6))
                 video1:DrawLine(vec2(gx + 2, 31), vec2(gx - 2, 39), color.white)
             end
         end
@@ -2369,7 +2364,7 @@ function UpdateCartridge()
         return false
     end
     if slot ~= Cartridge.current then
-        Sound:Play("cartIn")
+        -- Sin efecto al meter el cartucho: se solapaba con el tema de titulo del cartucho
         cartReady = false
         GameLedsOff()
         StartCartridge(slot)
@@ -2621,19 +2616,48 @@ function SelectMusic()
 end
 
 local sliderLast, sliderSaveTimer = nil, 0
+local switchLast = nil   -- posicion anterior de Switch0 (nil: aun sin leer)
+local sliderTop = nil   -- valor maximo del slider (se averigua una vez)
+
+-- Maximo de Slider0. El motor no tiene "Interval": se prueban otras propiedades dentro de
+-- un pcall y, si ninguna existe, se asume 100 y se amplia si el valor lo supera.
+local function SliderTop(val)
+    -- Un valor con decimales entre 0 y 1: el slider va de 0 a 1
+    if not sliderTop and val > 0 and val < 1 then sliderTop = 1 end
+    if not sliderTop then
+        for _, prop in ipairs({"Max", "MaxValue", "Maximum"}) do
+            local ok, n = pcall(function() return volumeSlider[prop] end)
+            if ok and type(n) == "number" and n > 0 then sliderTop = n break end
+        end
+        sliderTop = sliderTop or 100
+    end
+    if val > sliderTop then sliderTop = val end
+    return sliderTop
+end
 
 function UpdateSound()
     -- Switch0: mute / desmute (encendido = suena). Slider0: volumen; al soltarlo (1 s sin
     -- moverlo) se guarda. Si la placa no los tiene, no pasa nada (Start sigue valiendo).
+    -- El interruptor solo cuenta al moverlo: su posicion al encender no silencia nada
+    -- (no esta claro que posicion es State = true en cada placa).
     if muteSwitch then
-        Sound:SetMuted(not muteSwitch.State)
+        local okS, st = pcall(function() return muteSwitch.State end)
+        if okS and type(st) == "boolean" then
+            if switchLast ~= nil and st ~= switchLast then
+                Sound:SetMuted(not Sound.muted)
+                if cartReady and player then
+                    Utils:AddLogEntry(log, logIcons, 3, 0, Sound.muted and "Sound off" or "Sound on")
+                end
+            end
+            switchLast = st
+        end
     end
     if volumeSlider then
-        local val = volumeSlider.Value
-        if val ~= sliderLast then
+        local okV, val = pcall(function() return volumeSlider.Value end)
+        if not okV or type(val) ~= "number" then val = sliderLast end
+        if val ~= nil and val ~= sliderLast then
             if sliderLast ~= nil then
-                local top = (volumeSlider.Interval or 0) > 1 and (volumeSlider.Interval - 1) or 1
-                if Sound:SetLevel(100 * val / top) then
+                if Sound:SetLevel(100 * val / SliderTop(val)) then
                     sliderSaveTimer = 1
                 end
             end
@@ -2641,25 +2665,23 @@ function UpdateSound()
         end
         if sliderSaveTimer > 0 then
             sliderSaveTimer = sliderSaveTimer - cpu.DeltaTime
-            if sliderSaveTimer <= 0 then Sound:Save(settingsMemory) end
+            if sliderSaveTimer <= 0 then
+                Sound:Save(settingsMemory)
+                if cartReady and player then
+                    Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Sound: %s%%", Sound.level))
+                end
+            end
         end
     end
     if buttonStart and buttonStart.ButtonDown then
         local level = Sound:CycleVolume()
         Sound:Save(settingsMemory)
-        Sound:Play("confirm")
         if cartReady and player then
             Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Sound: %s%%", level))
         end
     end
-    if buttonZ.ButtonDown then
-        Sound:Play("confirm")
-    elseif buttonX.ButtonDown then
-        Sound:Play("back")
-    end
-    if buttonA.ButtonDown or buttonS.ButtonDown or buttonD.ButtonDown then
-        Sound:Play("move")
-    end
+    -- Sin efectos al pulsar botones (Z, X, A, S, D, cruceta): la consola ya hace su clic.
+    -- Solo suenan las acciones importantes (fabricar, equipar, comprar, aprender...).
     Sound:Update(cpu.DeltaTime, SelectMusic())
 end
 
@@ -2765,7 +2787,6 @@ function ToggleMap()
     if WorldMap:Open(Chapters:GetPlace(player.chapter, gameState.currentEvent)) then
         isMapOpen = true
         mapJustOpened = true
-        Sound:Play("map")
     end
 end
 
@@ -2783,17 +2804,14 @@ function HandleMapScreen()
         mapJustOpened = false  -- el M que lo ha abierto no lo cierra
     elseif buttonM.ButtonDown then
         CloseMap()
-        Sound:Play("back")
         return
     elseif buttonA.ButtonDown then
         -- A: abre o cierra el diario de misiones
         isJournalOpen = not isJournalOpen
         journalIndex, journalScroll = 1, 0
-        Sound:Play(isJournalOpen and "map" or "back")
     elseif isJournalOpen then
         if buttonX.ButtonDown then
             isJournalOpen = false
-            Sound:Play("back")
         end
     elseif buttonX.ButtonDown then
         if not WorldMap:Back() then
@@ -2806,8 +2824,6 @@ function HandleMapScreen()
             if hub and canGo then
                 TravelTo(hub, node)
                 return
-            elseif hub then
-                Sound:Play("error")
             end
         end
     end

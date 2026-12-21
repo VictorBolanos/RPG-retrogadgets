@@ -107,6 +107,8 @@ local console = {
         ["You gained %s EXP"] = "Ganas %s EXP",
         ["Language: English"] = "Idioma: castellano",
         ["Sound: %s%%"] = "Sonido: %s%%",
+        ["Sound off"] = "Sonido apagado",
+        ["Sound on"] = "Sonido encendido",
 
         -- Inventario, ficha y recetas
         ["Crafted: %s"] = "Fabricado: %s",

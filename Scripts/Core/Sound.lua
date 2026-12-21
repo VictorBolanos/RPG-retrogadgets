@@ -32,49 +32,50 @@ local VOLUME_STEPS = {100, 70, 40, 0}
 -- si el usuario los mueve a una carpeta, tambien se encuentran)
 local FOLDERS = {"", "Audio/", "Audio/Sfx/", "Audio/Music/", "Sound/", "Sounds/", "Music/"}
 
--- Efectos de la consola: nombre logico -> sample y volumen (0-100)
+-- Efectos de la consola: nombre logico -> sample y volumen (0-100). Bajos a proposito:
+-- son simples (tools/make_simple_sfx.py) y no deben tapar la musica.
 Sound.sfx = {
-    move = {"SfxMove.ogg", 35},
-    confirm = {"SfxConfirm.ogg", 45},
-    back = {"SfxBack.ogg", 45},
-    error = {"SfxError.ogg", 70},
-    hit = {"SfxHit.ogg", 90},
-    hurt = {"SfxHurt.ogg", 90},
-    crit = {"SfxCrit.ogg", 100},
-    miss = {"SfxMiss.ogg", 75},
-    flee = {"SfxFlee.ogg", 80},
-    guard = {"SfxGuard.ogg", 80},
-    enemyDie = {"SfxEnemyDie.ogg", 80},
-    defeat = {"SfxDefeat.ogg", 100},
-    debuff = {"SfxDebuff.ogg", 70},
-    eat = {"SfxEat.ogg", 90},
-    potion = {"SfxPotion.ogg", 80},
-    equip = {"SfxEquip.ogg", 80},
-    item = {"SfxItem.ogg", 80},
-    levelUp = {"SfxLevelUp.ogg", 100},
-    coin = {"SfxCoin.ogg", 80},
-    upgrade = {"SfxUpgrade.ogg", 70},
-    discover = {"SfxDiscover.ogg", 75},
-    door = {"SfxDoor.ogg", 70},
-    rest = {"SfxRest.ogg", 75},
-    map = {"SfxMap.ogg", 60},
-    cartIn = {"SfxCartIn.ogg", 80},
-    cartOut = {"SfxCartOut.ogg", 80},
-    craft = {"SfxCraft.ogg", 80},
-    victory = {"SfxVictory.ogg", 100},
-    chapter = {"SfxChapter.ogg", 90},
-    start = {"SfxStart.ogg", 90},
+    move = {"SfxMove.ogg", 25},
+    confirm = {"SfxConfirm.ogg", 30},
+    back = {"SfxBack.ogg", 30},
+    error = {"SfxError.ogg", 30},
+    hit = {"SfxHit.ogg", 45},
+    hurt = {"SfxHurt.ogg", 45},
+    crit = {"SfxCrit.ogg", 50},
+    miss = {"SfxMiss.ogg", 35},
+    flee = {"SfxFlee.ogg", 40},
+    guard = {"SfxGuard.ogg", 40},
+    enemyDie = {"SfxEnemyDie.ogg", 45},
+    defeat = {"SfxDefeat.ogg", 50},
+    debuff = {"SfxDebuff.ogg", 40},
+    eat = {"SfxEat.ogg", 40},
+    potion = {"SfxPotion.ogg", 40},
+    equip = {"SfxEquip.ogg", 35},
+    item = {"SfxItem.ogg", 40},
+    levelUp = {"SfxLevelUp.ogg", 50},
+    coin = {"SfxCoin.ogg", 35},
+    upgrade = {"SfxUpgrade.ogg", 40},
+    discover = {"SfxDiscover.ogg", 40},
+    door = {"SfxDoor.ogg", 35},
+    rest = {"SfxRest.ogg", 45},
+    map = {"SfxMap.ogg", 30},
+    cartIn = {"SfxCartIn.ogg", 35},
+    cartOut = {"SfxCartOut.ogg", 35},
+    craft = {"SfxCraft.ogg", 40},
+    victory = {"SfxVictory.ogg", 50},
+    chapter = {"SfxChapter.ogg", 50},
+    start = {"SfxStart.ogg", 45},
     boot = {"SfxBoot.ogg", 100},
     -- Skills: "skill_" .. efecto visual (Utils:SpawnSkillVfx)
-    skill_slash = {"SfxSlash.ogg", 90},
-    skill_stab = {"SfxStab.ogg", 90},
-    skill_smash = {"SfxSmash.ogg", 100},
-    skill_fire = {"SfxFire.ogg", 85},
-    skill_ice = {"SfxIce.ogg", 85},
-    skill_bolt = {"SfxBolt.ogg", 85},
-    skill_fog = {"SfxFog.ogg", 75},
-    skill_aura = {"SfxAura.ogg", 80},
-    skill_heal = {"SfxHeal.ogg", 80}
+    skill_slash = {"SfxSlash.ogg", 45},
+    skill_stab = {"SfxStab.ogg", 45},
+    skill_smash = {"SfxSmash.ogg", 45},
+    skill_fire = {"SfxFire.ogg", 40},
+    skill_ice = {"SfxIce.ogg", 40},
+    skill_bolt = {"SfxBolt.ogg", 40},
+    skill_fog = {"SfxFog.ogg", 35},
+    skill_aura = {"SfxAura.ogg", 40},
+    skill_heal = {"SfxHeal.ogg", 40}
 }
 
 local chip = nil            -- AudioChip0 (nil: sin audio)
@@ -97,6 +98,8 @@ local music = {
 
 Sound.level = 100           -- volumen general (VOLUME_STEPS)
 Sound.muted = false         -- silencio (Switch0); no cambia el volumen guardado
+
+local Call   -- declarada aqui y definida mas abajo (SetMuted y CycleVolume la usan)
 
 -- Volumen efectivo (0-100): 0 si esta muteado
 function Sound:Volume()
@@ -156,7 +159,7 @@ function Sound:Sample(name)
     return s or nil
 end
 
-local function Call(method, ...)
+Call = function(method, ...)
     local c = Chip()
     if not c then return nil end
     local args = {...}
@@ -348,9 +351,11 @@ function Sound:Load(mem)
     if not mem then return end
     local ok, data = pcall(function() return mem:Load() end)
     if ok and type(data) == "table" and type(data.volume) == "number" then
-        for _, v in ipairs(VOLUME_STEPS) do
-            if v == data.volume then self.level = v end
-        end
+        local v = math.max(0, math.min(100, math.floor(data.volume + 0.5)))
+        -- Casi en silencio (un slider mal leido o Start en 0): al encender vuelve a 100.
+        -- Para callar la consola esta el interruptor de mute.
+        if v < 10 then v = 100 end
+        self.level = v
     end
 end
 

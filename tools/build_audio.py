@@ -43,54 +43,54 @@ MUSIC_LOWPASS = 4500    # Hz del pasa-bajos de la musica
 MUSIC_LOOP = 60         # segundos de cada pista (0 = entera, sin bucle)
 LOOP_XFADE = 2          # segundos del fundido cruzado del bucle
 
-# Efectos comunes de la consola (Sound.lua). Nombre en el gadget -> fuente en mp3/sfx
+# Efectos comunes de la consola (Sound.lua). Nombre en el gadget -> fuente en mp3/sfx.
+# Salen de tools/make_simple_sfx.py (simples y suaves, para no tapar la musica); el
+# jingle de arranque, de make_boot_jingle.py.
 SFX = {
-    "SfxMove.ogg": "gb/Menu Select 2.mp3",
-    "SfxConfirm.ogg": "gb/Menu Select.mp3",
-    "SfxBack.ogg": "gb/Menu Back.mp3",
-    "SfxError.ogg": "gb/Error 1.mp3",
-    "SfxHit.ogg": "gb/Hitsound 1.mp3",
-    "SfxHurt.ogg": "gb/Hitsound 3.mp3",
-    "SfxCrit.ogg": "gb/Power Hit.mp3",
-    "SfxMiss.ogg": "gb/Swing 1.mp3",
-    "SfxFlee.ogg": "gb/Swing Hollow.mp3",
-    "SfxGuard.ogg": "gb/Blocked.mp3",
-    "SfxEnemyDie.ogg": "gb/Death Sound 2.mp3",
-    "SfxDefeat.ogg": "gb/Death Sound 4.mp3",
-    "SfxSlash.ogg": "gb/Clean Cut.mp3",
-    "SfxStab.ogg": "gb/Cut.mp3",
-    "SfxSmash.ogg": "gb/Low Thud.mp3",
-    "SfxFire.ogg": "gb/Charge1.mp3",
-    "SfxIce.ogg": "gb/Underwater Shoot.mp3",
-    "SfxBolt.ogg": "gb/Electrocuted 1.mp3",
-    "SfxFog.ogg": "gb/Squel 2.mp3",
-    "SfxAura.ogg": "gb/Chant1.mp3",
-    "SfxHeal.ogg": "gb/Buff Up.mp3",
-    "SfxDebuff.ogg": "gb/Squel 1.mp3",
-    "SfxEat.ogg": "gb/Eat.mp3",
-    "SfxPotion.ogg": "gb/Charge 2.mp3",
-    "SfxEquip.ogg": "gb/Item Drop.mp3",
-    "SfxItem.ogg": "gb/Item Get.mp3",
-    "SfxLevelUp.ogg": "gb/Level Up.mp3",
-    "SfxCoin.ogg": "retro/Pickup Coin.wav",
-    "SfxUpgrade.ogg": "retro/upgrade.wav",
-    "SfxDiscover.ogg": "retro/discovery new item.wav",
-    "SfxDoor.ogg": "retro/door open.wav",
-    "SfxRest.ogg": "retro/boost.wav",
-    "SfxMap.ogg": "retro/scan.wav",
-    "SfxCartIn.ogg": "retro/computer(turn on).wav",
-    "SfxCartOut.ogg": "retro/computer(turn off).wav",
-    "SfxCraft.ogg": "retro/air or hydro cilinder 1.wav",
-    "SfxVictory.ogg": "Fx 2.mp3",
-    "SfxChapter.ogg": "Fx 3.mp3",
-    "SfxStart.ogg": "Fx 1.mp3",
+    "SfxMove.ogg": "simple/move.wav",
+    "SfxConfirm.ogg": "simple/confirm.wav",
+    "SfxBack.ogg": "simple/back.wav",
+    "SfxError.ogg": "simple/error.wav",
+    "SfxHit.ogg": "simple/hit.wav",
+    "SfxHurt.ogg": "simple/hurt.wav",
+    "SfxCrit.ogg": "simple/crit.wav",
+    "SfxMiss.ogg": "simple/miss.wav",
+    "SfxFlee.ogg": "simple/flee.wav",
+    "SfxGuard.ogg": "simple/guard.wav",
+    "SfxEnemyDie.ogg": "simple/enemyDie.wav",
+    "SfxDefeat.ogg": "simple/defeat.wav",
+    "SfxSlash.ogg": "simple/slash.wav",
+    "SfxStab.ogg": "simple/stab.wav",
+    "SfxSmash.ogg": "simple/smash.wav",
+    "SfxFire.ogg": "simple/fire.wav",
+    "SfxIce.ogg": "simple/ice.wav",
+    "SfxBolt.ogg": "simple/bolt.wav",
+    "SfxFog.ogg": "simple/fog.wav",
+    "SfxAura.ogg": "simple/aura.wav",
+    "SfxHeal.ogg": "simple/heal.wav",
+    "SfxDebuff.ogg": "simple/debuff.wav",
+    "SfxEat.ogg": "simple/eat.wav",
+    "SfxPotion.ogg": "simple/potion.wav",
+    "SfxEquip.ogg": "simple/equip.wav",
+    "SfxItem.ogg": "simple/item.wav",
+    "SfxLevelUp.ogg": "simple/levelUp.wav",
+    "SfxCoin.ogg": "simple/coin.wav",
+    "SfxUpgrade.ogg": "simple/upgrade.wav",
+    "SfxDiscover.ogg": "simple/discover.wav",
+    "SfxDoor.ogg": "simple/door.wav",
+    "SfxRest.ogg": "simple/rest.wav",
+    "SfxMap.ogg": "simple/map.wav",
+    "SfxCartIn.ogg": "simple/cartIn.wav",
+    "SfxCartOut.ogg": "simple/cartOut.wav",
+    "SfxCraft.ogg": "simple/craft.wav",
+    "SfxVictory.ogg": "simple/victory.wav",
+    "SfxChapter.ogg": "simple/chapter.wav",
+    "SfxStart.ogg": "simple/start.wav",
     "SfxBoot.ogg": "BootJingle.wav",
 }
 
-# Efectos a SFX_RATE_HI: los que tienen mas energia por encima de 5 kHz (medido con
-# highpass + volumedetect: menos de 11 dB de diferencia con el total) y la moneda.
-SFX_HI = {"SfxBoot.ogg", "SfxGuard.ogg", "SfxBolt.ogg", "SfxRest.ogg", "SfxDebuff.ogg", "SfxDiscover.ogg",
-          "SfxSlash.ogg", "SfxStab.ogg", "SfxLevelUp.ogg", "SfxItem.ogg", "SfxCoin.ogg"}
+# Efectos a SFX_RATE_HI (los simples suenan bien a SFX_RATE).
+SFX_HI = {"SfxBoot.ogg"}
 
 # Musica del cartucho 1 (C1Main.sound). Nombre en el gadget -> fuente en mp3/loops/mp3
 MUSIC = {
@@ -161,11 +161,27 @@ def music_filter(src, rate):
     ])
 
 
-def sfx_filter(src, rate):
+def mean_db(src, pre):
+    """Volumen medio (dBFS) de la fuente tras el filtro pre."""
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", str(src), "-af", pre + ",volumedetect", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    m = re.search(r"mean_volume: (-?[\d.]+) dB", out)
+    return float(m.group(1)) if m else -99.0
+
+
+def sfx_trim_gain(src):
+    """Filtro de recorte de un efecto y la ganancia que lleva su pico a -1 dBFS."""
+    # Quita el silencio del final y suaviza los ultimos 20 ms (contra el clic). Las dos cosas
+    # se hacen con el audio al reves: un afade=t=out con st=0 silenciaria todo tras 20 ms.
     trim = ("aformat=channel_layouts=mono,"
-            "areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse,"
-            "afade=t=out:st=0:d=0.02:curve=tri")
+            "areverse,silenceremove=start_periods=1:start_threshold=-55dB,"
+            "afade=t=in:d=0.02:curve=tri,areverse")
     gain = -1.0 - peak_db(src, trim)            # pico a -1 dBFS
+    return trim, gain
+
+
+def sfx_filter(src, rate):
+    trim, gain = sfx_trim_gain(src)
     return ",".join([trim, f"volume={gain:.2f}dB", f"aresample={rate}", LIMIT, CRUSH])
 
 
@@ -178,6 +194,20 @@ def convert(src, dst, music, rate):
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(src), "-map_metadata", "-1",
            *af, "-ac", "1", "-ar", str(rate), *OGG, str(tmp)]
     subprocess.run(cmd, check=True)
+    # Comprobacion: el resultado no puede quedar mudo ni durar mucho menos que la fuente
+    peak = peak_db(tmp, "anull")
+    if peak < -20:
+        tmp.unlink(missing_ok=True)
+        sys.exit(f"{dst.name}: sale casi mudo ({peak:.1f} dB); revisa los filtros")
+    if not music:
+        # Volumen medio: el del resultado ha de parecerse al de la fuente (con su ganancia).
+        # Si un filtro silencia una parte, la media cae muchos dB.
+        trim, gain = sfx_trim_gain(src)
+        expected = mean_db(src, trim) + gain
+        got = mean_db(tmp, "anull")
+        if got < expected - 6:
+            tmp.unlink(missing_ok=True)
+            sys.exit(f"{dst.name}: volumen medio {got:.1f} dB, se esperaba ~{expected:.1f}; revisa los filtros")
     os.replace(tmp, dst)
 
 
