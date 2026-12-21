@@ -61,11 +61,24 @@ Cada capítulo tiene un lugar principal (los eventos van en `places`) y, al fina
 
 | Cap. | Título | Lugar | Qué pasa | Enemigos nuevos | Revela |
 |---|---|---|---|---|---|
-| 2 | Whisperwood | `whisperwood` | El campamento de los Sin Cuerda en el bosque de las voces. Una ermitaña te explica qué son los sellos. Primera pista: un Sin Cuerda, al verte, dice "otro de los suyos". | Lobos de niebla, Sin Cuerda (ladrón), ent podrido | `ironhollow` |
+| 2 | Whisperwood (**escrito**) | mapa `wood` (zoom de `whisperwood`) | El campamento de los Sin Cuerda en el bosque de las voces. Briar, la herbolaria, te explica qué son los sellos. Sallow, el jefe del campamento, al verte dice "otro de los suyos". Ver [Capítulo 2](#capítulo-2-whisperwood-escrito). | Lobo de niebla, fuego fatuo, ladrón y sepulturero Sin Cuerda, Sallow, roble podrido (jefe) | `ironhollow` |
 | 3 | Ironhollow | `ironhollow` | En las minas, los Sin Cuerda obligan a los mineros a sacar hierro de ceniza para la llave de Vell. Hay que liberar a los mineros, y en el fondo está la tumba de un caballero ya despierto. | Topos de hierro, capataz Sin Cuerda, caballero minero (jefe) | `barrowfield` |
 | 4 | Gearford | `gearford` | En la ciudad fundición, el gremio de relojeros esconde el taller de Vell. Se descubre el Gran Mecanismo, que Vell es la encapuchada y qué quiere hacer con los sellos. | Autómatas de fundición, guardia del gremio | — (Saltmere ya está revelado) |
 | 5 | Saltmere | `saltmere` | Los sellos salen del valle en barco, hacia el norte. Hay que asaltar el barco de contrabando: se recuperan dos sellos, pero Vell ya tiene cinco. | Cangrejos de sal, contrabandistas, el capitán ahogado (jefe) | — |
 | 6 | Barrow Fields | `barrowfield` | Los túmulos de la Orden: todas las tumbas están abiertas. La última lleva **tu nombre** y está vacía. Giro del acto 2: eres un renacido. El chatarrero lo confiesa: te reconoció en las alcantarillas. | Tumularios, caballeros de la Orden | `lionsgate` |
+
+### Capítulo 2: Whisperwood (escrito)
+
+- **El bosque.** Creció sobre los soldados rasos de la Orden, enterrados sin sello: por eso susurra. Briar, una herbolaria anciana, cuelga campanas de latón que los acallan. Los Sin Cuerda han cortado las campanas, y la niebla toma forma de lobo.
+- **Lugares** (mapa `wood`, fondo `C1ForestBG.png`): linde (`woodedge`), cabaña del leñador (`woodhut`, el chatarrero comercia y alquila manta), claro de campanas (`bellgrove`), claro de Briar (`hermit`, tienda de hierbas), ciénaga (`mire`), campamento enmascarado (`maskcamp`, junto a un león de piedra) y corazón del bosque (`heartwood`, sin vuelta atrás).
+- **Dame Wren**, caballera de la Orden (escudo con un pájaro), duerme bajo el gran roble. Sallow le ha arrancado el sello y el roble se ha podrido. Al devolverle el sello, su fantasma dice "te esperábamos".
+- **Pistas sobre el protagonista** (nunca claras): conoce la marcha de la Orden que tararea el chatarrero, la niebla se aparta para él, Briar nota sus manos "frías como piedra", Sallow le llama "otro de los suyos" y Wren "te esperábamos". La nota del ahogado de la ciénaga: "Siete sellos. El primero ya camina".
+- **Vell** se nombra solo por la inicial, en la carta de Sallow: "Todos los sellos a Ironhollow. El capataz forjará la llave. -V".
+- **Misiones secundarias** (`questStart`/`questDone`):
+  - *The lost woodcutter*: el chatarrero cuenta que Odo no ha vuelto; está escondido en un roble hueco del claro de campanas; de vuelta en la cabaña te da su hacha.
+  - *Moonmoss*: Briar pide 3 musgos lunares (2 se recogen en la ciénaga y 1 sale donde mueren los fuegos fatuos); da pociones.
+  - *Las campanas*: colgarlas (tirada de DEX) hace que Briar te regale la **Whisper bell**, y con ella el final del roble es sin combate.
+- **Final.** En el corazón, Sallow está atrapado por las raíces: salvarlo (`spared_sallow`, tirada de FUE) o coger el sello. Luego el roble: devolver el sello con la campana (paz, `wren_peace`), sin ella (jefe a medias, 50 HP) o luchar (jefe entero, 70 HP). Acaba en el claro de Briar y revela `ironhollow`.
 
 ### Acto 3: el norte. El final.
 
@@ -86,6 +99,7 @@ Según los flags del camino:
 ### Flags que conviene arrastrar
 
 - Del capítulo 1: `blessed` (cura), `tinker_done` (el tinker te ayuda en Gearford) y `has_seal` / Aldric en paz (un caballero aliado en Lionsgate).
+- Del capítulo 2: `spared_sallow` (Sallow puede volver como aliado o arrepentido), `wren_peace` (Wren descansó sin combate), `knows_seals` y `tent_done` (leyó la carta de Vell).
 - `miners_freed` (cap. 3), `knows_vell` (cap. 4), `seals_saved` (cap. 5), `knows_self` (cap. 6) y `captain_memory` (cap. 7).
 - El final 3 necesita `miners_freed`, `blessed` y `captain_memory`.
 

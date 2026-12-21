@@ -1217,6 +1217,12 @@ local function MapLabel(self, x, y, txt)
     self:Tprint(videoPrincipal, vec2(x, y), gameFont, nil, nil, nil, txt, color.white, 32)
 end
 
+-- Fila de un icono de lugar en C1MapIcons: 0-31 en la fila 0 y desde 32 en la fila 2
+-- (la fila 1 es la de "?", el marcador y la niebla)
+local function MapIconRow(icon)
+    return icon < 32 and 0 or 1 + math.floor(icon / 32)
+end
+
 function Utils:PrintMap(WorldMap, flags, place)
     local view = WorldMap.view
     local map = view and WorldMap:GetMap(view.map)
@@ -1267,9 +1273,9 @@ function Utils:PrintMap(WorldMap, flags, place)
         local state = states[i]
         local pos = vec2(node.x - 4, node.y - 4)
         if state == "visited" then
-            videoPrincipal:DrawSprite(pos, icons, node.icon, 0, color.white, color.clear)
+            videoPrincipal:DrawSprite(pos, icons, node.icon % 32, MapIconRow(node.icon), color.white, color.clear)
         elseif state == "known" then
-            videoPrincipal:DrawSprite(pos, icons, node.icon, 0, MAP_KNOWN_TINT, color.clear)
+            videoPrincipal:DrawSprite(pos, icons, node.icon % 32, MapIconRow(node.icon), MAP_KNOWN_TINT, color.clear)
         elseif state == "near" then
             videoPrincipal:DrawSprite(pos, icons, 0, 1, color.white, color.clear)
         end
@@ -1304,15 +1310,16 @@ end
 
 -- Ayuda del mapa en video3: Z entra (si el lugar tiene mapa y esta visitado), X vuelve o cierra,
 -- y el estado del lugar apuntado
-function Utils:PrintMapHint(WorldMap, flags, place)
+-- travel: "go" (Z viaja a ese lugar), "no" (tiene viaje pero ahora no se puede) o nil
+function Utils:PrintMapHint(WorldMap, flags, place, travel)
     videoOptions:Clear(color.black)
     local view = WorldMap.view
     local map = view and WorldMap:GetMap(view.map)
     local node = map and map.nodes[view.cursor]
     if not node then return end
-    if node.zoom and WorldMap:IsVisited(flags, node) then
+    if (node.zoom and WorldMap:IsVisited(flags, node)) or travel == "go" then
         videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
-        self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, "Enter")
+        self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, node.zoom and "Enter" or "Travel")
     end
     videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
     self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, map.parent and "Back" or "Close")
@@ -1320,6 +1327,8 @@ function Utils:PrintMapHint(WorldMap, flags, place)
     local status
     if WorldMap:PlayerIndex(view.map, place) == view.cursor then
         status = "You are here"
+    elseif travel == "no" then
+        status = "Can't travel now"
     elseif state == "visited" then
         status = "Visited"
     elseif state == "known" then

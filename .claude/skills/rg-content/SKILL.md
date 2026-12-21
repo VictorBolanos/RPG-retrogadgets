@@ -65,8 +65,10 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 - **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
 - **Ids actuales**: 1 Weak rat, 2 Rat, 3 Alpha Rat, 4 Sewer bat, 5 Green slime, 6 Giant roach, 7 Plague rat, 8 Sewer spider (evento 105).
   - **Capítulo 1**: 9 Stray dog (lvl 3; eventos 100 y 101), 10 Rabid dog (lvl 4, confusión; 101 y 104), 11 Skeleton (lvl 4, inmune a sangrado y veneno; 102, 103 y 104), 12 Bone knight (lvl 6, jefe con sprite propio en (4,1): shield inicial y congelación; 105), 13 Grave rat (lvl 3, veneno; 106), 14 Crypt bat (lvl 4, sangrado; 107), 15 Tomb spider (lvl 4, veneno; 104), 16 Skeleton guard (lvl 5, 34 HP; 108) y 17 Bone knight debilitado (mismo sprite, 40 HP, sin escudo ni congelación; 109, cuando el jugador le enseña el sello).
+  - **Capítulo 2** (jugador esperado de nivel 6–8; sprites propios en `C1Enemies.png`): 18 Mist wolf (lvl 6, (6,0), congela 10%, inmune a sangrado y veneno; 100 y 101), 19 Bog wisp (lvl 6, (6,1), confusión 25%, inmune a sangrado y veneno; 102), 20 Unwound thief (lvl 6, (6,2), sangrado; 103 y 104), 21 Unwound digger (lvl 6, mismo sprite con `tint` de tierra, parálisis; 103), 22 Sallow (lvl 7, 52 HP, (8,0), `smart_aggressive`, sangrado; 104), 23 Rotting oak (lvl 8, 70 HP, jefe, (10,0), veneno; 105) y 24 Rotting oak a medias (50 HP, sin veneno; 106, cuando le devuelves el sello sin la campana).
 - **Grupos**: el evento `combat` admite `enemyIds = {2, 4}` (hasta 3 caben en pantalla) o `enemyId = N`. Las recompensas de EXP, oro y drops se suman.
 - **`itemDrops`**: ver `Enemy:GetDrops` para el formato y la probabilidad antes de añadir drops.
+- **Ítems del capítulo 2**: Whisper bell (accesorio, `3 MDEF`, `2 VIT`, (10,5); regalo de Briar por colgar las campanas) y Moonmoss (misc, (26,7); se entrega a Briar en la misión del musgo lunar).
 - **Datos sin usar**: `BD.tier*_enemies` y `BD.bosses` tienen otro esquema y nada los lee. Si se migran, pásalos a este formato.
 
 ## Skills (`BD.skills`)
@@ -110,8 +112,9 @@ BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold
 
   | Id | Dónde | Sprite | Oro | sellRate | Stock (precio) |
   |---|---|---|---|---|---|
-  | `scavenger` | Capítulo 0, eventos 50–57 | (0,0) | 60 | 0.25 | Health Potion 15, Bread 5, Katana 40 |
+  | `scavenger` | Capítulos 0 (eventos 50–57) y 2 (cabaña del leñador, evento 10) | (0,0) | 60 | 0.25 | Health Potion 15, Bread 5, Katana 40 |
   | `tinker` | Capítulo 1, mercado (eventos 3–6) | (2,0) | 120 | 0.35 | Mana Potion 25, Green Potion 25, Glass jar 6, Leather coif 35, Leather boots 22, Mace 70, Coffee 8 |
+  | `briar` | Capítulo 2, claro de Briar (evento 44) | (4,0) | 90 | 0.3 | Red/Blue/Green herb 4, Yellow herb 6, Glass jar 6, Green Potion 22, Yellow Potion 40, Mushroom 5 |
 - **Sprite**: `spriteCol`/`spriteRow` en `Img/Carts/Cart1/C1Npcs.png` (`BD.sheets.npcs`, 16×16); el frame 1 es `spriteCol + 1`.
 - **`stock`**: lo que vende, sin límite, al precio indicado (no al `price` de BD). Los nombres deben existir en BD.
 - **Venta del jugador** (`Trader:GetSellPrice`): `max(1, floor(price * sellRate))`, pero nunca igual o más que lo que el NPC cobra por ese ítem. Los ítems con `price` 0 no los compra. Lo equipado no sale (no está en el inventario).

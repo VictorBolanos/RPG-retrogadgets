@@ -357,7 +357,7 @@ C1Chapters.CHAPTER_0 = {
 -- FINAL (ciudad): 99 -> 87 branch [bounty: 88 recompensa -> 66 | si no: 66]
 --   66 branch [tinker_done: 84 (el reloj vuelve a sonar) -> 67 | si no: 67]
 --   67 (revela Gearford y Saltmere) -> 68 (revela Whisperwood) -> 69 fin de capítulo (fin del acto 1)
---   (sin capítulo 2 todavía: "To be continued...")
+--   (sigue en el capítulo 2, Whisperwood, por su evento 0)
 --
 -- Ninguna recompensa se repite: los sitios ya hechos se esconden con [no flag]. Se puede
 -- volver de las catacumbas a la ciudad (cementerio o escalera del túnel) y regresar.
@@ -396,6 +396,12 @@ C1Chapters.CHAPTER_1 = {
         catacombs = {70, 71, 72, 73, 74, 75, 76, 77, 78, 103, 104},
         galleries = {80, 81, 82, 83, 85, 86, 107, 108},
         tomb = {89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 105, 109},
+    },
+
+    -- Viaje rápido desde el mapa (tecla M): lugar -> evento de entrada
+    hubs = {
+        plaza = 3, market = 10, tavern = 20, alleys = 30, churchyard = 50,
+        tunnel = 60, catacombs = 70, galleries = 80, tomb = 90,
     },
 
     -- ==================== EVENTS ====================
@@ -1190,10 +1196,853 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 69
         },
 
-        -- Sin capítulo 2 todavía: HandleChapterEnd escribe "To be continued..."
+        -- Fin del acto 1: las huellas llevan al bosque (capítulo 2)
         [69] = {
             type = "chapter_end",
-            text = "The dead sleep again. But who stole the seal, and why?"
+            text = "The dead sleep again. But who stole the seal, and why?",
+            nextChapter = 2,
+            startEvent = 0
+        }
+    }
+}
+
+---------------------------------------------------------------------------
+-- CHAPTER 2: "Whisperwood"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+--
+-- Se entra por el chapter_end del capitulo 1 (69 -> startEvent 0): las huellas de la mascara
+-- de laton llevan al oeste, al bosque. Mapa zoom "wood" (C1Map), musica por lugar (C1Main).
+-- Historia: el bosque crecio sobre los soldados rasos de la Orden, enterrados sin sello, y por
+-- eso susurra. Briar, una ermitaña, cuelga campanas de laton que los acallan. Los Sin Cuerda
+-- (los de las mascaras) han cortado las campanas y la niebla toma forma de lobo. Bajo el gran
+-- roble del corazon del bosque duerme Dame Wren, caballera de la Orden; Sallow, el jefe del
+-- campamento, le ha arrancado el sello y el roble se ha podrido.
+-- Pistas sobre el jugador (no se dicen nunca claras): la cancion de marcha que conoce, la niebla
+-- que se aparta, las manos "frias como piedra", "otro de los suyos" (Sallow) y "te esperabamos".
+--
+-- Flags (setFlag en el evento; las opciones y los branch los consultan):
+--   edge_listen  escucho a los arboles         met_hut / met_briar / met_mire / met_camp  primeras visitas
+--   grove_clear  lobos de la arboleda vencidos bells_fixed  campanas colgadas    bell_gift  campana de Briar
+--   briar_tea    tomo el te                    knows_seals  Briar le hablo de los sellos
+--   wisp_done / read_note / herbs_done         cienaga hecha (nota del ahogado / musgo)
+--   disguised    entro con la mascara          camp_done  vencio a Sallow    tent_done  registro su tienda
+--   spared_sallow  salvo a Sallow (para mas adelante)   wren_seal  tiene el sello   wren_peace  final sin combate
+-- Misiones secundarias (questStart / questDone, con flags):
+--   "The lost woodcutter": odo_quest (el chatarrero) -> odo_found (arboleda) -> odo_done (cabaña: Axe)
+--   "Moonmoss": moss_quest (Briar) -> 3 Moonmoss (2 recogiendo + 1 de los fuegos) -> moss_done (pociones)
+--   Las campanas (bells_fixed -> bell_gift: Whisper bell) son la tercera; abren el final sin combate.
+--
+-- Viaje rapido (hubs): con el mapa (M), Z sobre un lugar visitado lleva a su entrada si esperas
+-- una decision en un lugar con hub. El corazon del bosque no tiene hub: no hay vuelta atras.
+--
+-- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
+-- LINDE: 0 -> 1 -> 2 -> 3 {Woodcutter's hut: 6 | Follow the prints: 20 | Listen to the trees [no edge_listen]: 4 -> 5 -> 3}
+-- CABAÑA: 6 branch [odo_found y no odo_done: 18 (recompensa) -> 9] -> 7 branch [met_hut: 9 | si no: 8 -> 9]
+--   9 {Trade: 10 tienda -> 9 | Talk: 11 | Rest (5 gold) [5 oro]: 16 -> 17 descanso -> 9 | Leave: 3}
+--   11 {The forest: 12 -> 13 branch [no odo_quest: 19 (mision) -> 11] | The masked men: 14 -> 11
+--       | That song you hum: 15 -> 11 | Never mind: 9}
+-- ARBOLEDA: 20 branch [grove_clear: 25 | si no: 21 -> 22 -> combate 100 (2 lobos; huir: 3) -> 23] -> 25
+--   25 {Look around: 26 | Smoke to the north: 35 | Follow the prints: 55 | Go back: 3}
+--   26 {Rehang the bells [no bells_fixed]: 27 tirada DEX dc11 {pasa: 28 | falla: 29 -> combate 101
+--        (1 lobo; huir: 25) -> 30 -> 28} -> 25
+--      | Search the hollows [odo_quest, no odo_found]: 31 -> 32 -> 33 -> 25 | Never mind: 25}
+-- ERMITA: 35 branch [bells_fixed y no bell_gift: 48 regalo] -> 34 branch [moss_quest, no moss_done,
+--   3 Moonmoss: 51 entrega] -> 53 branch [met_briar: 38 | si no: 36 -> 37 -> 38]
+--   38 {Talk: 39 | Trade: 44 tienda -> 38 | Share her tea [no briar_tea]: 45 -> 52 branch [blessed: 54] -> 38 | Leave: 25}
+--   39 {The voices: 40 -> 47 -> 49 branch [no moss_quest: 50 (mision)] -> 39
+--       | The seals: 41 -> 42 -> 39 | The masks: 43 -> 39 | Never mind: 38}
+-- CIENAGA: 55 branch [met_mire: 57 | si no: 56] -> 57
+--   57 {Follow the lights [no wisp_done]: 58 tirada INT dc11 {pasa: 59 -> 60 | falla: 61 -> combate 102
+--        (2 fuegos; huir: 57) -> 62} -> 57
+--      | Gather moonmoss [no herbs_done]: 63 -> 57 | Follow the prints: 65 | Go back: 25}
+-- CAMPAMENTO: 65 branch [camp_done: 77 | si no: 66 branch [met_camp: 68 | si no: 67 -> 68]]
+--   68 {Sneak in: 69 tirada AGI dc12 {pasa: 70 -> 73 | falla: 71 -> combate 103} | Wear the brass mask: 72 -> 73
+--      | Charge!: combate 103 (ladron + cavador; huir: 57) -> 73 | Go back: 57}
+--   73 -> 74 -> 75 {Who is she?: 78 | Give me that seal: 79 | Attack: combate 104} -> combate 104
+--   (Sallow + ladron; huir: 57) -> 64 -> 77
+--   77 {Follow Sallow: 46 {Go in: 80 | Not yet: 77} | Search his tent [no tent_done]: 24 -> 77 | Go back: 57}
+-- CORAZON: 80 -> 81 -> 82 {Cut him free: 83 tirada STR dc12 {pasa: 84 | falla: 85} | Take the seal: 86} -> 87
+--   87 -> 88 -> 89 {Give back the seal: 90 branch [bell_gift: 91 -> 92 | si no: 93 -> combate 106 (jefe a medias)]
+--      | Fight: combate 105 (jefe entero)}  combates -> 94 -> 95;  92 -> 95
+--   95 -> 96 -> 97 branch [tent_done: 98 | si no: 76 (revela Ironhollow) -> 98] -> 98 (ermita) -> 99 fin
+--   (sin capitulo 3 todavia: "To be continued...")
+
+C1Chapters.CHAPTER_2 = {
+    id = 2,
+    name = "Whisperwood",
+
+    phases = {
+        [1] = {
+            name = "Forest",
+            background = "forestBG",
+            events = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+                      20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+                      40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+                      80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+                      100, 101, 102, 103, 104, 105, 106}
+        }
+    },
+
+    -- Lugares del mapa "wood" (C1Map) -> eventos
+    places = {
+        woodedge = {0, 1, 2, 3, 4, 5},
+        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19},
+        bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101},
+        hermit = {34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 98, 99},
+        mire = {55, 56, 57, 58, 59, 60, 61, 62, 63, 102},
+        maskcamp = {24, 46, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 103, 104},
+        heartwood = {76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 105, 106},
+    },
+
+    -- Viaje rapido desde el mapa: lugar -> evento de entrada (el corazon del bosque no tiene)
+    hubs = {
+        woodedge = 3,
+        woodhut = 6,
+        bellgrove = 20,
+        hermit = 35,
+        mire = 55,
+        maskcamp = 65,
+    },
+
+    events = {
+        -- ==================== LINDE DEL BOSQUE ====================
+        [0] = {
+            type = "dialogue",
+            text = "The road west ends at a wall of fog and black pines. The boot prints walk straight in.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "Under the trees the air goes still. The pines whisper, too faint to make out.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            text = "Chimney smoke rises from a woodcutter's hut nearby. The prints go deeper in.",
+            nextEvent = 3
+        },
+        [3] = {
+            type = "decision",
+            question = "The edge of Whisperwood.",
+            options = {
+                { text = "Woodcutter's hut", nextEvent = 6 },
+                { text = "Follow the prints", nextEvent = 20 },
+                { text = "Listen to the trees", nextEvent = 4, ifNotFlag = "edge_listen" }
+            }
+        },
+        [4] = {
+            type = "dialogue",
+            setFlag = "edge_listen",
+            text = "You lay a hand on the bark. Under the whisper, men are singing. A marching song.",
+            nextEvent = 5
+        },
+        [5] = {
+            type = "dialogue",
+            text = "You know the tune. You do not know how you know it.",
+            nextEvent = 3
+        },
+
+        -- ==================== CABAÑA DEL LEÑADOR (el chatarrero) ====================
+        [6] = {
+            type = "branch",
+            ifFlag = "odo_found",
+            ifNotFlag = "odo_done",
+            onTrue = 18,
+            onFalse = 7
+        },
+        [7] = {
+            type = "branch",
+            ifFlag = "met_hut",
+            onTrue = 9,
+            onFalse = 8
+        },
+        [8] = {
+            type = "dialogue",
+            npc = "scavenger",
+            setFlag = "met_hut",
+            text = "By the fire sits a familiar hood. The scavenger! 'Small world, friend. Sit, sit.'",
+            nextEvent = 9
+        },
+        [9] = {
+            type = "decision",
+            npc = "scavenger",
+            question = "The scavenger pokes at the fire.",
+            options = {
+                { text = "Trade", nextEvent = 10 },
+                { text = "Talk", nextEvent = 11 },
+                { text = "Rest (5 gold)", nextEvent = 16, ifGold = 5 },
+                { text = "Leave", nextEvent = 3 }
+            }
+        },
+        [10] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'Prices went up. Wolves, you see.'",
+            nextEvent = 9
+        },
+        [11] = {
+            type = "decision",
+            npc = "scavenger",
+            question = "'What's on your mind?'",
+            options = {
+                { text = "The forest", nextEvent = 12 },
+                { text = "The masked men", nextEvent = 14 },
+                { text = "That song you hum", nextEvent = 15 },
+                { text = "Never mind", nextEvent = 9 }
+            }
+        },
+        [12] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'Wolves made of fog, since the bells went quiet. Old Briar hung them, past the grove.'",
+            nextEvent = 13
+        },
+        [13] = {
+            type = "branch",
+            ifNotFlag = "odo_quest",
+            onTrue = 19,
+            onFalse = 11
+        },
+        [19] = {
+            type = "dialogue",
+            npc = "scavenger",
+            setFlag = "odo_quest",
+            questStart = "The lost woodcutter",
+            text = "'And Odo the woodcutter went to the bell grove three days ago. He never came back.'",
+            nextEvent = 11
+        },
+        [14] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'Masks went by two nights ago, with shovels and a cart. Grave work. They went west.'",
+            nextEvent = 11
+        },
+        [15] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'An old marching song of the Order.' He frowns. 'How do you know the next line?'",
+            nextEvent = 11
+        },
+        [16] = {
+            type = "reward",
+            npc = "scavenger",
+            gold = -5,
+            text = "You pay five coins for a blanket by the fire.",
+            nextEvent = 17
+        },
+        [17] = {
+            type = "rest",
+            npc = "scavenger",
+            text = "You sleep to the crackle of the fire. Nothing whispers here.",
+            nextEvent = 9
+        },
+        [18] = {
+            type = "reward",
+            npc = "scavenger",
+            setFlag = "odo_done",
+            questDone = "The lost woodcutter",
+            items = {"Axe"},
+            exp = 30,
+            text = "Odo waves from the fire, leg in rags. 'Take my axe, friend. You saved my neck.'",
+            nextEvent = 9
+        },
+
+        -- ==================== ARBOLEDA DE LAS CAMPANAS ====================
+        [20] = {
+            type = "branch",
+            ifFlag = "grove_clear",
+            onTrue = 25,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            text = "A ring of old oaks hung with brass bells. The ropes are cut. The bells lie in the moss.",
+            nextEvent = 22
+        },
+        [22] = {
+            type = "dialogue",
+            text = "The whisper swells. The fog curls and thickens... and stands up on four legs.",
+            nextEvent = 100
+        },
+        [100] = {
+            type = "combat",
+            enemyIds = {18, 18},
+            onVictory = 23,
+            onDefeat = "game_over",
+            onFlee = 3
+        },
+        [23] = {
+            type = "reward",
+            setFlag = "grove_clear",
+            text = "The wolves come apart like smoke. For a moment, the grove is silent.",
+            nextEvent = 25
+        },
+        [25] = {
+            type = "decision",
+            question = "The bell grove. Prints lead on.",
+            options = {
+                { text = "Look around", nextEvent = 26 },
+                { text = "Smoke to the north", nextEvent = 35 },
+                { text = "Follow the prints", nextEvent = 55 },
+                { text = "Go back", nextEvent = 3 }
+            }
+        },
+        [26] = {
+            type = "decision",
+            question = "You walk among the oaks.",
+            options = {
+                { text = "Rehang the bells", nextEvent = 27, ifNotFlag = "bells_fixed" },
+                { text = "Search the hollows", nextEvent = 31, ifFlag = "odo_quest", ifNotFlag = "odo_found" },
+                { text = "Never mind", nextEvent = 25 }
+            }
+        },
+        [27] = {
+            type = "check",
+            stat = "dexterity",
+            dc = 11,
+            text = "You climb, knot the ropes and haul the bells up, one by one.",
+            onPass = 28,
+            onFail = 29
+        },
+        [28] = {
+            type = "reward",
+            setFlag = "bells_fixed",
+            exp = 15,
+            text = "The last bell swings and rings. All around you, the whispering stops.",
+            nextEvent = 25
+        },
+        [29] = {
+            type = "reward",
+            health = -6,
+            text = "A knot slips. A bell crashes into the moss, and the fog stirs again.",
+            nextEvent = 101
+        },
+        [101] = {
+            type = "combat",
+            enemyIds = {18},
+            onVictory = 30,
+            onDefeat = "game_over",
+            onFlee = 25
+        },
+        [30] = {
+            type = "dialogue",
+            text = "You haul the bell back up and tie it twice. This time it holds.",
+            nextEvent = 28
+        },
+        [31] = {
+            type = "dialogue",
+            text = "Inside a hollow oak, a man in a woodcutter's coat shivers. 'Are they gone? The wolves?'",
+            nextEvent = 32
+        },
+        [32] = {
+            type = "dialogue",
+            text = "It is Odo. His ankle is twisted. You splint it with a branch and help him up.",
+            nextEvent = 33
+        },
+        [33] = {
+            type = "reward",
+            setFlag = "odo_found",
+            text = "'I'll limp back to the hut. Come find me there. I owe you!'",
+            nextEvent = 25
+        },
+
+        -- ==================== ERMITA DE BRIAR ====================
+        -- Al llegar se entregan solas las misiones hechas (35 y 34), y luego la escena
+        [35] = {
+            type = "branch",
+            ifFlag = "bells_fixed",
+            ifNotFlag = "bell_gift",
+            onTrue = 48,
+            onFalse = 34
+        },
+        [48] = {
+            type = "reward",
+            npc = "briar",
+            setFlag = "bell_gift",
+            items = {"Whisper bell"},
+            text = "Briar beams. 'You hung my bells! Take this one. The fog will know you as a friend.'",
+            nextEvent = 34
+        },
+        [34] = {
+            type = "branch",
+            ifFlag = "moss_quest",
+            ifNotFlag = "moss_done",
+            ifItem = "Moonmoss",
+            ifCount = 3,
+            onTrue = 51,
+            onFalse = 53
+        },
+        [51] = {
+            type = "reward",
+            npc = "briar",
+            setFlag = "moss_done",
+            questDone = "Moonmoss",
+            removeItems = {{"Moonmoss", 3}},
+            items = {"Health Potion", "Health Potion", "Mana Potion"},
+            exp = 35,
+            text = "'Moonmoss! The voices will sleep well tonight. Take these, with my thanks.'",
+            nextEvent = 53
+        },
+        [53] = {
+            type = "branch",
+            ifFlag = "met_briar",
+            onTrue = 38,
+            onFalse = 36
+        },
+        [36] = {
+            type = "dialogue",
+            npc = "briar",
+            setFlag = "met_briar",
+            text = "A hut of roots and moss. An old woman with a lantern of tiny bells watches you come.",
+            nextEvent = 37
+        },
+        [37] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "'The fog parted for you. It never does that for the living. Call me Briar, dearie.'",
+            nextEvent = 38
+        },
+        [38] = {
+            type = "decision",
+            npc = "briar",
+            question = "Briar stirs a pot that smells of moss.",
+            options = {
+                { text = "Talk", nextEvent = 39 },
+                { text = "Trade", nextEvent = 44 },
+                { text = "Share her tea", nextEvent = 45, ifNotFlag = "briar_tea" },
+                { text = "Leave", nextEvent = 25 }
+            }
+        },
+        [39] = {
+            type = "decision",
+            npc = "briar",
+            question = "'Ask, dearie. I have time.'",
+            options = {
+                { text = "The voices", nextEvent = 40 },
+                { text = "The seals", nextEvent = 41 },
+                { text = "The masks", nextEvent = 43 },
+                { text = "Never mind", nextEvent = 38 }
+            }
+        },
+        [40] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "'Soldiers. The Order buried its foot soldiers here, with no seals to hold them.'",
+            nextEvent = 47
+        },
+        [47] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "'So they whisper. My bells hush them, and my moonmoss tea, when I reach the mire.'",
+            nextEvent = 49
+        },
+        [49] = {
+            type = "branch",
+            ifNotFlag = "moss_quest",
+            onTrue = 50,
+            onFalse = 39
+        },
+        [50] = {
+            type = "dialogue",
+            npc = "briar",
+            setFlag = "moss_quest",
+            questStart = "Moonmoss",
+            text = "'My knees won't take the mire now. Bring me three moonmoss? It glows in the dark.'",
+            nextEvent = 39
+        },
+        [41] = {
+            type = "dialogue",
+            npc = "briar",
+            setFlag = "knows_seals",
+            text = "'Every knight of the Order was buried with an iron seal. It keeps them asleep.'",
+            nextEvent = 42
+        },
+        [42] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "'Dame Wren sleeps under the great oak. If the masks took her seal... gods help us.'",
+            nextEvent = 39
+        },
+        [43] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "'They camp by the old lion stone, past the mire. Digging. Always digging.'",
+            nextEvent = 39
+        },
+        [44] = {
+            type = "shop",
+            npc = "briar",
+            trader = "briar",
+            text = "'Herbs, jars, potions. Coin is coin, even out here.'",
+            nextEvent = 38
+        },
+        [45] = {
+            type = "reward",
+            npc = "briar",
+            setFlag = "briar_tea",
+            health = 15,
+            sleepyness = 20,
+            text = "The tea is bitter and warm. 'Your hands are cold as stone, dearie,' she murmurs.",
+            nextEvent = 52
+        },
+        [52] = {
+            type = "branch",
+            ifFlag = "blessed",
+            onTrue = 54,
+            onFalse = 38
+        },
+        [54] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "'And a priest blessed you. How kind. It will not help where you are going.'",
+            nextEvent = 38
+        },
+
+        -- ==================== CIENAGA NEGRA ====================
+        [55] = {
+            type = "branch",
+            ifFlag = "met_mire",
+            onTrue = 57,
+            onFalse = 56
+        },
+        [56] = {
+            type = "dialogue",
+            setFlag = "met_mire",
+            text = "The trees drown in black water. Pale lights drift over the reeds, slow as breathing.",
+            nextEvent = 57
+        },
+        [57] = {
+            type = "decision",
+            question = "The black mire.",
+            options = {
+                { text = "Follow the lights", nextEvent = 58, ifNotFlag = "wisp_done" },
+                { text = "Gather moonmoss", nextEvent = 63, ifNotFlag = "herbs_done" },
+                { text = "Follow the prints", nextEvent = 65 },
+                { text = "Go back", nextEvent = 25 }
+            }
+        },
+        [58] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 11,
+            text = "The lights sway in a pattern. You try to read it.",
+            onPass = 59,
+            onFail = 61
+        },
+        [59] = {
+            type = "dialogue",
+            setFlag = "read_note",
+            text = "You step only where the lights do not. They lead you to a drowned man in a brass mask.",
+            nextEvent = 60
+        },
+        [60] = {
+            type = "reward",
+            setFlag = "wisp_done",
+            items = {"Moonmoss", "Health Potion"},
+            gold = 15,
+            text = "In his coat, a wet note: 'Seven seals. The first one already walks.'",
+            nextEvent = 57
+        },
+        [61] = {
+            type = "dialogue",
+            text = "The lights close in, singing. Their song is sweet, and very hungry.",
+            nextEvent = 102
+        },
+        [102] = {
+            type = "combat",
+            enemyIds = {19, 19},
+            onVictory = 62,
+            onDefeat = "game_over",
+            onFlee = 57
+        },
+        [62] = {
+            type = "reward",
+            setFlag = "wisp_done",
+            items = {"Moonmoss"},
+            text = "Where the lights died, moonmoss glows in the mud.",
+            nextEvent = 57
+        },
+        [63] = {
+            type = "reward",
+            setFlag = "herbs_done",
+            items = {"Moonmoss", "Moonmoss", "Green herb", "Blue herb"},
+            text = "You wade the shallows and pick whatever glows. Cold work. The reeds whisper.",
+            nextEvent = 57
+        },
+
+        -- ==================== CAMPAMENTO DE LOS SIN CUERDA ====================
+        [65] = {
+            type = "branch",
+            ifFlag = "camp_done",
+            onTrue = 77,
+            onFalse = 66
+        },
+        [66] = {
+            type = "branch",
+            ifFlag = "met_camp",
+            onTrue = 68,
+            onFalse = 67
+        },
+        [67] = {
+            type = "dialogue",
+            setFlag = "met_camp",
+            text = "Lanterns in the mist. Tents round a stone lion, and masked men digging by torchlight.",
+            nextEvent = 68
+        },
+        [68] = {
+            type = "decision",
+            question = "How do you go in?",
+            options = {
+                { text = "Sneak in", nextEvent = 69 },
+                { text = "Wear the brass mask", nextEvent = 72 },
+                { text = "Charge!", nextEvent = 103 },
+                { text = "Go back", nextEvent = 57 }
+            }
+        },
+        [69] = {
+            type = "check",
+            stat = "agility",
+            dc = 12,
+            text = "You creep between the tents, low and slow.",
+            onPass = 70,
+            onFail = 71
+        },
+        [70] = {
+            type = "reward",
+            items = {"Health Potion", "Iron ore", "Iron ore"},
+            gold = 20,
+            text = "A wagon full of loot, and nobody watching it. You help yourself.",
+            nextEvent = 73
+        },
+        [71] = {
+            type = "dialogue",
+            text = "A tent rope catches your boot. 'Oi! Who's there?'",
+            nextEvent = 103
+        },
+        [103] = {
+            type = "combat",
+            enemyIds = {20, 21},
+            onVictory = 73,
+            onDefeat = "game_over",
+            onFlee = 57
+        },
+        [72] = {
+            type = "dialogue",
+            setFlag = "disguised",
+            text = "You tie on the mask from the churchyard. The diggers nod as you pass. One even waves.",
+            nextEvent = 73
+        },
+        [73] = {
+            type = "dialogue",
+            text = "By the stone lion stands a tall thief in a cracked mask. An iron seal hangs from his fist.",
+            nextEvent = 74
+        },
+        [74] = {
+            type = "dialogue",
+            text = "He looks at your face and laughs. 'Another one of hers. She does make them well.'",
+            nextEvent = 75
+        },
+        [75] = {
+            type = "decision",
+            question = "Sallow waits, knives out.",
+            options = {
+                { text = "Who is she?", nextEvent = 78 },
+                { text = "Give me that seal", nextEvent = 79 },
+                { text = "Attack", nextEvent = 104 }
+            }
+        },
+        [78] = {
+            type = "dialogue",
+            text = "'You don't even remember? Pity.' He whistles, and a thief steps out of the fog.",
+            nextEvent = 104
+        },
+        [79] = {
+            type = "dialogue",
+            text = "'This old thing? Come and take it, tin soldier.'",
+            nextEvent = 104
+        },
+        [104] = {
+            type = "combat",
+            enemyIds = {22, 20},
+            onVictory = 64,
+            onDefeat = "game_over",
+            onFlee = 57
+        },
+        [64] = {
+            type = "reward",
+            setFlag = "camp_done",
+            items = {"Health Potion"},
+            text = "Sallow staggers back and bolts into the deep wood, the seal still in his fist.",
+            nextEvent = 77
+        },
+        [77] = {
+            type = "decision",
+            question = "The camp is empty. Sallow's trail leads to the heart of the wood.",
+            options = {
+                { text = "Follow Sallow", nextEvent = 46 },
+                { text = "Search his tent", nextEvent = 24, ifNotFlag = "tent_done" },
+                { text = "Go back", nextEvent = 57 }
+            }
+        },
+        [24] = {
+            type = "reward",
+            setFlag = "tent_done",
+            reveal = "ironhollow",
+            items = {"Iron ingot"},
+            gold = 15,
+            text = "In his tent, a letter: 'All seals to Ironhollow. The foreman will forge the key. -V'",
+            nextEvent = 77
+        },
+        [46] = {
+            type = "decision",
+            question = "The heartwood. Once inside, there is no turning back.",
+            options = {
+                { text = "Go in", nextEvent = 80 },
+                { text = "Not yet", nextEvent = 77 }
+            }
+        },
+
+        -- ==================== CORAZON DEL BOSQUE ====================
+        [80] = {
+            type = "dialogue",
+            text = "The heart of the wood. A vast oak, black with rot. Its roots have torn a grave open.",
+            nextEvent = 81
+        },
+        [81] = {
+            type = "dialogue",
+            text = "Sallow hangs in the roots, choking. The seal lies in the mud below him, glinting.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "decision",
+            question = "The roots squeeze tighter.",
+            options = {
+                { text = "Cut him free", nextEvent = 83 },
+                { text = "Take the seal", nextEvent = 86 }
+            }
+        },
+        [83] = {
+            type = "check",
+            stat = "strength",
+            dc = 12,
+            text = "You hack at the roots and pull with everything you have.",
+            onPass = 84,
+            onFail = 85
+        },
+        [84] = {
+            type = "dialogue",
+            setFlag = "spared_sallow",
+            text = "Sallow tumbles free, gasping. 'Why...?' Then he is gone, limping into the fog.",
+            nextEvent = 87
+        },
+        [85] = {
+            type = "reward",
+            setFlag = "spared_sallow",
+            health = -8,
+            text = "A root lashes your ribs, but Sallow slips free and flees without a word.",
+            nextEvent = 87
+        },
+        [86] = {
+            type = "dialogue",
+            text = "You leave him. The roots drag him down into the dark, and the earth closes.",
+            nextEvent = 87
+        },
+        [87] = {
+            type = "reward",
+            setFlag = "wren_seal",
+            text = "You pick up the seal. Cold iron, with a little wren carved on its face.",
+            nextEvent = 88
+        },
+        [88] = {
+            type = "dialogue",
+            text = "The oak groans. The bark splits into a face, and two green eyes open in the rot.",
+            nextEvent = 89
+        },
+        [89] = {
+            type = "decision",
+            question = "The great oak looms over you.",
+            options = {
+                { text = "Give back the seal", nextEvent = 90 },
+                { text = "Fight", nextEvent = 105 }
+            }
+        },
+        [90] = {
+            type = "branch",
+            ifFlag = "bell_gift",
+            onTrue = 91,
+            onFalse = 93
+        },
+        [91] = {
+            type = "dialogue",
+            text = "You ring Briar's little bell. The oak goes still, listening, and lowers its roots.",
+            nextEvent = 92
+        },
+        [92] = {
+            type = "reward",
+            setFlag = "wren_peace",
+            exp = 70,
+            text = "You press the seal into the grave. The rot drains from the bark like black water.",
+            nextEvent = 95
+        },
+        [93] = {
+            type = "dialogue",
+            text = "You hold up the seal. The oak hesitates... then lashes out, half mad with rot.",
+            nextEvent = 106
+        },
+        [105] = {
+            type = "combat",
+            enemyId = 23,
+            boss = true,
+            onVictory = 94,
+            onDefeat = "game_over"
+        },
+        [106] = {
+            type = "combat",
+            enemyId = 24,
+            boss = true,
+            onVictory = 94,
+            onDefeat = "game_over"
+        },
+        [94] = {
+            type = "dialogue",
+            text = "The oak sags, still at last. You kneel and push the seal deep into the grave.",
+            nextEvent = 95
+        },
+        [95] = {
+            type = "dialogue",
+            text = "Mist rises from the grave: a knight, tall and tired, a wren painted on her shield.",
+            nextEvent = 96
+        },
+        [96] = {
+            type = "dialogue",
+            text = "She looks at you a long time. 'We waited for you,' she says softly. Then she is gone.",
+            nextEvent = 97
+        },
+        [97] = {
+            type = "branch",
+            ifFlag = "tent_done",
+            onTrue = 98,
+            onFalse = 76
+        },
+        [76] = {
+            type = "dialogue",
+            reveal = "ironhollow",
+            text = "In the mud lies Sallow's satchel. Inside, a letter: 'All seals to Ironhollow. -V'",
+            nextEvent = 98
+        },
+
+        -- ==================== FINAL (de vuelta en la ermita) ====================
+        [98] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "Back at the hollow, every bell is ringing. 'Whoever you were, child, you are welcome.'",
+            nextEvent = 99
+        },
+        -- Sin capitulo 3 todavia: HandleChapterEnd escribe "To be continued..."
+        [99] = {
+            type = "chapter_end",
+            text = "The wood sleeps. The trail of seals leads north, to the iron mines."
         }
     }
 }
@@ -1201,7 +2050,8 @@ C1Chapters.CHAPTER_1 = {
 -- Capitulos por numero. Para anadir uno: C1Chapters.CHAPTER_N = {...} y list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
-    [1] = C1Chapters.CHAPTER_1
+    [1] = C1Chapters.CHAPTER_1,
+    [2] = C1Chapters.CHAPTER_2
 }
 
 return C1Chapters

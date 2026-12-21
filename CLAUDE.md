@@ -33,12 +33,12 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Carts/Cart1/C1Main.lua` | Manifiesto del cartucho 1: datos, capítulos, hojas (`sheets`), evento inicial, `NewPlayer`, `Testing` (DEBUG), `itemRenames` y `playerName`. |
 | `Scripts/Carts/Cart1/C1Data.lua` | Datos del cartucho 1: ítems, recetas, skills, enemigos, NPCs (y los datos viejos sin usar). Es lo que antes era `BD.lua`. |
 | `Scripts/Carts/Cart1/C1Lang.lua` | Diccionario castellano del cartucho 1 (ítems, skills, enemigos, NPCs y capítulos), con el texto inglés como clave. |
-| `Scripts/Carts/Cart1/C1Map.lua` | Mapas del cartucho 1: `world` (Ashmoor Vale), `town` (Cogwick), `under` (Under Cogwick) y `north` (The Shattered North: hielo y volcán), con sus nodos, caminos y niebla (`fogRows`). |
-| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas) y `C1Chapters.list`. |
+| `Scripts/Carts/Cart1/C1Map.lua` | Mapas del cartucho 1: `world` (Ashmoor Vale), `town` (Cogwick), `under` (Under Cogwick), `north` (The Shattered North: hielo y volcán) y `wood` (Whisperwood, zoom del bosque), con sus nodos, caminos y niebla (`fogRows`). |
+| `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas; capítulo 1, ciudad y catacumbas; capítulo 2, Whisperwood) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
 | `Img/Icons/` | Iconos comunes: estados, log y GUI. |
-| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero y tinker) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar, fila 1 "?", marcador y niebla). |
+| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker y Briar) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
 | `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
 | `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
 | `Img/Debug/` | `debugSpr.png`. |
@@ -186,6 +186,7 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 - **M** lo abre fuera de combate y sin menús, en el mapa más profundo donde está el jugador. Mientras está abierto, el juego se para.
   - La cruceta salta al lugar visible más cercano en esa dirección.
   - **Z** entra en el mapa de un lugar visitado que tiene `zoom`.
+  - **Z** sobre un lugar visitado sin `zoom` del capítulo actual **viaja** a él (viaje rápido), si el juego espera una decisión y el lugar donde estás tiene `hub`. Los `hubs = {lugar = evento}` del capítulo dicen a qué evento se llega. Así se puede volver atrás para las misiones secundarias.
   - **X** vuelve al mapa de arriba o cierra.
   - **M** cierra.
 - Estados de un lugar:

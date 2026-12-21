@@ -1,7 +1,7 @@
 -- C1Map.lua - Mapas del cartucho 1 (tecla M). Los pinta Utils:PrintMap y los gestiona WorldMap.
 -- Cada nodo es un lugar: su id es el que usan los capitulos (places / phase.place).
 --   x, y: centro del icono en la pantalla de 128x64 (el arte de C1MapWorld/C1MapUnder cuenta con ellos)
---   icon: columna de la fila 0 de C1MapIcons.png; zoom: mapa que se abre con Z; secret: solo sale con reveal
+--   icon: celda de C1MapIcons.png (0-31 fila 0, 32-63 fila 2); zoom: mapa que se abre con Z; secret: solo sale con reveal
 --   fogRows: 8 filas de 16 celdas de 8x8; cada letra (a = nodo 1, b = nodo 2...) se despeja al visitar ese nodo
 return {
     start = "world",
@@ -12,7 +12,7 @@ return {
             nodes = {
                 {id = "cogwick", x = 38, y = 34, icon = 0, name = "Cogwick", zoom = "town"},
                 {id = "ironhollow", x = 15, y = 16, icon = 1, name = "Ironhollow Mines"},
-                {id = "whisperwood", x = 17, y = 53, icon = 2, name = "Whisperwood"},
+                {id = "whisperwood", x = 17, y = 53, icon = 2, name = "Whisperwood", zoom = "wood"},
                 {id = "gearford", x = 70, y = 36, icon = 3, name = "Gearford"},
                 {id = "barrowfield", x = 94, y = 27, icon = 5, name = "Barrow Fields"},
                 {id = "saltmere", x = 97, y = 52, icon = 4, name = "Saltmere"},
@@ -106,6 +106,31 @@ return {
                 "aaccccdddffffggg",
                 "acccccddffffffgg",
                 "cccccccdfffffffg",
+            },
+        },
+        wood = {
+            name = "Whisperwood", sheet = "mapWild", col = 0, fog = "cloud",
+            parent = "world",
+            path = {230, 144, 78},  -- color de los caminos
+            nodes = {
+                {id = "woodedge", x = 112, y = 12, icon = 32, name = "Wood's edge"},
+                {id = "woodhut", x = 110, y = 47, icon = 33, name = "Woodcutter's hut"},
+                {id = "bellgrove", x = 78, y = 24, icon = 34, name = "Bell grove"},
+                {id = "hermit", x = 80, y = 51, icon = 35, name = "Herbalist's glade"},
+                {id = "mire", x = 47, y = 34, icon = 36, name = "The mire"},
+                {id = "maskcamp", x = 24, y = 13, icon = 37, name = "Masked camp"},
+                {id = "heartwood", x = 15, y = 48, icon = 38, name = "The heartwood"},
+            },
+            links = {{"woodedge", "woodhut"}, {"woodedge", "bellgrove"}, {"bellgrove", "hermit"}, {"bellgrove", "mire"}, {"mire", "maskcamp"}, {"maskcamp", "heartwood"}},
+            fogRows = {
+                "fffffffccccaaaaa",
+                "ffffffecccccaaaa",
+                "fffffeecccccaaaa",
+                "gfffeeeeccccaaaa",
+                "ggggeeeeccccbbbb",
+                "ggggeeeeddddbbbb",
+                "ggggeeedddddbbbb",
+                "gggggeedddddbbbb",
             },
         },
     },

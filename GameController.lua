@@ -2393,6 +2393,7 @@ end
 -- MAPA DEL MUNDO (Scripts/Core/WorldMap.lua; lo pinta Utils:PrintMap)
 -- M lo abre en el mapa mas profundo donde esta el jugador. Cruceta: de lugar en lugar.
 -- Z entra en el mapa de un lugar (ciudad, subsuelo), X vuelve al mapa de arriba o cierra, M cierra.
+-- Z sobre un lugar visitado del capitulo (sin zoom) viaja a el, si esperas una decision en un lugar con hub.
 
 function ToggleMap()
     if isMapOpen or not buttonM or not buttonM.ButtonDown or not WorldMap.data then return end
@@ -2425,10 +2426,42 @@ function HandleMapScreen()
             return
         end
     elseif buttonZ.ButtonDown then
-        WorldMap:Enter(flags)
+        if not WorldMap:Enter(flags) then
+            local hub, node, canGo = MapTravelTarget(flags, place)
+            if hub and canGo then
+                TravelTo(hub, node)
+                return
+            elseif hub then
+                Sound:Play("error")
+            end
+        end
     end
+    local hub, _, canGo = MapTravelTarget(flags, place)
     Utils:PrintMap(WorldMap, flags, place)
-    Utils:PrintMapHint(WorldMap, flags, place)
+    Utils:PrintMapHint(WorldMap, flags, place, hub and (canGo and "go" or "no") or nil)
+end
+
+-- Viaje rapido: el nodo del cursor es un lugar visitado del capitulo actual con hub (Chapters:HubOf).
+-- Devuelve su evento hub, el nodo y si se puede ir ahora (solo desde la decision de otro hub).
+function MapTravelTarget(flags, place)
+    local view = WorldMap.view
+    local map = view and WorldMap:GetMap(view.map)
+    local node = map and map.nodes[view.cursor]
+    if not node or node.zoom or node.id == place or not flags["map_" .. node.id] then return nil end
+    local hub = Chapters:HubOf(player.chapter, node.id)
+    if not hub then return nil end
+    return hub, node, Chapters:AtHub(player.chapter, gameState.currentEvent, gameState)
+end
+
+-- Cierra el mapa, abandona la decision actual y entra en el hub del lugar elegido
+function TravelTo(hub, node)
+    CloseMap()
+    gameState.waitingForDecision = false
+    gameState.currentDecision = nil
+    selectedDecisionIndex = 1
+    Utils:AddLogEntry(log, logIcons, 6, 0, Lang:F("You travel to %s.", Lang:T(node.name)))
+    Sound:Play("door")
+    Chapters:ExecuteEvent(hub, player, gameState, log, logIcons, Utils)
 end
 
 -- Menús que tapan toda la pantalla principal: con ellos no se pinta el fondo ni los efectos

@@ -78,6 +78,12 @@ MUSIC = {
     "C1MusBattle.ogg": "24. Blood and Honor.mp3",
     "C1MusBoss.ogg": "5. Riders of the Storm.mp3",
     "C1MusGameOver.ogg": "20. Lament of Kings.mp3",
+    # Whisperwood (capitulo 2)
+    "C1MusForest.ogg": "13. The Forgotten Grove.mp3",
+    "C1MusHermit.ogg": "30. The Hidden Glade.mp3",
+    "C1MusMire.ogg": "18. The Dark Moor.mp3",
+    "C1MusCamp.ogg": "19. Call of the Raven.mp3",
+    "C1MusHeart.ogg": "26. Echoes of Eternity.mp3",
 }
 
 # Silencio del final fuera (se da la vuelta, se quita el del principio y se vuelve a girar)

@@ -66,6 +66,13 @@ local console = {
         ["Enter"] = "Entrar",
         ["Back"] = "Volver",
         ["Close"] = "Cerrar",
+        ["Travel"] = "Viajar",
+        ["Can't travel now"] = "Ahora no puedes ir",
+        ["You travel to %s."] = "Viajas a %s.",
+        -- Misiones y recompensas de la historia
+        ["New quest: %s"] = "Nueva mision: %s",
+        ["Quest done: %s"] = "Mision hecha: %s",
+        ["You gained %s EXP"] = "Ganas %s EXP",
         ["Language: English"] = "Idioma: castellano",
         ["Sound: %s%%"] = "Sonido: %s%%",
 

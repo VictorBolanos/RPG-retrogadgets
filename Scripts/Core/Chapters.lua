@@ -74,6 +74,19 @@ function Chapters:PlacesOf(chapter)
     return out
 end
 
+-- Viaje desde el mapa: hubs = {lugar = evento} del capitulo (la entrada del lugar: su decision
+-- principal o un branch que lleva a ella). Solo se viaja esperando una decision en un lugar que
+-- tiene hub: los lugares sin hub (el del jefe, la escena final) no dejan salir a mitad de escena.
+function Chapters:HubOf(chapter, place)
+    local data = self:GetChapter(chapter)
+    return data and data.hubs and place and data.hubs[place] or nil
+end
+
+function Chapters:AtHub(chapter, eventId, gameState)
+    if not gameState.waitingForDecision then return false end
+    return self:HubOf(chapter, self:GetPlace(chapter, eventId)) ~= nil
+end
+
 -- Al cargar partida: marca sin avisar los lugares de los capitulos anteriores y el actual
 -- (las partidas de antes del mapa no los tienen)
 function Chapters:RestoreMap(gameState, chapter, eventId)
@@ -120,6 +133,16 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         WorldMap:Reveal(gameState, event.reveal)
         if not newPlace then Sound:Seq("discover") end
         Utils:AddLogEntry(log, logIcons, 6, 0, "Your map has new places.")
+    end
+
+    -- Misiones secundarias (opcional, cualquier tipo): solo avisan en el log; su estado son flags
+    if event.questStart then
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("New quest: %s", Lang:T(event.questStart)))
+        Sound:Seq("discover")
+    end
+    if event.questDone then
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Quest done: %s", Lang:T(event.questDone)))
+        Sound:Seq("upgrade")
     end
 
     -- Bifurcación instantánea: no cuenta como turno (sin buffs ni regeneración)
@@ -287,6 +310,19 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
         else
             player:minusHealth(math.min(-event.health, player.health - 1))
             Sound:Seq("hurt")
+        end
+    end
+
+    -- EXP (misiones): sube de nivel igual que en combate
+    if event.exp then
+        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You gained %s EXP", event.exp))
+        local pointsBefore, skillPointsBefore = player.points, player.skillPoints
+        local levels = player:addExp(event.exp)
+        if levels and levels > 0 then
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Level up! You are now level %s!", player.level))
+            Sound:Jingle("levelUp")
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("+%s stat pts (S), +%s skill pts (D). HP and MP restored.",
+                player.points - pointsBefore, player.skillPoints - skillPointsBefore))
         end
     end
 

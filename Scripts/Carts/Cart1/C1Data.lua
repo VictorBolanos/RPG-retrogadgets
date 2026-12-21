@@ -63,6 +63,8 @@ C1Data.armor = {
     {name = "Sapphire necklace", type = "armor", subType = "accesory", effectTags = {"4 DEX"}, price = 200, description = "A sapphire necklace.", spr = {7, 5}},
     {name = "Amethyst necklace", type = "armor", subType = "accesory", effectTags = {"4 INT"}, price = 200, description = "An amethyst necklace.", spr = {8, 5}},
     {name = "Topaz necklace", type = "armor", subType = "accesory", effectTags = {"4 VIT"}, price = 200, description = "A topaz necklace.", spr = {9, 5}},
+    -- Capítulo 2: regalo de Briar por volver a colgar las campanas del bosque
+    {name = "Whisper bell", type = "armor", subType = "accesory", effectTags = {"3 MDEF", "2 VIT"}, price = 90, description = "The fog knows its sound.", spr = {10, 5}},
 }
 
 C1Data.consumables = {
@@ -120,6 +122,8 @@ C1Data.misc = {
 
     {name = "Leather", type = "misc", subType = "", effectTags = {}, price = 10, description = "For leather gear.", spr = {24, 7}},
     {name = "Linen", type = "misc", subType = "", effectTags = {}, price = 10, description = "For a linen shirt.", spr = {25, 7}},
+    -- Capítulo 2: musgo de la ciénaga (encargo de Briar)
+    {name = "Moonmoss", type = "misc", subType = "", effectTags = {}, price = 8, description = "Glows faintly. Briar wants it.", spr = {26, 7}},
 
 }
 
@@ -1332,6 +1336,209 @@ C1Data.enemies = {
         attackName = "Cleave",
         magicName = "Grave chill",
         immunity = {"bleeding", "poison"}   -- Variante debilitada del jefe (el sello): sin escudo ni congelación
+    },
+
+    -- ==================== CAPÍTULO 2: WHISPERWOOD ====================
+    -- Un paso por encima del capítulo 1 (jugador de nivel 6-8, ataque ~16, defensa ~11).
+
+    {
+        id = 18,
+        name = "Mist wolf",
+        spriteRow = 0,
+        spriteCol = 6,                   -- Lobo de niebla (sprite propio)
+        level = 6,
+        health = 26,
+        maxHealth = 26,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 8,
+            agility = 9,
+            dexterity = 7,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 18,
+        goldReward = 0,
+        itemDrops = {},
+        aiPattern = "basic_physical",
+        attackName = "Chill bite",
+        onHit = {status = "freeze", chance = 10, duration = 1},
+        immunity = {"bleeding", "poison"}   -- Es niebla: ni sangra ni se envenena
+    },
+
+    {
+        id = 19,
+        name = "Bog wisp",
+        spriteRow = 1,
+        spriteCol = 6,                   -- Fuego fatuo de la ciénaga (sprite propio)
+        level = 6,
+        health = 18,
+        maxHealth = 18,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 2,
+            agility = 11,
+            dexterity = 7,
+            intelligence = 8,
+            vitality = 1
+        },
+        expReward = 16,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Blue herb", chance = 30}
+        },
+        aiPattern = "balanced",
+        attackName = "Flicker",
+        magicName = "Lure song",
+        onHit = {status = "confusion", chance = 25, duration = 2},
+        immunity = {"bleeding", "poison"}
+    },
+
+    {
+        id = 20,
+        name = "Unwound thief",
+        spriteRow = 2,
+        spriteCol = 6,                   -- Ladron con capucha y mascara de laton (sprite propio)
+        level = 6,
+        health = 28,
+        maxHealth = 28,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 8,
+            agility = 8,
+            dexterity = 8,
+            intelligence = 0,
+            vitality = 3
+        },
+        expReward = 18,
+        goldReward = 12,
+        itemDrops = {
+            {name = "Health Potion", chance = 15},
+            {name = "Linen", chance = 30}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Dirty knife",
+        onHit = {status = "bleeding", chance = 25, duration = 2}
+    },
+
+    {
+        id = 21,
+        name = "Unwound digger",
+        spriteRow = 2,
+        spriteCol = 6,                   -- Mismo sprite que el ladron, teñido de tierra
+        tint = {214, 170, 120},
+        level = 6,
+        health = 32,
+        maxHealth = 32,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 9,
+            agility = 4,
+            dexterity = 5,
+            intelligence = 0,
+            vitality = 4
+        },
+        expReward = 18,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Iron ore", chance = 35},
+            {name = "Stick", chance = 40}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Shovel swing",
+        onHit = {status = "paralyze", chance = 15, duration = 1}
+    },
+
+    {
+        id = 22,
+        name = "Sallow",
+        spriteRow = 0,
+        spriteCol = 8,                   -- Jefe del campamento: mascara de laton rota (sprite propio)
+        level = 7,
+        health = 52,
+        maxHealth = 52,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 9,
+            agility = 9,
+            dexterity = 10,
+            intelligence = 4,
+            vitality = 4
+        },
+        expReward = 50,
+        goldReward = 30,
+        itemDrops = {
+            {name = "Emerald", chance = 40},
+            {name = "Health Potion", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Twin knives",
+        magicName = "Smoke powder",
+        onHit = {status = "bleeding", chance = 30, duration = 3}
+    },
+
+    {
+        id = 23,
+        name = "Rotting oak",
+        spriteRow = 0,
+        spriteCol = 10,                  -- Jefe del capítulo 2: roble podrido con cara (sprite propio)
+        level = 8,
+        health = 70,
+        maxHealth = 70,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 9,
+            agility = 2,
+            dexterity = 6,
+            intelligence = 7,
+            vitality = 4
+        },
+        expReward = 70,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Wood", chance = 100},
+            {name = "Green herb", chance = 60}
+        },
+        aiPattern = "balanced",
+        attackName = "Root lash",
+        magicName = "Rot spores",
+        onHit = {status = "poison", chance = 25, duration = 2},
+        immunity = {"bleeding"}
+    },
+
+    {
+        id = 24,
+        name = "Rotting oak",
+        spriteRow = 0,
+        spriteCol = 10,
+        level = 8,
+        health = 50,
+        maxHealth = 50,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 8,
+            agility = 2,
+            dexterity = 5,
+            intelligence = 5,
+            vitality = 3
+        },
+        expReward = 60,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Wood", chance = 100},
+            {name = "Green herb", chance = 60}
+        },
+        aiPattern = "balanced",
+        attackName = "Root lash",
+        magicName = "Rot spores",
+        immunity = {"bleeding"}   -- Variante a medias (le devuelves el sello sin la campana): sin veneno
     }
 }
 
@@ -1373,6 +1580,24 @@ C1Data.npcs = {
             {item = "Leather boots", price = 22},
             {item = "Mace", price = 70},
             {item = "Coffee", price = 8}
+        }
+    },
+
+    -- Chapter 2, la herbolaria del bosque (Whisperwood)
+    briar = {
+        name = "Briar",
+        spriteCol = 4, spriteRow = 0,
+        gold = 90,
+        sellRate = 0.3,
+        stock = {
+            {item = "Red herb", price = 4},
+            {item = "Blue herb", price = 4},
+            {item = "Green herb", price = 4},
+            {item = "Yellow herb", price = 6},
+            {item = "Glass jar", price = 6},
+            {item = "Green Potion", price = 22},
+            {item = "Yellow Potion", price = 40},
+            {item = "Mushroom", price = 5}
         }
     }
 }

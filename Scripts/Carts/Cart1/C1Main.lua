@@ -11,7 +11,7 @@ local C1Main = {
     chapters = require("/Scripts/Carts/Cart1/C1Chapters.lua"),
     -- Traducciones de los textos del cartucho (clave: el texto en ingles)
     lang = require("/Scripts/Carts/Cart1/C1Lang.lua"),
-    -- Mapas del mundo, la ciudad y el subsuelo (tecla M)
+    -- Mapas del mundo, la ciudad, el subsuelo, el norte y el bosque (tecla M)
     map = require("/Scripts/Carts/Cart1/C1Map.lua"),
     startChapter = 0,
     startEvent = 0,
@@ -25,13 +25,15 @@ local C1Main = {
         backgrounds = {
             sewersBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"],
             cityBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"],
-            catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"]
+            catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"],
+            forestBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"]
         },
         defaultBackground = "sewersBG",
         -- Mapas (celda 128x64, por map.sheet de C1Map) e iconos del mapa (celda 8x8)
         maps = {
             mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWorld.png"],
-            mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapUnder.png"]
+            mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapUnder.png"],
+            mapWild = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWild.png"]
         },
         mapIcons = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapIcons.png"],
         -- Imagen de titulo (64x64, celda 0,0); es la misma que la pegatina del cartucho
@@ -49,12 +51,18 @@ local C1Main = {
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
-                tavern = "C1MusTavern.ogg"
+                tavern = "C1MusTavern.ogg",
+                -- Whisperwood (capitulo 2)
+                hermit = "C1MusHermit.ogg",
+                mire = "C1MusMire.ogg",
+                maskcamp = "C1MusCamp.ogg",
+                heartwood = "C1MusHeart.ogg"
             },
             backgrounds = {
                 sewersBG = "C1MusSewers.ogg",
                 cityBG = "C1MusTown.ogg",
-                catacombsBG = "C1MusCrypt.ogg"
+                catacombsBG = "C1MusCrypt.ogg",
+                forestBG = "C1MusForest.ogg"
             },
             default = "C1MusTown.ogg"
         }
