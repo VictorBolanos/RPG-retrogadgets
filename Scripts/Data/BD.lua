@@ -1160,8 +1160,7 @@ BD.enemies = {
         id = 12,
         name = "Bone knight",
         spriteRow = 1,
-        spriteCol = 2,
-        tint = {255, 215, 140},          -- Hueso amarillento: el esqueleto veterano (jefe)
+        spriteCol = 4,                   -- Sprite propio: esqueleto con yelmo, escudo y espada (jefe)
         level = 6,
         health = 55,
         maxHealth = 55,
@@ -1186,6 +1185,150 @@ BD.enemies = {
         onHit = {status = "freeze", chance = 15, duration = 1},
         immunity = {"bleeding", "poison"},
         initialBuffs = {"shield"}
+    },
+
+    {
+        id = 13,
+        name = "Grave rat",
+        spriteRow = 0,
+        spriteCol = 0,
+        tint = {170, 170, 190},          -- Pelo gris de tierra de tumba
+        level = 3,
+        health = 14,
+        maxHealth = 14,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 6,
+            dexterity = 5,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 9,
+        goldReward = 3,
+        itemDrops = {
+            {name = "Leather", chance = 20},
+            {name = "Red herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Filthy bite",
+        onHit = {status = "poison", chance = 20, duration = 2}
+    },
+
+    {
+        id = 14,
+        name = "Crypt bat",
+        spriteRow = 1,
+        spriteCol = 0,
+        tint = {210, 210, 255},          -- Pálido, de no ver nunca el sol
+        level = 4,
+        health = 14,
+        maxHealth = 14,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 9,
+            dexterity = 7,
+            intelligence = 0,
+            vitality = 1
+        },
+        expReward = 11,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Leather", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Screech bite",
+        onHit = {status = "bleeding", chance = 25, duration = 2}
+    },
+
+    {
+        id = 15,
+        name = "Tomb spider",
+        spriteRow = 3,
+        spriteCol = 2,
+        tint = {255, 230, 190},          -- Color hueso
+        level = 4,
+        health = 18,
+        maxHealth = 18,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 5,
+            agility = 7,
+            dexterity = 6,
+            intelligence = 0,
+            vitality = 2
+        },
+        expReward = 13,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Linen", chance = 35},
+            {name = "Green herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Venom bite",
+        onHit = {status = "poison", chance = 25, duration = 2}
+    },
+
+    {
+        id = 16,
+        name = "Skeleton guard",
+        spriteRow = 1,
+        spriteCol = 2,
+        tint = {170, 200, 255},          -- Hueso azulado: guardia de la armería
+        level = 5,
+        health = 34,
+        maxHealth = 34,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 7,
+            agility = 3,
+            dexterity = 5,
+            intelligence = 0,
+            vitality = 4
+        },
+        expReward = 22,
+        goldReward = 14,
+        itemDrops = {
+            {name = "Iron ore", chance = 40},
+            {name = "Copper ore", chance = 30}
+        },
+        aiPattern = "balanced",
+        attackName = "Spear thrust",
+        immunity = {"bleeding", "poison"}
+    },
+
+    {
+        id = 17,
+        name = "Bone knight",
+        spriteRow = 1,
+        spriteCol = 4,
+        level = 6,
+        health = 40,
+        maxHealth = 40,
+        mana = 10,
+        maxMana = 10,
+        stats = {
+            strength = 6,
+            agility = 4,
+            dexterity = 5,
+            intelligence = 3,
+            vitality = 3
+        },
+        expReward = 45,
+        goldReward = 35,
+        itemDrops = {
+            {name = "Iron ingot", chance = 60},
+            {name = "Silver ore", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Cleave",
+        magicName = "Grave chill",
+        immunity = {"bleeding", "poison"}   -- Variante debilitada del jefe (el sello): sin escudo ni congelación
     }
 }
 

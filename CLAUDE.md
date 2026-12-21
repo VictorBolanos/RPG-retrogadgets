@@ -24,7 +24,7 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Core/CombatSystem.lua` | `StatusEffects`, `ExecuteTurn`, victoria y derrota. |
 | `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). Para aprender una skill hace falta toda su cadena de `requiredSkill`, hasta la primera del árbol. |
 | `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
-| `Scripts/Data/Chapters.lua` | Datos de capítulos y eventos (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas), más el despachador `ExecuteEvent`. |
+| `Scripts/Data/Chapters.lua` | Datos de capítulos y eventos (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas), más el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. |
 | `Scripts/Data/BD.lua` | Base de datos: ítems, recetas, skills, enemigos. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
@@ -115,10 +115,10 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 1. **Datos sin usar** (pendiente de que el usuario decida si se usan, se borran o se dejan).
    - `BD.tier*_enemies`, `BD.bosses`, `BD.active_skills` y `BD.passive_skills` (esquema antiguo; nada los lee).
    - El audio no se usa: existe `Utils:PlayAudio`, pero nadie la llama.
-2. ~~`enemySprites.png` lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2 y todas las columnas 4–15 (ver `rg-sprites`).
+2. ~~`enemySprites.png` lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2, las filas 0, 2 y 3 de las columnas 4–5 y todas las columnas 6–15 (ver `rg-sprites`).
 
 ## Modo de prueba (`DEBUG`)
 
 `local DEBUG = true` en `GameController.lua`: `Testing()` añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
 
-**Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión (también el oro de los comerciantes, `npcGold`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.
+**Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión (también el oro de los comerciantes, `npcGold`, y los flags de historia, `flags`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.

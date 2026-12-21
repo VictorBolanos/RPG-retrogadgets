@@ -91,7 +91,8 @@ local gameState = {
     combatOptions = {},
     selectedCombatOption = 1,
     trader = nil,             -- tienda abierta (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
-    npcGold = {}              -- oro actual de cada comerciante (BD.npcs), se guarda con la partida
+    npcGold = {},             -- oro actual de cada comerciante (BD.npcs), se guarda con la partida
+    flags = {}                -- flags de historia (setFlag en Chapters), se guardan con la partida
 }
 
 -- true durante el tick en que Z o X los ha usado un menú (o había uno abierto al empezar
@@ -1793,6 +1794,7 @@ function ResetState()
     gameState.selectedCombatOption = 1
     gameState.trader = nil
     gameState.npcGold = {}
+    gameState.flags = {}
 
     -- Menús
     isInventoryOpen, isPlayerSheetOpen, isSubStatsOpen, showSubStatsSelector = false, false, false, false
@@ -1870,12 +1872,17 @@ function SaveGame()
         buffs = {},
         debuffs = {},
         npcGold = {},
+        flags = {},
     }
     for slot, itemName in pairs(p.equipment) do data.equipment[slot] = itemName end
     for itemName, qty in pairs(p.inventory) do data.inventory[itemName] = qty end
     for name, turns in pairs(p.buffs) do data.buffs[name] = turns end
     for name, turns in pairs(p.debuffs) do data.debuffs[name] = turns end
     for id, gold in pairs(gameState.npcGold or {}) do data.npcGold[id] = gold end
+    -- Flags como 1 (solo los puestos)
+    for name, on in pairs(gameState.flags or {}) do
+        if on then data.flags[name] = 1 end
+    end
 
     local ok, saved = pcall(function() return flashMemory:Save(data) end)
     return ok and saved ~= false
@@ -1991,6 +1998,12 @@ function LoadGame()
     gameState.npcGold = {}
     for id, gold in pairs(data.npcGold or {}) do
         if BD.npcs[id] and tonumber(gold) then gameState.npcGold[id] = tonumber(gold) end
+    end
+
+    -- Flags de historia (los guardados sin flags empiezan sin ninguno)
+    gameState.flags = {}
+    for name, on in pairs(data.flags or {}) do
+        if on then gameState.flags[name] = true end
     end
 
     -- Los máximos guardados ya incluyen el MAXHEALTH/MAXMANA del equipo, que equipItem

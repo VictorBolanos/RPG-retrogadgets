@@ -59,10 +59,10 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 - **`aiPattern`**: `basic_physical`, `balanced` o `smart_aggressive` (ver `Enemy:DecideAction`).
 - **`spriteRow` y `spriteCol`** dan la celda del frame 0 en `enemySprites.png` (16×16); el frame 1 es `spriteCol + 1`, y `spriteCol` vale 0 si no se pone.
   - Ocupación: col 0 → rata, murciélago, babosa, cucaracha (filas 0–3); col 2 → perro (fila 0), esqueleto (1) y araña (3).
-  - Las variantes de una especie comparten celda y se distinguen con **`tint = {r,g,b}`** (Alpha Rat rojiza, Plague rat verdosa, Rabid dog verdoso, Bone knight dorado).
+  - Las variantes de una especie comparten celda y se distinguen con **`tint = {r,g,b}`** (Alpha Rat rojiza, Plague rat verdosa, Rabid dog verdoso, Grave rat gris, Crypt bat pálido, Tomb spider color hueso, Skeleton guard azulado).
 - **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
 - **Ids actuales**: 1 Weak rat, 2 Rat, 3 Alpha Rat, 4 Sewer bat, 5 Green slime, 6 Giant roach, 7 Plague rat, 8 Sewer spider (evento 105).
-  - **Capítulo 1**: 9 Stray dog (lvl 3; eventos 100 y 101), 10 Rabid dog (lvl 4, confusión; 101 y 104), 11 Skeleton (lvl 4, inmune a sangrado y veneno; 102, 103 y 104), 12 Bone knight (lvl 6, jefe: shield inicial y congelación; 105).
+  - **Capítulo 1**: 9 Stray dog (lvl 3; eventos 100 y 101), 10 Rabid dog (lvl 4, confusión; 101 y 104), 11 Skeleton (lvl 4, inmune a sangrado y veneno; 102, 103 y 104), 12 Bone knight (lvl 6, jefe con sprite propio en (4,1): shield inicial y congelación; 105), 13 Grave rat (lvl 3, veneno; 106), 14 Crypt bat (lvl 4, sangrado; 107), 15 Tomb spider (lvl 4, veneno; 104), 16 Skeleton guard (lvl 5, 34 HP; 108) y 17 Bone knight debilitado (mismo sprite, 40 HP, sin escudo ni congelación; 109, cuando el jugador le enseña el sello).
 - **Grupos**: el evento `combat` admite `enemyIds = {2, 4}` (hasta 3 caben en pantalla) o `enemyId = N`. Las recompensas de EXP, oro y drops se suman.
 - **`itemDrops`**: ver `Enemy:GetDrops` para el formato y la probabilidad antes de añadir drops.
 - **Datos sin usar**: `BD.tier*_enemies` y `BD.bosses` tienen otro esquema y nada los lee. Si se migran, pásalos a este formato.

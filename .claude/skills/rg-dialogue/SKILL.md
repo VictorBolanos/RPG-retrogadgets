@@ -1,6 +1,6 @@
 ---
 name: rg-dialogue
-description: Chapter / event / dialogue / decision system of this Retro Gadgets RPG - event types (dialogue, decision, combat, reward, chapter_end), gameState flags (waitingForInput, waitingForDecision, nextEvent), how Z advances text, how choices are shown on video3 and navigated with the DPad, how the log shows story text, and the checklist for writing new chapters or branching story. Use when adding story content, new event types, or changing dialogue/choice flow.
+description: Chapter / event / dialogue / decision system of this Retro Gadgets RPG - event types (dialogue, decision, combat, reward, check, rest, shop, branch, chapter_end), story flags and conditional options, gameState flags (waitingForInput, waitingForDecision, nextEvent), how Z advances text, how choices are shown on video3 and navigated with the DPad, how the log shows story text, and the checklist for writing new chapters or branching story. Use when adding story content, new event types, or changing dialogue/choice flow.
 ---
 
 # Capítulos, diálogos y decisiones
@@ -18,16 +18,23 @@ Chapters.CHAPTER_0 = {
     [11]  = { type = "reward", items = {"Rock"}, gold = 5, health = -5, hunger = 20, sleepyness = 0, text = "...", nextEvent = 12 },
     [7]   = { type = "check", stat = "agility", dc = 9, text = "...", onPass = 8, onFail = 9 },
     [53]  = { type = "rest", text = "...", nextEvent = 56 },
+    [25]  = { type = "branch", ifNotFlag = "reeve_gift", onTrue = 26, onFalse = 23 },   -- instantáneo
+    [16]  = { type = "reward", setFlag = "tinker_done", removeItems = {{"Iron ore", 2}}, gold = 30, text = "...", nextEvent = 17 },
     [52]  = { type = "shop", npc = "scavenger", trader = "scavenger", text = "...", nextEvent = 51 },
     [30]  = { type = "chapter_end", text = "...", nextChapter = 1, nextSubchapter = 0, startEvent = 0 },
   }
 }
 ```
+- **Flags de historia (memoria).** Cualquier evento puede llevar `setFlag = "nombre"`: al entrar en él, `gameState.flags[nombre] = true`. Los flags se guardan con la partida (`data.flags`, como 1), se cargan en `LoadGame` y se borran en `ResetState`; pasan de un capítulo al siguiente. Pon el `setFlag` en la recompensa (no en el combate), para que huir no cuente como hecho.
+- **Condiciones** (`Chapters:CheckCondition`; todas opcionales, y si hay varias se exigen todas): `ifFlag`, `ifNotFlag`, `ifItem` + `ifCount` (al menos N, 1 por defecto) e `ifGold` (al menos N de oro).
+  - En una **opción de decisión**, la opción solo sale si se cumple. `HandleDecision` guarda en `gameState.currentDecision` una copia `{question, options}` con las opciones ya filtradas, así que el DPad, Z y el pintado solo ven esas. **Cada decisión necesita al menos una opción sin condiciones** (`Go back`, `Leave`...). Puede haber más de 4 en los datos si las condicionales se excluyen entre sí (por ejemplo `ifNotFlag = "x"` frente a `ifFlag = "x"`); en pantalla nunca más de 4.
+  - Un evento **`branch`** salta al instante a `onTrue` si se cumple y a `onFalse` si no: no escribe nada, no espera a Z y no cuenta como turno (sin buffs ni regeneración). Sirve para recompensas de una sola vez y para finales distintos.
+- **`removeItems = {{"Ítem", N}, ...}`** en un `reward` quita esos ítems antes de dar los nuevos (entregas de encargos). Condiciona la opción que lleva ahí con `ifItem`/`ifCount`.
 - **Ids de evento.** Son claves numéricas libres. Convención actual: 0–99 para narrativa y decisiones, 100 en adelante para combates.
-- **Elegir capítulo.** `Chapters.list = { [0] = CHAPTER_0, [1] = CHAPTER_1 }`; `GetChapter`, `GetEvent` y `GetCurrentPhase` lo leen. Para añadir el capítulo 2, define `Chapters.CHAPTER_2` y añade `[2] = Chapters.CHAPTER_2` a la lista, y pon `nextChapter = 2` en el `chapter_end` (evento 31) del capítulo 1.
+- **Elegir capítulo.** `Chapters.list = { [0] = CHAPTER_0, [1] = CHAPTER_1 }`; `GetChapter`, `GetEvent` y `GetCurrentPhase` lo leen. Para añadir el capítulo 2, define `Chapters.CHAPTER_2` y añade `[2] = Chapters.CHAPTER_2` a la lista, y pon `nextChapter = 2` en el `chapter_end` (evento 69) del capítulo 1.
 - **Capítulos actuales.**
   - **0 "Awakening"** (alcantarillas, `sewersBG`). Acaba en 30 (escaleras → capítulo 1, `startEvent = 0`) o 40 (túnel → capítulo 1, `startEvent = 60`).
-  - **1 "The Surface"**. Fase City (`cityBG`): eventos 0–14, 100 y 101; plaza (2) con mercado y tinker (3–6), callejones (7–11) y cementerio (12–14). Fase Catacombs (`catacombsBG`): 20–31, 60–64 y 102–105; el túnel (60–64) desemboca en 20, y el jefe es el Bone knight (105). El grafo completo está en el comentario de cabecera de `CHAPTER_1`. Acaba en 31 sin `nextChapter` ("To be continued...").
+  - **1 "The Surface"** (ciudad medieval con toques steampunk; usa flags). Ciudad (`cityBG`): plaza 3 con mercado y tinker (10–17, encargo de 2 Iron ore), taberna The Rusty Cog (20–28, 4–6 y 18: habitación, alguacil, desconocida y pulso), callejones (30–40, 7–9 y 19: perro, tejados, el chatarrero con el sello de Aldric y la reja del túnel) y cementerio (50–59: capilla y bendición, tumbas, reja de la cripta). Catacumbas (`catacombsBG`): túnel 60–65 (entrada desde el capítulo 0, con escalera a la ciudad), sala 70–78 (cripta, osario con el sello), galerías 80–86 (sala inundada, armería) y tumba 90–98. El jefe Sir Aldric (Bone knight) tiene tres salidas: luchar (105), enseñar el sello (109, sin escudo) o, con sello y bendición, dejarle descansar sin combate (98–89). El final (99, 87, 88, 66, 84) vuelve a la ciudad: recompensa del alguacil y el reloj, según los flags. El grafo completo y la lista de flags están en el comentario de cabecera de `CHAPTER_1`. Acaba en 69 sin `nextChapter` ("To be continued...").
 - **Fondos.** `phase.background` es una clave de `bgsSpr` en GameController (`sewersBG`, `cityBG` y `catacombsBG`). `DrawBackground` usa las alcantarillas si la clave no existe. Para un fondo nuevo:
   - Añade el PNG de 128×64 a `Img/Backgrounds/`.
   - Añade la entrada a `bgsSpr`, por ejemplo `cityBG = rom.User.SpriteSheets["Img/Backgrounds/cityBG.png"]`.
@@ -74,8 +81,9 @@ Chapters.CHAPTER_0 = {
 - [ ] **Recompensas.** Los nombres de `items` coinciden exactamente con un `name` de BD.
 - [ ] **Fases.** Los eventos nuevos están en el `events` de alguna fase (si no, se usa la fase 1 por defecto).
 - [ ] **Ramas.** Toda rama converge o acaba en `chapter_end`; no puede haber callejones sin salida.
+- [ ] **Flags.** Cada `ifFlag`/`ifNotFlag` tiene su `setFlag` en algún evento, y cada lugar con recompensa se esconde (`ifNotFlag`) o pasa por un `branch` cuando ya se hizo, para que no se repita.
 - [ ] **Diagrama.** Antes de escribir un capítulo, dibuja el grafo de eventos en texto, con ids y flechas, y enséñaselo al usuario.
 
 ## Ideas de tipos de evento nuevos (no implementados)
 Para cada tipo nuevo hace falta un handler en `ExecuteEvent` y documentarlo aquí.
-- `give_skill_point` y `set_flag` / `if_flag`, para que las decisiones tengan memoria y el guardado en FlashMemory sea más fácil.
+- `give_skill_point`. (Los flags y `branch` ya están implementados: ver arriba.)
