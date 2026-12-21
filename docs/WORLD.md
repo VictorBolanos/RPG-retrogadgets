@@ -1,6 +1,6 @@
 # El mundo de Brass & Bone (cartucho 1)
 
-> **Borrador.** La geografía ya está en el mapa (`Scripts/Carts/Cart1/C1Map.lua`). La trama de los 3 actos se cerrará en el paso 5 (plan de actos y adaptación del capítulo 1). Contiene spoilers.
+> La geografía está en el mapa (`Scripts/Carts/Cart1/C1Map.lua`). La trama es el plan de los 3 actos: los capítulos 0 y 1 ya están escritos y el resto es el guion que seguir. **Contiene todos los spoilers.**
 
 ## Geografía
 
@@ -34,11 +34,60 @@ Hay dos zonas:
 
 Más allá de las montañas. Al oeste, hielo: Frostfang Pass (la entrada), Rimeglass Caves y Mirror Lake. En medio, Steam Vents, donde el hielo y el fuego se tocan. Al este, el volcán: Obsidian Forge, Ember Fields y **Mount Cinder** (secreto), el lugar del final.
 
-## Actos (borrador)
+## Trasfondo (lo que el jugador descubre poco a poco)
 
-1. **Acto 1, Cogwick.** Las alcantarillas, el pueblo y las catacumbas (capítulos 0 y 1). Alguien ha robado el sello de la tumba de Aldric y los relojes del valle empiezan a pararse.
-2. **Acto 2, el valle.** Whisperwood, Ironhollow, Gearford, Saltmere y Barrow Fields: se sigue el rastro de los ladrones de sellos y de los relojes parados. Cada lugar se revela con `reveal` cuando la historia lo nombra.
-3. **Acto 3, Lionsgate Keep, The Clockspire y The Shattered North.** Se revelan al final del acto 2. El acto cruza el hielo del norte y acaba en el corazón de Mount Cinder: el motor que mueve los relojes del valle se alimenta del volcán. Giro: el protagonista es un renacido (lo que despertó en el desagüe no era del todo un superviviente).
+- **El Gran Mecanismo.** Hace siglos, la Orden del León y el Engranaje (caballeros de Lionsgate y relojeros de Gearford) construyó The Clockspire. Su maquinaria mueve todos los relojes del valle, y su tictac mantiene dormidos a los muertos de Ashmoor. Lo alimenta el **Corazón de Ceniza**, un motor de latón metido en las entrañas de Mount Cinder.
+- **Los sellos.** Cada caballero de la Orden se enterró con un sello de hierro con un león y un engranaje. El sello ata su alma al Mecanismo: mientras el reloj de su pueblo hace tictac, duerme. Si se roba el sello, el caballero despierta furioso y el reloj del pueblo se para a medianoche.
+- **Vell, la Relojera.** Fue la maestra relojera de The Clockspire y la expulsaron por intentar **dar cuerda hacia atrás** al Mecanismo para devolverle la vida a su hija muerta. Es la mujer encapuchada de la taberna de Cogwick. Sus agentes, los **Sin Cuerda** (the Unwound: ladrones de tumbas con máscaras de latón), roban los sellos: con los siete puede invertir el Corazón de Ceniza, y entonces todos los muertos del valle se levantarán a la vez.
+- **El protagonista.** Fue el último capitán de Lionsgate. Su sello fue el **primero** que robó Vell, como prueba: así lo despertó en las alcantarillas, sin memoria (capítulo 0). No es un superviviente, es un **renacido**. Pistas que se pueden sembrar: los esqueletos dudan a veces ante él, el chatarrero tararea la canción de la Orden y el sello de Aldric "está frío" al tocarlo.
+- **Personajes que vuelven:**
+  - el chatarrero, comerciante en cada capítulo, que sabe más de lo que dice (fue escudero en Lionsgate);
+  - el tinker de Cogwick, que repara relojes;
+  - el cura, que sabe calmar a los muertos;
+  - Vell, que aparece y se va sin dejarse atrapar hasta el final.
+
+## Actos y capítulos
+
+Cada capítulo tiene un lugar principal (los eventos van en `places`) y, al final, revela (`reveal`) los lugares del siguiente.
+
+### Acto 1: Cogwick. Escrito.
+
+| Cap. | Título | Lugares | Qué pasa | Revela al final |
+|---|---|---|---|---|
+| 0 | Awakening | Alcantarillas (`drain` … `ratden`) | Despiertas sin memoria, conoces al chatarrero y matas a la rata alfa. | — |
+| 1 | The Surface | Cogwick y catacumbas | El reloj parado, el sello de Aldric y su descanso (o su derrota). Final: llega un mensajero (los relojes de Gearford y Saltmere también se han parado) y aparece una máscara de latón con huellas hacia Whisperwood. | `gearford`, `saltmere`, `whisperwood` |
+
+### Acto 2: el valle. Seguir a los Sin Cuerda.
+
+| Cap. | Título | Lugar | Qué pasa | Enemigos nuevos | Revela |
+|---|---|---|---|---|---|
+| 2 | Whisperwood | `whisperwood` | El campamento de los Sin Cuerda en el bosque de las voces. Una ermitaña te explica qué son los sellos. Primera pista: un Sin Cuerda, al verte, dice "otro de los suyos". | Lobos de niebla, Sin Cuerda (ladrón), ent podrido | `ironhollow` |
+| 3 | Ironhollow | `ironhollow` | En las minas, los Sin Cuerda obligan a los mineros a sacar hierro de ceniza para la llave de Vell. Hay que liberar a los mineros, y en el fondo está la tumba de un caballero ya despierto. | Topos de hierro, capataz Sin Cuerda, caballero minero (jefe) | `barrowfield` |
+| 4 | Gearford | `gearford` | En la ciudad fundición, el gremio de relojeros esconde el taller de Vell. Se descubre el Gran Mecanismo, que Vell es la encapuchada y qué quiere hacer con los sellos. | Autómatas de fundición, guardia del gremio | — (Saltmere ya está revelado) |
+| 5 | Saltmere | `saltmere` | Los sellos salen del valle en barco, hacia el norte. Hay que asaltar el barco de contrabando: se recuperan dos sellos, pero Vell ya tiene cinco. | Cangrejos de sal, contrabandistas, el capitán ahogado (jefe) | — |
+| 6 | Barrow Fields | `barrowfield` | Los túmulos de la Orden: todas las tumbas están abiertas. La última lleva **tu nombre** y está vacía. Giro del acto 2: eres un renacido. El chatarrero lo confiesa: te reconoció en las alcantarillas. | Tumularios, caballeros de la Orden | `lionsgate` |
+
+### Acto 3: el norte. El final.
+
+| Cap. | Título | Lugar | Qué pasa | Enemigos nuevos | Revela |
+|---|---|---|---|---|---|
+| 7 | Lionsgate Keep | `lionsgate` | Tu antigua fortaleza. Los fantasmas de tus caballeros te ponen a prueba, y en la sala del capitán está tu escudo. Si recuperas el recuerdo, la habilidad o el objeto de capitán te ayuda en el final. | Fantasmas de la Orden, el León de Bronce (jefe) | `clockspire` |
+| 8 | The Clockspire | `clockspire` | La torre del Mecanismo, ya parado a medias. Vell está ahí, pero escapa al norte con los sellos y el capitán de los Sin Cuerda te corta el paso. Desde arriba se ve el humo de Mount Cinder. | Engranajes vivos, el capitán Sin Cuerda (jefe) | `north` |
+| 9 | The Shattered North | `frostpass`, `rimecaves`, `mirrorlake`, `steamvents`, `obsidian`, `emberfields` | Se cruza el hielo (paso, cuevas y lago helado) y luego el fuego (fumarolas, forja de obsidiana y campos de brasa). En la Forja, Vell funde la llave con los sellos. | Lobos de escarcha, gólem de hielo, salamandras, herrero de obsidiana (jefe) | `cinder` |
+| 10 | Mount Cinder | `cinder` | El Corazón de Ceniza. Vell intenta darle cuerda hacia atrás. Combate final (Vell y su autómata) y decisión. | Vell y el Coloso de latón (jefe final) | — |
+
+### Finales (decisión en el capítulo 10)
+
+Según los flags del camino:
+1. **Dar cuerda.** Pones tu propio sello en el Corazón: el Mecanismo vuelve a andar, todos los relojes suenan y tú vuelves a dormir. Es el final amargo.
+2. **Romper el Corazón.** Los relojes se paran para siempre y los muertos quedan libres, ni dormidos ni furiosos. El valle tendrá que aprender a convivir con ellos.
+3. **Perdonar a Vell** (si salvaste a los mineros, tienes la bendición del cura y recuperaste el recuerdo en Lionsgate). Vell te ayuda a arreglar el Mecanismo sin sacrificar a nadie: tú te quedas despierto y ella se despide de su hija. Es el final bueno y secreto.
+
+### Flags que conviene arrastrar
+
+- Del capítulo 1: `blessed` (cura), `tinker_done` (el tinker te ayuda en Gearford) y `has_seal` / Aldric en paz (un caballero aliado en Lionsgate).
+- `miners_freed` (cap. 3), `knows_vell` (cap. 4), `seals_saved` (cap. 5), `knows_self` (cap. 6) y `captain_memory` (cap. 7).
+- El final 3 necesita `miners_freed`, `blessed` y `captain_memory`.
 
 ## Reglas para la historia
 

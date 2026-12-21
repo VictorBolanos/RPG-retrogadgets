@@ -6,6 +6,7 @@ local BD = require("/Scripts/Data/BD.lua")
 local Chapters = require("/Scripts/Core/Chapters.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local WorldMap = require("/Scripts/Core/WorldMap.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 
 local Cartridge = {}
 
@@ -115,6 +116,8 @@ function Cartridge:Load(slot)
     Chapters.list = manifest.chapters.list
     Lang:SetCart(manifest.lang)  -- traducciones del cartucho (CNLang.lua), o nil
     WorldMap:SetCart(manifest.map)  -- mapas del cartucho (CNMap.lua), o nil: sin mapa
+    Sound:SetCart(manifest.sound)  -- musica del cartucho (sound.music), o nil: sin musica
+    Sound:ResetMusic()
     self.current = slot
     self.manifest = manifest
     return manifest
@@ -123,6 +126,7 @@ end
 -- Olvida el cartucho cargado (al sacarlo): el siguiente que entre arranca de cero
 function Cartridge:Eject()
     self.current = nil
+    Sound:SetCart(nil)
 end
 
 -- FlashMemory de la partida del cartucho cargado (la de la lista o, si no esta, la de su placa)

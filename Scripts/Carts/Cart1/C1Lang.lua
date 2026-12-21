@@ -426,6 +426,8 @@ return {
         ["Steam Vents"] = "Fumarolas",
         ["Obsidian Forge"] = "Forja de Obsidiana",
         ["Ember Fields"] = "Campos de Brasa",
-        ["Mount Cinder"] = "Monte Ceniza"
+        ["Mount Cinder"] = "Monte Ceniza",
+        ["A courier rides in, grey with dust. The clocks of Gearford and Saltmere stopped at midnight too."] = "Llega un mensajero cubierto de polvo. Los relojes de Gearford y Saltmere tambien se pararon a medianoche.",
+        ["By the churchyard wall you find a brass mask and boot prints. They lead west, to Whisperwood."] = "Junto al muro del cementerio encuentras una mascara de laton y huellas de botas. Van al oeste, a Whisperwood."
     }
 }

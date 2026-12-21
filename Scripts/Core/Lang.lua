@@ -67,6 +67,7 @@ local console = {
         ["Back"] = "Volver",
         ["Close"] = "Cerrar",
         ["Language: English"] = "Idioma: castellano",
+        ["Sound: %s%%"] = "Sonido: %s%%",
 
         -- Inventario, ficha y recetas
         ["Crafted: %s"] = "Fabricado: %s",

@@ -4,6 +4,7 @@ local Enemy = require("/Scripts/Core/Enemy.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local WorldMap = require("/Scripts/Core/WorldMap.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 
 local Chapters = {}
 
@@ -103,14 +104,21 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         gameState.flags[event.setFlag] = true
     end
 
+    -- sound (opcional, cualquier tipo): efecto al entrar al evento (nombre de Sound.sfx)
+    if event.sound then
+        Sound:Seq(event.sound)
+    end
+
     -- Mapa: el lugar del evento queda visitado (la primera vez, aviso en el log);
     -- reveal (opcional) descubre lugares en el mapa sin visitarlos
     local newPlace = WorldMap:Visit(gameState, self:GetPlace(player.chapter, eventId))
     if newPlace then
         Utils:AddLogEntry(log, logIcons, 6, 0, Lang:F("New place: %s", Lang:T(newPlace.name)))
+        Sound:Seq("discover")
     end
     if event.reveal then
         WorldMap:Reveal(gameState, event.reveal)
+        if not newPlace then Sound:Seq("discover") end
         Utils:AddLogEntry(log, logIcons, 6, 0, "Your map has new places.")
     end
 
@@ -241,6 +249,7 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     gameState.combatVictoryEvent = event.onVictory
     gameState.combatDefeatEvent = event.onDefeat
     gameState.combatFleeEvent = event.onFlee      -- nil = no se puede huir
+    gameState.combatBoss = event.boss == true     -- musica de jefe (Sound)
     gameState.playerTurn = true
 
     return {type = "combat_start", enemies = enemies}
@@ -258,6 +267,7 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
     for _, itemName in ipairs(event.items or {}) do
         if player:addItemToInventory(itemName, 1) then
             Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You get: %s", Lang:T(itemName)))
+            Sound:Seq("item")
         else
             Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("No room for %s", Lang:T(itemName)))
         end
@@ -266,14 +276,17 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
     -- Gold
     if event.gold then
         player.gold = math.max(0, player.gold + event.gold)
+        if event.gold > 0 then Sound:Seq("coin") end
     end
 
     -- Health (negativo = daño; fuera de combate nunca mata)
     if event.health then
         if event.health >= 0 then
             player:plusHealth(event.health)
+            if event.health > 0 then Sound:Seq("skill_heal") end
         else
             player:minusHealth(math.min(-event.health, player.health - 1))
+            Sound:Seq("hurt")
         end
     end
 
@@ -313,6 +326,7 @@ function Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)
 
     gameState.waitingForInput = true
     gameState.nextEvent = passed and event.onPass or event.onFail
+    Sound:Seq(passed and "item" or "error")
 
     return {type = "check", passed = passed}
 end
@@ -339,6 +353,7 @@ function Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)
 
     Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
     Utils:AddLogEntry(log, logIcons, 3, 0, "HP and MP restored. +40 sleep, -10 hunger.")
+    Sound:Jingle("rest")
 
     gameState.waitingForInput = true
     gameState.nextEvent = event.nextEvent
@@ -365,6 +380,7 @@ function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
 
     gameState.waitingForInput = false
     gameState.nextEvent = nil
+    Sound:Seq("door")
     gameState.trader = {
         npc = event.trader,
         nextEvent = event.nextEvent,
@@ -380,6 +396,7 @@ end
 function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 3, 0, event.text)
     Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("End of Chapter %s", player.chapter))
+    Sound:Jingle("chapter")
 
     -- Solo se pasa al siguiente capítulo si existe su evento de entrada (startEvent, o 0).
     -- Si no, final limpio.

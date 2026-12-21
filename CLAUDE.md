@@ -26,6 +26,7 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
 | `Scripts/Core/Chapters.lua` | **Motor** de capítulos y eventos (común a todos los cartuchos): el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. `Chapters.list` lo rellena el cartucho. |
 | `Scripts/Core/Lang.lua` | Idiomas: `Lang:T` (traduce), `Lang:F` (formatea), `Lang:Tags`, `Set`/`Next`/`Load`/`Save`, los glifos ñ/Ñ y el diccionario de la consola. |
+| `Scripts/Core/Sound.lua` | Controlador de sonido (ver [Sonido](#sonido)): música con fundidos y posición guardada por pista, efectos en cola (`Play`, `Seq`, `Jingle`) y volumen general. |
 | `Scripts/Core/WorldMap.lua` | Mapa del mundo (tecla M): lugares visitados y revelados (flags `map_<id>` y `known_<id>`), estado de cada nodo, niebla y navegación (`Open`, `Move`, `Enter`, `Back`). Lo pinta `Utils:PrintMap`. |
 | `Scripts/Core/Cartridge.lua` | Cartuchos: los 3 huecos (conector, FlashMemory y LED de cada uno), `Detect()` (sondea cada tick), `Load(slot)` (llena `BD` y `Chapters.list` con el contenido del cartucho), `Flash()` y `UpdateLeds()`. |
 | `Scripts/Data/BD.lua` | **Registro vacío** que comparten todos los módulos. `BD:Fill(data, sheets)` lo llena en el sitio con los datos del cartucho y pone `BD.sheets` (sus hojas de sprites). |
@@ -44,7 +45,8 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Img/Effects/` | `vfxSprites.png` (16×16, 4 frames por efecto): efectos de las skills en combate. |
 | `docs/WORLD.md` | El mundo del cartucho 1 (geografía y borrador de los 3 actos). Tiene spoilers. |
 | `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
-| `mp3/` | Audio. Todavía no se reproduce nada. |
+| `mp3/` | Fuentes del audio: `loops/mp3/` (música) y `sfx/` (efectos; `gb/` y `retro/` vienen de los packs de `My Games/Retro/mp3 assets`). No van al gadget tal cual: ver [Sonido](#sonido). |
+| `tools/build_audio.py` | Convierte las fuentes de `mp3/` a OGG con los nombres del código y las deja en `My Games/Retro/Import/VOLTEX Audio` para importarlas en el juego. Necesita ffmpeg. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
 | `tools/palettes/resurrect64.pal` | La paleta de la casa, **Resurrect 64**. |
 | `tools/rgsync.cmd` | Lanzador de `rgsync`, que sincroniza el código y los sprites con el gadget (doble clic = `watch`). |
@@ -114,7 +116,7 @@ Las convenciones de código son:
 
 Un cartucho solo lleva **conector magnético, FlashMemory y LED**. No lleva CPU: la consola (`CPU0`) lo ejecuta todo.
 
-`buttonSelect` (`LedButton14`) cambia de idioma. Declarados pero sin usar: `buttonStart` (`LedButton15`), `ligthSwitch` y `audio`.
+`buttonSelect` (`LedButton14`) cambia de idioma y `buttonStart` (`LedButton15`) el volumen. `AudioChip0` lo usa `Sound.lua` (sin él, el juego va mudo y no falla). Declarado pero sin usar: `ligthSwitch`.
 
 ## Skills del proyecto (`.claude/skills/`)
 
@@ -156,8 +158,28 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 
 1. **Datos sin usar** (pendiente de que el usuario decida si se usan, se borran o se dejan).
    - `tier*_enemies`, `bosses`, `active_skills` y `passive_skills` en `C1Data.lua` (esquema antiguo; nada los lee).
-   - El audio no se usa: existe `Utils:PlayAudio`, pero nadie la llama.
 2. ~~`C1Enemies.png` (antes `enemySprites.png`) lleno~~: resuelto con `spriteCol`. Cada especie ocupa 2 columnas (2 frames) en una fila, y quedan libres la fila 2 desde la columna 2, las filas 0, 2 y 3 de las columnas 4–5 y todas las columnas 6–15 (ver `rg-sprites`).
+
+## Sonido
+
+- **`Scripts/Core/Sound.lua`** (común a la consola). Canal 0 del `AudioChip0` para la música y el resto para efectos.
+- **Música:** `SelectMusic()` (GameController) elige la pista cada tick: título, `gameover`, combate (`boss` si el evento de combate lleva `boss = true`), tienda (`shop`) o la del lugar.
+  - La del lugar se busca en `sound.music.places[lugar]`, luego en `backgrounds[fondo de la fase]` y luego en `default`. Todo está en el manifiesto del cartucho (`sound` en `C1Main.lua`).
+  - Al cambiar de pista hay fundido. Las pistas de lugar siguen por donde iban; título, combate, jefe y game over empiezan de cero.
+- **Efectos:** `Sound.sfx` (nombre lógico → sample y volumen).
+  - `Sound:Play(n)` suena ya. Úsalo para los menús y la interfaz.
+  - `Sound:Seq(n)` va a la cola, con 0,22 s entre efectos. Úsalo para el combate y los eventos, que resuelven varias cosas en el mismo tick.
+  - `Sound:Jingle(n)` va a la cola y baja la música mientras suena (victoria, subida de nivel, descanso, fin de capítulo).
+- Un evento puede llevar `sound = "nombre"`: el efecto suena al entrar en él.
+- Las skills suenan por su efecto visual (`"skill_" .. vfx`).
+- **Volumen:** Start pasa por 100, 70, 40 y 0. Se guarda en `FlashMemory0` (`data.volume`).
+- **Los samples se importan a mano.** `rgsync` no sube audio.
+  1. `python -I tools/build_audio.py` los deja en `My Games/Retro/Import/VOLTEX Audio`.
+  2. En el juego, la Multitool los importa.
+  3. Un sample que no está simplemente no suena.
+- `Sound:Sample` los busca en la raíz del gadget o en `Audio/`, `Audio/Sfx/`, `Audio/Music/`, `Sound/`, `Sounds/` y `Music/`.
+- **Para cambiar un sonido:** cambia la fuente en `build_audio.py` (mismo nombre de salida), vuelve a generarlo y reimpórtalo.
+- **Música nueva:** añádela en `MUSIC` de `build_audio.py` y en `sound.music` del manifiesto.
 
 ## Mapa del mundo (tecla M)
 

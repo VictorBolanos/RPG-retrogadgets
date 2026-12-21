@@ -259,6 +259,7 @@ C1Chapters.CHAPTER_0 = {
 
         [102] = {
             type = "combat",
+            boss = true,  -- musica de jefe
             enemyIds = {7, 3}, -- Plague rat + Alpha Rat (jefe)
             onVictory = 20,
             onDefeat = "game_over"
@@ -354,7 +355,8 @@ C1Chapters.CHAPTER_0 = {
 --   95 {Lay him to rest [blessed]: 98 -> 89 | Show the seal: 96 -> combate 109 (jefe sin escudo) | Fight: combate 105}
 --   combates 105 / 109 (jefe, sin huida) -> 97 -> 99
 -- FINAL (ciudad): 99 -> 87 branch [bounty: 88 recompensa -> 66 | si no: 66]
---   66 branch [tinker_done: 84 (el reloj vuelve a sonar) -> 69 | si no: 69] -> 69 fin de capítulo
+--   66 branch [tinker_done: 84 (el reloj vuelve a sonar) -> 67 | si no: 67]
+--   67 (revela Gearford y Saltmere) -> 68 (revela Whisperwood) -> 69 fin de capítulo (fin del acto 1)
 --   (sin capítulo 2 todavía: "To be continued...")
 --
 -- Ninguna recompensa se repite: los sitios ya hechos se esconden con [no flag]. Se puede
@@ -371,7 +373,7 @@ C1Chapters.CHAPTER_1 = {
             background = "cityBG",
             events = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
                       20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-                      40, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 65, 66, 69, 84, 87, 88, 99,
+                      40, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 65, 66, 67, 68, 69, 84, 87, 88, 99,
                       100, 101, 106}
         },
         [2] = {
@@ -385,7 +387,7 @@ C1Chapters.CHAPTER_1 = {
 
     -- ==================== PLACES (mapa, tecla M: id del nodo de C1Map -> eventos) ====================
     places = {
-        plaza = {0, 1, 2, 3, 66, 69, 84, 87, 88},
+        plaza = {0, 1, 2, 3, 66, 67, 68, 69, 84, 87, 88},
         market = {10, 11, 12, 13, 14, 15, 16, 17},
         tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28},
         alleys = {7, 8, 9, 19, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 100, 101},
@@ -1101,6 +1103,7 @@ C1Chapters.CHAPTER_1 = {
         -- Jefe: sin onFlee no se puede huir
         [105] = {
             type = "combat",
+            boss = true,
             enemyIds = {12},
             onVictory = 97,
             onDefeat = "game_over"
@@ -1109,6 +1112,7 @@ C1Chapters.CHAPTER_1 = {
         -- Jefe debilitado por el sello (sin escudo ni congelación)
         [109] = {
             type = "combat",
+            boss = true,
             enemyIds = {17},
             onVictory = 97,
             onDefeat = "game_over"
@@ -1162,12 +1166,27 @@ C1Chapters.CHAPTER_1 = {
             type = "branch",
             ifFlag = "tinker_done",
             onTrue = 84,
-            onFalse = 69
+            onFalse = 67
         },
 
         [84] = {
             type = "dialogue",
             text = "High above, the great clock shudders and strikes. The whole town cheers.",
+            nextEvent = 67
+        },
+
+        -- Fin del acto 1: las noticias abren el valle en el mapa (reveal)
+        [67] = {
+            type = "dialogue",
+            reveal = {"gearford", "saltmere"},
+            text = "A courier rides in, grey with dust. The clocks of Gearford and Saltmere stopped at midnight too.",
+            nextEvent = 68
+        },
+
+        [68] = {
+            type = "dialogue",
+            reveal = {"whisperwood"},
+            text = "By the churchyard wall you find a brass mask and boot prints. They lead west, to Whisperwood.",
             nextEvent = 69
         },
 

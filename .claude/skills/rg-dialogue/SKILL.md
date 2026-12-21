@@ -56,6 +56,7 @@ Chapters.CHAPTER_0 = {
 4. **combat**
    - Crea un `Enemy:new(id)` por cada id de `enemyIds` (o el de `enemyId`) en `gameState.enemies`, pone `inCombat = true` y guarda `combatVictoryEvent`, `combatDefeatEvent` y `combatFleeEvent`. Caben 3 enemigos en pantalla.
    - **`onFlee`** (opcional): si existe, el menú de combate ofrece "Flee (N%)". Al huir se limpia el combate como en una victoria, pero sin EXP ni botín, y Z lleva a `onFlee`. Los jefes (102) no lo llevan.
+   - **`boss = true`** (opcional): suena la música de jefe (`sound.music.boss` del manifiesto) en vez de la de combate.
    - Al ganar, `CombatSystem:HandleVictory` deja `waitingForInput = true` con `nextEvent = onVictory`. El jugador pulsa Z para seguir.
    - Al perder (o con HP 0 fuera de combate), se pone `gameOver = true`: `HandleGameOver` pinta la pantalla y Z carga el último guardado (`ContinueGame`) o, si no hay, empieza de cero (`ResetGame`).
 6. **check / rest / shop**
@@ -91,6 +92,7 @@ Chapters.CHAPTER_0 = {
 - [ ] **Ramas.** Toda rama converge o acaba en `chapter_end`; no puede haber callejones sin salida.
 - [ ] **Flags.** Cada `ifFlag`/`ifNotFlag` tiene su `setFlag` en algún evento, y cada lugar con recompensa se esconde (`ifNotFlag`) o pasa por un `branch` cuando ya se hizo, para que no se repita.
 - [ ] **Lugares (mapa).** Cada evento nuevo está en un lugar: en `places = {id = {eventos...}}` del capítulo o en `place` de su fase. El id es un nodo de `CNMap.lua`; si el lugar es nuevo, añade el nodo (x, y, icono, nombre), sus caminos (`links`), su letra en `fogRows` y su nombre al diccionario. Para que la historia descubra un lugar sin visitarlo, usa `reveal = "id"` (o `{"id", ...}`) en el evento. Los lugares `secret` solo salen así. El mundo y los actos están en `docs/WORLD.md`.
+- [ ] **Sonido.** Si el lugar o la fase son nuevos, dales música en `sound.music` del manifiesto (`places` o `backgrounds`). Para un efecto puntual (una puerta, un grito...), usa `sound = "nombre"` en el evento, con un nombre de `Sound.sfx`.
 - [ ] **Diagrama.** Antes de escribir un capítulo, dibuja el grafo de eventos en texto, con ids y flechas, y enséñaselo al usuario.
 
 ## Ideas de tipos de evento nuevos (no implementados)

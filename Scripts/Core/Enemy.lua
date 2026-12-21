@@ -1,6 +1,7 @@
 -- Enemy.lua - Enemy system with AI
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 
 local Enemy = {}
 
@@ -251,6 +252,7 @@ function Enemy:ExecuteAction(action, player, log, logIcons, Utils)
             -- Hit self instead
             local selfDamage = self:TakeDamage(math.max(1, self.subStats.attack * 0.5))
             Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is confused and hits itself for %s!", Lang:T(self.name), selfDamage))
+            Sound:Seq("hit")
             return
         end
     end
@@ -292,6 +294,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils)
 
     if math.random(1, 100) > hitChance then
         Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s but misses!", Lang:T(self.name), Lang:T(attackName)))
+        Sound:Seq("miss")
         return
     end
 
@@ -320,6 +323,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils)
     -- Apply damage (mínimo 1)
     totalDamage = math.max(1, math.floor(totalDamage))
     target:minusHealth(totalDamage)
+    Sound:Seq(isCrit and "crit" or (guarded and "guard" or "hurt"))
 
     if isCrit then
         Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s! Critical! %s damage!", Lang:T(self.name), Lang:T(attackName), totalDamage))
@@ -336,6 +340,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils)
             local statusData = CombatSystem.StatusEffects[self.onHit.status]
             if statusData then
                 Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You suffer %s!", Lang:T(statusData.name)))
+                Sound:Seq("debuff")
             end
             target:updateSubStats()
         end

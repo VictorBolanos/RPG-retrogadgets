@@ -38,6 +38,28 @@ local C1Main = {
         title = rom.User.SpriteSheets["Img/Titles/C1Title.png"]
     },
 
+    -- Musica (Scripts/Core/Sound.lua). Los samples se importan en el juego (tools/build_audio.py).
+    -- Por situacion; fuera de ellas, la del lugar del mapa (places), la del fondo de la fase
+    -- (backgrounds) o la de por defecto.
+    sound = {
+        music = {
+            title = "C1MusTitle.ogg",
+            battle = "C1MusBattle.ogg",
+            boss = "C1MusBoss.ogg",       -- combates con boss = true
+            shop = "C1MusShop.ogg",
+            gameover = "C1MusGameOver.ogg",
+            places = {
+                tavern = "C1MusTavern.ogg"
+            },
+            backgrounds = {
+                sewersBG = "C1MusSewers.ogg",
+                cityBG = "C1MusTown.ogg",
+                catacombsBG = "C1MusCrypt.ogg"
+            },
+            default = "C1MusTown.ogg"
+        }
+    },
+
     -- Nombres de items corregidos (erratas): los guardados antiguos se traducen al cargar.
     -- Las recetas se llaman "<item> Recipe", asi que se traducen con el mismo mapa.
     itemRenames = {

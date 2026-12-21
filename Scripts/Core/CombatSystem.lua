@@ -1,6 +1,7 @@
 -- CombatSystem.lua - Turn-based combat system
 
 local Lang = require("/Scripts/Core/Lang.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 
 local CombatSystem = {}
 
@@ -208,6 +209,7 @@ function CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)
         if e.health <= 0 and not e.dead then
             e.dead = true
             Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s is defeated!", Lang:T(e.name)))
+            Sound:Seq("enemyDie")
         end
     end
 end
@@ -247,14 +249,17 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
         else
             Utils:AddLogEntry(log, logIcons, 1, 0, "You raise your guard.")
         end
+        Sound:Seq("guard")
     elseif playerCanAct and action.type == "flee" then
         local chance = self:FleeChance(player, enemies)
         if math.random(1, 100) <= chance then
             Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You run away! (%s%%)", chance))
+            Sound:Seq("flee")
             self:HandleFlee(player, gameState, log, logIcons, Utils)
             return
         end
         Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You couldn't escape! (%s%%)", chance))
+        Sound:Seq("error")
     end
 
     -- Iniciativa: speed + 1d10 para cada actor vivo; el jugador gana los empates
@@ -362,6 +367,7 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
             local selfDamage = math.max(1, math.floor(player.subStats.attack * 0.5))
             player:minusHealth(selfDamage)
             Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("Confused! You hit yourself for %s damage!", selfDamage))
+            Sound:Seq("hurt")
             return
         end
     end
@@ -380,6 +386,8 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
         -- Efecto en pantalla: sobre cada objetivo o, si es propia, encima del HUD
         if ok then
             Utils:SpawnSkillVfx(skillData, enemies, targets, healed)
+        else
+            Sound:Seq("error")
         end
     elseif action.type == "attack" then
         local enemy = self:ResolveTarget(enemies, action.targetIndex)
@@ -405,6 +413,7 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
         end
 
         damage = enemy:TakeDamage(math.max(1, damage))
+        Sound:Seq(isCrit and "crit" or "hit")
         if isCrit then
             Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Critical hit! %s takes %s damage!", Lang:T(enemy.name), damage))
         else
@@ -431,6 +440,7 @@ function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, U
     end
 
     Utils:AddLogEntry(log, logIcons, 3, 0, "Victory!")
+    Sound:Jingle("victory")
 
     player.gold = player.gold + totalGold
     Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You gained %s EXP and %s gold", totalExp, totalGold))
@@ -439,6 +449,7 @@ function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, U
     local levels = player:addExp(totalExp)
     if levels and levels > 0 then
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Level up! You are now level %s!", player.level))
+        Sound:Jingle("levelUp")
         -- Cuánto se ganó y dónde gastarlo (S ficha, D skill tree); los LEDs de S y D se encienden
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("+%s stat pts (S), +%s skill pts (D). HP and MP restored.",
             player.points - pointsBefore, player.skillPoints - skillPointsBefore))
@@ -472,6 +483,7 @@ end
 
 function CombatSystem:HandleDefeat(player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 0, 0, "You have been defeated...")
+    Sound:Jingle("defeat")
 
     player.defending = false
     gameState.inCombat = false

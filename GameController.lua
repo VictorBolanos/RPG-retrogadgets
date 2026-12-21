@@ -10,6 +10,7 @@ local Trader = require("/Scripts/Core/Trader.lua")
 local Cartridge = require("/Scripts/Core/Cartridge.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local WorldMap = require("/Scripts/Core/WorldMap.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -19,7 +20,6 @@ local DEBUG = true
 
 -- Chip inits
 local rom = gdt.ROM
-local audio = gdt.AudioChip0
 local cpu = gdt.CPU0
 local flashMemory = nil                -- partida: FlashMemory del cartucho cargado (Cartridge:Flash)
 local settingsMemory = gdt.FlashMemory0  -- consola: idioma (Lang) y ajustes
@@ -436,6 +436,7 @@ function HandleButtonZ()
         if filteredRecipes[selectedRecipeIndex] then
             local recipe = filteredRecipes[selectedRecipeIndex]
             local success, message = player:executeRecipe(recipe)
+            Sound:Play(success and "craft" or "error")
             if success then
                 Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Crafted: %s", Lang:T((recipe.name:gsub(" Recipe", "")))))
                 -- Cerrar menú de recetas y volver al inventario
@@ -509,6 +510,7 @@ function handleStatUpgrade()
     if player.points > 0 and player.baseStats[selectedStatIndex] < 99 then
         player:plusStat(selectedStatIndex, 1)
         player:minusPoints(1)
+        Sound:Play("upgrade")
         if player.points == 0 then
             selectedStatIndex, selectedEquipmentIndex = nil, "lHand"
         end
@@ -604,6 +606,7 @@ function processEquipmentSelection(item)
         end
         player:equipItem(item.name, selectedEquipmentIndex)
     end
+    Sound:Play("equip")
     
     isFilteredInventoryOpen = false
     inventoryFilterType, inventoryFilterSubType = nil, nil
@@ -712,6 +715,7 @@ end
 function eventChannel1(sender, event)
     -- Pantalla de idioma: arriba/abajo entre English y Castellano
     if langScreenOpen then
+        if event.Y ~= 0 then Sound:Play("move") end
         if event.Y < 0 then
             selectedLangIndex = math.min(selectedLangIndex + 1, #Lang.codes)
         elseif event.Y > 0 then
@@ -721,6 +725,7 @@ function eventChannel1(sender, event)
     end
     if not cartReady then return end  -- sin cartucho o en su titulo: la cruceta no mueve nada
     if event.X == 0 and event.Y == 0 then return end  -- No hay movimiento
+    Sound:Play("move")
 
     -- Pantalla de título: arriba/abajo entre Continue y New game
     if isTitleOpen then
@@ -1093,6 +1098,7 @@ function HandleOptionSelection()
         
         -- Equipar el nuevo item
         player:equipItem(item.name, slot)
+        Sound:Play("equip")
         
     elseif option.action == "use" then
         player:useItem(item.name)
@@ -1199,6 +1205,7 @@ function HandleSkillTreeInput()
                     msg = Lang:F("%s needs %s skill points.", skillName, Skill:GetCost(skillData))
                 end
                 Utils:AddLogEntry(log, logIcons, 0, 0, msg)
+                Sound:Play("error")
                 return
             end
 
@@ -1263,6 +1270,7 @@ function HandleSkillConfirmation()
     if buttonZ.ButtonDown then
         -- LearnSkill comprueba requisitos, resta el punto y aplica el statBonus de las pasivas
         local learned = Skill:LearnSkill(player, skillToLearn)
+        Sound:Play(learned and "upgrade" or "error")
 
         -- Auto-equip (solo activas) en el primer slot libre
         -- If 2 skills already equipped, just learn (don't auto-equip)
@@ -1650,6 +1658,7 @@ function CloseTrader()
     local state = gameState.trader
     gameState.trader = nil
     combatInputBlocked = true  -- ese X/Z ya es de la tienda
+    Sound:Play("door")
     video3:Clear(color.black)
     if state and state.nextEvent then
         Chapters:ExecuteEvent(state.nextEvent, player, gameState, log, logIcons, Utils)
@@ -1688,6 +1697,7 @@ function HandleTraderInput()
         ok, msg = Trader:Buy(player, gameState, state.npc, entry)
     end
 
+    Sound:Play(ok and "coin" or "error")
     if ok then
         -- +N verde al vender, -N rojo al comprar (en el pie, 1,2 s)
         state.popup = {amount = state.tab == "sell" and entry.price or -entry.price, timer = 1.2}
@@ -1730,6 +1740,10 @@ end
 
 -- Deja el estado de capítulo, combate, menús y log como al arrancar
 function ResetState()
+    -- Sonido: sin efectos pendientes y la musica de cada lugar desde el principio
+    Sound:ClearQueue()
+    Sound:ResetMusic()
+
     -- Estado de capítulo y combate
     gameState.currentEvent = 0
     gameState.inCombat = false
@@ -2137,6 +2151,7 @@ function HandleCartTitle()
     local held = AnyKeyHeld()
     if held and not cartTitleKeysHeld then
         isCartTitleOpen = false
+        Sound:Play("start")
         video3:Clear(color.black)
         Init()
     end
@@ -2151,6 +2166,7 @@ function UpdateCartridge()
 
     if not slot then
         -- Al sacarlo se olvida: al volver a meterlo arranca de cero (título y Continue / New game)
+        if Cartridge.current then Sound:Play("cartOut") end
         cartReady = false
         Cartridge:Eject()
         GameLedsOff()
@@ -2158,6 +2174,7 @@ function UpdateCartridge()
         return false
     end
     if not playable then
+        if Cartridge.current then Sound:Play("cartOut") end
         cartReady = false
         Cartridge:Eject()
         GameLedsOff()
@@ -2165,6 +2182,7 @@ function UpdateCartridge()
         return false
     end
     if slot ~= Cartridge.current then
+        Sound:Play("cartIn")
         cartReady = false
         GameLedsOff()
         StartCartridge(slot)
@@ -2227,6 +2245,7 @@ end
 function UpdateLanguage()
     if langScreenOpen == nil then
         Lang:Load(settingsMemory)
+        Sound:Load(settingsMemory)
         langScreenOpen = not Lang.chosen
     end
     if langScreenOpen then
@@ -2237,6 +2256,47 @@ function UpdateLanguage()
         ChangeLanguage(Lang:Next())
     end
     return true
+end
+
+--------------------------------------------------------------------------------------
+-- SONIDO (Scripts/Core/Sound.lua)
+-- Musica: cada tick SelectMusic elige la pista segun la situacion (titulo, combate, jefe,
+-- tienda, game over) o el lugar; Sound la cambia con fundido. Efectos: los clics de los
+-- botones aqui, la cruceta en eventChannel1 y el resto donde pasa cada cosa.
+-- Start (LedButton15) cambia el volumen general (100/70/40/0); se guarda en FlashMemory0.
+
+function SelectMusic()
+    if langScreenOpen ~= false or not Cartridge.current then return nil end
+    if isCartTitleOpen or isTitleOpen then return Sound:Track("title") end
+    if not player then return nil end
+    if gameState.gameOver then return Sound:Track("gameover") end
+    if gameState.inCombat then
+        return Sound:Track(gameState.combatBoss and "boss" or "battle") or Sound:Track("battle")
+    end
+    if gameState.trader then return Sound:Track("shop") or Sound:ZoneTrack(nil, nil) end
+    local place = Chapters:GetPlace(player.chapter, gameState.currentEvent)
+    local phase = Chapters:GetCurrentPhase(player.chapter, gameState.currentEvent)
+    return Sound:ZoneTrack(place, phase and phase.background)
+end
+
+function UpdateSound()
+    if buttonStart and buttonStart.ButtonDown then
+        local level = Sound:CycleVolume()
+        Sound:Save(settingsMemory)
+        Sound:Play("confirm")
+        if cartReady and player then
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Sound: %s%%", level))
+        end
+    end
+    if buttonZ.ButtonDown then
+        Sound:Play("confirm")
+    elseif buttonX.ButtonDown then
+        Sound:Play("back")
+    end
+    if buttonA.ButtonDown or buttonS.ButtonDown or buttonD.ButtonDown then
+        Sound:Play("move")
+    end
+    Sound:Update(cpu.DeltaTime, SelectMusic())
 end
 
 --------------------------------------------------------------------------------------
@@ -2340,6 +2400,7 @@ function ToggleMap()
     if WorldMap:Open(Chapters:GetPlace(player.chapter, gameState.currentEvent)) then
         isMapOpen = true
         mapJustOpened = true
+        Sound:Play("map")
     end
 end
 
@@ -2356,6 +2417,7 @@ function HandleMapScreen()
         mapJustOpened = false  -- el M que lo ha abierto no lo cierra
     elseif buttonM.ButtonDown then
         CloseMap()
+        Sound:Play("back")
         return
     elseif buttonX.ButtonDown then
         if not WorldMap:Back() then
@@ -2377,6 +2439,9 @@ end
 
 -- update
 function update()
+    -- Sonido: musica de la situacion, cola de efectos y volumen (Start)
+    UpdateSound()
+
     -- Idioma: la primera vez, su pantalla; despues, Select lo cambia
     if not UpdateLanguage() then
         return

@@ -2,6 +2,7 @@
 local Utils = require("/Scripts/UI/Utils.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 -- local items = require("Items.lua")
 -- local skills = require("Skills.lua")
 
@@ -571,6 +572,13 @@ function Player:useItem(itemName)
         end
     end
     
+    -- Sonido: comer si quita hambre; si no, el de pocion
+    local isFood = false
+    for _, effect in ipairs(itemData.effectTags) do
+        if effect:match("HUNG") then isFood = true end
+    end
+    Sound:Play(isFood and "eat" or "potion")
+
     -- Remove one item from inventory
     return self:removeItemFromInventory(itemName, 1)
 end

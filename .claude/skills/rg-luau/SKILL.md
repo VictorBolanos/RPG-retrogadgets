@@ -65,10 +65,18 @@ El orden de pintado es el orden de llamada: lo último queda encima. El proyecto
 - Led: `State`, `Color`. LedStrip, LedMatrix y SegmentDisplay están disponibles.
 - LCD (`gdt.Lcd0`): 2×16 caracteres, con `Text`, `BgColor` y `TextColor`.
 - **AudioChip**
-  - `Play(sample, ch)`, `PlayLoop(sample, ch)`, `Stop(ch)`, `SetChannelVolume(vol0a100, ch)`, `IsPlaying(ch)`.
-  - Cada canal es **monofónico**. Al acabar emite `AudioChipChannelEvent`.
-  - Los samples son `gdt.ROM.User.AudioSamples["x.mp3"]` (comprobar el nombre en el ROM).
-  - En `Utils:PlayAudio(snd, ch, loop)` hay un wrapper.
+  - Métodos:
+    - reproducir y parar: `Play(sample, ch)`, `PlayLoop(sample, ch)`, `Stop(ch)`, `Pause(ch)`, `UnPause(ch)`;
+    - estado: `IsPlaying(ch)`, `IsPaused(ch)`;
+    - posición: `GetPlayTime(ch)` y `SeekPlayTime(t, ch)`, en segundos;
+    - volumen: `SetChannelVolume(0-100, ch)` y `GetChannelVolume(ch)`;
+    - tono: `SetChannelPitch(mult, ch)`.
+  - Propiedades: `ChannelsCount` (4, 16 o 32 según el tamaño del chip) y `Volume`. Los canales empiezan en 0.
+  - Cada canal es **monofónico**. Al acabar emite `AudioChipChannelEvent` (`Channel`).
+  - Los samples son `gdt.ROM.User.AudioSamples["x.ogg"]`.
+    - Propiedades: `Length` (s), `Channels`, `Frequency`.
+    - Se importan desde la carpeta `Import` del juego, en OGG, WAV o MP3 a 44,1 kHz.
+  - **No llames al chip directamente:** usa `Scripts/Core/Sound.lua` (ver CLAUDE.md, Sonido). Ya controla los canales, la cola, los fundidos y los samples que falten.
 - **FlashMemory**
   - `Save(tabla)` devuelve un bool; `Load()` devuelve una tabla.
   - Capacidad de 4 KB, 32 KB o 256 KB. `Size` y `Usage` son de solo lectura.

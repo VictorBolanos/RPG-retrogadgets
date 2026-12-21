@@ -2,9 +2,9 @@
 local BD = require("/Scripts/Data/BD.lua")
 local Skill = require("/Scripts/Core/Skill.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
+local Sound = require("/Scripts/Core/Sound.lua")
 
 -- Dispositivos hardware
-local audio = gdt.AudioChip0
 local videoPrincipal = gdt.VideoChip0
 local videoLogs = gdt.VideoChip1
 local videoOptions = gdt.VideoChip2
@@ -35,19 +35,6 @@ local guiInventory = rom.User.SpriteSheets["Img/GUI/guiInventory.png"]
 local guiPlayerSheet = rom.User.SpriteSheets["Img/GUI/guiPlayerSheet.png"]
 local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
 local vfxSpr = rom.User.SpriteSheets["Img/Effects/vfxSprites.png"]  -- efectos de skill, 16x16
-
----------------------------------------------------------------------------
--- systems
-
-function Utils:PlayAudio(snd, channel, isLoop)
-	
-	if(isLoop) then
-  audio:PlayLoop(snd, channel)
-	else
-  audio:Play(snd, channel)
-	end
-	
-end
 
 -- Parte el texto por palabras en líneas de maxCharsPerLine caracteres (lo usan Tprint y el log)
 function Utils:WrapText(text, maxCharsPerLine)
@@ -976,6 +963,7 @@ end
 function Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)
     if not skillData then return end
     local name, tint = VfxName(skillData), VfxTint(skillData)
+    Sound:Seq("skill_" .. name)
 
     if skillData.target == "self" then
         selfVfx = {name = name, t = 0, tint = tint, heal = healAmount, buff = skillData.applyBuff}
