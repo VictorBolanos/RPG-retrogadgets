@@ -97,6 +97,7 @@ local music = {
 }
 
 Sound.level = 100           -- volumen general (VOLUME_STEPS)
+Sound.musicLevel = 100      -- volumen de la musica, 0-100 (ajustes de la consola), sobre el general
 Sound.muted = false         -- silencio (Switch0); no cambia el volumen guardado
 
 local Call   -- declarada aqui y definida mas abajo (SetMuted y CycleVolume la usan)
@@ -113,6 +114,12 @@ function Sound:SetLevel(n)
     self.level = n
     music.lastVol = -1
     return true
+end
+
+-- Volumen de la musica (ajustes de la consola), 0-100
+function Sound:SetMusicLevel(n)
+    self.musicLevel = math.max(0, math.min(100, math.floor(n + 0.5)))
+    music.lastVol = -1
 end
 
 function Sound:SetMuted(m)
@@ -296,7 +303,7 @@ local function UpdateMusic(dt, target)
 
     if music.current then
         local duck = duckTimer > 0 and DUCK_VOL or 1
-        SetMusicVolume(MUSIC_VOL * music.level * duck * Sound:Volume() / 100)
+        SetMusicVolume(MUSIC_VOL * music.level * duck * Sound:Volume() / 100 * Sound.musicLevel / 100)
     end
 end
 
@@ -357,6 +364,9 @@ function Sound:Load(mem)
         if v < 10 then v = 100 end
         self.level = v
     end
+    if ok and type(data) == "table" and type(data.music) == "number" then
+        self.musicLevel = math.max(0, math.min(100, math.floor(data.music + 0.5)))
+    end
 end
 
 function Sound:Save(mem)
@@ -364,6 +374,7 @@ function Sound:Save(mem)
     local ok, data = pcall(function() return mem:Load() end)
     if not ok or type(data) ~= "table" then data = {} end
     data.volume = self.level
+    data.music = self.musicLevel
     local okSave, saved = pcall(function() return mem:Save(data) end)
     return okSave and saved ~= false
 end

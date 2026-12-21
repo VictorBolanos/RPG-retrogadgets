@@ -524,6 +524,9 @@ end
 ---------------------------------------------------------------------------
 -- inventory
 
+-- Huecos del inventario (6 filas de 5 en la rejilla) y tope de cada pila
+Player.MAX_SLOTS = 30
+
 function Player:addItemToInventory(itemName, quantity)
     self.inventory = self.inventory or {}
     local current = self.inventory[itemName] or 0
@@ -532,7 +535,7 @@ function Player:addItemToInventory(itemName, quantity)
         return false
     end
     
-    if current == 0 and self:countInventoryItems() >= 24 then
+    if current == 0 and self:countInventoryItems() >= Player.MAX_SLOTS then
         return false
     end
     
@@ -685,10 +688,18 @@ function Player:hasIngredients(recipe)
     return true
 end
 
+-- La herramienta de la receta (recipe.tool) en el inventario; sin tool, siempre true
+function Player:hasTool(recipe)
+    return not recipe.tool or (self.inventory[recipe.tool] or 0) > 0
+end
+
 function Player:executeRecipe(recipe)
-    -- Verificar que tenemos todos los ingredientes
+    -- Verificar que tenemos todos los ingredientes y la herramienta (que no se gasta)
     if not self:hasIngredients(recipe) then
         return false, "Missing ingredients!"
+    end
+    if not self:hasTool(recipe) then
+        return false, Lang:F("Tool needed: %s", Lang:T(recipe.tool))
     end
     
     -- Eliminar los ingredientes
@@ -717,14 +728,14 @@ function Player:executeRecipe(recipe)
     end
     
     -- Si es un item nuevo, verificamos si hay espacio en el inventario
-    if self:countInventoryItems() >= 24 then
+    if self:countInventoryItems() >= Player.MAX_SLOTS then
         -- Si no hay espacio, devolvemos los ingredientes
         for _, ingredient in ipairs(recipe.ingredients) do
             local quantity, itemName = ingredient:match("(%d+) (.+)")
             quantity = tonumber(quantity)
             self:addItemToInventory(itemName, quantity)
         end
-        return false, "Inventory full (24 slots max)"
+        return false, "Inventory full (30 slots max)"
     end
     
     -- Si hay espacio, procedemos a añadir el item nuevo

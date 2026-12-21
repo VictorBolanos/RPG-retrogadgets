@@ -150,6 +150,12 @@ C1Data.misc = {
     {name = "Brass gear", type = "misc", subType = "", effectTags = {}, price = 15, description = "Cogs for clocks.", spr = {30, 7}},
     {name = "Slag coal", type = "misc", subType = "", effectTags = {}, price = 10, description = "Burns hotter than coal.", spr = {31, 7}},
     {name = "Winding key", type = "misc", subType = "", effectTags = {}, price = 0, description = "Fits a clock. Or a heart.", spr = {17, 5}},
+    -- Herramientas de receta (recipe.tool): no se gastan al usarlas
+    {name = "Mortar", type = "misc", subType = "tool", effectTags = {}, price = 30, description = "Tool. Grind herbs for potions.", spr = {26, 5}},
+    {name = "Cooking pot", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. For hot meals.", spr = {27, 5}},
+    {name = "Anvil", type = "misc", subType = "tool", effectTags = {}, price = 120, description = "Tool. Smelt and hammer metal.", spr = {28, 5}},
+    {name = "Sewing kit", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. Sew leather and cloth.", spr = {29, 5}},
+    {name = "Jeweler's kit", type = "misc", subType = "tool", effectTags = {}, price = 100, description = "Tool. Set gems in silver.", spr = {30, 5}},
 
 }
 
@@ -160,132 +166,136 @@ C1Data.misc = {
 -- consumables
 C1Data.cons_recipes = {
     -- health potion recipe
-    {name = "Health Potion Recipe", ingredients = {"1 Glass jar", "1 Red herb"}, type = "potion", description = "Recipe to create a health potion."},
+    {name = "Health Potion Recipe", ingredients = {"1 Glass jar", "1 Red herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a health potion."},
     -- mana potion recipe
-    {name = "Mana Potion Recipe", ingredients = {"1 Glass jar", "1 Blue herb"}, type = "potion", description = "Recipe to create a mana potion."},
+    {name = "Mana Potion Recipe", ingredients = {"1 Glass jar", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a mana potion."},
     -- green potion recipe
-    {name = "Green Potion Recipe", ingredients = {"1 Glass jar", "1 Green herb"}, type = "potion", description = "Recipe to create a green potion."},
+    {name = "Green Potion Recipe", ingredients = {"1 Glass jar", "1 Green herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a green potion."},
     -- yellow potion recipe
-    {name = "Yellow Potion Recipe", ingredients = {"1 Glass jar", "1 Yellow herb"}, type = "potion", description = "Recipe to create a yellow potion."},
+    {name = "Yellow Potion Recipe", ingredients = {"1 Glass jar", "1 Yellow herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a yellow potion."},
     -- coffee recipe
-    {name = "Coffee Recipe", ingredients = {"1 Glass jar", "1 Coffee bean"}, type = "potion", description = "Recipe to create a coffee."},
+    {name = "Coffee Recipe", ingredients = {"1 Glass jar", "1 Coffee bean"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a coffee."},
     -- Cheese whipping recipe
     {name = "Cheese whipping Recipe", ingredients = {"1 Bread", "1 Cheese"}, type = "potion", description = "Recipe to create a cheese whipping."},
     -- Sausage whipping recipe
     {name = "Sausage whipping Recipe", ingredients = {"1 Bread", "1 Sausage"}, type = "potion", description = "Recipe to create a sausage whipping."},
     -- Vegetable soup recipe
-    {name = "Vegetable soup Recipe", ingredients = {"1 Glass jar", "1 Mushroom", "1 Carrot"}, type = "potion", description = "Recipe to create a vegetable soup."},
+    {name = "Vegetable soup Recipe", ingredients = {"1 Glass jar", "1 Mushroom", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a vegetable soup."},
     -- Meat soup recipe
-    {name = "Meat soup Recipe", ingredients = {"1 Glass jar", "1 Carrot", "1 Turkey"}, type = "potion", description = "Recipe to create a meat soup."},
+    {name = "Meat soup Recipe", ingredients = {"1 Glass jar", "1 Carrot", "1 Turkey"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a meat soup."},
 }
 
 -- weapons
 C1Data.weapon_recipes = {
     -- sword recipe
-    {name = "Knife Recipe", ingredients = {"1 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a knife."},
+    {name = "Knife Recipe", ingredients = {"1 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a knife."},
     -- axe recipe
-    {name = "Katana Recipe", ingredients = {"2 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a katana."},
+    {name = "Katana Recipe", ingredients = {"2 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a katana."},
     -- pickaxe recipe
-    {name = "Pickaxe Recipe", ingredients = {"2 Blackiron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a pickaxe."},
+    {name = "Pickaxe Recipe", ingredients = {"2 Blackiron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a pickaxe."},
     -- falchion recipe
-    {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a falchion."},
+    {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a falchion."},
     -- Capitulo 4
-    {name = "Piston hammer Recipe", ingredients = {"2 Steel ingot", "3 Brass gear"}, type = "weapon", description = "Recipe to create a piston hammer."},
+    {name = "Piston hammer Recipe", ingredients = {"2 Steel ingot", "3 Brass gear"}, tool = "Anvil", type = "weapon", description = "Recipe to create a piston hammer."},
     -- sword recipe
-    {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a sword."},
+    {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a sword."},
     -- greatsword recipe
-    {name = "Greatsword Recipe", ingredients = {"5 Iron ingot", "1 Wood"}, type = "weapon", description = "Recipe to create a greatsword."},
+    {name = "Greatsword Recipe", ingredients = {"5 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a greatsword."},
 
     -- hatchet recipe
-    {name = "Hatchet Recipe", ingredients = {"1 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a hatchet."},
+    {name = "Hatchet Recipe", ingredients = {"1 Iron ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a hatchet."},
     -- axe recipe
-    {name = "Axe Recipe", ingredients = {"2 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create an axe."},
+    {name = "Axe Recipe", ingredients = {"2 Iron ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create an axe."},
     
     -- flail recipe
-    {name = "Flail Recipe", ingredients = {"3 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a flail."},
+    {name = "Flail Recipe", ingredients = {"3 Iron ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a flail."},
     -- mace recipe
-    {name = "Mace Recipe", ingredients = {"4 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a mace."},
+    {name = "Mace Recipe", ingredients = {"4 Iron ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a mace."},
     -- hammer recipe
-    {name = "Hammer Recipe", ingredients = {"5 Iron ingot", "2 Wood"}, type = "weapon", description = "Recipe to create a hammer."},
+    {name = "Hammer Recipe", ingredients = {"5 Iron ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a hammer."},
     -- spear recipe
-    {name = "Spear Recipe", ingredients = {"2 Iron ingot", "3 Wood"}, type = "weapon", description = "Recipe to create a spear."},
+    {name = "Spear Recipe", ingredients = {"2 Iron ingot", "3 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a spear."},
 
 }
 
 -- armor 
 C1Data.armor_recipes = {
     -- Leather cap recipe
-    {name = "Leather cap Recipe", ingredients = {"1 Leather"}, type = "armor", description = "Recipe to create a leather cap."},
+    {name = "Leather cap Recipe", ingredients = {"1 Leather"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a leather cap."},
     -- Leather coif recipe
-    {name = "Leather coif Recipe", ingredients = {"2 Leather"}, type = "armor", description = "Recipe to create a leather coif."},
+    {name = "Leather coif Recipe", ingredients = {"2 Leather"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a leather coif."},
     -- Skullcap recipe
-    {name = "Skullcap Recipe", ingredients = {"1 Iron ingot"}, type = "armor", description = "Recipe to create a skullcap."},
+    {name = "Skullcap Recipe", ingredients = {"1 Iron ingot"}, tool = "Anvil", type = "armor", description = "Recipe to create a skullcap."},
     -- Miner's helm recipe
-    {name = "Miner's helm Recipe", ingredients = {"2 Blackiron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a miner's helm."},
+    {name = "Miner's helm Recipe", ingredients = {"2 Blackiron ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create a miner's helm."},
     -- Capitulo 4
-    {name = "Welder's mask Recipe", ingredients = {"1 Steel ingot", "1 Glass jar"}, type = "armor", description = "Recipe to create a welder's mask."},
-    {name = "Guild coat Recipe", ingredients = {"2 Leather", "2 Brass gear", "1 Linen"}, type = "armor", description = "Recipe to create a guild coat."},
+    {name = "Welder's mask Recipe", ingredients = {"1 Steel ingot", "1 Glass jar"}, tool = "Anvil", type = "armor", description = "Recipe to create a welder's mask."},
+    {name = "Guild coat Recipe", ingredients = {"2 Leather", "2 Brass gear", "1 Linen"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a guild coat."},
     -- Iron helmet recipe
-    {name = "Iron helmet Recipe", ingredients = {"2 Iron ingot"}, type = "armor", description = "Recipe to create an iron helmet."},
+    {name = "Iron helmet Recipe", ingredients = {"2 Iron ingot"}, tool = "Anvil", type = "armor", description = "Recipe to create an iron helmet."},
     -- Steel helmet recipe
-    {name = "Steel helmet Recipe", ingredients = {"1 Steel ingot"}, type = "armor", description = "Recipe to create a steel helmet."},
+    {name = "Steel helmet Recipe", ingredients = {"1 Steel ingot"}, tool = "Anvil", type = "armor", description = "Recipe to create a steel helmet."},
 
     -- Linen shirt recipe
-    {name = "Linen shirt Recipe", ingredients = {"1 Linen"}, type = "armor", description = "Recipe to create a linen shirt."},
+    {name = "Linen shirt Recipe", ingredients = {"1 Linen"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a linen shirt."},
     -- Leather shirt recipe
-    {name = "Leather shirt Recipe", ingredients = {"3 Leather"}, type = "armor", description = "Recipe to create a leather shirt."},
+    {name = "Leather shirt Recipe", ingredients = {"3 Leather"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a leather shirt."},
     -- Spaulders recipe
-    {name = "Spaulders Recipe", ingredients = {"1 Iron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a spaulder."},
+    {name = "Spaulders Recipe", ingredients = {"1 Iron ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create a spaulder."},
     -- Iron Chestplate recipe
-    {name = "Iron Chestplate Recipe", ingredients = {"2 Iron ingot", "1 Leather"}, type = "armor", description = "Recipe to create an iron chestplate."},
+    {name = "Iron Chestplate Recipe", ingredients = {"2 Iron ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create an iron chestplate."},
     -- Steel Chestplate recipe
-    {name = "Steel Chestplate Recipe", ingredients = {"2 Steel ingot", "1 Leather"}, type = "armor", description = "Recipe to create a steel chestplate."},
+    {name = "Steel Chestplate Recipe", ingredients = {"2 Steel ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create a steel chestplate."},
 
     -- Leather sandals recipe
-    {name = "Leather sandals Recipe", ingredients = {"2 Leather"}, type = "armor", description = "Recipe to create a pair of sandals."},
+    {name = "Leather sandals Recipe", ingredients = {"2 Leather"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a pair of sandals."},
     -- Leather boots recipe
-    {name = "Leather boots Recipe", ingredients = {"3 Leather"}, type = "armor", description = "Recipe to create a pair of boots."},
+    {name = "Leather boots Recipe", ingredients = {"3 Leather"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a pair of boots."},
     -- Iron boots recipe
-    {name = "Iron boots Recipe", ingredients = {"1 Iron ingot", "1 Leather"}, type = "armor", description = "Recipe to create a pair of iron boots."},
+    {name = "Iron boots Recipe", ingredients = {"1 Iron ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create a pair of iron boots."},
     -- Steel boots recipe
-    {name = "Steel boots Recipe", ingredients = {"1 Steel ingot", "1 Leather"}, type = "armor", description = "Recipe to create a pair of steel boots."},
+    {name = "Steel boots Recipe", ingredients = {"1 Steel ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create a pair of steel boots."},
 
     -- Ruby pendant recipe
-    {name = "Ruby pendant Recipe", ingredients = {"1 Silver ingot", "1 Ruby"}, type = "armor", description = "Recipe to create a ruby pendant."},
+    {name = "Ruby pendant Recipe", ingredients = {"1 Silver ingot", "1 Ruby"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a ruby pendant."},
     -- Emerald pendant recipe
-    {name = "Emerald pendant Recipe", ingredients = {"1 Silver ingot", "1 Emerald"}, type = "armor", description = "Recipe to create an emerald pendant."},
+    {name = "Emerald pendant Recipe", ingredients = {"1 Silver ingot", "1 Emerald"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create an emerald pendant."},
     -- Sapphire pendant recipe
-    {name = "Sapphire pendant Recipe", ingredients = {"1 Silver ingot", "1 Sapphire"}, type = "armor", description = "Recipe to create a sapphire pendant."},
+    {name = "Sapphire pendant Recipe", ingredients = {"1 Silver ingot", "1 Sapphire"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a sapphire pendant."},
     -- Amethyst pendant recipe
-    {name = "Amethyst pendant Recipe", ingredients = {"1 Silver ingot", "1 Amethyst"}, type = "armor", description = "Recipe to create an amethyst pendant."},
+    {name = "Amethyst pendant Recipe", ingredients = {"1 Silver ingot", "1 Amethyst"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create an amethyst pendant."},
     -- Topaz pendant recipe
-    {name = "Topaz pendant Recipe", ingredients = {"1 Silver ingot", "1 Topaz"}, type = "armor", description = "Recipe to create a topaz pendant."},
+    {name = "Topaz pendant Recipe", ingredients = {"1 Silver ingot", "1 Topaz"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a topaz pendant."},
 
     -- Ruby necklace recipe
-    {name = "Ruby necklace Recipe", ingredients = {"2 Silver ingot", "1 Ruby"}, type = "armor", description = "Recipe to create a ruby necklace."},
+    {name = "Ruby necklace Recipe", ingredients = {"2 Silver ingot", "1 Ruby"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a ruby necklace."},
     -- Emerald necklace recipe
-    {name = "Emerald necklace Recipe", ingredients = {"2 Silver ingot", "1 Emerald"}, type = "armor", description = "Recipe to create an emerald necklace."},
+    {name = "Emerald necklace Recipe", ingredients = {"2 Silver ingot", "1 Emerald"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create an emerald necklace."},
     -- Sapphire necklace recipe
-    {name = "Sapphire necklace Recipe", ingredients = {"2 Silver ingot", "1 Sapphire"}, type = "armor", description = "Recipe to create a sapphire necklace."},
+    {name = "Sapphire necklace Recipe", ingredients = {"2 Silver ingot", "1 Sapphire"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a sapphire necklace."},
     -- Amethyst necklace recipe
-    {name = "Amethyst necklace Recipe", ingredients = {"2 Silver ingot", "1 Amethyst"}, type = "armor", description = "Recipe to create an amethyst necklace."},
+    {name = "Amethyst necklace Recipe", ingredients = {"2 Silver ingot", "1 Amethyst"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create an amethyst necklace."},
     -- Topaz necklace recipe
-    {name = "Topaz necklace Recipe", ingredients = {"2 Silver ingot", "1 Topaz"}, type = "armor", description = "Recipe to create a topaz necklace."},
+    {name = "Topaz necklace Recipe", ingredients = {"2 Silver ingot", "1 Topaz"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a topaz necklace."},
 
 }
 
 -- misc: fundición (mineral -> lingote) y carpintería. Sin estas recetas los lingotes y la
 -- madera que piden las armas y armaduras solo se conseguían comprándolos o como botín.
 C1Data.misc_recipes = {
-    {name = "Copper ingot Recipe", ingredients = {"2 Copper ore"}, type = "misc", description = "Smelt copper ore into an ingot."},
-    {name = "Iron ingot Recipe", ingredients = {"2 Iron ore"}, type = "misc", description = "Smelt iron ore into an ingot."},
-    {name = "Silver ingot Recipe", ingredients = {"2 Silver ore"}, type = "misc", description = "Smelt silver ore into an ingot."},
-    {name = "Gold ingot Recipe", ingredients = {"2 Gold ore"}, type = "misc", description = "Smelt gold ore into an ingot."},
-    {name = "Steel ingot Recipe", ingredients = {"1 Iron ingot", "1 Iron ore"}, type = "misc", description = "Refine iron into steel."},
-    {name = "Blackiron ingot Recipe", ingredients = {"2 Blackiron ore"}, type = "misc", description = "Smelt blackiron ore into an ingot."},
+    {name = "Copper ingot Recipe", ingredients = {"2 Copper ore"}, tool = "Anvil", type = "misc", description = "Smelt copper ore into an ingot."},
+    {name = "Iron ingot Recipe", ingredients = {"2 Iron ore"}, tool = "Anvil", type = "misc", description = "Smelt iron ore into an ingot."},
+    {name = "Silver ingot Recipe", ingredients = {"2 Silver ore"}, tool = "Anvil", type = "misc", description = "Smelt silver ore into an ingot."},
+    {name = "Gold ingot Recipe", ingredients = {"2 Gold ore"}, tool = "Anvil", type = "misc", description = "Smelt gold ore into an ingot."},
+    {name = "Steel ingot Recipe", ingredients = {"1 Iron ingot", "1 Iron ore"}, tool = "Anvil", type = "misc", description = "Refine iron into steel."},
+    {name = "Blackiron ingot Recipe", ingredients = {"2 Blackiron ore"}, tool = "Anvil", type = "misc", description = "Smelt blackiron ore into an ingot."},
     {name = "Wood Recipe", ingredients = {"3 Stick"}, type = "misc", description = "Bind sticks into a piece of wood."},
-    {name = "Brass gear Recipe", ingredients = {"1 Copper ingot", "1 Iron ingot"}, type = "misc", description = "Cast a brass gear."},
+    {name = "Brass gear Recipe", ingredients = {"1 Copper ingot", "1 Iron ingot"}, tool = "Anvil", type = "misc", description = "Cast a brass gear."},
 }
+
+-- tool: herramienta que hay que llevar en el inventario para hacer la receta (no se gasta).
+--   Mortar (pociones), Cooking pot (comida caliente), Anvil (lingotes y todo lo de metal),
+--   Sewing kit (cuero y tela) y Jeweler's kit (colgantes y collares). Sin tool, a mano.
 
 -- Todas las listas de recetas (las recorren Player:discoverRecipes y LoadGame)
 C1Data.recipeLists = {C1Data.cons_recipes, C1Data.weapon_recipes, C1Data.armor_recipes, C1Data.misc_recipes}
@@ -1986,12 +1996,34 @@ C1Data.enemies = {
 --     los compra). Nunca paga tanto como lo que él mismo cobra por ese ítem.
 --   stock: lo que vende, sin límite de unidades, a su precio (no al price de C1Data).
 
--- Forja (eventos "forge" de Chapters): coste de cada nivel, +1 a +3.
--- Cada nivel da +1 DMG a un arma o +1 DEF a una armadura (cabeza, cuerpo o pies)
+-- Forja (eventos "forge" de Chapters): +1 a +3. Cada nivel da +1 DMG a un arma o +1 DEF a
+-- una armadura (cabeza, cuerpo o pies). Cada pieza se forja con su material:
+--   levels: unidades del material y oro de cada nivel
+--   materials: item de cada material
+--   items: material de cada pieza (las que no salen usan `default`)
 C1Data.forge = {
-    {item = "Iron ingot", count = 1, gold = 20},
-    {item = "Iron ingot", count = 2, gold = 40},
-    {item = "Steel ingot", count = 1, gold = 60},
+    levels = {
+        {count = 1, gold = 20},
+        {count = 2, gold = 40},
+        {count = 3, gold = 60},
+    },
+    materials = {
+        iron = "Iron ingot", steel = "Steel ingot", leather = "Leather", cloth = "Linen", wood = "Wood",
+    },
+    default = "iron",
+    items = {
+        -- Acero
+        ["Katana"] = "steel", ["Falchion"] = "steel", ["Greatsword"] = "steel", ["Piston hammer"] = "steel",
+        ["Steel helmet"] = "steel", ["Steel Chestplate"] = "steel", ["Steel boots"] = "steel",
+        -- Cuero
+        ["Leather cap"] = "leather", ["Leather coif"] = "leather", ["Leather shirt"] = "leather",
+        ["Leather sandals"] = "leather", ["Leather boots"] = "leather",
+        -- Tela
+        ["Linen shirt"] = "cloth", ["Guild coat"] = "cloth",
+        -- Madera
+        ["Slingshot"] = "wood", ["Bow"] = "wood", ["Crossbow"] = "wood", ["Rod"] = "wood",
+        -- El resto (cuchillo, espada, hachas, mazas, lanza, pico, cascos y piezas de hierro): hierro
+    },
 }
 
 C1Data.npcs = {
@@ -2004,7 +2036,10 @@ C1Data.npcs = {
             {item = "Health Potion", price = 15},
             {item = "Bread", price = 5},
             {item = "Katana", price = 40},
-            {item = "Lantern", price = 30}
+            {item = "Lantern", price = 30},
+            {item = "Mortar", price = 15},
+            {item = "Cooking pot", price = 20},
+            {item = "Sewing kit", price = 20}
         }
     },
 
@@ -2021,7 +2056,11 @@ C1Data.npcs = {
             {item = "Leather coif", price = 35},
             {item = "Leather boots", price = 22},
             {item = "Mace", price = 70},
-            {item = "Coffee", price = 8}
+            {item = "Coffee", price = 8},
+            {item = "Mortar", price = 15},
+            {item = "Sewing kit", price = 18},
+            {item = "Anvil", price = 60},
+            {item = "Jeweler's kit", price = 50}
         }
     },
 
@@ -2040,7 +2079,12 @@ C1Data.npcs = {
             {item = "Green Potion", price = 22},
             {item = "Yellow Potion", price = 40},
             {item = "Mushroom", price = 5},
-            {item = "Reed mask", price = 18}
+            {item = "Reed mask", price = 18},
+            {item = "Mortar", price = 12},
+            {item = "Cooking pot", price = 18},
+            {item = "Leather", price = 12},
+            {item = "Linen", price = 12},
+            {item = "Wood", price = 8}
         }
     },
 
@@ -2056,7 +2100,12 @@ C1Data.npcs = {
             {item = "Bread", price = 6},
             {item = "Respirator", price = 45},
             {item = "Lantern", price = 28},
-            {item = "Iron ore", price = 12}
+            {item = "Iron ore", price = 12},
+            {item = "Anvil", price = 55},
+            {item = "Cooking pot", price = 18},
+            {item = "Iron ingot", price = 28},
+            {item = "Leather", price = 12},
+            {item = "Wood", price = 8}
         }
     },
 
@@ -2082,7 +2131,11 @@ C1Data.npcs = {
             {item = "Meat soup", price = 14},
             {item = "Fur cloak", price = 50},
             {item = "Frost charm", price = 50},
-            {item = "Coffee", price = 8}
+            {item = "Coffee", price = 8},
+            {item = "Cooking pot", price = 18},
+            {item = "Sewing kit", price = 18},
+            {item = "Leather", price = 12},
+            {item = "Linen", price = 12}
         }
     },
 
@@ -2097,7 +2150,11 @@ C1Data.npcs = {
             {item = "Welder's mask", price = 70},
             {item = "Steel ingot", price = 55},
             {item = "Iron ingot", price = 25},
-            {item = "Brass gear", price = 18}
+            {item = "Brass gear", price = 18},
+            {item = "Anvil", price = 50},
+            {item = "Jeweler's kit", price = 45},
+            {item = "Leather", price = 12},
+            {item = "Wood", price = 8}
         }
     }
 }

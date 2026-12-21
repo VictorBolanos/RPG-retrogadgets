@@ -152,6 +152,32 @@ function WorldMap:Open(place)
     return true
 end
 
+-- Diario: lleva la vista al lugar de una mision (cursor encima). Si ese lugar aun no sale en su
+-- mapa, sube al nodo que lo contiene (el zoom de arriba). false si no hay nada visible que mostrar.
+function WorldMap:Focus(place, flags)
+    local node, mapId = self:FindNode(place)
+    while node do
+        local map = self:GetMap(mapId)
+        if self:State(flags, map, node) then
+            for i, n in ipairs(map.nodes) do
+                if n == node then
+                    self.view = {map = mapId, cursor = i}
+                    return true
+                end
+            end
+        end
+        -- Nodo padre: el que tiene este mapa como zoom
+        local parent, parentMap = nil, nil
+        for id, m in pairs(self.data.maps) do
+            for _, n in ipairs(m.nodes) do
+                if n.zoom == mapId then parent, parentMap = n, id end
+            end
+        end
+        node, mapId = parent, parentMap
+    end
+    return false
+end
+
 function WorldMap:Close()
     self.view = nil
 end

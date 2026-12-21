@@ -21,16 +21,26 @@ local C1Main = {
         skills = rom.User.SpriteSheets["Img/Carts/Cart1/C1Skills.png"],
         enemies = rom.User.SpriteSheets["Img/Carts/Cart1/C1Enemies.png"],
         npcs = rom.User.SpriteSheets["Img/Carts/Cart1/C1Npcs.png"],
-        -- Fondos por phase.background (claves de C1Chapters)
-        backgrounds = {
-            sewersBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"],
-            cityBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"],
-            catacombsBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"],
-            forestBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"],
-            minesBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"],
-            foundryBG = rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"]
-        },
+        -- Fondos por phase.background (claves de C1Chapters). Animados: lista de fotogramas
+        -- {hoja, columna}. Las hojas son de 256x64 (2 celdas de 128x64): cada C1*BG.png lleva
+        -- los fotogramas 0 y 1, y el 2 va en C1BGFrames1-3.png (dos fondos por hoja).
+        backgrounds = (function()
+            local function anim(s, e, col) return {{s, 0}, {s, 1}, {e, col}} end
+            local f1 = rom.User.SpriteSheets["Img/Carts/Cart1/C1BGFrames1.png"]
+            local f2 = rom.User.SpriteSheets["Img/Carts/Cart1/C1BGFrames2.png"]
+            local f3 = rom.User.SpriteSheets["Img/Carts/Cart1/C1BGFrames3.png"]
+            return {
+                sewersBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"], f1, 0),
+                cityBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"], f1, 1),
+                catacombsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"], f2, 0),
+                forestBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"], f2, 1),
+                minesBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"], f3, 0),
+                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"], f3, 1)
+            }
+        end)(),
         defaultBackground = "sewersBG",
+        -- Fondos animados: segundos por fotograma
+        backgroundFrameTime = 0.25,
         -- Mapas (celda 128x64, por map.sheet de C1Map) e iconos del mapa (celda 8x8)
         maps = {
             mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWorld.png"],
@@ -140,6 +150,11 @@ function C1Main:Testing(player)
     player:addItemToInventory("Amethyst", 6)
     player:addItemToInventory("Topaz", 6)
     player:addItemToInventory("Diamond", 1)
+
+    -- Herramientas de las recetas (prueba del hueco "tool")
+    player:addItemToInventory("Mortar", 1)
+    player:addItemToInventory("Anvil", 1)
+    player:addItemToInventory("Jeweler's kit", 1)
 
     -- Equipar todos los huecos
     player:equipItem("Knife", "lHand")

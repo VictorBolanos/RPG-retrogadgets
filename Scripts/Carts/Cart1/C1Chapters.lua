@@ -1323,9 +1323,9 @@ C1Chapters.CHAPTER_2 = {
             start = "odo_quest",
             done = "odo_done",
             hints = {
-                { ifFlag = "odo_found", text = "Odo limped home. Visit him at the woodcutter's hut." },
-                { ifFlag = "grove_clear", text = "Search the hollow oaks in the bell grove." },
-                { text = "Odo went to the bell grove, past the forest edge." }
+                { ifFlag = "odo_found", text = "Odo limped home. Visit him at the woodcutter's hut.", place = "woodhut" },
+                { ifFlag = "grove_clear", text = "Search the hollow oaks in the bell grove.", place = "bellgrove" },
+                { text = "Odo went to the bell grove, past the forest edge.", place = "bellgrove" }
             },
             doneText = "Odo is home, safe and sound."
         },
@@ -1334,8 +1334,8 @@ C1Chapters.CHAPTER_2 = {
             start = "moss_quest",
             done = "moss_done",
             hints = {
-                { ifItem = "Moonmoss", ifCount = 3, text = "You have three moonmoss. Bring them to Briar." },
-                { text = "Find three moonmoss. It glows in the black mire." }
+                { ifItem = "Moonmoss", ifCount = 3, text = "You have three moonmoss. Bring them to Briar.", place = "hermit" },
+                { text = "Find three moonmoss. It glows in the black mire.", place = "mire" }
             },
             doneText = "Briar's voices sleep well now."
         },
@@ -1344,8 +1344,8 @@ C1Chapters.CHAPTER_2 = {
             start = "grove_clear",
             done = "bell_gift",
             hints = {
-                { ifFlag = "bells_fixed", text = "The bells ring again. Tell the hermit to the north." },
-                { text = "Hang the bells of the grove back on their oaks." }
+                { ifFlag = "bells_fixed", text = "The bells ring again. Tell the hermit to the north.", place = "hermit" },
+                { text = "Hang the bells of the grove back on their oaks.", place = "bellgrove" }
             },
             doneText = "The bells ring. The fog listens."
         },
@@ -2256,9 +2256,9 @@ C1Chapters.CHAPTER_3 = {
             start = "maud_quest",
             done = "maud_done",
             hints = {
-                { ifFlag = "miners_freed", text = "The miners are free. Tell Maud at the camp." },
-                { ifFlag = "gas_clear", text = "Lift the beam off the trapped miners." },
-                { text = "Tobb is in the gas gallery. Wear a respirator." }
+                { ifFlag = "miners_freed", text = "The miners are free. Tell Maud at the camp.", place = "hollow" },
+                { ifFlag = "gas_clear", text = "Lift the beam off the trapped miners.", place = "gasgallery" },
+                { text = "Tobb is in the gas gallery. Wear a respirator.", place = "gasgallery" }
             },
             doneText = "Tobb and his men breathe again."
         },
@@ -2267,8 +2267,8 @@ C1Chapters.CHAPTER_3 = {
             start = "dunstan_quest",
             done = "dunstan_done",
             hints = {
-                { ifItem = "Blackiron ore", ifCount = 4, text = "You have the ore. Take it to Dunstan." },
-                { text = "Bring Dunstan 4 blackiron ore from the shaft." }
+                { ifItem = "Blackiron ore", ifCount = 4, text = "You have the ore. Take it to Dunstan.", place = "hollow" },
+                { text = "Bring Dunstan 4 blackiron ore from the shaft.", place = "shaft" }
             },
             doneText = "Dunstan's anvil rings for you now."
         },
@@ -2277,8 +2277,8 @@ C1Chapters.CHAPTER_3 = {
             start = "met_camp",
             done = "harrow_seal",
             hints = {
-                { ifFlag = "grist_dead", text = "The foreman is down. Dig deeper, past the rubble." },
-                { text = "Grist guards the smelter. Find a way in." }
+                { ifFlag = "grist_dead", text = "The foreman is down. Dig deeper, past the rubble.", place = "lair" },
+                { text = "Grist guards the smelter. Find a way in.", place = "smelter" }
             },
             doneText = "The seal of Ironhollow is yours."
         },
@@ -3128,8 +3128,8 @@ C1Chapters.CHAPTER_4 = {
             start = "nim_quest",
             done = "nim_done",
             hints = {
-                { ifFlag = "nim_saved", text = "Nim is safe. Tell Pell at the Copper Kettle." },
-                { text = "Nim is lost in the icy sluice. Dress warm." }
+                { ifFlag = "nim_saved", text = "Nim is safe. Tell Pell at the Copper Kettle.", place = "kettle" },
+                { text = "Nim is lost in the icy sluice. Dress warm.", place = "sluice" }
             },
             doneText = "Nim is home, and Pell owes you."
         },
@@ -3138,8 +3138,8 @@ C1Chapters.CHAPTER_4 = {
             start = "slag_quest",
             done = "corra_done",
             hints = {
-                { ifItem = "Slag coal", ifCount = 3, text = "You have the coal. Take it to Corra." },
-                { text = "Dig 3 slag coal in the Slag Pits. A cold charm helps." }
+                { ifItem = "Slag coal", ifCount = 3, text = "You have the coal. Take it to Corra.", place = "forgerow" },
+                { text = "Dig 3 slag coal in the Slag Pits. A cold charm helps.", place = "slagpits" }
             },
             doneText = "Corra's forge burns for you."
         },
@@ -3148,8 +3148,8 @@ C1Chapters.CHAPTER_4 = {
             start = "clock_quest",
             done = "clock_fixed",
             hints = {
-                { ifItem = "Brass gear", ifCount = 3, text = "You have 3 gears. Fix the Ford Clock." },
-                { text = "The clock needs 3 brass gears. Automatons carry them." }
+                { ifItem = "Brass gear", ifCount = 3, text = "You have 3 gears. Fix the Ford Clock.", place = "clocktower" },
+                { text = "The clock needs 3 brass gears. Automatons carry them.", place = "clocktower" }
             },
             doneText = "The Ford Clock ticks again."
         },
@@ -3158,9 +3158,9 @@ C1Chapters.CHAPTER_4 = {
             start = "ford_arrived",
             done = "knows_vell",
             hints = {
-                { ifFlag = "cellar_clear", text = "Go down to the workshop below the Guild Hall." },
-                { ifFlag = "guild_in", text = "Something is hidden in the Guild cellar." },
-                { text = "Get into the Guild Hall: a letter, a back stair or force." }
+                { ifFlag = "cellar_clear", text = "Go down to the workshop below the Guild Hall.", place = "workshop" },
+                { ifFlag = "guild_in", text = "Something is hidden in the Guild cellar.", place = "guildhall" },
+                { text = "Get into the Guild Hall: a letter, a back stair or force.", place = "guildhall" }
             },
             doneText = "You know who Vell is now."
         },

@@ -1,6 +1,6 @@
 # CLAUDE.md — RPG-retrogadgets
 
-RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget es una **consola con 3 cartuchos magneticos**; el RPG es el cartucho 1 (ver [Cartuchos](#cartuchos)). La consola tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta, varios LedButtons y keypads de test. Los textos del juego están en inglés y castellano (ver [Idiomas](#idiomas)); los comentarios del código y el README, en español.
+RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget es una **consola con 3 cartuchos magneticos**; el RPG es el cartucho 1 (ver [Cartuchos](#cartuchos)). La consola tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta y varios LedButtons. Los textos del juego están en inglés y castellano (ver [Idiomas](#idiomas)); los comentarios del código y el README, en español.
 
 ## Empieza por el grafo (`docs/graph/`)
 
@@ -47,7 +47,7 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
 | `Img/Icons/` | Iconos comunes: estados (`statusIcons`; fila 2, peligros de zona), log y GUI. |
-| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker, Briar, Maud, Dunstan, Pell y Corra) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2), `C1MinesBG.png` (capítulo 3) y `C1FoundryBG.png` (capítulo 4). Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque, col 1 las minas), `C1MapCity.png` (128x64: col 0 Gearford; col 1 libre) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
+| `Img/Carts/Cart1/` | Hojas del cartucho 1: `C1Items.png` (8×8), `C1Skills.png` (9×9), `C1Enemies.png` (16×16), `C1Npcs.png` (16×16, chatarrero, tinker, Briar, Maud, Dunstan, Pell y Corra) y los fondos de 128×64 `C1SewersBG.png` (capítulo 0), `C1CityBG.png` y `C1CatacombsBG.png` (capítulo 1) y `C1ForestBG.png` (capítulo 2), `C1MinesBG.png` (capítulo 3) y `C1FoundryBG.png` (capítulo 4), cada uno con los fotogramas 0 y 1 de su animación; el fotograma 2 va en `C1BGFrames1-3.png`. Mapas: `C1MapWorld.png` (celda 128x64: col 0 el valle, col 1 Cogwick), `C1MapUnder.png` (128x64: col 0 el subsuelo, col 1 el norte), `C1MapWild.png` (128x64: col 0 el bosque, col 1 las minas), `C1MapCity.png` (128x64: col 0 Gearford; col 1 libre) y `C1MapIcons.png` (8x8: fila 0 iconos de lugar 0-31, fila 1 "?", marcador y niebla, fila 2 iconos de lugar 32-63). |
 | `Img/Titles/` | Logo de título de cada cartucho (`C1Title.png`, 70×28, celda 70x28: engranaje con calavera y "BRASS & BONE", fondo transparente y borde de 1 px). Es también la pegatina del cartucho. |
 | `Img/Stickers/` | Pegatinas de la consola (`ConsoleSticker.png`, 102×12, celda 102x12: el logo **VOLTEX RPG SYSTEM**, en cursiva noventera con rayas de velocidad y un rayo entre VOL y TEX; fondo transparente y borde de 1 px; las letras ocupan 10 px y el rayo sobresale 1 px arriba y abajo; también sale en la pantalla sin cartucho). Se suben al gadget; la pegatina la pone el usuario a mano. |
 | `Img/Debug/` | `debugSpr.png`. |
@@ -116,7 +116,6 @@ Las convenciones de código son:
 | `buttonLogUp` / `Down` | `LedButton3` / `4` | Scroll del log. |
 | `buttonM` | `LedButton6` | Mapa del mundo. Si la placa no lo tiene, no hay mapa. Su LED se enciende con el mapa abierto y parpadea si hay lugares nuevos. |
 | `dPad` | `DPad0` | Navegación por eventos en `eventChannel1`. |
-| `keypad0` / `1` | `Keypad0` / `1` | Test: alternan buffs y debuffs. |
 | (Cartridge) | `MagneticConnector0` | Ranura de la consola. Sin conexión aquí, no hay cartucho. |
 | (Cartridge) | `MagneticConnector1` / `2` / `3` | Conector de cada cartucho (1, 2 y 3). |
 | (Cartridge) | `FlashMemory3` / `2` / `4` | Partida guardada de cada cartucho (1, 2 y 3). |
@@ -161,7 +160,7 @@ Un cartucho solo lleva **conector magnético, FlashMemory y LED**. No lleva CPU:
 - **Texto nuevo = entrada nueva** en el diccionario. Si no la tiene, sale en inglés. Respeta los anchos: log 28, opciones ≤20 y nombres de ítem y skill ≤15.
 - **ñ/Ñ** son los bytes 1 y 2, en las celdas (1,0) y (2,0) de las 5 fuentes. `Lang:Glyphs` pasa el UTF-8 a esos bytes. Los diccionarios se convierten al cargarse, y Tprint convierte los literales sueltos.
 - **Hojas GUI con texto pintado** (`guiInventory`, `guiSkillList`, `guiPlayerSheet` y `guiExtraStats`): la columna 0 está en inglés y la 1 en castellano, y se dibujan con `Lang.index`.
-- **Selector:** pantalla LANGUAGE / IDIOMA en el primer arranque (si `FlashMemory0` no tiene `lang`). **Select** (`LedButton14`) cambia de idioma en cualquier momento. El idioma se guarda en `FlashMemory0` (`data.lang`).
+- **Selector:** pantalla LANGUAGE / IDIOMA en el primer arranque (si `FlashMemory0` no tiene `lang`). **Select** (`LedButton14`) cambia de idioma en cualquier momento, y también los ajustes de la consola. El idioma se guarda en `FlashMemory0` (`data.lang`).
 
 ## Bugs conocidos (a 2026-12-21)
 
@@ -206,9 +205,9 @@ No queda ninguno abierto. Revisión del 2026-12-21:
 - **M** lo abre fuera de combate y sin menús, en el mapa más profundo donde está el jugador. Mientras está abierto, el juego se para.
   - La cruceta salta al lugar visible más cercano en esa dirección.
   - **Z** entra en el mapa de un lugar visitado que tiene `zoom`.
-  - **Z** sobre un lugar visitado sin `zoom` del capítulo actual **viaja** a él (viaje rápido), si el juego espera una decisión y el lugar donde estás tiene `hub`. Los `hubs = {lugar = evento}` del capítulo dicen a qué evento se llega. Así se puede volver atrás para las misiones secundarias.
+  - **Z** sobre un lugar visitado sin `zoom` del capítulo actual **viaja** a él (viaje rápido), si el juego espera una decisión y el lugar donde estás tiene `hub`. Los `hubs = {lugar = evento}` del capítulo dicen a qué evento se entra. Así se puede volver atrás para las misiones secundarias.
   - **X** vuelve al mapa de arriba o cierra.
-  - **A** abre el **diario de misiones** (`quests` de cada capítulo, ver abajo); A o X vuelven al mapa.
+  - **A** abre el **diario de misiones** (`quests` de cada capítulo, ver abajo); A o X vuelven al mapa. En el diario, **Z** lleva el cursor del mapa al lugar de la misión (`place` de su pista activa o de la misión; `WorldMap:Focus`).
   - **M** cierra.
 - Estados de un lugar:
   - visitado: icono;
@@ -221,16 +220,22 @@ No queda ninguno abierto. Revisión del 2026-12-21:
 
 ## Mecánicas de aventura (detalle en `rg-dialogue` y `rg-content`)
 
-- **Diario de misiones** (`quests` del capítulo): sale de los flags, sin guardar nada aparte. Cada misión tiene `start`, `done` y pistas condicionales (`hints`). Lo pinta `Utils:PrintQuests`.
+- **Diario de misiones** (`quests` del capítulo): sale de los flags, sin guardar nada aparte. Cada misión tiene `start`, `done`, pistas condicionales (`hints`, cada una con su `place` opcional) y, si se quiere, `place`, `fail` (flag que la da por perdida) y `failText`. Lo pinta `Utils:PrintQuests`: abiertas en blanco, hechas en verde (check) y fallidas en rojo (cruz). Fallida = su flag `fail`, o su capítulo ya acabó sin completarla. La recompensa (items, oro y EXP del evento con `questDone` = su nombre, `Chapters:QuestReward`) sale en video2 mientras el diario está abierto (`Utils:PrintQuestReward`).
+- **Exploración libre** (`Chapters.lua`, sección "Exploracion libre"):
+  - Cada lugar con hub recuerda su última decisión (`gameState.resume[lugar]`, se guarda como `data.resume` y se vacía al cambiar de capítulo). Al volver (mapa u opción Travel) se retoma ahí, salvo que sea una decisión "de llegada" (la que alcanza el hub sin pasar por otra decisión, `Chapters:LandingsOf`): entonces se entra por el hub, para que salten sus escenas pendientes (recompensas de misión, primeras visitas).
+  - Las decisiones de llegada reciben al final la opción **Travel** si hay lugares contiguos (unidos por camino en el mapa) visitados y con hub; abre "Where to?" con uno por lugar y "Stay".
 - **Explorar** (evento `explore`): opción repetible que da un combate o un hallazgo al azar, por pesos y con condiciones, y vuelve al hub.
 - **Habilidades de jefe** (`abilities` del enemigo, en `Enemy.lua`): curarse, llamar refuerzos (sin recompensa), golpe cargado con aviso, buff y segunda fase.
 - **Peligros de zona** (`hazards = {lugar = "cold" | "heat" | "dark" | "poison"}` del capítulo o `hazard` de la fase; definidos en `Chapters.HAZARDS`):
   - Frío, calor y gas quitan vida cada 3 eventos, sin llegar a matar. La oscuridad resta 3 a las tiradas.
   - Protege un ítem equipado con el tag exacto: WARM, COOL, LIGHT o FILTER.
   - El icono sale en la barra de estado (`statusIcons` fila 2).
-- **Forja** (evento `forge`, costes en `BD.forge`): sube armas y armaduras (no accesorios) de +1 a +3. Cada nivel da +1 DMG o +1 DEF.
+- **Forja** (evento `forge`, costes en `BD.forge`): sube armas y armaduras (no accesorios) de +1 a +3. Cada nivel da +1 DMG o +1 DEF. Cada pieza se forja con su material (`BD.forge.items`: hierro, acero, cuero, lino o madera; si no sale, hierro), en 1, 2 y 3 unidades más 20, 40 y 60 de oro (`Chapters:ForgeCost`).
+- **Recetas con herramienta** (`tool` de la receta: Mortar, Cooking pot, Anvil, Sewing kit o Jeweler's kit, ítems misc `subType = "tool"`): hay que llevarla en el inventario, no se gasta (`Player:hasTool`). El inventario tiene 30 huecos (`Player.MAX_SLOTS`).
+- **Ajustes de la consola** (GameController, sección AJUSTES): Z en la pantalla sin cartucho o "Settings" en el título del juego (que ahora sale siempre: Continue si hay partida, New game y Settings). Idioma, volumen general, volumen de la música (`Sound.musicLevel`) y animación de arranque (`data.intro`), en `FlashMemory0`. Cruceta: arriba/abajo la fila, izquierda/derecha el valor; X o Back cierran y guardan.
   - El nivel va por nombre de ítem en `player.forge` y se guarda como `data.forge`.
   - Se ve como "Sword +2" (`Utils:ItemLabel`).
+- **Fondos animados:** cada fondo tiene 3 fotogramas de 128×64: los dos primeros en su `C1*BG.png` (las hojas son siempre de 256×64) y el tercero en `C1BGFrames1-3.png`. En el manifiesto, cada fondo es una lista `{{hoja, col}, ...}` y `sheets.backgroundFrameTime` (0,25 s) da el ritmo; `DrawBackgroundSprite` (GameController) los pinta en `DrawBackground` y en la tarjeta de capítulo. Detalle en `rg-sprites`.
 - **Arranque y capítulos:** al encender, `HandleIntro` (GameController) pinta la animación del logo VOLTEX RPG SYSTEM (~3,8 s, jingle `boot` = `SfxBoot.ogg`, generado por `tools/make_boot_jingle.py`) antes de cualquier otra pantalla. Al empezar un capítulo (partida nueva o tras `chapter_end`) sale su tarjeta de título (`StartChapterCard`); no se guarda nada.
 - `boss` de un evento de combate puede ser `true` (pista `boss`) o un id con pista propia en `sound.music.bosses`.
 - En el capítulo 3 (Ironhollow, mapa `mines`): campamento con Maud (tienda) y Dunstan (forja hasta +3), galería de gas (FILTER), fundición a oscuras (LIGHT), jefe Grist y jefe Sir Harrow con tres finales.
@@ -239,7 +244,7 @@ No queda ninguno abierto. Revisión del 2026-12-21:
 
 ## Modo de prueba (`DEBUG`)
 
-`local DEBUG = true` en `GameController.lua`: `Testing()` (que llama a `C1Main:Testing`) añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
+`local DEBUG = true` en `GameController.lua`: `Testing()` (que llama a `C1Main:Testing`) añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills). La consola ya no tiene keypads de prueba. Con `false` se juega como una partida normal.
 
 **Guardado:** la partida se guarda en la FlashMemory **del cartucho** (`FlashMemory3` en el 1) al llegar a cada decisión. Si falla (memoria llena), el log dice "Save failed: cartridge memory full?". La primera vez, si el cartucho está vacío, se copia la partida vieja de `FlashMemory0`. También se guardan el oro de los comerciantes (`npcGold`) y los flags de historia (`flags`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.
 

@@ -60,7 +60,7 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 - **Orden de los ítems**: por `spr[2]*32 + spr[1]` (32 = ancho del sheet en celdas).
   - Está en **tres** sitios que deben coincidir: `Utils:PrintInventory`, `GetConfirmedItem` y `buildFilteredItemsList`. Si no, el ítem pintado y el seleccionado dejan de coincidir.
 - **Filtros**: `PrintInventory(player, type, subType, sel, conf, isFiltered, equipSlot)`. Con `equipSlot` y algo equipado, pone el pseudo-ítem "UNEQUIP" primero (icono `guiIcons` 6,0, desplazado +1,+1).
-- **Límites**: 24 slots y 99 por pila, en 5 filas. Se ven 4 filas: `scroll = max(0, selectedIndex.y - 4)`, y las filas y selectores se pintan en `(fila - 1 - scroll)*13`. Unas flechas en la franja inferior (triángulos en x 26–38, y 56–58) avisan de que hay más filas.
+- **Límites**: 30 slots (`Player.MAX_SLOTS`) y 99 por pila, en 6 filas. Se ven 4 filas: `scroll = max(0, selectedIndex.y - 4)`, y las filas y selectores se pintan en `(fila - 1 - scroll)*13`. Unas flechas en la franja inferior (triángulos en x 26–38, y 56–58) avisan de que hay más filas.
 
 **Ficha del jugador (`guiPlayerSheet`)**
 - **Slots de equipo**:
@@ -105,12 +105,12 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 
 **Combate (encima del fondo; `Utils:PrintCombatScreen(player, enemies, frame, targetIndex, enemySpr)`)**
 - Hasta 3 enemigos, cada uno en `x = floor(56 + (i - (n+1)/2) * 40)` (n=1: 56; n=2: 36 y 76; n=3: 16, 56 y 96). Los muertos no se pintan.
-- Sprite de 16×16 en (x,14): columna = `enemyAnimFrame` (0/1), fila = `enemy.spriteRow`, tinte = `enemy.tint`. Con `hitTimer > 0`, tinte rojo y temblor de 1 px.
-- Corazón (`guiIcons` 0,0) en (x-4,31) y HP en `gameFont` en (x+4,31).
-- Estados del enemigo en una fila desde (x-4,40), cada 10 px, buffs y luego debuffs en orden alfabético (`DrawEnemyStatusRow`). Como mucho 3 con varios enemigos y 6 con uno.
-- **Objetivo**: dos flechas amarillas (`249,194,43`) de 4×8 px, `> sprite <`, a 2 px del sprite (x-6..x-3 y x+18..x+21, y 18–25), parpadeando sobre `targetIndex` mientras se elige.
-- ⚠ **La barra de estados del HUD tapa y=0..12** (`guiPlayerConstants` es opaco ahí y se pinta después del combate). Nada del combate puede ir por encima de y=13. El número flotante de daño sube de y=22 a y=14.
-- Número flotante (`enemy.popup`): daño en `gameFontAlter2`, curación en `gameFontAlter3` con "+", sube de y=18 a y≈6 en 0,9 s.
+- Sprite de 16×16 en (x,`Utils.ENEMY_Y` = 30, con los pies en el suelo del fondo; el NPC de `PrintNpcScene` va en (56,30)): columna = `enemyAnimFrame` (0/1), fila = `enemy.spriteRow`, tinte = `enemy.tint`. Con `hitTimer > 0`, tinte rojo y temblor de 1 px.
+- Corazón (`guiIcons` 0,0) en (x-4,21) y HP en `gameFont` en (x+4,21).
+- Estados del enemigo encima de la vida, en una fila desde (x-4,13), cada 10 px, buffs y luego debuffs en orden alfabético (`DrawEnemyStatusRow`). Como mucho 3 con varios enemigos y 6 con uno.
+- **Objetivo**: dos flechas amarillas (`249,194,43`) de 4×8 px, `> sprite <`, a 2 px del sprite (x-6..x-3 y x+18..x+21, y 34–41), parpadeando sobre `targetIndex` mientras se elige.
+- ⚠ **La barra de estados del HUD tapa y=0..12** (`guiPlayerConstants` es opaco ahí y se pinta después del combate). Nada del combate puede ir por encima de y=13. El número flotante de daño sube de y=38 a y=30.
+- Número flotante (`enemy.popup`): daño en `gameFontAlter2`, curación en `gameFontAlter3` con "+", sube de y=38 a y=30 en 0,9 s.
 - Borde rojo (`DrawRect` 0,0–127,63) en video1 mientras `player.hitTimer > 0`.
 - **Efectos de skill** (`Utils:SpawnSkillVfx` / `UpdateVfx` / `DrawVfx` / `ClearVfx`; hoja `vfxSprites`, 16×16):
   - **Sobre el enemigo**: en la misma posición que su sprite, `(EnemySlotX(i, n), 14)`, uno por cada objetivo golpeado. 4 frames de 0,08 s (0,32 s en total) y desaparece.
@@ -164,8 +164,10 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
   7. los rótulos sobre fondo negro: el nombre del mapa en (1,58) y el del lugar apuntado debajo del icono (encima si y ≥ 46), o "???" si es un "?".
 - **video3**: Z "Enter" en (2,1)/(16,4), solo si el lugar tiene zoom y está visitado; X "Back"/"Close" en (2,15)/(16,18); y el estado en (2,29): "You are here", "Visited", "Not visited" o "Unexplored".
 - **Diario** (A con el mapa abierto; `isJournalOpen`, `journalIndex`, `journalScroll`):
-  - **video1** (`Utils:PrintQuests(quests, index, scroll)`): titulo "Quests" centrado en amarillo en y=1; `Utils.QUEST_ROWS` (4) filas desde y=10, cada 8 px, con el marcador `logIcons` 5/4 en x=1 y el nombre en x=11 (26 caracteres; en gris si esta hecha, con el check verde `guiIcons` (0,2) en x=119); flechas de scroll; una linea en y=43 y la pista de la seleccionada en 2 lineas de 31 caracteres (y=46 y 53). Sin misiones: "No quests yet.".
-  - **video3** (`Utils:PrintQuestsHint(open, done)`): A "Map", X "Back" y "Open: N  Done: N" en (2,29).
+  - **video1** (`Utils:PrintQuests(quests, index, scroll)`): titulo "Quests" centrado en amarillo en y=1; `Utils.QUEST_ROWS` (4) filas desde y=10, cada 8 px, con el marcador `logIcons` 5/4 en x=1 y el nombre en x=11 (26 caracteres; blanco si esta abierta, verde (`gameFontAlter3`) con el check `guiIcons` (0,2) en x=119 si esta hecha, rojo (`gameFontAlter2`) con la cruz (1,2) si ha fallado; la pista de las cerradas, en gris); flechas de scroll; una linea en y=43 y la pista de la seleccionada en 2 lineas de 31 caracteres (y=46 y 53). Sin misiones: "No quests yet.".
+  - **video3** (`Utils:PrintQuestsHint(quest, open, done)`): Z "See on map" en la fila 1 (solo si la mision tiene `place`), X "Back" en (2,15), A "Map" en (64,15) y "Open: N  Done: N" en (2,29).
+  - **video2** (`Utils:PrintQuestReward(quest)`, en lugar del log): rotulo en (1,1) ("Reward:" amarillo, "Received:" verde o "Lost:" rojo), EXP y moneda con el oro alineados a la derecha en y=1, y hasta 3 items (icono 8x8 en x=1 y nombre en x=11, "x2" si se repite) en y=8, 16 y 24.
+  - **Ajustes de la consola** (GameController `HandleSettingsScreen`): marco como la pantalla sin cartucho, "Settings" amarillo centrado en y=3, 5 filas desde y=14 cada 9 px (marcador `logIcons` en x=3, nombre en x=12, valor en x=72: texto o barra de 10 segmentos de 3x5 px cada 4 px y el numero en x=114). video3: "Left/Right: change" y X "Back".
   - La cruceta mueve la seleccion (`MoveJournal`), A o X vuelven al mapa y M lo cierra todo.
   - En el mapa, `PrintMapHint` pinta el boton A (`guiButtons` 1,0) y "Quests" en la fila de X.
 - Con el mapa abierto, `update()` sale justo después del game over: solo corren el mapa, el log, video4 y los LEDs. La cruceta va a `WorldMap:Move` antes que la tienda.

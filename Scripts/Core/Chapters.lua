@@ -87,6 +87,104 @@ function Chapters:AtHub(chapter, eventId, gameState)
     return self:HubOf(chapter, self:GetPlace(chapter, eventId)) ~= nil
 end
 
+---------------------------------------------------------------------------
+-- Exploracion libre: retomar cada lugar y viajar a los contiguos
+--
+-- * gameState.resume[lugar] = la ultima decision a la que llegaste en ese lugar (se guarda con
+--   la partida y se borra al cambiar de capitulo).
+-- * Al volver a un lugar (mapa u opcion "Travel"), Chapters:TravelTarget elige el evento: si la
+--   decision guardada es una "de llegada" (la que alcanza el hub sin pasar por otra decision),
+--   se entra por el hub, para que salten sus escenas pendientes (recompensas de mision, primeras
+--   visitas...); si es una decision interior (hablar con alguien, un rincon del lugar), se vuelve
+--   justo ahi.
+-- * Las decisiones de llegada de un lugar con hub reciben al final la opcion "Travel", que lista
+--   los lugares unidos por camino en el mapa, ya visitados y con hub en este capitulo.
+
+-- Decisiones de llegada de un lugar: las que se alcanzan desde su hub siguiendo dialogos,
+-- recompensas y branches (las dos ramas), sin pasar por otra decision. Se cachean por capitulo.
+function Chapters:LandingsOf(chapter, place)
+    local data = self:GetChapter(chapter)
+    local hub = self:HubOf(chapter, place)
+    if not data or not hub then return {} end
+    data._landings = data._landings or {}
+    if data._landings[place] then return data._landings[place] end
+    local out, seen, stack = {}, {}, {hub}
+    while #stack > 0 do
+        local id = table.remove(stack)
+        local ev = id and not seen[id] and data.events[id]
+        if ev then
+            seen[id] = true
+            if ev.type == "decision" then
+                out[id] = true
+            elseif ev.type == "branch" then
+                table.insert(stack, ev.onTrue)
+                table.insert(stack, ev.onFalse)
+            elseif ev.type == "dialogue" or ev.type == "reward" then
+                table.insert(stack, ev.nextEvent)
+            end
+        end
+    end
+    data._landings[place] = out
+    return out
+end
+
+-- Evento al que se llega viajando a un lugar (ver arriba). nil si el lugar no tiene hub.
+function Chapters:TravelTarget(chapter, place, gameState)
+    local hub = self:HubOf(chapter, place)
+    if not hub then return nil end
+    local last = (gameState.resume or {})[place]
+    local ev = last and self:GetEvent(chapter, last)
+    if ev and ev.type == "decision" and self:GetPlace(chapter, last) == place
+        and not self:LandingsOf(chapter, place)[last] then
+        return last
+    end
+    return hub
+end
+
+-- Lugares contiguos (camino en el mapa) al lugar dado, visitados y con hub en el capitulo:
+-- lista de nodos del mapa, en el orden de sus caminos
+function Chapters:Neighbours(chapter, place, gameState)
+    local out = {}
+    local node, mapId = WorldMap:FindNode(place)
+    local map = node and WorldMap:GetMap(mapId)
+    if not map then return out end
+    local flags = gameState.flags or {}
+    for _, link in ipairs(map.links or {}) do
+        local other = (link[1] == place and link[2]) or (link[2] == place and link[1]) or nil
+        if other and flags["map_" .. other] and self:HubOf(chapter, other) then
+            local n = WorldMap:FindNode(other)
+            if n then table.insert(out, n) end
+        end
+    end
+    return out
+end
+
+-- Menu "Travel": una opcion por lugar contiguo y "Stay" (vuelve a la decision de la que sale)
+function Chapters:HandleTravelMenu(fromEvent, player, gameState, log, logIcons, Utils)
+    local place = self:GetPlace(player.chapter, fromEvent)
+    local options = {}
+    for _, node in ipairs(self:Neighbours(player.chapter, place, gameState)) do
+        table.insert(options, {text = node.name, travelTo = node.id})
+    end
+    table.insert(options, {text = "Stay", nextEvent = fromEvent})
+    Utils:AddLogEntry(log, logIcons, 3, 0, "Where to?")
+    gameState.waitingForInput = false
+    gameState.nextEvent = nil
+    gameState.currentDecision = {question = "Where to?", options = options}
+    gameState.waitingForDecision = true
+end
+
+-- Viaja a un lugar del capitulo actual: log, sonido y su evento (TravelTarget)
+function Chapters:TravelTo(place, player, gameState, log, logIcons, Utils)
+    local target = self:TravelTarget(player.chapter, place, gameState)
+    if not target then return false end
+    local node = WorldMap:FindNode(place)
+    Utils:AddLogEntry(log, logIcons, 6, 0, Lang:F("You travel to %s.", Lang:T(node and node.name or place)))
+    Sound:Play("door")
+    self:ExecuteEvent(target, player, gameState, log, logIcons, Utils)
+    return true
+end
+
 -- Al cargar partida: marca sin avisar los lugares de los capitulos anteriores y el actual
 -- (las partidas de antes del mapa no los tienen)
 function Chapters:RestoreMap(gameState, chapter, eventId)
@@ -227,23 +325,50 @@ end
 -- start esta puesto y cerrada si tambien lo esta done. La pista es la primera de hints que
 -- cumple su condicion (la ultima, sin condicion, es la de por defecto).
 -- Devuelve {name, done, hint}: primero las abiertas y luego las hechas, del capitulo mas nuevo al mas viejo.
+-- Recompensa de una mision: la del evento del capitulo con questDone = su nombre
+-- (items, gold y exp). Se calcula una vez y se guarda en la propia mision.
+function Chapters:QuestReward(chapterId, quest)
+    if quest.reward == nil then
+        quest.reward = false
+        for _, ev in pairs(self.list[chapterId].events or {}) do
+            if ev.questDone == quest.name then
+                quest.reward = {items = ev.items or {}, gold = ev.gold or 0, exp = ev.exp or 0}
+                break
+            end
+        end
+    end
+    return quest.reward or nil
+end
+
+-- Misiones empezadas, en orden: abiertas, completadas y fallidas.
+-- Fallida: su flag `fail` esta puesto, o su capitulo ya acabo sin completarla.
+-- Cada entrada: name, state ("open" | "done" | "failed"), hint, place (lugar del mapa
+-- de la pista activa o de la mision) y reward. Devuelve la lista y los recuentos.
 function Chapters:Quests(player, gameState)
     local flags = gameState.flags or {}
     local ids = {}
     for id in pairs(self.list or {}) do table.insert(ids, id) end
     table.sort(ids, function(a, b) return a > b end)
-    local open, closed = {}, {}
+    local open, done, failed = {}, {}, {}
     for _, id in ipairs(ids) do
         for _, q in ipairs(self.list[id].quests or {}) do
             if flags[q.start] then
-                local entry = {name = q.name, done = flags[q.done] and true or false}
-                if entry.done then
+                local entry = {name = q.name, reward = self:QuestReward(id, q)}
+                if flags[q.done] then
+                    entry.state, entry.done = "done", true
                     entry.hint = q.doneText or "Quest done."
-                    table.insert(closed, entry)
+                    table.insert(done, entry)
+                elseif (q.fail and flags[q.fail]) or id < (player.chapter or 0) then
+                    entry.state = "failed"
+                    entry.hint = q.failText or "Too late. This quest is lost."
+                    table.insert(failed, entry)
                 else
+                    entry.state = "open"
+                    entry.place = q.place
                     for _, h in ipairs(q.hints or {}) do
                         if self:CheckCondition(h, player, gameState) then
                             entry.hint = h.text
+                            entry.place = h.place or q.place
                             break
                         end
                     end
@@ -252,8 +377,10 @@ function Chapters:Quests(player, gameState)
             end
         end
     end
-    for _, entry in ipairs(closed) do table.insert(open, entry) end
-    return open, #open - #closed
+    local openCount, doneCount = #open, #done
+    for _, entry in ipairs(done) do table.insert(open, entry) end
+    for _, entry in ipairs(failed) do table.insert(open, entry) end
+    return open, openCount, doneCount
 end
 
 function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
@@ -269,6 +396,29 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
     for _, option in ipairs(event.options or {}) do
         if self:CheckCondition(option, player, gameState) then
             table.insert(options, option)
+        end
+    end
+
+    -- Exploracion libre: se recuerda la decision en su lugar y, si es la de llegada de un lugar
+    -- con hub y hay lugares contiguos visitados, se ofrece "Travel" al final
+    local eventId = gameState.currentEvent
+    local place = self:GetPlace(player.chapter, eventId)
+    if place and self:HubOf(player.chapter, place) then
+        gameState.resume = gameState.resume or {}
+        gameState.resume[place] = eventId
+        if self:LandingsOf(player.chapter, place)[eventId]
+            and #self:Neighbours(player.chapter, place, gameState) > 0 then
+            table.insert(options, {text = "Travel", travel = eventId})
+        end
+    end
+
+    -- Salvaguarda: si las condiciones esconden todas las opciones (p. ej. al retomar una decision
+    -- ya agotada), se vuelve al hub del lugar en vez de dejar la partida sin salida
+    if #options == 0 then
+        local hub = place and self:HubOf(player.chapter, place)
+        if hub and hub ~= eventId then
+            if gameState.resume then gameState.resume[place] = nil end
+            table.insert(options, {text = "Back", nextEvent = hub})
         end
     end
 
@@ -598,30 +748,42 @@ end
 -- Forja: el herrero sube +1 un arma o una armadura (no accesorios) que lleves, equipada o
 -- en el inventario. El nivel va aparte (player.forge[nombre], se guarda) y se ve como "Sword +2".
 --   {type = "forge", text = "...", question = "...", maxLevel = 2, nextEvent = N}
--- Coste de cada nivel en BD.forge = {{item = "Iron ingot", count = 1, gold = 20}, ...}; el nivel
--- maximo es el menor de maxLevel y #BD.forge. Es una decision con opciones generadas: una por
+-- Coste en BD.forge: levels = {{count = 1, gold = 20}, ...} (unidades del material y oro por
+-- nivel), materials = {iron = "Iron ingot", ...} (item de cada material) e items = {Sword = "iron",
+-- ...} (material de cada pieza; si no sale, `default`). El nivel maximo es el menor de maxLevel y
+-- #levels. Es una decision con opciones generadas: una por
 -- item mejorable ("Sword +1") y "Leave" (a nextEvent). Al elegir un item, GameController llama a
 -- Chapters:Forge y vuelve a abrir la forja con again = true (sin pasar el tick de evento: ni
 -- regeneracion, ni hambre, ni peligro de zona).
 local FORGE_SLOTS = {"rHand", "lHand", "head", "body", "feet"}
 
 function Chapters:ForgeMax(event)
-    local costs = BD.forge or {}
-    return math.min(event.maxLevel or #costs, #costs)
+    local levels = (BD.forge or {}).levels or {}
+    return math.min(event.maxLevel or #levels, #levels)
+end
+
+-- Coste de subir esa pieza a ese nivel: {item, count, gold} (nil si no hay ese nivel)
+function Chapters:ForgeCost(itemName, level)
+    local forge = BD.forge or {}
+    local lv = (forge.levels or {})[level]
+    if not lv then return nil end
+    local material = (forge.items or {})[itemName] or forge.default or "iron"
+    return {item = (forge.materials or {})[material] or "Iron ingot", count = lv.count, gold = lv.gold}
 end
 
 function Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)
-    local costs = BD.forge or {}
+    local levels = (BD.forge or {}).levels or {}
     local maxLevel = self:ForgeMax(event)
 
     if not again then
         if event.text then
             Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
         end
-        -- Precio de cada nivel, una linea por nivel
+        -- Precio de cada nivel (en unidades del material de la pieza) y que material usa cada una
+        Utils:AddLogEntry(log, logIcons, 1, 0, "Each piece is forged with its material: iron, steel, leather, linen or wood.")
         for level = 1, maxLevel do
-            local c = costs[level]
-            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("+%s: %s %s, %s gold", level, c.count, Lang:T(c.item), c.gold))
+            local lv = levels[level]
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("+%s: %sx material, %s gold", level, lv.count, lv.gold))
         end
         Utils:AddLogEntry(log, logIcons, 3, 0, event.question or "What should I forge?")
     end
@@ -663,7 +825,7 @@ end
 function Chapters:Forge(option, player, gameState, log, logIcons, Utils)
     local name = option.forge
     local level = player:ForgeLevel(name) + 1
-    local c = (BD.forge or {})[level]
+    local c = self:ForgeCost(name, level)
     if not c or level > self:ForgeMax(option.forgeEvent) then return false end
 
     if (player.inventory[c.item] or 0) < c.count or player.gold < c.gold then
@@ -689,6 +851,10 @@ function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Util
     -- Si no, final limpio.
     local startEvent = event.startEvent or 0
     if event.nextChapter and self:GetEvent(event.nextChapter, startEvent) then
+        -- Mientras se espera Z sigue el fondo del capitulo que acaba: el nuevo solo se ve
+        -- en su tarjeta de titulo (DrawBackground lee heldBackground)
+        gameState.heldBackground = {chapter = player.chapter, event = gameState.currentEvent}
+        gameState.resume = {}  -- los lugares retomables son del capitulo que acaba
         player.chapter = event.nextChapter
         player.subChapter = event.nextSubchapter
 
