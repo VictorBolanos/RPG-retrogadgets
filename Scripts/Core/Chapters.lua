@@ -320,9 +320,6 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     gameState.combatBoss = event.boss == true     -- musica de jefe (Sound)
     gameState.playerTurn = true
 
-    -- Muerte permanente: el combate queda marcado en el guardado (abandonarlo = morir)
-    if gameState.onCombatStart then gameState.onCombatStart() end
-
     return {type = "combat_start", enemies = enemies}
 end
 

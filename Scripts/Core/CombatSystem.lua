@@ -355,7 +355,6 @@ function CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)
     gdt.VideoChip2:Clear(color.black)
     gameState.waitingForInput = true
     gameState.nextEvent = gameState.combatFleeEvent
-    if gameState.onCombatEnd then gameState.onCombatEnd() end
 end
 
 ---------------------------------------------------------------------------
@@ -478,7 +477,6 @@ function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, U
     gdt.VideoChip2:Clear(color.black)
     gameState.waitingForInput = true
     gameState.nextEvent = gameState.combatVictoryEvent
-    if gameState.onCombatEnd then gameState.onCombatEnd() end
 end
 
 ---------------------------------------------------------------------------

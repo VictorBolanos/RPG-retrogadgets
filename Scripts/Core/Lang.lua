@@ -47,7 +47,6 @@ local console = {
         ["GAME OVER"] = "FIN DE PARTIDA",
         ["Permadeath: no retries"] = "Muerte permanente",
         ["Press Z for a new game"] = "Z: partida nueva",
-        ["You fled the fight and fell."] = "Huiste del combate y caiste.",
         ["Permadeath: death is final."] = "Muerte permanente. Cuidado!",
         ["Insert a cartridge"] = "Inserta un cartucho",
         ["into any slot"] = "en cualquier ranura",

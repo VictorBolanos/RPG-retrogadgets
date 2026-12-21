@@ -1852,7 +1852,7 @@ end
 local SAVE_VERSION = 1
 local SKILL_SLOT_EMPTY = 0   -- FlashMemory no guarda huecos nil en una lista
 
-function SaveGame(inCombat)
+function SaveGame()
     local p = player
     local recipeNames = {}
     for _, recipe in ipairs(p.recipes) do
@@ -1886,7 +1886,6 @@ function SaveGame(inCombat)
         npcGold = {},
         flags = {},
         forge = {},
-        inCombat = inCombat and 1 or nil,   -- guardado al empezar un combate (muerte permanente)
     }
     for slot, itemName in pairs(p.equipment) do data.equipment[slot] = itemName end
     for itemName, qty in pairs(p.inventory) do data.inventory[itemName] = qty end
@@ -2037,13 +2036,6 @@ end
 -- Carga el guardado y repite la decisión donde se guardó
 function ContinueGame()
     ResetState()
-    -- Muerte permanente: un guardado con combate abierto es un combate abandonado
-    local saved = ReadSaveData()
-    if saved and saved.inCombat then
-        Utils:AddLogEntry(log, logIcons, 0, 0, "You fled the fight and fell.")
-        gameState.gameOver = true
-        return
-    end
     local eventId = LoadGame()
     if not eventId then
         ResetGame()
@@ -2053,21 +2045,6 @@ function ContinueGame()
     -- Partidas de antes del mapa: marca como visitados los lugares ya recorridos
     Chapters:RestoreMap(gameState, player.chapter, eventId)
     Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
-end
-
--- Muerte permanente: al empezar un combate se guarda el estado con la marca inCombat
--- (sin aviso en el log). Si luego se saca el cartucho y se continua, es game over.
-gameState.onCombatStart = function()
-    SaveGame(true)
-end
-
--- Al ganar o huir se quita la marca; el guardado sigue siendo el del inicio del combate
-gameState.onCombatEnd = function()
-    local data = ReadSaveData()
-    if data and data.inCombat then
-        data.inCombat = nil
-        pcall(function() return flashMemory:Save(data) end)
-    end
 end
 
 -- Autoguardado al llegar a una decisión
