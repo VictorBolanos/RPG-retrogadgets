@@ -1,0 +1,505 @@
+# CHAPTERS - grafo de eventos (generado por tools/build_graph.py; no editar a mano)
+
+Formato: `id tipo [lugar] -> destinos {condiciones} +flag`. `dec` = decision (opciones `"texto"->id`),
+`?` = branch (onTrue/onFalse), `chk` = tirada (onPass/onFail), `cmb` = combate (enemigos; V/D/F = victoria/derrota/huida).
+Los textos del dialogo no se copian (estan en C1Chapters.lua, en la linea indicada).
+
+## Capitulo 0: Awakening (`Scripts/Carts/Cart1/C1Chapters.lua` :23)
+
+Flags que pone: -
+
+- 0 dlg [drain] -> 1  :49
+- 1 dec [drain] -> "Look around"->2 | "Go forward"->3 | "Search for exit"->10  :56
+- 2 dlg [drain] -> 100  :67
+- 3 dlg [drain] -> 4  :83
+- 4 dec [drain] -> "Go forward"->5 | "Find exit"->10  :90
+- 5 dlg [crack] -> 101  :100
+- 6 dlg [crack] -> 7  :115
+- 7 chk [crack] agility dc9 -> ok 8 / ko 9  :121
+- 8 dlg [crack] -> 50  :129
+- 9 rew [crack] -> 13  :135
+- 10 dlg [storeroom] -> 104  :225
+- 11 rew [storeroom] -> 12  items:Glass jar,Red herb,Bread  :239
+- 12 dlg [storeroom] -> 5  :247
+- 13 dlg [crack] -> 105  :143
+- 14 dlg [ratden] -> 103  :210
+- 15 dlg [ratden] -> 102  :254
+- 20 dlg [ratden] -> 21  :269
+- 21 dec [ratden] -> "Climb stairs"->30 | "Explore tunnel"->40  :275
+- 30 END [ratden] -> cap1:0  :285
+- 40 END [ratden] -> cap1:60  :294
+- 50 dlg [camp] -> 51  npc:scavenger  :158
+- 51 dec [camp] -> "Trade"->52 | "Rest by the fire"->53 | "Move on"->14  npc:scavenger  :165
+- 52 shop [camp] -> 51  npc:scavenger  :176
+- 53 rest [camp] -> 56  npc:scavenger  :184
+- 56 dec [camp] -> "Trade"->57 | "Move on"->14  npc:scavenger  :192
+- 57 shop [camp] -> 56  npc:scavenger  :202
+- 100 cmb [drain] enemigos [1] V3 Dgame_over F3  :74
+- 101 cmb [crack] enemigos [2, 4] V6 Dgame_over F6  :106
+- 102 cmb [ratden] enemigos [7, 3] V20 Dgame_over BOSS  :260
+- 103 cmb [ratden] enemigos [6] V15 Dgame_over F15  :216
+- 104 cmb [storeroom] enemigos [5] V11 Dgame_over F12  :231
+- 105 cmb [crack] enemigos [8] V50 Dgame_over F50  :149
+
+## Capitulo 1: The Surface (`Scripts/Carts/Cart1/C1Chapters.lua` :365)
+
+Flags que pone: alleys_safe, armory_done, blessed, bounty, crypt_done, flooded_done, gate_open, graves_done, has_seal, know_seal, ossuary_done, reeve_gift, rested_tomb, roofs_done, seen_town, tinker_done, tinker_job, tunnel_bones, wrestled
+
+- 0 dlg [plaza] -> 1  :410
+- 1 dlg [plaza] -> 2  :416
+- 2 dlg [plaza] -> 3  :422
+- 3 dec [plaza] -> "Market"->10 | "Rusty Cog tavern"->20 | "Back alleys"->30 | "Churchyard"->50  +seen_town  :428
+- 4 chk [tavern] strength dc11 -> ok 5 / ko 6  +wrestled  :588
+- 5 rew [tavern] -> 21  items:Iron ore oro:5  :598
+- 6 rew [tavern] -> 21  oro:-5  :606
+- 7 shop [alleys] -> 38  npc:scavenger  :712
+- 8 dlg [alleys] -> 9  npc:scavenger  :719
+- 9 dec [alleys] -> "Pay 40 gold"->19{gold>=40} | "Too much"->38  npc:scavenger  :726
+- 10 dlg [market] -> 11  npc:tinker  :441
+- 11 dec [market] -> "Trade"->12 | "Ask about the town"->13 | "Offer help"->15{!tinker_job} | "Give 2 Iron ore"->16{tinker_job,!tinker_done,item:Iron orex2} | "Leave"->3  npc:tinker  :448
+- 12 shop [market] -> 11  npc:tinker  :462
+- 13 dlg [market] -> 14  npc:tinker  :469
+- 14 dlg [market] -> 11  npc:tinker  :476
+- 15 dlg [market] -> 11  npc:tinker +tinker_job  :483
+- 16 rew [market] -> 17  npc:tinker items:Mana Potion quita:Iron orex2 oro:30 +tinker_done  :491
+- 17 dlg [market] -> 11  npc:tinker  :502
+- 18 dlg [tavern] -> 23  :581
+- 19 rew [alleys] -> 38  npc:scavenger oro:-40 +has_seal  :736
+- 20 dlg [tavern] -> 21  :510
+- 21 dec [tavern] -> "Rent a room (5g)"->22{gold>=5} | "Talk to someone"->23 | "Arm wrestling (5g)"->4{!wrestled,gold>=5} | "Leave"->3  :516
+- 22 rew [tavern] -> 28  oro:-5  :527
+- 23 dec [tavern] -> "The reeve"->24 | "Hooded stranger"->27 | "Never mind"->21  :541
+- 24 dlg [tavern] -> 25  +bounty  :551
+- 25 ? [tavern] {!reeve_gift} ? 26 : 23  :559
+- 26 rew [tavern] -> 23  items:Health Potion +reeve_gift  :566
+- 27 dlg [tavern] -> 18  +know_seal  :574
+- 28 rest [tavern] -> 21  :535
+- 30 ? [alleys] {alleys_safe} ? 33 : 31  :614
+- 31 dlg [alleys] -> 100  :621
+- 32 rew [alleys] -> 33  items:Bread oro:10 +alleys_safe  :635
+- 33 dec [alleys] -> "Climb the roofs"->34{!roofs_done} | "Visit the fence"->37 | "Sewer grate"->40 | "Go back"->3  :644
+- 34 chk [alleys] agility dc10 -> ok 35 / ko 36  +roofs_done  :655
+- 35 rew [alleys] -> 33  items:Health Potion oro:15  :665
+- 36 dlg [alleys] -> 101  :673
+- 37 dlg [alleys] -> 38  npc:scavenger  :694
+- 38 dec [alleys] -> "Trade"->7 | "Ask about the seal"->8{know_seal,!has_seal} | "Leave"->33  npc:scavenger  :701
+- 39 rew [alleys] -> 33  oro:5  :687
+- 40 dlg [alleys] -> 60  :745
+- 41 rew [churchyard] -> 70  :840
+- 50 dlg [churchyard] -> 51  :752
+- 51 dec [churchyard] -> "Chapel"->52 | "Search the graves"->56{!graves_done} | "Crypt gate"->59{!gate_open} | "Go down"->70{gate_open} | "Go back"->3  :758
+- 52 dlg [churchyard] -> 53  :770
+- 53 dlg [churchyard] -> 54  :776
+- 54 ? [churchyard] {!blessed} ? 55 : 51  :783
+- 55 rew [churchyard] -> 51  +blessed  :790
+- 56 chk [churchyard] dexterity dc10 -> ok 57 / ko 106  +graves_done  :798
+- 57 rew [churchyard] -> 51  items:Silver ore oro:8  :808
+- 58 rew [churchyard] -> 51  oro:5  :824
+- 59 chk [churchyard] strength dc9 -> ok 70 / ko 41  :831
+- 60 dlg [tunnel] -> 61  :848
+- 61 dec [tunnel] -> "Follow the bones"->102{!tunnel_bones} | "Follow the water"->63 | "Ladder up"->65  :854
+- 62 rew [tunnel] -> 70  items:Glass jar oro:12 +tunnel_bones  :872
+- 63 dlg [tunnel] -> 64  :881
+- 64 rest [tunnel] -> 70  :887
+- 65 ? [tunnel] {seen_town} ? 3 : 0  :894
+- 66 ? [plaza] {tinker_done} ? 84 : 67  :1171
+- 67 dlg [plaza] -> 68  revela:gearford,saltmere  :1185
+- 68 dlg [plaza] -> 69  revela:whisperwood  :1192
+- 69 END [plaza] -> cap2:0  :1200
+- 70 dlg [catacombs] -> 71  +gate_open  :902
+- 71 dec [catacombs] -> "Crypt"->72{!crypt_done} | "Ossuary"->75{!ossuary_done} | "Go deeper"->80 | "Climb to churchyard"->50  :909
+- 72 dlg [catacombs] -> 103  :920
+- 73 rew [catacombs] -> 71  items:Health Potion oro:20 +crypt_done  :934
+- 74 rew [catacombs] -> 71  oro:10  :984
+- 75 chk [catacombs] intelligence dc10 -> ok 77 / ko 104  +ossuary_done  :943
+- 76 rew [catacombs] -> 71  items:Mana Potion +has_seal  :953
+- 77 ? [catacombs] {has_seal} ? 78 : 76  :962
+- 78 rew [catacombs] -> 71  items:Mana Potion,Silver ore  :969
+- 80 dlg [galleries] -> 81  :992
+- 81 dec [galleries] -> "Flooded hall"->82{!flooded_done} | "Old armory"->85{!armory_done} | "Sealed door"->90 | "Go back"->71  :998
+- 82 dlg [galleries] -> 107  :1009
+- 83 rew [galleries] -> 81  items:Blue herb,Green herb oro:10 +flooded_done  :1023
+- 84 dlg [plaza] -> 67  :1178
+- 85 dlg [galleries] -> 108  :1032
+- 86 rew [galleries] -> 81  items:Iron ore,Iron ore oro:10 +armory_done  :1046
+- 87 ? [plaza] {bounty} ? 88 : 66  :1157
+- 88 rew [plaza] -> 66  oro:50  :1164
+- 89 rew [tomb] -> 99  items:Silver ingot,Health Potion oro:30  :1142
+- 90 dlg [tomb] -> 91  :1056
+- 91 dec [tomb] -> "Rest first"->92{!rested_tomb} | "Open the door"->93 | "Go back"->81  :1062
+- 92 rest [tomb] -> 91  +rested_tomb  :1072
+- 93 dlg [tomb] -> 94  :1079
+- 94 ? [tomb] {has_seal} ? 95 : 105  :1086
+- 95 dec [tomb] -> "Lay him to rest"->98{blessed} | "Show the seal"->96 | "Fight"->105  :1093
+- 96 dlg [tomb] -> 109  :1103
+- 97 rew [tomb] -> 99  items:Iron ingot oro:40  :1127
+- 98 dlg [tomb] -> 89  :1136
+- 99 dlg [churchyard] -> 87  :1151
+- 100 cmb [alleys] enemigos [9] V32 Dgame_over F3  :627
+- 101 cmb [alleys] enemigos [10, 9] V39 Dgame_over F33  :679
+- 102 cmb [tunnel] enemigos [11] V62 Dgame_over F61  :864
+- 103 cmb [catacombs] enemigos [11, 11] V73 Dgame_over F71  :926
+- 104 cmb [catacombs] enemigos [15, 11] V74 Dgame_over F71  :976
+- 105 cmb [tomb] enemigos [12] V97 Dgame_over BOSS  :1110
+- 106 cmb [churchyard] enemigos [13, 13] V58 Dgame_over F51  :816
+- 107 cmb [galleries] enemigos [14, 14] V83 Dgame_over F81  :1015
+- 108 cmb [galleries] enemigos [16] V86 Dgame_over F81  :1038
+- 109 cmb [tomb] enemigos [17] V97 Dgame_over BOSS  :1119
+
+## Capitulo 2: Whisperwood (`Scripts/Carts/Cart1/C1Chapters.lua` :1275)
+
+Flags que pone: bell_gift, bells_fixed, briar_tea, camp_done, disguised, edge_listen, grove_clear, herbs_done, knows_seals, met_briar, met_camp, met_hut, met_mire, moss_done, moss_quest, odo_done, odo_found, odo_quest, read_note, spared_sallow, tent_done, wisp_done, wren_peace, wren_seal
+
+- 0 dlg [woodedge] -> 1  :1356
+- 1 dlg [woodedge] -> 2  :1361
+- 2 dlg [woodedge] -> 3  :1366
+- 3 dec [woodedge] -> "Woodcutter's hut"->6 | "Follow the prints"->20 | "Listen to the trees"->4{!edge_listen} | "Explore"->107  :1371
+- 4 dlg [woodedge] -> 5  +edge_listen  :1381
+- 5 dlg [woodedge] -> 3  :1387
+- 6 ? [woodhut] {odo_found,!odo_done} ? 18 : 7  :1411
+- 7 ? [woodhut] {met_hut} ? 9 : 8  :1418
+- 8 dlg [woodhut] -> 9  npc:scavenger +met_hut  :1424
+- 9 dec [woodhut] -> "Trade"->10 | "Talk"->11 | "Rest (5 gold)"->16{gold>=5} | "Odo's anvil"->110{odo_done} | "Leave"->3  npc:scavenger  :1431
+- 10 shop [woodhut] -> 9  npc:scavenger  :1451
+- 11 dec [woodhut] -> "The forest"->12 | "The masked men"->14 | "That song you hum"->15 | "Never mind"->9  npc:scavenger  :1458
+- 12 dlg [woodhut] -> 13  npc:scavenger  :1469
+- 13 ? [woodhut] {!odo_quest} ? 19 : 11  :1475
+- 14 dlg [woodhut] -> 11  npc:scavenger  :1489
+- 15 dlg [woodhut] -> 11  npc:scavenger  :1495
+- 16 rew [woodhut] -> 17  npc:scavenger oro:-5  :1501
+- 17 rest [woodhut] -> 9  npc:scavenger  :1508
+- 18 rew [woodhut] -> 9  npc:scavenger items:Axe exp:30 mision ok:The lost woodcutter +odo_done  :1514
+- 19 dlg [woodhut] -> 11  npc:scavenger mision+:The lost woodcutter +odo_quest  :1481
+- 20 ? [bellgrove] {grove_clear} ? 25 : 21  :1526
+- 21 dlg [bellgrove] -> 22  :1532
+- 22 dlg [bellgrove] -> 100  :1537
+- 23 rew [bellgrove] -> 25  mision+:The fallen bells +grove_clear  :1549
+- 24 rew [maskcamp] -> 77  items:Iron ingot oro:15 revela:ironhollow +tent_done  :2001
+- 25 dec [bellgrove] -> "Look around"->26 | "Smoke to the north"->35 | "Follow the prints"->55 | "Explore"->108 | "Go back"->3  :1556
+- 26 dec [bellgrove] -> "Rehang the bells"->27{!bells_fixed} | "Search the hollows"->31{odo_quest,!odo_found} | "Never mind"->25  :1584
+- 27 chk [bellgrove] dexterity dc11 -> ok 28 / ko 29  :1593
+- 28 rew [bellgrove] -> 25  exp:15 +bells_fixed  :1601
+- 29 rew [bellgrove] -> 101  :1608
+- 30 dlg [bellgrove] -> 28  :1621
+- 31 dlg [bellgrove] -> 32  :1626
+- 32 dlg [bellgrove] -> 33  :1631
+- 33 rew [bellgrove] -> 25  +odo_found  :1636
+- 34 ? [hermit] {moss_quest,!moss_done,item:Moonmossx3} ? 51 : 53  :1661
+- 35 ? [hermit] {bells_fixed,!bell_gift} ? 48 : 34  :1645
+- 36 dlg [hermit] -> 37  npc:briar +met_briar  :1687
+- 37 dlg [hermit] -> 38  npc:briar  :1694
+- 38 dec [hermit] -> "Talk"->39 | "Trade"->44 | "Share her tea"->45{!briar_tea} | "Leave"->25  npc:briar  :1700
+- 39 dec [hermit] -> "The voices"->40 | "The seals"->41 | "The masks"->43 | "Never mind"->38  npc:briar  :1711
+- 40 dlg [hermit] -> 47  npc:briar  :1722
+- 41 dlg [hermit] -> 42  npc:briar +knows_seals  :1748
+- 42 dlg [hermit] -> 39  npc:briar  :1755
+- 43 dlg [hermit] -> 39  npc:briar  :1761
+- 44 shop [hermit] -> 38  npc:briar  :1767
+- 45 rew [hermit] -> 52  npc:briar +briar_tea  :1774
+- 46 dec [maskcamp] -> "Go in"->80 | "Not yet"->77  :2010
+- 47 dlg [hermit] -> 49  npc:briar  :1728
+- 48 rew [hermit] -> 34  npc:briar items:Whisper bell mision ok:The fallen bells +bell_gift  :1652
+- 49 ? [hermit] {!moss_quest} ? 50 : 39  :1734
+- 50 dlg [hermit] -> 39  npc:briar mision+:Moonmoss +moss_quest  :1740
+- 51 rew [hermit] -> 53  npc:briar items:Health Potion,Health Potion,Mana Potion quita:Moonmossx3 exp:35 mision ok:Moonmoss +moss_done  :1670
+- 52 ? [hermit] {blessed} ? 54 : 38  :1783
+- 53 ? [hermit] {met_briar} ? 38 : 36  :1681
+- 54 dlg [hermit] -> 38  npc:briar  :1789
+- 55 ? [mire] {met_mire} ? 57 : 56  :1797
+- 56 dlg [mire] -> 57  +met_mire  :1803
+- 57 dec [mire] -> "Follow the lights"->58{!wisp_done} | "Gather moonmoss"->63{!herbs_done} | "Follow the prints"->65 | "Explore"->109 | "Go back"->25  :1809
+- 58 chk [mire] intelligence dc11 -> ok 59 / ko 61  :1820
+- 59 dlg [mire] -> 60  +read_note  :1828
+- 60 rew [mire] -> 57  items:Moonmoss,Health Potion oro:15 +wisp_done  :1834
+- 61 dlg [mire] -> 102  :1842
+- 62 rew [mire] -> 57  items:Moonmoss +wisp_done  :1854
+- 63 rew [mire] -> 57  items:Moonmoss,Moonmoss,Green herb,Blue herb +herbs_done  :1861
+- 64 rew [maskcamp] -> 77  items:Health Potion +camp_done  :1985
+- 65 ? [maskcamp] {camp_done} ? 77 : 66  :1888
+- 66 ? [maskcamp] {met_camp} ? 68 : 67  :1894
+- 67 dlg [maskcamp] -> 68  +met_camp  :1900
+- 68 dec [maskcamp] -> "Sneak in"->69 | "Wear the brass mask"->72 | "Charge!"->103 | "Go back"->57  :1906
+- 69 chk [maskcamp] agility dc12 -> ok 70 / ko 71  :1916
+- 70 rew [maskcamp] -> 73  items:Health Potion,Iron ore,Iron ore oro:20  :1924
+- 71 dlg [maskcamp] -> 103  :1931
+- 72 dlg [maskcamp] -> 73  +disguised  :1943
+- 73 dlg [maskcamp] -> 74  :1949
+- 74 dlg [maskcamp] -> 75  :1954
+- 75 dec [maskcamp] -> "Who is she?"->78 | "Give me that seal"->79 | "Attack"->104  :1959
+- 76 dlg [heartwood] -> 98  revela:ironhollow  :2141
+- 77 dec [maskcamp] -> "Follow Sallow"->46 | "Search his tent"->24{!tent_done} | "Go back"->57  :1992
+- 78 dlg [maskcamp] -> 104  :1968
+- 79 dlg [maskcamp] -> 104  :1973
+- 80 dlg [heartwood] -> 81  :2020
+- 81 dlg [heartwood] -> 82  :2025
+- 82 dec [heartwood] -> "Cut him free"->83 | "Take the seal"->86  :2030
+- 83 chk [heartwood] strength dc12 -> ok 84 / ko 85  :2038
+- 84 dlg [heartwood] -> 87  +spared_sallow  :2046
+- 85 rew [heartwood] -> 87  +spared_sallow  :2052
+- 86 dlg [heartwood] -> 87  :2059
+- 87 rew [heartwood] -> 88  +wren_seal  :2064
+- 88 dlg [heartwood] -> 89  :2070
+- 89 dec [heartwood] -> "Give back the seal"->90 | "Fight"->105  :2075
+- 90 ? [heartwood] {bell_gift} ? 91 : 93  :2083
+- 91 dlg [heartwood] -> 92  :2089
+- 92 rew [heartwood] -> 95  exp:70 +wren_peace  :2094
+- 93 dlg [heartwood] -> 106  :2101
+- 94 dlg [heartwood] -> 95  :2120
+- 95 dlg [heartwood] -> 96  :2125
+- 96 dlg [heartwood] -> 97  :2130
+- 97 ? [heartwood] {tent_done} ? 98 : 76  :2135
+- 98 dlg [hermit] -> 99  npc:briar  :2149
+- 99 END [hermit] -> cap3:0  :2155
+- 100 cmb [bellgrove] enemigos [18, 18] V23 Dgame_over F3  :1542
+- 101 cmb [bellgrove] enemigos [18] V30 Dgame_over F25  :1614
+- 102 cmb [mire] enemigos [19, 19] V62 Dgame_over F57  :1847
+- 103 cmb [maskcamp] enemigos [20, 21] V73 Dgame_over F57  :1936
+- 104 cmb [maskcamp] enemigos [22, 20] V64 Dgame_over F57  :1978
+- 105 cmb [heartwood] enemigos [23] V94 Dgame_over BOSS  :2106
+- 106 cmb [heartwood] enemigos [24] V94 Dgame_over BOSS  :2113
+- 107 expl [woodedge] 35% [[18]] -> 3  :1394
+- 108 expl [bellgrove] 45% [[18], [18, 18]] -> 25  :1568
+- 109 expl [mire] 50% [[19], [19, 19]] -> 57  :1870
+- 110 forge [woodhut] -> 9  :1444
+
+## Capitulo 3: Ironhollow (`Scripts/Carts/Cart1/C1Chapters.lua` :2212)
+
+Flags que pone: chipped, dunstan_done, dunstan_quest, foundry_done, gas_clear, gate_look, grist_dead, harrow_peace, harrow_seal, maud_done, maud_quest, met_camp, met_dunstan, met_shaft, miners_freed, survey_read, tobb_hint
+
+- 0 dlg [gate] -> 1  :2289
+- 1 dlg [gate] -> 2  :2294
+- 2 dlg [gate] -> 3  :2299
+- 3 dec [gate] -> "Miners' camp"->6 | "Look around"->4{!gate_look}  :2304
+- 4 dlg [gate] -> 5  +gate_look  :2312
+- 5 dlg [gate] -> 3  :2318
+- 6 ? [hollow] {miners_freed,!maud_done} ? 29 : 7  :2325
+- 7 ? [hollow] {met_camp} ? 9 : 8  :2332
+- 8 dlg [hollow] -> 190  npc:maud +met_camp  :2338
+- 9 dec [hollow] -> "Maud"->13 | "Dunstan's anvil"->14 | "Tunnels"->12  npc:maud  :2351
+- 10 shop [hollow] -> 13  npc:maud  :2382
+- 11 dec [hollow] -> "The mine"->15 | "The foreman"->17 | "The gas gallery"->18 | "Never mind"->13  npc:maud  :2402
+- 12 dec [hollow] -> "Gas gallery"->30 | "Old shaft"->50 | "The smelter"->70 | "Back to camp"->9  :2361
+- 13 dec [hollow] -> "Trade"->10 | "Talk"->11 | "Rest (5 gold)"->170{gold>=5} | "Back"->9  npc:maud  :2371
+- 14 ? [hollow] {met_dunstan} ? 19 : 20  :2458
+- 15 dlg [hollow] -> 11  npc:maud  :2413
+- 17 dlg [hollow] -> 11  npc:maud  :2419
+- 18 ? [hollow] {!maud_quest} ? 27 : 28  :2425
+- 19 dec [hollow] -> "Forge"->26 | "Talk"->21{!dunstan_done} | "Back"->9  npc:dunstan  :2471
+- 20 dlg [hollow] -> 19  npc:dunstan +met_dunstan  :2464
+- 21 ? [hollow] {!dunstan_quest} ? 22 : 24  :2504
+- 22 dlg [hollow] -> 19  npc:dunstan mision+:Dunstan's pick +dunstan_quest  :2510
+- 23 dlg [hollow] -> 19  npc:dunstan  :2525
+- 24 ? [hollow] {item:Blackiron orex4} ? 25 : 23  :2518
+- 25 rew [hollow] -> 19  npc:dunstan items:Pickaxe quita:Blackiron orex4 exp:40 mision ok:Dunstan's pick +dunstan_done  :2531
+- 26 ? [hollow] {dunstan_done} ? 161 : 160  :2481
+- 27 dlg [hollow] -> 11  npc:maud mision+:Trapped in the gas +maud_quest  :2431
+- 28 dlg [hollow] -> 11  npc:maud  :2439
+- 29 rew [hollow] -> 7  npc:maud items:Miner's helm oro:30 exp:40 mision ok:Trapped in the gas +maud_done  :2445
+- 30 ? [gasgallery] {gas_clear} ? 34 : 31  :2544
+- 31 dlg [gasgallery] -> 32  :2550
+- 32 dlg [gasgallery] -> 180  :2555
+- 33 rew [gasgallery] -> 34  +gas_clear  :2567
+- 34 dec [gasgallery] -> "Search the gallery"->35 | "Explore"->181 | "Go back"->12  :2573
+- 35 dec [gasgallery] -> "Free the miners"->36{maud_quest,!miners_freed} | "Never mind"->34  :2598
+- 36 chk [gasgallery] strength dc12 -> ok 37 / ko 38  :2606
+- 37 rew [gasgallery] -> 41  exp:30 +miners_freed  :2614
+- 38 rew [gasgallery] -> 182  :2627
+- 39 dlg [gasgallery] -> 37  :2640
+- 41 rew [gasgallery] -> 34  +tobb_hint  :2621
+- 50 ? [shaft] {met_shaft} ? 53 : 51  :2647
+- 51 dlg [shaft] -> 52  +met_shaft  :2653
+- 52 dlg [shaft] -> 53  :2659
+- 53 dec [shaft] -> "Search the shaft"->55 | "Explore"->184 | "Go back"->12  :2664
+- 54 chk [shaft] intelligence dc11 -> ok 56 / ko 57  :2698
+- 55 dec [shaft] -> "Study the survey"->54{!survey_read} | "Chip blackiron"->58{dunstan_quest,!chipped} | "Never mind"->53  :2689
+- 56 rew [shaft] -> 55  exp:20 +survey_read  :2706
+- 57 dlg [shaft] -> 55  :2713
+- 58 chk [shaft] strength dc11 -> ok 59 / ko 60  :2718
+- 59 rew [shaft] -> 55  items:Blackiron ore,Blackiron ore +chipped  :2726
+- 60 rew [shaft] -> 183  :2733
+- 61 dlg [shaft] -> 59  :2746
+- 70 ? [smelter] {tobb_hint} ? 73 : 71  :2753
+- 71 ? [smelter] {survey_read} ? 73 : 72  :2759
+- 72 dlg [smelter] -> 12  :2765
+- 73 ? [smelter] {grist_dead} ? 78 : 74  :2770
+- 74 dlg [smelter] -> 75  :2776
+- 75 dlg [smelter] -> 76  :2781
+- 76 dlg [smelter] -> 185  :2786
+- 77 rew [smelter] -> 78  exp:20 +grist_dead  :2799
+- 78 dec [smelter] -> "Search the foundry"->79{!foundry_done} | "Deeper"->90 | "Go back"->12  :2806
+- 79 chk [smelter] dexterity dc12 -> ok 80 / ko 81  :2815
+- 80 rew [smelter] -> 78  items:Steel ingot,Blackiron ingot exp:25 +foundry_done  :2823
+- 81 rew [smelter] -> 78  :2831
+- 90 dlg [rubble] -> 91  :2839
+- 91 dlg [rubble] -> 92  :2844
+- 92 dec [rubble] -> "Cross the rubble"->93 | "Explore"->186 | "Go back"->78  :2849
+- 93 chk [rubble] agility dc11 -> ok 94 / ko 95  :2874
+- 94 dlg [rubble] -> 96  :2888
+- 95 rew [rubble] -> 94  :2882
+- 96 dec [rubble] -> "Open the door"->110 | "Go back"->92  :2893
+- 99 END [lair] -> cap4:0  :3008
+- 110 dlg [lair] -> 111  :2903
+- 111 dlg [lair] -> 112  :2908
+- 112 dec [lair] -> "Speak to him"->113 | "Draw steel"->120  :2913
+- 113 ? [lair] {miners_freed} ? 114 : 118  :2921
+- 114 dlg [lair] -> 115  :2927
+- 115 ? [lair] {dunstan_done} ? 116 : 117  :2932
+- 116 dlg [lair] -> 130  :2938
+- 117 dlg [lair] -> 123  :2943
+- 118 dlg [lair] -> 120  :2948
+- 120 dlg [lair] -> 122  :2953
+- 122 cmb [lair] enemigos [28] V140 Dgame_over BOSS  :2958
+- 123 cmb [lair] enemigos [29] V140 Dgame_over BOSS  :2965
+- 130 rew [lair] -> 141  exp:100 +harrow_peace  :2972
+- 140 dlg [lair] -> 141  :2979
+- 141 rew [lair] -> 142  items:Harrow's seal mision ok:The blackiron key +harrow_seal  :2984
+- 142 dlg [lair] -> 143  :2992
+- 143 dlg [lair] -> 144  revela:barrowfield  :2997
+- 144 dlg [lair] -> 99  :3003
+- 160 forge [hollow] -> 19  npc:dunstan  :2488
+- 161 forge [hollow] -> 19  npc:dunstan  :2496
+- 170 rew [hollow] -> 171  npc:maud oro:-5  :2389
+- 171 rest [hollow] -> 13  npc:maud  :2396
+- 180 cmb [gasgallery] enemigos [26, 26] V33 Dgame_over F12  :2560
+- 181 expl [gasgallery] 45% [[26], [26, 26]] -> 34  :2582
+- 182 cmb [gasgallery] enemigos [26] V39 Dgame_over F34  :2633
+- 183 cmb [shaft] enemigos [25] V61 Dgame_over F53  :2739
+- 184 expl [shaft] 45% [[25], [25, 25]] -> 53  :2673
+- 185 cmb [smelter] enemigos [27] V77 Dgame_over F12 BOSS  :2791
+- 186 expl [rubble] 50% [[25], [25, 25]] -> 92  :2858
+- 190 dlg [hollow] -> 9  npc:maud  :2345
+
+## Capitulo 4: Gearford (`Scripts/Carts/Cart1/C1Chapters.lua` :3080)
+
+Flags que pone: cellar_clear, clock_fixed, clock_look, clock_quest, corra_done, corra_trust, ford_arrived, ford_miner, guild_books, guild_in, knows_vell, met_corra, met_pell, met_slag, met_sluice, mourner_peace, nim_done, nim_quest, nim_saved, read_journal, sallow_warn, slag_quest, toll_paid
+
+- 0 dlg [ford] -> 1  +ford_arrived  :3171
+- 1 dlg [ford] -> 2  :3177
+- 2 ? [ford] {miners_freed,!ford_miner} ? 4 : 3  :3182
+- 3 dec [ford] -> "Into town"->5{toll_paid} | "Toll keeper"->7{!toll_paid} | "Scavenger"->6  :3196
+- 4 rew [ford] -> 3  items:Health Potion,Health Potion +ford_miner  :3189
+- 5 dec [ford] -> "Copper Kettle"->10 | "Forge Row"->20 | "Ford Clock"->30 | "Other streets"->8  :3251
+- 6 shop [ford] -> 3  npc:scavenger  :3205
+- 7 dlg [ford] -> 9  :3212
+- 8 dec [ford] -> "The Sluice"->40 | "Slag Pits"->50 | "Guild Hall"->60 | "Main streets"->5 | "The Ford"->3  :3261
+- 9 dec [ford] -> "Pay 10 gold"->160{gold>=10} | "Refuse"->161 | "Back"->3  :3217
+- 10 ? [kettle] {met_pell} ? 12 : 11  :3274
+- 11 dlg [kettle] -> 12  npc:pell +met_pell  :3280
+- 12 dec [kettle] -> "Trade"->163 | "Talk"->13 | "Rest"->14 | "Back"->5  npc:pell  :3287
+- 13 dec [kettle] -> "The clocks"->16 | "The Guild"->17 | "Your apprentice"->18{!nim_done} | "Never mind"->12  npc:pell  :3339
+- 14 ? [kettle] {blessed} ? 165 : 15  :3305
+- 15 dec [kettle] -> "Pay 8 gold"->167{gold>=8} | "Never mind"->12  npc:pell  :3317
+- 16 dlg [kettle] -> 13  npc:pell  :3350
+- 17 dlg [kettle] -> 13  npc:pell  :3356
+- 18 ? [kettle] {nim_saved} ? 170 : 19  :3362
+- 19 ? [kettle] {!nim_quest} ? 171 : 172  :3368
+- 20 ? [forgerow] {met_corra} ? 22 : 21  :3401
+- 21 dlg [forgerow] -> 23  npc:corra +met_corra  :3407
+- 22 dec [forgerow] -> "Forge"->26 | "Trade"->173 | "Talk"->27 | "Back"->5  npc:corra  :3433
+- 23 ? [forgerow] {dunstan_done} ? 24 : 25  :3414
+- 24 dlg [forgerow] -> 22  npc:corra +corra_trust  :3426
+- 25 ? [forgerow] {harrow_peace} ? 24 : 22  :3420
+- 26 ? [forgerow] {corra_trust} ? 175 : 174  :3451
+- 27 ? [forgerow] {corra_done} ? 178 : 176  :3473
+- 28 ? [forgerow] {item:Slag coalx3} ? 177 : 179  :3493
+- 29 dlg [forgerow] -> 22  npc:corra mision+:Slag coal +slag_quest  :3485
+- 30 ? [clocktower] {clock_fixed} ? 34 : 32  :3532
+- 31 dlg [clocktower] -> 33  mision+:The Ford Clock +clock_quest  :3544
+- 32 ? [clocktower] {clock_quest} ? 33 : 31  :3538
+- 33 dec [clocktower] -> "Fix the clock"->35{item:Brass gearx3} | "Look closer"->38{!clock_look} | "Back"->5  :3551
+- 34 dec [clocktower] -> "Listen"->151 | "Back"->5  :3604
+- 35 ? [clocktower] {tinker_done} ? 36 : 37  :3566
+- 36 chk [clocktower] intelligence dc11 -> ok 39 / ko 150  :3572
+- 37 chk [clocktower] intelligence dc13 -> ok 39 / ko 150  :3580
+- 38 dlg [clocktower] -> 33  +clock_look  :3560
+- 39 rew [clocktower] -> 34  items:Winding key quita:Brass gearx3 exp:50 mision ok:The Ford Clock +clock_fixed  :3588
+- 40 ? [sluice] {met_sluice} ? 42 : 41  :3619
+- 41 dlg [sluice] -> 42  +met_sluice  :3625
+- 42 ? [sluice] {spared_sallow,!sallow_warn} ? 44 : 43  :3631
+- 43 dec [sluice] -> "Search the grates"->45{nim_quest,!nim_saved} | "Explore"->180 | "Back stair"->152{nim_saved} | "Back"->8  :3649
+- 44 dlg [sluice] -> 48  :3638
+- 45 dlg [sluice] -> 101  :3659
+- 46 rew [sluice] -> 47  exp:20 +nim_saved  :3671
+- 47 dlg [sluice] -> 43  :3678
+- 48 dlg [sluice] -> 43  +sallow_warn  :3643
+- 50 ? [slagpits] {met_slag} ? 52 : 51  :3743
+- 51 dlg [slagpits] -> 52  +met_slag  :3749
+- 52 dec [slagpits] -> "Dig for coal"->53 | "Explore"->181 | "Foundry yard"->54 | "Back"->8  :3755
+- 53 chk [slagpits] strength dc10 -> ok 55 / ko 56  :3765
+- 54 dlg [slagpits] -> 103  :3798
+- 55 rew [slagpits] -> 52  items:Slag coal  :3773
+- 56 dlg [slagpits] -> 102  :3780
+- 57 rew [slagpits] -> 52  items:Slag coal  :3792
+- 60 ? [guildhall] {guild_in} ? 66 : 61  :3830
+- 61 dec [guildhall] -> "Show the letter"->62{tinker_done} | "Force the doors"->63 | "Back"->8  :3836
+- 62 rew [guildhall] -> 66  +guild_in  :3845
+- 63 dlg [guildhall] -> 104  :3851
+- 64 rew [guildhall] -> 66  +guild_in  :3863
+- 65 dlg [guildhall] -> 66  :3893
+- 66 dec [guildhall] -> "Read the ledgers"->67{!guild_books} | "Cellar stair"->68 | "Leave"->8  :3869
+- 67 chk [guildhall] intelligence dc12 -> ok 69 / ko 65  :3878
+- 68 ? [guildhall] {cellar_clear} ? 72 : 71  :3898
+- 69 rew [guildhall] -> 66  exp:25 +guild_books  :3886
+- 70 rew [guildhall] -> 72  revela:workshop +cellar_clear  :3916
+- 71 dlg [guildhall] -> 105  :3904
+- 72 dec [guildhall] -> "Go down"->80 | "Go back"->66  :3923
+- 80 dlg [workshop] -> 81  :3933
+- 81 dlg [workshop] -> 82  :3938
+- 82 dec [workshop] -> "Read the journal"->83{!read_journal} | "The far door"->88  :3943
+- 83 chk [workshop] intelligence dc10 -> ok 84 / ko 85  :3951
+- 84 rew [workshop] -> 86  exp:30 +read_journal  :3959
+- 85 rew [workshop] -> 86  +read_journal  :3966
+- 86 dlg [workshop] -> 87  :3972
+- 87 dlg [workshop] -> 82  :3977
+- 88 dlg [workshop] -> 89  :3982
+- 89 dlg [workshop] -> 90  :3987
+- 90 dec [workshop] -> "Wind her down"->91{item:Winding key} | "Draw steel"->94  :3992
+- 91 ? [workshop] {read_journal} ? 92 : 93  :4000
+- 92 dlg [workshop] -> 130  :4006
+- 93 dlg [workshop] -> 106  :4019
+- 94 dlg [workshop] -> 107  :4031
+- 99 END [workshop] -> cap5:0  :4082
+- 100 cmb [ford] enemigos [30, 30] V162 Dgame_over F3  :3238
+- 101 cmb [sluice] enemigos [34, 34] V46 Dgame_over F43  :3664
+- 102 cmb [slagpits] enemigos [33] V57 Dgame_over F52  :3785
+- 103 cmb [slagpits] enemigos [35] V52 Dgame_over F52  :3803
+- 104 cmb [guildhall] enemigos [36] V64 Dgame_over BOSS  :3856
+- 105 cmb [guildhall] enemigos [30, 32] V70 Dgame_over F66  :3909
+- 106 cmb [workshop] enemigos [38] V139 Dgame_over BOSS  :4024
+- 107 cmb [workshop] enemigos [37] V139 Dgame_over BOSS  :4036
+- 130 rew [workshop] -> 140  items:Brass locket exp:120 +mourner_peace  :4011
+- 139 dlg [workshop] -> 140  :4043
+- 140 dlg [workshop] -> 141  :4048
+- 141 dlg [workshop] -> 142  :4053
+- 142 dlg [workshop] -> 143  mision ok:The Guild's secret revela:saltmere +knows_vell  :4058
+- 143 ? [workshop] {clock_fixed} ? 144 : 145  :4066
+- 144 dlg [workshop] -> 99  :4072
+- 145 dlg [workshop] -> 99  :4077
+- 150 rew [clocktower] -> 33  :3598
+- 151 dlg [clocktower] -> 34  :3612
+- 152 ? [sluice] {guild_in} ? 66 : 153  :3683
+- 153 ? [sluice] {sallow_warn} ? 154 : 155  :3689
+- 154 chk [sluice] agility dc9 -> ok 156 / ko 157  :3695
+- 155 chk [sluice] agility dc12 -> ok 156 / ko 157  :3703
+- 156 rew [sluice] -> 66  +guild_in  :3711
+- 157 rew [sluice] -> 66  +guild_in  :3717
+- 160 rew [ford] -> 3  oro:-10 +toll_paid  :3226
+- 161 dlg [ford] -> 100  :3233
+- 162 rew [ford] -> 3  +toll_paid  :3245
+- 163 shop [kettle] -> 12  npc:pell  :3298
+- 165 rew [kettle] -> 166  npc:pell  :3311
+- 166 rest [kettle] -> 12  npc:pell  :3333
+- 167 rew [kettle] -> 166  npc:pell oro:-8  :3326
+- 168 dlg [forgerow] -> 22  npc:corra +corra_trust  :3511
+- 170 rew [kettle] -> 13  npc:pell items:Guild coat oro:40 exp:40 mision ok:The lost apprentice +nim_done  :3388
+- 171 dlg [kettle] -> 13  npc:pell mision+:The lost apprentice +nim_quest  :3374
+- 172 dlg [kettle] -> 13  npc:pell  :3382
+- 173 shop [forgerow] -> 22  npc:corra  :3444
+- 174 forge [forgerow] -> 22  npc:corra  :3457
+- 175 forge [forgerow] -> 22  npc:corra  :3465
+- 176 ? [forgerow] {!slag_quest} ? 29 : 28  :3479
+- 177 rew [forgerow] -> 168  npc:corra items:Welder's mask quita:Slag coalx3 exp:40 mision ok:Slag coal +corra_done  :3500
+- 178 dlg [forgerow] -> 22  npc:corra  :3524
+- 179 dlg [forgerow] -> 22  npc:corra  :3518
+- 180 expl [sluice] 45% [[34], [34, 34]] -> 43  :3724
+- 181 expl [slagpits] 50% [[33], [35], [33, 33]] -> 52  :3810
