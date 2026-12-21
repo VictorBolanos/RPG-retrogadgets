@@ -2,6 +2,7 @@
 -- Los datos de cada historia estan en Scripts/Carts/CartN/CNChapters.lua.
 local Enemy = require("/Scripts/Core/Enemy.lua")
 local BD = require("/Scripts/Data/BD.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 local Chapters = {}
 
@@ -169,11 +170,11 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     end
 
     if #enemies == 1 then
-        Utils:AddLogEntry(log, logIcons, 0, 0, "A "..enemies[1].name.." appears!")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("A %s appears!", Lang:T(enemies[1].name)))
     else
         local names = {}
-        for _, e in ipairs(enemies) do table.insert(names, e.name) end
-        Utils:AddLogEntry(log, logIcons, 0, 0, "Enemies appear: "..table.concat(names, ", ").."!")
+        for _, e in ipairs(enemies) do table.insert(names, Lang:T(e.name)) end
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("Enemies appear: %s!", table.concat(names, ", ")))
     end
 
     gameState.inCombat = true
@@ -193,16 +194,16 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
     -- Quitar ítems (entregas): removeItems = {{"Ítem", N}, ...}
     for _, entry in ipairs(event.removeItems or {}) do
         if player:removeItemFromInventory(entry[1], entry[2] or 1) then
-            Utils:AddLogEntry(log, logIcons, 1, 0, "You give: "..(entry[2] or 1).."x "..entry[1])
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You give: %sx %s", entry[2] or 1, Lang:T(entry[1])))
         end
     end
 
     -- Add items
     for _, itemName in ipairs(event.items or {}) do
         if player:addItemToInventory(itemName, 1) then
-            Utils:AddLogEntry(log, logIcons, 1, 0, "You get: "..itemName)
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You get: %s", Lang:T(itemName)))
         else
-            Utils:AddLogEntry(log, logIcons, 0, 0, "No room for "..itemName)
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("No room for %s", Lang:T(itemName)))
         end
     end
 
@@ -251,7 +252,8 @@ function Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)
     end
 
     local statName = event.stat:sub(1, 1):upper()..event.stat:sub(2)
-    Utils:AddLogEntry(log, logIcons, 3, 0, statName.." check: "..statValue.." + "..roll.." = "..total.." vs "..event.dc..(passed and " Success!" or " Fail!"))
+    Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s check: %s + %s = %s vs %s", Lang:T(statName), statValue, roll, total, event.dc)
+        ..Lang:T(passed and " Success!" or " Fail!"))
 
     gameState.waitingForInput = true
     gameState.nextEvent = passed and event.onPass or event.onFail
@@ -321,7 +323,7 @@ end
 
 function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 3, 0, event.text)
-    Utils:AddLogEntry(log, logIcons, 3, 0, "End of Chapter "..player.chapter)
+    Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("End of Chapter %s", player.chapter))
 
     -- Solo se pasa al siguiente capítulo si existe su evento de entrada (startEvent, o 0).
     -- Si no, final limpio.

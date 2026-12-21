@@ -9,6 +9,8 @@ local C1Main = {
 
     data = require("/Scripts/Carts/Cart1/C1Data.lua"),
     chapters = require("/Scripts/Carts/Cart1/C1Chapters.lua"),
+    -- Traducciones de los textos del cartucho (clave: el texto en ingles)
+    lang = require("/Scripts/Carts/Cart1/C1Lang.lua"),
     startChapter = 0,
     startEvent = 0,
 

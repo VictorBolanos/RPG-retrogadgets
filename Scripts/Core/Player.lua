@@ -1,6 +1,7 @@
 -- imports
 local Utils = require("/Scripts/UI/Utils.lua")
 local BD = require("/Scripts/Data/BD.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 -- local items = require("Items.lua")
 -- local skills = require("Skills.lua")
 
@@ -736,7 +737,7 @@ function Player:UpdateBuffs(log, logIcons, Utils)
     if self.buffs.regen and self.buffs.regen > 0 and self.health < self.maxHealth then
         local heal = CombatSystem:DotDamage(self, "regen")
         self:plusHealth(heal)
-        Utils:AddLogEntry(log, logIcons, 3, 0, "Regen heals "..heal.." HP!")
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Regen heals %s HP!", heal))
     end
 
     -- Todos los buffs descuentan un turno (efectos en updateSubStats)
@@ -758,7 +759,7 @@ function Player:UpdateDebuffs(log, logIcons, Utils)
         if self.debuffs[dot] and self.debuffs[dot] > 0 then
             local dmg = CombatSystem:DotDamage(self, dot)
             self:minusHealth(dmg)
-            Utils:AddLogEntry(log, logIcons, 0, 0, CombatSystem.StatusEffects[dot].name.." deals "..dmg.." damage!")
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s deals %s damage!", Lang:T(CombatSystem.StatusEffects[dot].name), dmg))
         end
     end
 
@@ -826,7 +827,7 @@ function Player:ApplyHungerSleepDecay(log, logIcons, Utils)
         -- Faint
         local expLoss = math.floor(self.exp * 0.1)
         self.exp = math.max(0, self.exp - expLoss)
-        Utils:AddLogEntry(log, logIcons, 0, 0, "You faint! Lose "..expLoss.." EXP")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You faint! Lose %s EXP", expLoss))
         self.sleepyness = 50 -- Wake up with 50% sleep
     end
 end

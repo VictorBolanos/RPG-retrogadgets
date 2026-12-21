@@ -1,5 +1,6 @@
 -- Skill.lua - Complete skill system
 local BD = require("/Scripts/Data/BD.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 local Skill = {}
 
@@ -177,7 +178,7 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
 
     -- Check mana
     if user.mana < skillData.manaCost then
-        Utils:AddLogEntry(log, logIcons, 0, 0, user.name.." has no mana!")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s has no mana!", Lang:T(user.name)))
         return false, "No mana"
     end
 
@@ -185,9 +186,9 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
     user.mana = math.max(0, user.mana - skillData.manaCost)
 
     if skillData.target == "all" then
-        Utils:AddLogEntry(log, logIcons, 1, 0, user.name.." used "..skillData.name.." on all enemies!")
+        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s used %s on all enemies!", Lang:T(user.name), Lang:T(skillData.name)))
     else
-        Utils:AddLogEntry(log, logIcons, 1, 0, user.name.." used "..skillData.name.."!")
+        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s used %s!", Lang:T(user.name), Lang:T(skillData.name)))
     end
 
     -- Golpe a cada objetivo. Las skills sin damageMultiplier (Mind Fog, Dispel) tiran
@@ -211,11 +212,11 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         local amount = math.max(1, math.floor(user.maxHealth * skillData.healPercent / 100))
         user:plusHealth(amount)
         healed = amount
-        Utils:AddLogEntry(log, logIcons, 3, 0, user.name.." recovers "..amount.." HP")
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s recovers %s HP", Lang:T(user.name), amount))
     end
     if skillData.cleanse then
         CombatSystem:ClearAllDebuffs(user)
-        Utils:AddLogEntry(log, logIcons, 3, 0, user.name.." shakes off all ailments!")
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s shakes off all ailments!", Lang:T(user.name)))
         user:updateSubStats()
     end
 
@@ -224,7 +225,7 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         CombatSystem:ApplyStatus(user, skillData.applyBuff, skillData.buffDuration or 3)
         local statusData = CombatSystem.StatusEffects[skillData.applyBuff]
         if statusData then
-            Utils:AddLogEntry(log, logIcons, 3, 0, user.name.." gains "..statusData.name.."!")
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s gains %s!", Lang:T(user.name), Lang:T(statusData.name)))
         end
         user:updateSubStats()
     end
@@ -265,9 +266,9 @@ function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
     end
 
     if isCrit then
-        Utils:AddLogEntry(log, logIcons, 1, 0, "Critical! "..target.name.." takes "..totalDamage.." damage!")
+        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Critical! %s takes %s damage!", Lang:T(target.name), totalDamage))
     else
-        Utils:AddLogEntry(log, logIcons, 1, 0, target.name.." takes "..totalDamage.." damage")
+        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s takes %s damage", Lang:T(target.name), totalDamage))
     end
 
     if target.health > 0 then
@@ -280,7 +281,7 @@ function Skill:RollHit(user, target, skillData, log, logIcons, Utils)
     local hitChance = 75 + (user.subStats.hit - target.subStats.dodge)
     hitChance = math.max(10, math.min(95, hitChance))
     if math.random(1, 100) > hitChance then
-        Utils:AddLogEntry(log, logIcons, 0, 0, skillData.name.." misses "..target.name.."!")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s misses %s!", Lang:T(skillData.name), Lang:T(target.name)))
         target.popup = {text = "Miss", heal = false, timer = 0.9}
         return false
     end
@@ -306,7 +307,7 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
             local amount = math.max(1, math.floor(target.goldReward / 2))
             user.gold = user.gold + amount
             target.stolen = true
-            Utils:AddLogEntry(log, logIcons, 3, 0, "You steal "..amount.." gold!")
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("You steal %s gold!", amount))
         end
     end
 
@@ -319,9 +320,9 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
         CombatSystem:ClearAllBuffs(target)
         target:updateSubStats()
         if hadBuffs then
-            Utils:AddLogEntry(log, logIcons, 3, 0, target.name.." loses all buffs!")
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s loses all buffs!", Lang:T(target.name)))
         else
-            Utils:AddLogEntry(log, logIcons, 1, 0, target.name.." has no buffs")
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s has no buffs", Lang:T(target.name)))
         end
     end
 
@@ -332,11 +333,11 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
         if CombatSystem:ApplyStatus(target, skillData.applyDebuff, duration) then
             local statusData = CombatSystem.StatusEffects[skillData.applyDebuff]
             if statusData then
-                Utils:AddLogEntry(log, logIcons, 0, 0, target.name.." is "..statusData.name.."!")
+                Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is %s!", Lang:T(target.name), Lang:T(statusData.name)))
             end
             target:updateSubStats()
         else
-            Utils:AddLogEntry(log, logIcons, 0, 0, target.name.." is immune!")
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is immune!", Lang:T(target.name)))
         end
     end
 end

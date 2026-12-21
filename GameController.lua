@@ -8,6 +8,7 @@ local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Trader = require("/Scripts/Core/Trader.lua")
 local Cartridge = require("/Scripts/Core/Cartridge.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -20,7 +21,7 @@ local rom = gdt.ROM
 local audio = gdt.AudioChip0
 local cpu = gdt.CPU0
 local flashMemory = nil                -- partida: FlashMemory del cartucho cargado (Cartridge:Flash)
-local settingsMemory = gdt.FlashMemory0  -- consola: idioma y ajustes (todavia sin usar)
+local settingsMemory = gdt.FlashMemory0  -- consola: idioma (Lang) y ajustes
 local video1, video2, video3, video4 = gdt.VideoChip0, gdt.VideoChip1, gdt.VideoChip2, gdt.VideoChip3
 
 -- Output
@@ -65,6 +66,10 @@ local player, log = nil, {}
 local cartReady = false        -- true: hay un cartucho con juego y ya paso su titulo; la entrada va al juego
 local isCartTitleOpen = false  -- pantalla de titulo del cartucho ("Press a key to continue")
 local cartTitleKeysHeld = true -- habia una tecla pulsada: hay que soltarla antes de aceptar otra
+
+-- Idioma (ver la seccion IDIOMA, al final)
+local langScreenOpen = nil     -- nil: aun sin decidir (primer tick); true: pantalla LANGUAGE / IDIOMA
+local selectedLangIndex = 1
 
 -- Game state para capítulos y combate
 local gameState = {
@@ -426,7 +431,7 @@ function HandleButtonZ()
             local recipe = filteredRecipes[selectedRecipeIndex]
             local success, message = player:executeRecipe(recipe)
             if success then
-                Utils:AddLogEntry(log, logIcons, 1, 0, "Crafted: "..recipe.name:gsub(" Recipe", ""))
+                Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Crafted: %s", Lang:T((recipe.name:gsub(" Recipe", "")))))
                 -- Cerrar menú de recetas y volver al inventario
                 isRecipesMenuOpen = false
                 selectedItemForRecipes = nil
@@ -553,8 +558,8 @@ function buildFilteredItemsList()
             data = {
                 type = "unequip",
                 spr = {6, 0},
-                effectTags = {"Desequipar objeto actual"},
-                description = "Remueve el objeto equipado actualmente"
+                effectTags = {"Unequip"},
+                description = "Take off the equipped item."
             }
         })
     end
@@ -699,6 +704,15 @@ end
 -- **Función para manejar el evento del D-Pad**
 
 function eventChannel1(sender, event)
+    -- Pantalla de idioma: arriba/abajo entre English y Castellano
+    if langScreenOpen then
+        if event.Y < 0 then
+            selectedLangIndex = math.min(selectedLangIndex + 1, #Lang.codes)
+        elseif event.Y > 0 then
+            selectedLangIndex = math.max(selectedLangIndex - 1, 1)
+        end
+        return
+    end
     if not cartReady then return end  -- sin cartucho o en su titulo: la cruceta no mueve nada
     if event.X == 0 and event.Y == 0 then return end  -- No hay movimiento
 
@@ -1149,7 +1163,7 @@ function HandleSkillTreeInput()
         if isLearned then
             -- Las pasivas no se equipan (solo las activas van a los slots de video4)
             if skillData.type ~= "active" then
-                Utils:AddLogEntry(log, logIcons, 1, 0, skillData.name.." is passive: always active.")
+                Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s is passive: always active.", Lang:T(skillData.name)))
                 return
             end
             -- Skill already learned: ACTIVATE EQUIP MODE
@@ -1162,14 +1176,15 @@ function HandleSkillTreeInput()
             -- (puntos, nivel y skill previa). Si falta algo, se explica en el log.
             local canLearn, reason, missing = Skill:CanLearnSkill(player, selectedSkillId)
             if not canLearn then
-                local msg = "You can't learn "..skillData.name.." yet."
+                local skillName = Lang:T(skillData.name)
+                local msg = Lang:F("You can't learn %s yet.", skillName)
                 if reason == "Insufficient level" then
-                    msg = skillData.name.." requires level "..skillData.requiredLevel.."."
+                    msg = Lang:F("%s requires level %s.", skillName, skillData.requiredLevel)
                 elseif reason == "Missing prerequisite" then
                     -- missing es la skill previa más cercana a la raíz del árbol
-                    msg = skillData.name.." requires "..(missing and missing.name or "another skill").." first."
+                    msg = Lang:F("%s requires %s first.", skillName, Lang:T(missing and missing.name or "another skill"))
                 elseif reason == "No skill points" then
-                    msg = skillData.name.." needs "..Skill:GetCost(skillData).." skill points."
+                    msg = Lang:F("%s needs %s skill points.", skillName, Skill:GetCost(skillData))
                 end
                 Utils:AddLogEntry(log, logIcons, 0, 0, msg)
                 return
@@ -1422,7 +1437,7 @@ function BuildCombatOptions()
     table.insert(options, {text = "Use Item", action = "item"})
     if gameState.combatFleeEvent then
         local chance = CombatSystem:FleeChance(player, gameState.enemies)
-        table.insert(options, {text = "Flee ("..chance.."%)", action = "flee"})
+        table.insert(options, {text = Lang:F("Flee (%s%%)", chance), action = "flee"})
     end
     return options
 end
@@ -1434,7 +1449,7 @@ function UseCombatSkill(skillId)
     if not skillData or skillData.type ~= "active" then return end
 
     if player.mana < skillData.manaCost then
-        Utils:AddLogEntry(log, logIcons, 0, 0, "Not enough mana for "..skillData.name.."!")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("Not enough mana for %s!", Lang:T(skillData.name)))
         return
     end
 
@@ -1686,8 +1701,10 @@ end
 -- Pinta la pantalla de game over. Z carga el último guardado (o empieza de cero si no hay).
 function HandleGameOver()
     video1:Clear(color.black)
-    Utils:Tprint(video1, vec2(46, 22), gameFontAlter1, nil, nil, nil, "GAME OVER")      -- 9 chars centrados
-    Utils:Tprint(video1, vec2(32, 34), gameFont, nil, nil, nil, "Press Z to retry")    -- 16 chars centrados
+    -- Centrados con la longitud ya traducida (4 px por caracter)
+    local title, hint = Lang:T("GAME OVER"), Lang:T("Press Z to retry")
+    Utils:Tprint(video1, vec2(64 - #title * 2, 22), gameFontAlter1, nil, nil, nil, title)
+    Utils:Tprint(video1, vec2(64 - #hint * 2, 34), gameFont, nil, nil, nil, hint)
     video3:Clear(color.black)
 
     if buttonZ.ButtonDown then
@@ -1969,7 +1986,8 @@ end
 function HandleTitleScreen()
     video1:Clear(color.black)
     DrawBackground()
-    Utils:Tprint(video1, vec2(32, 22), gameFontAlter1, nil, nil, nil, "Saved game found")  -- 16 chars centrados
+    local found = Lang:T("Saved game found")
+    Utils:Tprint(video1, vec2(64 - #found * 2, 22), gameFontAlter1, nil, nil, nil, found)
     Utils:PrintDecisionOptions(titleOptions, selectedTitleIndex)
 
     if buttonZ.ButtonDown then
@@ -2018,7 +2036,15 @@ local function CenterX(text)
     return 64 - #text * 2
 end
 
-local function DrawCartMessage(text, hint, short1, short2)
+-- Parte un texto corto de video3 en sus dos lineas ("No\ncartridge"), ya traducido
+local function ShortLines(key)
+    return Lang:T(key):match("^([^\n]*)\n?(.*)$")
+end
+
+-- text y hint: claves en ingles; short: aviso de video3 en dos lineas separadas por "\n"
+local function DrawCartMessage(text, hint, short)
+    text, hint = Lang:T(text), hint and Lang:T(hint)
+    local short1, short2 = ShortLines(short)
     video1:Clear(color.black)
     video1:DrawRect(vec2(1, 1), vec2(126, 62), FRAME_COLOR)
     if consoleLogo then
@@ -2082,8 +2108,9 @@ function HandleCartTitle()
     end
     video3:Clear(color.black)
     if Blink() then
-        Utils:Tprint(video3, vec2(2, 4), gameFont, nil, nil, nil, "Press a key")
-        Utils:Tprint(video3, vec2(2, 12), gameFont, nil, nil, nil, "to continue")
+        local line1, line2 = ShortLines("Press a key\nto continue")
+        Utils:Tprint(video3, vec2(2, 4), gameFont, nil, nil, nil, line1)
+        Utils:Tprint(video3, vec2(2, 12), gameFont, nil, nil, nil, line2)
     end
 
     -- Una tecla nueva (no la que ya estaba pulsada al salir el título)
@@ -2107,14 +2134,14 @@ function UpdateCartridge()
         cartReady = false
         Cartridge:Eject()
         GameLedsOff()
-        DrawCartMessage("Insert a cartridge", "into any slot", "No", "cartridge")
+        DrawCartMessage("Insert a cartridge", "into any slot", "No\ncartridge")
         return false
     end
     if not playable then
         cartReady = false
         Cartridge:Eject()
         GameLedsOff()
-        DrawCartMessage("No game on this cartridge", "Try another one", "Empty", "cartridge")
+        DrawCartMessage("No game on this cartridge", "Try another one", "Empty\ncartridge")
         return false
     end
     if slot ~= Cartridge.current then
@@ -2132,6 +2159,65 @@ function UpdateCartridge()
 end
 
 -- El jugador y la partida se crean al meter un cartucho (StartCartridge, en update)
+
+--------------------------------------------------------------------------------------
+-- IDIOMA (Scripts/Core/Lang.lua)
+-- La primera vez (sin idioma guardado en FlashMemory0) sale LANGUAGE / IDIOMA: la cruceta
+-- elige English o Castellano y Z confirma. Despues, Select (LedButton14) cambia de idioma
+-- en cualquier momento (tambien sin cartucho). El idioma se guarda en FlashMemory0.
+
+local langOptions = {{text = "English"}, {text = "Castellano"}}
+
+function ChangeLanguage(code)
+    Lang:Set(code)
+    Lang:Save(settingsMemory)
+    if cartReady and player then
+        -- En castellano sale "Idioma: castellano"
+        Utils:AddLogEntry(log, logIcons, 3, 0, "Language: English")
+        -- El menu de combate guarda "Flee (N%)" ya montado: se rehace
+        if gameState.inCombat then
+            gameState.combatOptions = BuildCombatOptions()
+        end
+    end
+end
+
+function HandleLanguageScreen()
+    video1:Clear(color.black)
+    video1:DrawRect(vec2(1, 1), vec2(126, 62), FRAME_COLOR)
+    if consoleLogo then
+        video1:DrawSprite(vec2(13, 8), consoleLogo, 0, 0, color.white, color.clear)
+    end
+    local title = "LANGUAGE / IDIOMA"
+    Utils:Tprint(video1, vec2(CenterX(title), 30), gameFont, nil, nil, nil, title, MSG_COLOR, 32)
+    video2:Clear(color.black)
+    video4:Clear(color.black)
+    Utils:PrintDecisionOptions(langOptions, selectedLangIndex)
+    GameLedsOff()
+    buttonZ.LedColor = Color(249, 194, 43)
+    buttonZ.LedState = Blink()
+
+    if buttonZ.ButtonDown then
+        langScreenOpen = false
+        video3:Clear(color.black)
+        ChangeLanguage(Lang.codes[selectedLangIndex])
+    end
+end
+
+-- Al principio de cada update(), antes del cartucho. Devuelve false mientras esta la pantalla de idioma.
+function UpdateLanguage()
+    if langScreenOpen == nil then
+        Lang:Load(settingsMemory)
+        langScreenOpen = not Lang.chosen
+    end
+    if langScreenOpen then
+        HandleLanguageScreen()
+        return false
+    end
+    if buttonSelect.ButtonDown then
+        ChangeLanguage(Lang:Next())
+    end
+    return true
+end
 
 --------------------------------------------------------------------------------------
 -- DRAW EQUIPPED SKILLS ON VIDEO4
@@ -2225,6 +2311,11 @@ end
 
 -- update
 function update()
+    -- Idioma: la primera vez, su pantalla; despues, Select lo cambia
+    if not UpdateLanguage() then
+        return
+    end
+
     -- Cartucho: sin él (o en su título) no corre nada más
     if not UpdateCartridge() then
         return

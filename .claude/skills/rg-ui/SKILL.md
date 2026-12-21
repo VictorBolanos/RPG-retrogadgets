@@ -32,6 +32,12 @@ El patrón general es `x = bordeDerecho - #str * 4`, como en `printAdjustedNumbe
 
 Al crear uno nuevo, usa siempre la fórmula general y documenta en un comentario cuál es el borde.
 
+### Idiomas en pantalla
+
+- Tprint traduce con `Lang:T` y pasa ñ/Ñ a glifos. Mide y centra con el texto **ya traducido** (`#Lang:T(x)`).
+- Las hojas GUI con texto se dibujan en la columna `Lang.index`.
+- Ver la sección Idiomas de CLAUDE.md.
+
 ## 2. Mapa de pantallas
 
 ### video1 (`VideoChip0`, 128×64): pantalla principal

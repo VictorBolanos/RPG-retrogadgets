@@ -1,6 +1,7 @@
 -- Imports y configuraciones iniciales
 local BD = require("/Scripts/Data/BD.lua")
 local Skill = require("/Scripts/Core/Skill.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 -- Dispositivos hardware
 local audio = gdt.AudioChip0
@@ -104,6 +105,12 @@ function Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textC
         pos = pos + vec2(12, 0)
     end
 
+    -- Traduccion (Lang): el texto de origen en ingles es la clave; si no hay, sale igual
+    txt = Lang:T(txt)
+    -- ñ/Ñ escritas tal cual (fuera de los diccionarios): a sus glifos (bytes 1 y 2)
+    if type(txt) == "string" and string.find(txt, "\195", 1, true) then
+        txt = Lang:Glyphs(txt)
+    end
     txt = self:WrapText(txt, maxWidth)
 
     -- Draw text
@@ -151,7 +158,7 @@ end
 -- Alto en px de una entrada del log: mismas líneas que pinta Tprint (28 chars, 7 px por línea).
 -- Con icono, mínimo 8 px para que el icono (8x8) no se monte con el de la entrada siguiente.
 function Utils:GetLogEntryHeight(entry)
-    local wrapped = self:WrapText(entry.text, 28)
+    local wrapped = self:WrapText(Lang:T(entry.text), 28)
     local _, breaks = wrapped:gsub("\n", "")
     local height = (breaks + 1) * 7
     if entry.spriteSheet then
@@ -234,7 +241,7 @@ end
 function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, confirmedIndex, isFiltered, equipSlot)
     -- Configuración inicial de pantalla
     videoPrincipal:Clear(color.black)
-    videoPrincipal:DrawSprite(vec2(0, 0), guiInventory, 0, 0, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(0, 0), guiInventory, Lang.index, 0, color.white, color.clear)
 
     -- Preparar lista de ítems con opción de desequipar si es necesario
     local items = {}
@@ -338,7 +345,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
 
     -- Mostrar detalles del ítem activo (columna derecha: 15 caracteres de ancho)
     if activeItem then
-        local desc = #activeItem.effectTags > 0 and table.concat(activeItem.effectTags, ", ") or activeItem.description
+        local desc = #activeItem.effectTags > 0 and Lang:Tags(activeItem.effectTags) or activeItem.description
         self:Tprint(videoPrincipal, vec2(68, 8), gameFontAlter1, nil, nil, nil, activeItem.name, nil, 15)
         self:Tprint(videoPrincipal, vec2(68, 24), gameFontAlter1, nil, nil, nil, desc, nil, 15)
         self:Tprint(videoPrincipal, vec2(68, 40), gameFontAlter1, nil, nil, nil, tostring(activeItem.price))
@@ -357,7 +364,7 @@ end
 function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, showSubStats)
     -- Configuración inicial
     videoPrincipal:Clear(color.black)
-    videoPrincipal:DrawSprite(vec2(0, 0), guiPlayerSheet, 0, 0, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(0, 0), guiPlayerSheet, Lang.index, 0, color.white, color.clear)
 
     -- Definición de slots y posiciones
     local slots = {
@@ -422,7 +429,7 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
             local data = self:GetItemData(itemName)
             if data then
                 self:Tprint(videoPrincipal, vec2(1,39), gameFont, nil,nil,nil, data.name)
-                local effects = data.effectTags and #data.effectTags > 0 and table.concat(data.effectTags, ", ") or "No special effects"
+                local effects = data.effectTags and #data.effectTags > 0 and Lang:Tags(data.effectTags) or "No special effects"
                 self:Tprint(videoPrincipal, vec2(1,45), gameFontAlter1, nil,nil,nil, effects)
             end
         end
@@ -464,7 +471,7 @@ end
 
 function Utils:PrintSubStats(player)
     videoPrincipal:Clear(color.black)
-    videoPrincipal:DrawSprite(vec2(0,0), guiExtraStats,0,0, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(0,0), guiExtraStats, Lang.index, 0, color.white, color.clear)
     
     local function ps(v,x,y)
         local s = tostring(math.floor(v))
@@ -702,7 +709,7 @@ function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
     end
     
     -- Pintar fondo del skill tree
-    videoPrincipal:DrawSprite(vec2(0, 0), guiSkillList, 0, 0, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(0, 0), guiSkillList, Lang.index, 0, color.white, color.clear)
     
     scrollOffset = scrollOffset or 0
     
@@ -820,7 +827,7 @@ function Utils:DrawSkillInfo(skillData, player)
     end
     if not learned then
         local cost = skillData.skillCost or 1
-        self:Tprint(videoPrincipal, vec2(66, 56), gameFontAlter1, nil, nil, nil, "Cost: "..cost.." pt"..(cost > 1 and "s" or ""))
+        self:Tprint(videoPrincipal, vec2(66, 56), gameFontAlter1, nil, nil, nil, Lang:F(cost > 1 and "Cost: %s pts" or "Cost: %s pt", cost))
     end
 end
 
@@ -881,7 +888,7 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
         if enemy.popup then
             local p = enemy.popup
             local rise = math.min(8, math.floor((0.9 - p.timer) * 9))
-            local txt = p.heal and ("+"..p.text) or p.text
+            local txt = p.heal and ("+"..p.text) or Lang:T(p.text)
             local font = p.heal and gameFontAlter3 or gameFontAlter2
             self:Tprint(videoPrincipal, vec2(x + 8 - #txt * 2, 22 - rise), font, nil, nil, nil, txt)
         end
@@ -1024,9 +1031,10 @@ function Utils:DrawVfx()
         local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
         local healTxt = selfVfx.heal and ("+"..selfVfx.heal) or nil
         local buffData = selfVfx.buff and CombatSystem.StatusEffects[selfVfx.buff] or nil
+        local buffName = buffData and Lang:T(buffData.name) or ""
         local width = 0
         if healTxt then width = width + #healTxt * 4 end
-        if buffData then width = width + (healTxt and 4 or 0) + 10 + #buffData.name * 4 end
+        if buffData then width = width + (healTxt and 4 or 0) + 10 + #buffName * 4 end
         local x = 64 - math.floor(width / 2)
         if healTxt then
             self:Tprint(videoPrincipal, vec2(x, 45), gameFontAlter3, nil, nil, nil, healTxt)
@@ -1034,7 +1042,7 @@ function Utils:DrawVfx()
         end
         if buffData then
             videoPrincipal:DrawSprite(vec2(x, 44), statusIcons, buffData.sprite[1], buffData.sprite[2], color.white, color.clear)
-            self:Tprint(videoPrincipal, vec2(x + 10, 45), gameFontAlter1, nil, nil, nil, buffData.name)
+            self:Tprint(videoPrincipal, vec2(x + 10, 45), gameFontAlter1, nil, nil, nil, buffName)
         end
     end
 end
@@ -1044,7 +1052,7 @@ function Utils:PrintTargetSelection(enemy)
     videoOptions:Clear(color.black)
     if not enemy then return end
     self:Tprint(videoOptions, vec2(2, 2), gameFont, logIcons, 5, 0, "Choose target")
-    self:Tprint(videoOptions, vec2(2, 10), gameFontAlter1, nil, nil, nil, "< "..enemy.name.." >")
+    self:Tprint(videoOptions, vec2(2, 10), gameFontAlter1, nil, nil, nil, "< "..Lang:T(enemy.name).." >")
     videoOptions:DrawSprite(vec2(2, 18), guiIcons, 0, 0, color.white, color.clear)
     self:Tprint(videoOptions, vec2(12, 18), gameFont, nil, nil, nil, enemy.health.."/"..enemy.maxHealth)
     self:Tprint(videoOptions, vec2(2, 26), gameFont, nil, nil, nil, "Z: OK  X: Back")
@@ -1076,7 +1084,8 @@ function Utils:PrintNpcScene(npc, npcGold, playerGold, frame)
     videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 1, 0, color.white, color.clear)
     videoPrincipal:DrawSprite(vec2(56, 14), BD.sheets.npcs, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
     -- Nombre centrado en x=64 (4 px por carácter)
-    self:Tprint(videoPrincipal, vec2(64 - #npc.name * 2, 35), gameFontAlter1, nil, nil, nil, npc.name)
+    local npcName = Lang:T(npc.name)
+    self:Tprint(videoPrincipal, vec2(64 - #npcName * 2, 35), gameFontAlter1, nil, nil, nil, npcName)
     -- Oro del NPC (placa derecha, moneda ya dibujada en 48) y del jugador (placa izquierda)
     self:Tprint(videoPrincipal, vec2(57, 44), gameFontAlter1, nil, nil, nil, tostring(npcGold))
     self:Tprint(videoPrincipal, vec2(3, 44), gameFont, nil, nil, nil, "You")
@@ -1102,8 +1111,9 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     else
         videoPrincipal:FillRect(vec2(1, 1), vec2(31, 11), TAB_FILL)
     end
-    self:Tprint(videoPrincipal, vec2(11, 3), selling and gameFont or gameFontAlter1, nil, nil, nil, "BUY", selling and TAB_OFF or nil)
-    self:Tprint(videoPrincipal, vec2(41, 3), selling and gameFontAlter1 or gameFont, nil, nil, nil, "SELL", (not selling) and TAB_OFF or nil)
+    local buyTab, sellTab = Lang:T("BUY"), Lang:T("SELL")
+    self:Tprint(videoPrincipal, vec2(17 - #buyTab * 2, 3), selling and gameFont or gameFontAlter1, nil, nil, nil, buyTab, selling and TAB_OFF or nil)
+    self:Tprint(videoPrincipal, vec2(49 - #sellTab * 2, 3), selling and gameFontAlter1 or gameFont, nil, nil, nil, sellTab, (not selling) and TAB_OFF or nil)
     if state.onTabs and math.floor(gdt.CPU0.Time * 3) % 2 == 0 then
         if selling then
             videoPrincipal:DrawRect(vec2(33, 0), vec2(65, 12), TAB_CURSOR)
@@ -1157,8 +1167,8 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     -- Ítem seleccionado
     if selected then
         local data = selected.data
-        local desc = (data.effectTags and #data.effectTags > 0) and table.concat(data.effectTags, ", ") or data.description
-        self:Tprint(videoPrincipal, vec2(70, 29), gameFontAlter1, nil, nil, nil, selected.name:sub(1, 14))
+        local desc = (data.effectTags and #data.effectTags > 0) and Lang:Tags(data.effectTags) or Lang:T(data.description)
+        self:Tprint(videoPrincipal, vec2(70, 29), gameFontAlter1, nil, nil, nil, Lang:T(selected.name):sub(1, 14))
         for n, line in ipairs(WrappedLines(self, desc, 14, 2)) do
             self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, line)
         end
@@ -1169,7 +1179,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
         local owned = "x"..(player.inventory[selected.name] or 0)
         self:Tprint(videoPrincipal, vec2(126 - #owned * 4, 54), gameFont, nil, nil, nil, owned)
     else
-        local msg = selling and "Nothing he wants to buy." or "Sold out."
+        local msg = Lang:T(selling and "Nothing he wants to buy." or "Sold out.")
         for n, line in ipairs(WrappedLines(self, msg, 14, 3)) do
             self:Tprint(videoPrincipal, vec2(70, 22 + n * 7), gameFont, nil, nil, nil, line)
         end
@@ -1251,9 +1261,9 @@ function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiBu
     videoChip:DrawSprite(vec2(windowX, windowY), guiExtraWindow, 0, 1, color.white, color.clear)
     
     -- Texto centrado en la ventana de 96 px: "Learn skill? (N pts)" o "Learn skill?"
-    local text = "Learn skill?"
+    local text = Lang:T("Learn skill?")
     if cost then
-        text = "Learn for "..cost.." pt"..(cost > 1 and "s" or "").."?"
+        text = Lang:F(cost > 1 and "Learn for %s pts?" or "Learn for %s pt?", cost)
     end
     local textX = windowX + math.floor((96 - #text * 4) / 2)
     local textY = windowY + 6

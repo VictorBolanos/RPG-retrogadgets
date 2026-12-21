@@ -1,5 +1,7 @@
 -- CombatSystem.lua - Turn-based combat system
 
+local Lang = require("/Scripts/Core/Lang.lua")
+
 local CombatSystem = {}
 
 ---------------------------------------------------------------------------
@@ -205,7 +207,7 @@ function CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)
     for _, e in ipairs(enemies) do
         if e.health <= 0 and not e.dead then
             e.dead = true
-            Utils:AddLogEntry(log, logIcons, 3, 0, e.name.." is defeated!")
+            Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s is defeated!", Lang:T(e.name)))
         end
     end
 end
@@ -241,18 +243,18 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
         local manaGain = (player.maxMana > 0) and math.max(2, math.floor(player.maxMana * 0.1)) or 0
         player:plusMana(manaGain)
         if manaGain > 0 then
-            Utils:AddLogEntry(log, logIcons, 1, 0, "You raise your guard. +"..manaGain.." MP")
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You raise your guard. +%s MP", manaGain))
         else
             Utils:AddLogEntry(log, logIcons, 1, 0, "You raise your guard.")
         end
     elseif playerCanAct and action.type == "flee" then
         local chance = self:FleeChance(player, enemies)
         if math.random(1, 100) <= chance then
-            Utils:AddLogEntry(log, logIcons, 1, 0, "You run away! ("..chance.."%)")
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You run away! (%s%%)", chance))
             self:HandleFlee(player, gameState, log, logIcons, Utils)
             return
         end
-        Utils:AddLogEntry(log, logIcons, 0, 0, "You couldn't escape! ("..chance.."%)")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You couldn't escape! (%s%%)", chance))
     end
 
     -- Iniciativa: speed + 1d10 para cada actor vivo; el jugador gana los empates
@@ -272,7 +274,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
     for _, actor in ipairs(actors) do
         if actor.isPlayer then
             if not playerCanAct then
-                Utils:AddLogEntry(log, logIcons, 0, 0, "You are "..playerReason.." and can't act!")
+                Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You are %s and can't act!", Lang:T(playerReason)))
             elseif action.type ~= "defend" and action.type ~= "flee" then
                 self:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils)
             end
@@ -280,7 +282,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
             local enemy = actor.enemy
             local canAct, reason = enemy:CanAct()
             if not canAct then
-                Utils:AddLogEntry(log, logIcons, 0, 0, enemy.name.." is "..reason.." and can't act!")
+                Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is %s and can't act!", Lang:T(enemy.name), Lang:T(reason)))
             else
                 local enemyAction = enemy:DecideAction(player, log, logIcons, Utils)
                 enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils)
@@ -359,7 +361,7 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
             -- Hit yourself instead
             local selfDamage = math.max(1, math.floor(player.subStats.attack * 0.5))
             player:minusHealth(selfDamage)
-            Utils:AddLogEntry(log, logIcons, 0, 0, "Confused! You hit yourself for "..selfDamage.." damage!")
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("Confused! You hit yourself for %s damage!", selfDamage))
             return
         end
     end
@@ -404,13 +406,13 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
 
         damage = enemy:TakeDamage(math.max(1, damage))
         if isCrit then
-            Utils:AddLogEntry(log, logIcons, 1, 0, "Critical hit! "..enemy.name.." takes "..damage.." damage!")
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Critical hit! %s takes %s damage!", Lang:T(enemy.name), damage))
         else
-            Utils:AddLogEntry(log, logIcons, 1, 0, "You attack "..enemy.name..": "..damage.." damage")
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You attack %s: %s damage", Lang:T(enemy.name), damage))
         end
     elseif action.type == "item" then
         -- Item already used by player:useItem() before calling this
-        Utils:AddLogEntry(log, logIcons, 1, 0, player.name.." used "..action.itemName.."!")
+        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s used %s!", player.name, Lang:T(action.itemName)))
     end
 end
 
@@ -431,23 +433,23 @@ function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, U
     Utils:AddLogEntry(log, logIcons, 3, 0, "Victory!")
 
     player.gold = player.gold + totalGold
-    Utils:AddLogEntry(log, logIcons, 1, 0, "You gained "..totalExp.." EXP and "..totalGold.." gold")
+    Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You gained %s EXP and %s gold", totalExp, totalGold))
 
     local pointsBefore, skillPointsBefore = player.points, player.skillPoints
     local levels = player:addExp(totalExp)
     if levels and levels > 0 then
-        Utils:AddLogEntry(log, logIcons, 3, 0, "Level up! You are now level "..player.level.."!")
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Level up! You are now level %s!", player.level))
         -- Cuánto se ganó y dónde gastarlo (S ficha, D skill tree); los LEDs de S y D se encienden
-        Utils:AddLogEntry(log, logIcons, 3, 0, "+"..(player.points - pointsBefore).." stat pts (S), +"
-            ..(player.skillPoints - skillPointsBefore).." skill pts (D). HP and MP restored.")
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("+%s stat pts (S), +%s skill pts (D). HP and MP restored.",
+            player.points - pointsBefore, player.skillPoints - skillPointsBefore))
     end
 
     -- Item drops
     for _, itemName in ipairs(drops) do
         if player:addItemToInventory(itemName, 1) then
-            Utils:AddLogEntry(log, logIcons, 1, 0, "You get: "..itemName)
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You get: %s", Lang:T(itemName)))
         else
-            Utils:AddLogEntry(log, logIcons, 0, 0, "No room for "..itemName)
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("No room for %s", Lang:T(itemName)))
         end
     end
 

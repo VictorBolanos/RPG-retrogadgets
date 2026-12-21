@@ -190,6 +190,12 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - Los stats tienen tope en 99.
 - Inventario: 24 tipos de ítem y 99 por pila.
 
+## Idiomas
+
+- Los nombres, descripciones y ataques van en inglés en los datos.
+- Su versión en castellano va en `CNLang.lua`: nombres ≤15 caracteres, y la tienda corta a 14.
+- Las effectTags se traducen palabra a palabra con `Lang:Tags` (la tabla `tagWords` de `Lang.lua`). Si añades una palabra nueva a una tag, añádela también allí.
+
 ## Checklist al añadir contenido
 - [ ] **Nombres**: únicos, en ASCII y escritos igual en todas partes (búscalos con grep).
 - [ ] **Sprites**: el sprite existe en la celda indicada (`rgsprite.py info`) y la fila corresponde a la categoría.

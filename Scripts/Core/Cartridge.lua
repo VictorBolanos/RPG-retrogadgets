@@ -4,6 +4,7 @@
 -- en Scripts/Carts/CartN/ e Img/Carts/CartN/, y se carga con el manifiesto CNMain.lua.
 local BD = require("/Scripts/Data/BD.lua")
 local Chapters = require("/Scripts/Core/Chapters.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 local Cartridge = {}
 
@@ -111,6 +112,7 @@ function Cartridge:Load(slot)
     local manifest = slot.load()
     BD:Fill(manifest.data, manifest.sheets)
     Chapters.list = manifest.chapters.list
+    Lang:SetCart(manifest.lang)  -- traducciones del cartucho (CNLang.lua), o nil
     self.current = slot
     self.manifest = manifest
     return manifest

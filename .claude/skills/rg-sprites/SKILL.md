@@ -91,5 +91,11 @@ Carpetas comunes (consola): `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiI
 
 Revisa la ocupación real con `info` antes de fiarte de esta tabla: el usuario puede haber cambiado los sheets.
 
+## Texto en sprites (idiomas)
+
+- **Fuentes:** ñ en la celda (1,0) y Ñ en la (2,0), en las 5 fuentes. Si cambias una fuente, consérvalas.
+- **Hojas GUI con etiquetas** (`guiInventory`, `guiSkillList`, `guiPlayerSheet` y `guiExtraStats`): la columna 1 es la versión en castellano de la 0.
+- Si cambias una etiqueta, cámbiala en las dos columnas. Se pinta con la fuente `gameFont` en modo proporcional: cada letra ocupa su ancho más 1 px.
+
 ## Herramientas opcionales
 Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo controlan, como `diivi/aseprite-mcp` y `willibrandon/pixel-mcp`. No son necesarios: el flujo con `.spr` y `preview` cubre la creación y la revisión.

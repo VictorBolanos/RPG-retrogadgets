@@ -1,5 +1,6 @@
 -- Enemy.lua - Enemy system with AI
 local BD = require("/Scripts/Data/BD.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 local Enemy = {}
 
@@ -59,7 +60,7 @@ function Enemy:new(enemyId)
         goldReward = template.goldReward,
         itemDrops = template.itemDrops or {},
         aiPattern = template.aiPattern,
-        attackName = template.attackName or "Attack",
+        attackName = template.attackName or "Strike",  -- no "Attack": es la opcion del menu (otra traduccion)
         magicName = template.magicName or "Dark spell",
         onHit = template.onHit,                     -- {status, chance, duration} o nil
         immunity = template.immunity or {},         -- Status immunities
@@ -249,7 +250,7 @@ function Enemy:ExecuteAction(action, player, log, logIcons, Utils)
         if math.random(100) <= 40 then
             -- Hit self instead
             local selfDamage = self:TakeDamage(math.max(1, self.subStats.attack * 0.5))
-            Utils:AddLogEntry(log, logIcons, 0, 0, self.name.." is confused and hits itself for "..selfDamage.."!")
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is confused and hits itself for %s!", Lang:T(self.name), selfDamage))
             return
         end
     end
@@ -290,7 +291,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils)
     hitChance = math.max(10, math.min(95, hitChance))
 
     if math.random(1, 100) > hitChance then
-        Utils:AddLogEntry(log, logIcons, 0, 0, self.name.." uses "..attackName.." but misses!")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s but misses!", Lang:T(self.name), Lang:T(attackName)))
         return
     end
 
@@ -321,11 +322,11 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils)
     target:minusHealth(totalDamage)
 
     if isCrit then
-        Utils:AddLogEntry(log, logIcons, 0, 0, self.name.." uses "..attackName.."! Critical! "..totalDamage.." damage!")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s! Critical! %s damage!", Lang:T(self.name), Lang:T(attackName), totalDamage))
     elseif guarded then
-        Utils:AddLogEntry(log, logIcons, 0, 0, self.name.." uses "..attackName..": "..totalDamage.." damage (guarded)")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s: %s damage (guarded)", Lang:T(self.name), Lang:T(attackName), totalDamage))
     else
-        Utils:AddLogEntry(log, logIcons, 0, 0, self.name.." uses "..attackName..": "..totalDamage.." damage")
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s: %s damage", Lang:T(self.name), Lang:T(attackName), totalDamage))
     end
 
     -- Estado al golpear (veneno de la babosa, sangrado del murciélago...)
@@ -334,7 +335,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils)
         if CombatSystem:ApplyStatus(target, self.onHit.status, self.onHit.duration or 2) then
             local statusData = CombatSystem.StatusEffects[self.onHit.status]
             if statusData then
-                Utils:AddLogEntry(log, logIcons, 0, 0, "You suffer "..statusData.name.."!")
+                Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You suffer %s!", Lang:T(statusData.name)))
             end
             target:updateSubStats()
         end
@@ -352,7 +353,7 @@ function Enemy:UpdateDebuffs(log, logIcons, Utils)
     for _, dot in ipairs({"bleeding", "poison", "burn"}) do
         if self.debuffs[dot] and self.debuffs[dot] > 0 then
             local dmg = self:TakeDamage(CombatSystem:DotDamage(self, dot))
-            Utils:AddLogEntry(log, logIcons, 0, 0, self.name.." takes "..dmg.." from "..CombatSystem.StatusEffects[dot].name.."!")
+            Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s takes %s from %s!", Lang:T(self.name), dmg, Lang:T(CombatSystem.StatusEffects[dot].name)))
         end
     end
 
@@ -373,7 +374,7 @@ function Enemy:UpdateBuffs(log, logIcons, Utils)
     -- Regen
     if self.buffs.regen and self.buffs.regen > 0 and self.health > 0 then
         local healed = self:Heal(CombatSystem:DotDamage(self, "regen"))
-        Utils:AddLogEntry(log, logIcons, 3, 0, self.name.." regenerates "..healed.." HP!")
+        Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s regenerates %s HP!", Lang:T(self.name), healed))
     end
 
     -- Todos los buffs descuentan un turno (los permanentes no)

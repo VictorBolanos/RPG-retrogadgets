@@ -1,6 +1,6 @@
 # CLAUDE.md — RPG-retrogadgets
 
-RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget es una **consola con 3 cartuchos magneticos**; el RPG es el cartucho 1 (ver [Cartuchos](#cartuchos)). La consola tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta, varios LedButtons y keypads de test. Los textos del juego están en inglés; los comentarios del código y el README, en español.
+RPG de texto para **Retro Gadgets**, escrito en **Luau**. El gadget es una **consola con 3 cartuchos magneticos**; el RPG es el cartucho 1 (ver [Cartuchos](#cartuchos)). La consola tiene una pantalla principal de 128×64, una pantalla de log, una de opciones y otra de skills, una cruceta, varios LedButtons y keypads de test. Los textos del juego están en inglés y castellano (ver [Idiomas](#idiomas)); los comentarios del código y el README, en español.
 
 ## Reglas de trabajo
 
@@ -25,10 +25,12 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). Para aprender una skill hace falta toda su cadena de `requiredSkill`, hasta la primera del árbol. |
 | `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
 | `Scripts/Core/Chapters.lua` | **Motor** de capítulos y eventos (común a todos los cartuchos): el despachador `ExecuteEvent`, los flags de historia (`setFlag`), las opciones condicionales y el evento `branch`. `Chapters.list` lo rellena el cartucho. |
+| `Scripts/Core/Lang.lua` | Idiomas: `Lang:T` (traduce), `Lang:F` (formatea), `Lang:Tags`, `Set`/`Next`/`Load`/`Save`, los glifos ñ/Ñ y el diccionario de la consola. |
 | `Scripts/Core/Cartridge.lua` | Cartuchos: los 3 huecos (conector, FlashMemory y LED de cada uno), `Detect()` (sondea cada tick), `Load(slot)` (llena `BD` y `Chapters.list` con el contenido del cartucho), `Flash()` y `UpdateLeds()`. |
 | `Scripts/Data/BD.lua` | **Registro vacío** que comparten todos los módulos. `BD:Fill(data, sheets)` lo llena en el sitio con los datos del cartucho y pone `BD.sheets` (sus hojas de sprites). |
 | `Scripts/Carts/Cart1/C1Main.lua` | Manifiesto del cartucho 1: datos, capítulos, hojas (`sheets`), evento inicial, `NewPlayer`, `Testing` (DEBUG), `itemRenames` y `playerName`. |
 | `Scripts/Carts/Cart1/C1Data.lua` | Datos del cartucho 1: ítems, recetas, skills, enemigos, NPCs (y los datos viejos sin usar). Es lo que antes era `BD.lua`. |
+| `Scripts/Carts/Cart1/C1Lang.lua` | Diccionario castellano del cartucho 1 (ítems, skills, enemigos, NPCs y capítulos), con el texto inglés como clave. |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | Capítulos del cartucho 1 (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas) y `C1Chapters.list`. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
@@ -108,7 +110,7 @@ Las convenciones de código son:
 
 Un cartucho solo lleva **conector magnético, FlashMemory y LED**. No lleva CPU: la consola (`CPU0`) lo ejecuta todo.
 
-Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `ligthSwitch` y `audio`.
+`buttonSelect` (`LedButton14`) cambia de idioma. Declarados pero sin usar: `buttonStart` (`LedButton15`), `ligthSwitch` y `audio`.
 
 ## Skills del proyecto (`.claude/skills/`)
 
@@ -131,6 +133,18 @@ Declarados pero sin usar: `buttonSelect` y `buttonStart` (`LedButton14`/`15`), `
   - Al sacarlo, `Cartridge:Eject()` lo olvida: al volver a meterlo arranca de cero (su título y Continue / New game).
 - **El código no puede leer `BD.items`, `BD.sheets`… al cargar el módulo**, solo dentro de funciones: hasta que hay cartucho, `BD` está vacío. Y nunca guardes `BD.x` en un `local` de módulo, porque `BD:Fill` lo cambia.
 - **Cartucho nuevo:** crea `Scripts/Carts/CartN/CNMain.lua` (copia la forma de `C1Main.lua`), sus datos, capítulos y hojas, y pon `load` en su hueco de `Cartridge.slots`.
+
+## Idiomas
+
+- **Inglés y castellano.** El castellano va **sin tildes ni signos de apertura** (¡ ¿), pero **con ñ/Ñ**.
+- **Los datos y capítulos se escriben en inglés.** El inglés es la clave de los diccionarios: `Lang.lua` (consola) y `CNLang.lua` (cartucho, en el manifiesto como `lang`; `Cartridge:Load` llama a `Lang:SetCart`). No hay campos `_es`.
+- `Utils:Tprint` traduce todo lo que pinta con `Lang:T`. Así, los textos fijos (y las entradas fijas del log) se retraducen solos al cambiar de idioma.
+- Mensajes con datos: `Lang:F("Inventory full: %s", Lang:T(nombre))`. El formato inglés también es clave. Los nombres se traducen antes de medir o centrar (`#Lang:T(x)`).
+- Los mensajes que el código compara (`"Inventory full"`, reasons…) se quedan en inglés en origen.
+- **Texto nuevo = entrada nueva** en el diccionario. Si no la tiene, sale en inglés. Respeta los anchos: log 28, opciones ≤20 y nombres de ítem y skill ≤15.
+- **ñ/Ñ** son los bytes 1 y 2, en las celdas (1,0) y (2,0) de las 5 fuentes. `Lang:Glyphs` pasa el UTF-8 a esos bytes. Los diccionarios se convierten al cargarse, y Tprint convierte los literales sueltos.
+- **Hojas GUI con texto pintado** (`guiInventory`, `guiSkillList`, `guiPlayerSheet` y `guiExtraStats`): la columna 0 está en inglés y la 1 en castellano, y se dibujan con `Lang.index`.
+- **Selector:** pantalla LANGUAGE / IDIOMA en el primer arranque (si `FlashMemory0` no tiene `lang`). **Select** (`LedButton14`) cambia de idioma en cualquier momento. El idioma se guarda en `FlashMemory0` (`data.lang`).
 
 ## Bugs conocidos (sin arreglar a 2026-12-20)
 

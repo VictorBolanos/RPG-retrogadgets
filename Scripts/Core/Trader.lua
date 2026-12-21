@@ -3,6 +3,7 @@
 -- El oro de cada comerciante vive en gameState.npcGold[id] (se guarda con la partida);
 -- si no hay valor, vale el gold inicial de BD.npcs.
 local BD = require("/Scripts/Data/BD.lua")
+local Lang = require("/Scripts/Core/Lang.lua")
 
 local Trader = {}
 
@@ -110,14 +111,14 @@ end
 function Trader:Buy(player, gameState, npcId, entry)
     if not entry then return false, nil end
     if player.gold < entry.price then
-        return false, "Not enough gold for "..entry.name.."."
+        return false, Lang:F("Not enough gold for %s.", Lang:T(entry.name))
     end
     if not player:addItemToInventory(entry.name, 1) then
-        return false, "Your bag is full!"
+        return false, Lang:T("Your bag is full!")
     end
     player.gold = player.gold - entry.price
     self:SetGold(gameState, npcId, self:GetGold(gameState, npcId) + entry.price)
-    return true, "Bought "..entry.name.." for "..entry.price.." gold."
+    return true, Lang:F("Bought %s for %s gold.", Lang:T(entry.name), entry.price)
 end
 
 -- Vende una unidad. El comerciante solo paga si le llega su oro.
@@ -126,14 +127,14 @@ function Trader:Sell(player, gameState, npcId, entry)
     local npc = self:GetNpc(npcId)
     local traderGold = self:GetGold(gameState, npcId)
     if traderGold < entry.price then
-        return false, (npc and npc.name or "The trader").." can't afford "..entry.name.."."
+        return false, Lang:F("%s can't afford %s.", Lang:T(npc and npc.name or "The trader"), Lang:T(entry.name))
     end
     if not player:removeItemFromInventory(entry.name, 1) then
         return false, nil
     end
     player.gold = player.gold + entry.price
     self:SetGold(gameState, npcId, traderGold - entry.price)
-    return true, "Sold "..entry.name.." for "..entry.price.." gold."
+    return true, Lang:F("Sold %s for %s gold.", Lang:T(entry.name), entry.price)
 end
 
 return Trader

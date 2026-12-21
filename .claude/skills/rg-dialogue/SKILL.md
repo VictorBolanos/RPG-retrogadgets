@@ -75,6 +75,12 @@ Chapters.CHAPTER_0 = {
 - **Texto de una tirada.** Cada `dialogue` es una sola entrada de log. Un texto largo hace scroll en un log de 32 px (unas 4 líneas).
   - Divide la narrativa larga en varios eventos `dialogue` encadenados: **máximo unos 80–90 caracteres por evento**, es decir, 3 líneas con icono.
 
+## Idiomas
+
+- Los capítulos se escriben en inglés.
+- Cada texto nuevo (diálogo, opción, resultado) necesita su entrada en castellano en `CNLang.lua`. El castellano va sin tildes ni ¡¿, y con ñ.
+- El log guarda el texto en inglés y Tprint lo traduce al pintarlo.
+
 ## Escribir historia: checklist
 - [ ] **Texto en inglés y solo ASCII.** Sin tildes, `ñ` ni comillas tipográficas: no hay glifos.
 - [ ] **Cada `nextEvent` y `onVictory` existe** en `events`, y no hay ids duplicados.
