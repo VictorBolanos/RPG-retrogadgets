@@ -2,6 +2,17 @@
 -- Solo lógica: el pintado está en Utils:PrintTraderScreen y la entrada en GameController.
 -- El oro de cada comerciante vive en gameState.npcGold[id] (se guarda con la partida);
 -- si no hay valor, vale el gold inicial de BD.npcs.
+--
+-- Existencias: el stock de cada NPC es su catálogo (pool). Cada entrada:
+--   {item, price, fixed = true, weight = 10, qty = N}
+--   fixed  siempre a la venta y sin límite (equipo de protección, herramientas)
+--   weight peso para salir en el escaparate (10 por defecto)
+--   qty    unidades por reposición (por defecto: 1 armas y armaduras, 3 consumibles, 4 resto)
+-- npc.slots = cuántas entradas no fijas salen a la vez (todas si falta).
+-- El escaparate vive en gameState.shops[id] = {at, ch, items = {nombre = unidades}} y se
+-- repone al abrir la tienda si cambió el capítulo o el reloj (gameState.clock: +1 por
+-- decisión, +REST_TICKS al descansar) avanzó RESTOCK_TICKS. Al reponer, el NPC recupera
+-- la mitad de su oro inicial (sin pasarse de él). Todo se guarda con la partida.
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 
@@ -10,6 +21,9 @@ local Trader = {}
 -- Rejilla de la tienda: 5 columnas por 3 filas visibles
 Trader.COLS = 5
 Trader.VISIBLE_ROWS = 3
+
+Trader.RESTOCK_TICKS = 15
+Trader.REST_TICKS = 15
 
 local function FindItem(name)
     for _, category in ipairs({BD.weapons, BD.armor, BD.consumables, BD.misc}) do
@@ -66,16 +80,75 @@ function Trader:GetSellPrice(npc, itemData)
     return math.max(0, price)
 end
 
--- Lista de compra: {name, price, data, owned}, en el orden del stock
-function Trader:GetBuyList(player, npcId)
+-- Unidades que trae cada reposición de una entrada del catálogo
+local function DefaultQty(entry, data)
+    if entry.qty then return entry.qty end
+    if data.type == "weapon" or data.type == "armor" then return 1 end
+    if data.type == "consumable" then return 3 end
+    return 4
+end
+
+-- Elige el escaparate: las fijas no cuentan; de las demás, npc.slots al azar por peso
+local function RollShop(npc)
+    local items, pool = {}, {}
+    for _, entry in ipairs(npc.stock or {}) do
+        local data = FindItem(entry.item)
+        if data and not entry.fixed then
+            table.insert(pool, {entry = entry, data = data})
+        end
+    end
+    local slots = math.min(npc.slots or #pool, #pool)
+    for _ = 1, slots do
+        local total = 0
+        for _, c in ipairs(pool) do total = total + (c.entry.weight or 10) end
+        local roll = math.random() * total
+        for i, c in ipairs(pool) do
+            roll = roll - (c.entry.weight or 10)
+            if roll <= 0 or i == #pool then
+                items[c.entry.item] = DefaultQty(c.entry, c.data)
+                table.remove(pool, i)
+                break
+            end
+        end
+    end
+    return items
+end
+
+-- Escaparate actual del NPC; lo repone si toca (ver cabecera)
+function Trader:GetShop(gameState, npcId, chapter)
+    local npc = self:GetNpc(npcId)
+    if not npc then return nil end
+    gameState.shops = gameState.shops or {}
+    local clock = gameState.clock or 0
+    local shop = gameState.shops[npcId]
+    local due = not shop or shop.ch ~= chapter or clock - (shop.at or 0) >= self.RESTOCK_TICKS
+    if due then
+        if shop then
+            local gold, start = self:GetGold(gameState, npcId), npc.gold or 0
+            if gold < start then
+                self:SetGold(gameState, npcId, math.min(start, gold + math.ceil(start / 2)))
+            end
+        end
+        shop = {at = clock, ch = chapter, items = RollShop(npc)}
+        gameState.shops[npcId] = shop
+    end
+    return shop
+end
+
+-- Lista de compra: {name, price, data, owned, left}, en el orden del catálogo.
+-- left = unidades que quedan (nil = fija, sin límite; 0 = agotada, sigue en la lista).
+function Trader:GetBuyList(player, npcId, gameState)
     local npc = self:GetNpc(npcId)
     local list = {}
     if not npc then return list end
+    local shop = gameState and self:GetShop(gameState, npcId, player.chapter)
     for _, entry in ipairs(npc.stock or {}) do
         local data = FindItem(entry.item)
-        if data then
+        local left = nil
+        if shop and not entry.fixed then left = shop.items[entry.item] end
+        if data and (entry.fixed or not shop or left ~= nil) then
             table.insert(list, {name = entry.item, price = entry.price, data = data,
-                owned = player.inventory[entry.item] or 0})
+                owned = player.inventory[entry.item] or 0, left = left})
         end
     end
     return list
@@ -100,16 +173,19 @@ function Trader:GetSellList(player, npcId)
     return list
 end
 
-function Trader:GetList(player, npcId, tab)
+function Trader:GetList(player, npcId, tab, gameState)
     if tab == "sell" then
         return self:GetSellList(player, npcId)
     end
-    return self:GetBuyList(player, npcId)
+    return self:GetBuyList(player, npcId, gameState)
 end
 
 -- Compra una unidad. Devuelve ok y el mensaje para el log.
 function Trader:Buy(player, gameState, npcId, entry)
     if not entry then return false, nil end
+    if entry.left and entry.left <= 0 then
+        return false, Lang:F("%s is sold out.", Lang:T(entry.name))
+    end
     if player.gold < entry.price then
         return false, Lang:F("Not enough gold for %s.", Lang:T(entry.name))
     end
@@ -117,6 +193,10 @@ function Trader:Buy(player, gameState, npcId, entry)
         return false, Lang:T("Your bag is full!")
     end
     player.gold = player.gold - entry.price
+    local shop = gameState.shops and gameState.shops[npcId]
+    if entry.left and shop and shop.items[entry.name] then
+        shop.items[entry.name] = math.max(0, shop.items[entry.name] - 1)
+    end
     self:SetGold(gameState, npcId, self:GetGold(gameState, npcId) + entry.price)
     return true, Lang:F("Bought %s for %s gold.", Lang:T(entry.name), entry.price)
 end

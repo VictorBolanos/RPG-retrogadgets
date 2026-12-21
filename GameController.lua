@@ -99,6 +99,8 @@ local gameState = {
     selectedCombatOption = 1,
     trader = nil,             -- tienda abierta (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
     npcGold = {},             -- oro actual de cada comerciante (BD.npcs), se guarda con la partida
+    shops = {},               -- escaparate de cada comerciante (Trader:GetShop), se guarda
+    clock = 0,                -- reloj de reposicion: +1 por decision, +15 al descansar; se guarda
     flags = {},               -- flags de historia (setFlag en Chapters), se guardan con la partida
     resume = {}               -- ultima decision de cada lugar del capitulo (Chapters:TravelTarget), se guarda
 }
@@ -1584,7 +1586,7 @@ function HandleTraderDPad(event)
         return
     end
 
-    local count = #Trader:GetList(player, state.npc, state.tab)
+    local count = #Trader:GetList(player, state.npc, state.tab, gameState)
     local i = state.index - 1
     local col, row = i % TRADER_COLS, math.floor(i / TRADER_COLS)
     local lastRow = math.floor(math.max(0, count - 1) / TRADER_COLS)
@@ -1645,7 +1647,7 @@ function HandleTraderInput()
         return
     end
 
-    local list = Trader:GetList(player, state.npc, state.tab)
+    local list = Trader:GetList(player, state.npc, state.tab, gameState)
     local entry = list[state.index]
     if not entry then return end
 
@@ -1660,7 +1662,7 @@ function HandleTraderInput()
     if ok then
         -- +N verde al vender, -N rojo al comprar (en el pie, 1,2 s)
         state.popup = {amount = state.tab == "sell" and entry.price or -entry.price, timer = 1.2}
-        ClampTraderSelection(state, #Trader:GetList(player, state.npc, state.tab))
+        ClampTraderSelection(state, #Trader:GetList(player, state.npc, state.tab, gameState))
     elseif msg then
         Utils:AddLogEntry(log, logIcons, 0, 0, msg)
     end
@@ -1670,7 +1672,7 @@ function DrawTraderScreen()
     local state = gameState.trader
     local npc = Trader:GetNpc(state.npc)
     if not npc then return end
-    local list = Trader:GetList(player, state.npc, state.tab)
+    local list = Trader:GetList(player, state.npc, state.tab, gameState)
     ClampTraderSelection(state, #list)
     Utils:PrintTraderScreen(player, state, npc, Trader:GetGold(gameState, state.npc), list, NpcFrame())
     Utils:PrintTraderHint(state)
@@ -1741,6 +1743,8 @@ function ResetState()
     gameState.selectedCombatOption = 1
     gameState.trader = nil
     gameState.npcGold = {}
+    gameState.shops = {}
+    gameState.clock = 0
     gameState.flags = {}
     gameState.resume = {}
     gameState.hazard, gameState.hazardTicks = nil, 0  -- peligro de la zona (Chapters:ApplyHazard)
@@ -1943,6 +1947,8 @@ function SaveGame()
         buffs = {},
         debuffs = {},
         npcGold = {},
+        shops = {},
+        clock = gameState.clock or 0,
         flags = {},
         forge = {},
         resume = {},
@@ -1952,6 +1958,11 @@ function SaveGame()
     for name, turns in pairs(p.buffs) do data.buffs[name] = turns end
     for name, turns in pairs(p.debuffs) do data.debuffs[name] = turns end
     for id, gold in pairs(gameState.npcGold or {}) do data.npcGold[id] = gold end
+    for id, shop in pairs(gameState.shops or {}) do
+        local items = {}
+        for name, qty in pairs(shop.items or {}) do items[name] = qty end
+        data.shops[id] = {at = shop.at or 0, ch = shop.ch or 0, items = items}
+    end
     for itemName, level in pairs(p.forge or {}) do data.forge[itemName] = level end
     for place, eventId in pairs(gameState.resume or {}) do data.resume[place] = eventId end
     -- Flags como 1 (solo los puestos)
@@ -2075,6 +2086,19 @@ function LoadGame()
     gameState.npcGold = {}
     for id, gold in pairs(data.npcGold or {}) do
         if BD.npcs[id] and tonumber(gold) then gameState.npcGold[id] = tonumber(gold) end
+    end
+
+    -- Escaparates y reloj de reposicion (los guardados sin ellos reponen al abrir la tienda)
+    gameState.clock = tonumber(data.clock) or 0
+    gameState.shops = {}
+    for id, shop in pairs(data.shops or {}) do
+        if BD.npcs[id] and type(shop) == "table" then
+            local items = {}
+            for name, qty in pairs(shop.items or {}) do
+                if tonumber(qty) then items[name] = tonumber(qty) end
+            end
+            gameState.shops[id] = {at = tonumber(shop.at) or 0, ch = tonumber(shop.ch) or 0, items = items}
+        end
     end
 
     -- Flags de historia (los guardados sin flags empiezan sin ninguno)

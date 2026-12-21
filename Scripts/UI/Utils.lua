@@ -1124,6 +1124,8 @@ local guiTrader = rom.User.SpriteSheets["Img/GUI/guiTrader.png"]
 local TAB_FILL = Color(62, 53, 70)        -- fondo de la pestaña activa (#3e3546)
 local TAB_CURSOR = Color(249, 194, 43)    -- marco amarillo de la pestaña con el cursor
 local TAB_OFF = Color(140, 140, 140)      -- texto de la pestaña inactiva
+local SOLD_OUT = Color(60, 60, 60)        -- ítem agotado en la rejilla de compra
+local SOLD_OUT_X = Color(232, 59, 59)     -- aspa roja sobre el agotado (#e83b3b)
 
 -- Primeras maxLines líneas de un texto partido a maxChars caracteres
 local function WrappedLines(self, text, maxChars, maxLines)
@@ -1152,7 +1154,9 @@ end
 
 -- Pantalla de la tienda (video1, tapa el HUD).
 --   state: gameState.trader (tab, index, onTabs, scroll, popup)
---   list: Trader:GetList de la pestaña ({name, price, data, owned})
+--   list: Trader:GetList de la pestaña ({name, price, data, owned, left})
+--   Al comprar, las celdas muestran las unidades que quedan (left; las fijas no) y las
+--   agotadas salen oscuras con un aspa roja; en el panel, "Sold out" en vez del precio.
 --   Rejilla 5x3 de celdas de 13 px: ítem en (2+col*13, 14+fila*13), selector en (col*13, 12+fila*13).
 --   Panel derecho: retrato (70,8), nombre (89,8), oro del NPC (97,17), ítem (70,29),
 --   descripción (70,36) en 2 líneas de 14, precio (78,54) y "xN" que tienes (borde x=126).
@@ -1188,11 +1192,17 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
             if entry then
                 local pos = vec2(2 + col * 13, 14 + row * 13)
                 local affordable = (selling and npcGold >= entry.price) or (not selling and player.gold >= entry.price)
+                local soldOut = not selling and entry.left == 0
                 videoPrincipal:DrawSprite(pos, BD.sheets.items, entry.data.spr[1], entry.data.spr[2],
-                    affordable and color.white or color.gray, color.clear)
-                if selling and entry.owned > 1 then
-                    self:Tprint(videoPrincipal, pos + vec2(entry.owned < 10 and 6 or 2, 4),
-                        gameFontAlter1Shadow, nil, nil, nil, tostring(entry.owned))
+                    soldOut and SOLD_OUT or (affordable and color.white or color.gray), color.clear)
+                if soldOut then
+                    videoPrincipal:DrawLine(pos + vec2(1, 1), pos + vec2(7, 7), SOLD_OUT_X)
+                    videoPrincipal:DrawLine(pos + vec2(7, 1), pos + vec2(1, 7), SOLD_OUT_X)
+                end
+                local count = selling and entry.owned or entry.left
+                if count and count > (selling and 1 or 0) then
+                    self:Tprint(videoPrincipal, pos + vec2(count < 10 and 6 or 2, 4),
+                        gameFontAlter1Shadow, nil, nil, nil, tostring(count))
                 end
             end
         end
@@ -1233,7 +1243,11 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
 
         -- Precio (rojo si quien paga no llega) y cuántos tienes
         local canPay = (selling and npcGold >= selected.price) or (not selling and player.gold >= selected.price)
-        self:Tprint(videoPrincipal, vec2(78, 54), canPay and gameFontAlter1 or gameFontAlter2, nil, nil, nil, tostring(selected.price))
+        if not selling and selected.left == 0 then
+            self:Tprint(videoPrincipal, vec2(78, 54), gameFontAlter2, nil, nil, nil, "Sold out")
+        else
+            self:Tprint(videoPrincipal, vec2(78, 54), canPay and gameFontAlter1 or gameFontAlter2, nil, nil, nil, tostring(selected.price))
+        end
         local owned = "x"..(player.inventory[selected.name] or 0)
         self:Tprint(videoPrincipal, vec2(126 - #owned * 4, 54), gameFont, nil, nil, nil, owned)
     else

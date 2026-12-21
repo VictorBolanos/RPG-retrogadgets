@@ -8,24 +8,24 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 
 | Archivo | Lineas | Funciones | require |
 |---|---|---|---|
-| `GameController.lua` | 3153 | 113 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua |
+| `GameController.lua` | 3177 | 113 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | 4109 | 0 |  |
-| `Scripts/Carts/Cart1/C1Data.lua` | 2177 | 0 |  |
+| `Scripts/Carts/Cart1/C1Data.lua` | 2185 | 0 |  |
 | `Scripts/Carts/Cart1/C1Lang.lua` | 1023 | 0 |  |
 | `Scripts/Carts/Cart1/C1Main.lua` | 173 | 2 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
 | `Scripts/Carts/Cart1/C1Map.lua` | 189 | 0 |  |
 | `Scripts/Core/Cartridge.lua` | 153 | 11 | BD.lua, Chapters.lua, Lang.lua, WorldMap.lua, Sound.lua, C1Main.lua |
-| `Scripts/Core/Chapters.lua` | 884 | 35 | Enemy.lua, BD.lua, Lang.lua, WorldMap.lua, Sound.lua |
+| `Scripts/Core/Chapters.lua` | 886 | 35 | Enemy.lua, BD.lua, Lang.lua, WorldMap.lua, Sound.lua |
 | `Scripts/Core/CombatSystem.lua` | 503 | 15 | Lang.lua, Sound.lua, Skill.lua |
 | `Scripts/Core/Enemy.lua` | 594 | 22 | BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
-| `Scripts/Core/Lang.lua` | 377 | 10 |  |
+| `Scripts/Core/Lang.lua` | 379 | 10 |  |
 | `Scripts/Core/Player.lua` | 916 | 39 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 | `Scripts/Core/Skill.lua` | 348 | 16 | BD.lua, Lang.lua, CombatSystem.lua |
 | `Scripts/Core/Sound.lua` | 379 | 23 |  |
-| `Scripts/Core/Trader.lua` | 141 | 12 | BD.lua, Lang.lua |
+| `Scripts/Core/Trader.lua` | 221 | 15 | BD.lua, Lang.lua |
 | `Scripts/Core/WorldMap.lua` | 241 | 17 |  |
 | `Scripts/Data/BD.lua` | 29 | 1 |  |
-| `Scripts/UI/Utils.lua` | 1681 | 53 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
+| `Scripts/UI/Utils.lua` | 1695 | 53 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 
 ## update() (GameController): orden de llamadas
 

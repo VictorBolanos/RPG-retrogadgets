@@ -114,21 +114,21 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 
 ## NPCs y comerciantes (`BD.npcs`)
 ```lua
-BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold = 60, sellRate = 0.25,
-    stock = {{item = "Health Potion", price = 15}, {item = "Bread", price = 5}} } }
+BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold = 60, sellRate = 0.25, slots = 3,
+    stock = {{item = "Health Potion", price = 15, weight = 20}, {item = "Katana", price = 40},
+             {item = "Lantern", price = 30, fixed = true}} } }
 ```
 - **Clave** (`scavenger`): es el id que usan los eventos (`npc = "..."`, `trader = "..."`).
-- **Comerciantes actuales**:
-
-  | Id | Dónde | Sprite | Oro | sellRate | Stock (precio) |
-  |---|---|---|---|---|---|
-  | `scavenger` | Capítulos 0 (eventos 50–57) y 2 (cabaña del leñador, evento 10) | (0,0) | 60 | 0.25 | Health Potion 15, Bread 5, Katana 40 |
-  | `tinker` | Capítulo 1, mercado (eventos 3–6) | (2,0) | 120 | 0.35 | Mana Potion 25, Green Potion 25, Glass jar 6, Leather coif 35, Leather boots 22, Mace 70, Coffee 8 |
-  | `briar` | Capítulo 2, claro de Briar (evento 44) | (4,0) | 90 | 0.3 | Red/Blue/Green herb 4, Yellow herb 6, Glass jar 6, Green Potion 22, Yellow Potion 40, Mushroom 5 |
+- **Comerciantes**: `scavenger` (caps. 0 y 2), `tinker` (cap. 1), `briar` (cap. 2), `maud` y `dunstan` (cap. 3; Dunstan solo forja, `stock = {}`), `pell` y `corra` (cap. 4). El catálogo de cada uno está en `C1Data.lua`.
 - **Sprite**: `spriteCol`/`spriteRow` en `Img/Carts/Cart1/C1Npcs.png` (`BD.sheets.npcs`, 16×16); el frame 1 es `spriteCol + 1`.
-- **`stock`**: lo que vende, sin límite, al precio indicado (no al `price` de BD). Los nombres deben existir en BD.
-- **Venta del jugador** (`Trader:GetSellPrice`): `max(1, floor(price * sellRate))`, pero nunca igual o más que lo que el NPC cobra por ese ítem. Los ítems con `price` 0 no los compra. Lo equipado no sale (no está en el inventario).
-- **Oro**: el NPC empieza con `gold`, gana lo que le compras y paga lo que le vendes; no puede pagar más de lo que tiene. El actual vive en `gameState.npcGold[id]` y se guarda con la partida.
+- **`stock` es el catálogo** (pool), al precio indicado (no al `price` de BD). Los nombres deben existir en BD. Cada entrada:
+  - `fixed = true`: siempre a la venta y sin límite. Úsalo para el equipo de protección de los peligros (Lantern, Reed mask, Respirator, Fur cloak, Frost charm, Welder's mask), las herramientas de receta y lo que pide una misión (Brass gear de Corra).
+  - `weight` (10 por defecto): probabilidad de salir en el escaparate.
+  - `qty`: unidades por reposición. Por defecto, 1 armas y armaduras, 3 consumibles y 4 el resto.
+- **`slots`**: cuántas entradas no fijas salen a la vez, elegidas al azar por peso (todas si falta).
+- **Escaparate** (`Trader:GetShop`): vive en `gameState.shops[id] = {at, ch, items = {nombre = unidades}}` y se guarda con la partida. Se repone al abrir la tienda si cambió el capítulo o si el reloj `gameState.clock` avanzó `Trader.RESTOCK_TICKS` (15). El reloj suma 1 por decisión (`HandleDecision`) y 15 al descansar (`HandleRest`), así que dormir siempre repone. Lo agotado sigue en la lista, oscuro y con aspa; comprarlo da "%s is sold out.".
+- **Venta del jugador** (`Trader:GetSellPrice`): `max(1, floor(price * sellRate))`, pero nunca igual o más que lo que el NPC cobra por ese ítem (si está en su catálogo). Los ítems con `price` 0 no los compra. Lo equipado no sale (no está en el inventario). Lo que vendes no pasa a su escaparate.
+- **Oro**: el NPC empieza con `gold`, gana lo que le compras y paga lo que le vendes; no puede pagar más de lo que tiene. El actual vive en `gameState.npcGold[id]` y se guarda con la partida. Al reponer, si tiene menos de su `gold` inicial, recupera la mitad de ese inicial (sin pasarse).
 
 ## Estados (`CombatSystem.StatusEffects`)
 Cada estado es `{ type = "buff"|"debuff", sprite = {col, fila}, name, description, activeColor, grayColor }`, y su efecto está programado a mano en:

@@ -125,8 +125,8 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 
 **Tienda (`Utils:PrintTraderScreen`; `guiTrader` celda (0,0), tapa el HUD)**
 - **Pestañas**: BUY (0,0)-(32,12) y SELL (33,0)-(65,12). La activa se rellena con `Color(62,53,70)` y su texto va en amarillo; la otra en `gameFont` teñida de gris. Con el cursor en las pestañas, la activa parpadea con marco amarillo.
-- **Rejilla** 5×3 de celdas de 13 px: ítem en `(2+col*13, 14+fila*13)`, selector `guiSelectors` (0,0) en `(col*13, 12+fila*13)`. Gris si quien paga no llega. En SELL, la cantidad en `gameFontAlter1Shadow`.
-- **Panel derecho**: retrato en (70,8), nombre en (89,8), oro del NPC en (97,17). Ítem en (70,29) (14 caracteres) y descripción en (70,36), 2 líneas de 14. Precio en (78,54), en rojo si no se puede pagar, y "xN" (los que tienes) con borde en x=126.
+- **Rejilla** 5×3 de celdas de 13 px: ítem en `(2+col*13, 14+fila*13)`, selector `guiSelectors` (0,0) en `(col*13, 12+fila*13)`. Gris si quien paga no llega. En SELL, la cantidad que tienes en `gameFontAlter1Shadow`; en BUY, las unidades que quedan (`entry.left`, las fijas no llevan número). Agotado (`left == 0`): sprite en `Color(60,60,60)` con aspa roja `Color(232,59,59)` de (1,1) a (7,7).
+- **Panel derecho**: retrato en (70,8), nombre en (89,8), oro del NPC en (97,17). Ítem en (70,29) (14 caracteres) y descripción en (70,36), 2 líneas de 14. Precio en (78,54), en rojo si no se puede pagar (o "Sold out" en rojo si está agotado), y "xN" (los que tienes) con borde en x=126.
 - **Pie**: "You" (3,55), tu oro (25,55), +N verde / -N rojo durante 1,2 s en (43,55), y flechas de scroll en x 60–64.
 - **video3** (`Utils:PrintTraderHint`): Z (2,1) "Buy"/"Sell" en (16,4), X (2,15) "Leave" en (16,18), "Up: tabs" en (2,29).
 
