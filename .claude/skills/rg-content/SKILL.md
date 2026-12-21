@@ -62,7 +62,7 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   - Las variantes de una especie comparten celda y se distinguen con **`tint = {r,g,b}`** (Alpha Rat rojiza, Plague rat verdosa, Rabid dog verdoso, Bone knight dorado).
 - **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
 - **Ids actuales**: 1 Weak rat, 2 Rat, 3 Alpha Rat, 4 Sewer bat, 5 Green slime, 6 Giant roach, 7 Plague rat, 8 Sewer spider (evento 105).
-  - **Listos para el capítulo 1** (sin evento aún): 9 Stray dog (lvl 3), 10 Rabid dog (lvl 4, confusión), 11 Skeleton (lvl 4, inmune a sangrado y veneno), 12 Bone knight (lvl 6, jefe: shield inicial y congelación).
+  - **Capítulo 1**: 9 Stray dog (lvl 3; eventos 100 y 101), 10 Rabid dog (lvl 4, confusión; 101 y 104), 11 Skeleton (lvl 4, inmune a sangrado y veneno; 102, 103 y 104), 12 Bone knight (lvl 6, jefe: shield inicial y congelación; 105).
 - **Grupos**: el evento `combat` admite `enemyIds = {2, 4}` (hasta 3 caben en pantalla) o `enemyId = N`. Las recompensas de EXP, oro y drops se suman.
 - **`itemDrops`**: ver `Enemy:GetDrops` para el formato y la probabilidad antes de añadir drops.
 - **Datos sin usar**: `BD.tier*_enemies` y `BD.bosses` tienen otro esquema y nada los lee. Si se migran, pásalos a este formato.
@@ -83,15 +83,37 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   - **survival** (17–20): First Aid (cura 30%), Iron Gut (perk), Second Wind (limpia debuffs + regen), Forager (perk).
 - **Coste** (`skillCost`): puntos de skill para aprenderla, según el nivel requerido: 1 (nivel 1), 2 (nivel 2), 3 (nivel 3), 4 (nivel 4) y 5 (definitiva, nivel 6). Cada árbol completo cuesta 15; una partida hasta nivel 20 da unos 32 puntos, así que da para unos 2 árboles. Lo usan `Skill:GetCost`, `CanLearnSkill`, `LearnSkill`, el gris del árbol, el "Cost: N pts" del panel (66,56) y la ventana "Learn for N pts?".
 - **Campos opcionales de activas**: `target` (nil, `"all"`, `"self"`), `applyDebuff` + `debuffChance` (+ `debuffDuration` para cambiar los turnos de `DEBUFF_DURATIONS`), `applyBuff` + `buffDuration`, `bonusCrit` (% extra de crítico), `stealGold` (roba `floor(goldReward/2)`, una vez por enemigo, sin restar del botín), `dispel`, `healPercent` (% de la vida máxima) y `cleanse` (quita todos los debuffs propios).
+- **Efecto en pantalla** (`vfx`, `vfxTint`): `vfx` es el nombre de un efecto de la tabla `VFX` de Utils (`Img/Effects/vfxSprites.png`): `slash`, `smash`, `stab`, `fire`, `bolt`, `ice` y `fog` se pintan sobre cada enemigo golpeado; `aura` y `heal`, en la franja propia encima del HUD (skills `target = "self"`). `vfxTint = {r,g,b}` tiñe el efecto (sin él, blanco = colores originales). Sin `vfx`, `SpawnSkillVfx` elige uno: `self` → `heal` si cura o `aura`; físico → `slash`; mágico → `fire`; el resto → `fog`.
+  - Asignados: slash (1 Power Strike, 3 Spinning Slash), smash (21 Titan Smash), stab (9 Backstab; 11 Mug amarillo, 12 Venom Blade verde, 22 Assassinate rojo), fire (4 Fireball, 7 Flame Wave, 23 Meteor), bolt (6 Lightning Bolt), ice (13 Frost Bolt, 24 Time Stop), fog (15 Mind Fog, 16 Dispel), heal (17 First Aid) y aura (8 Battle Cry naranja, 19 Second Wind verde, 25 Rebirth amarillo).
+  - Los tintes son de Resurrect 64: naranja `245,125,74`, amarillo `249,194,43`, verde `145,219,105` y rojo `232,59,59`.
+  - Una skill activa nueva debe llevar `vfx`. Si es propia y cura, la etiqueta muestra `+N` en verde; si da un buff, su icono y nombre.
   - Una activa sin `damageMultiplier` y con objetivo enemigo tira el acierto igual y aplica solo sus efectos (`Skill:ApplySkillEffectOnly`).
 - **Pasivas**: `statBonus` (se suma a `equipmentStatBonuss`) o `perk`, que se programa a mano y se consulta con `player:HasPerk("...")`. Perks: `iron_gut` (hambre y sueño bajan una ronda de cada dos, en `ApplyHungerSleepDecay`) y `forager` (los `"N HP"` de consumibles curan ×1.5, en `useItem`).
 - **Navegación**: el DPad busca por `treeColumn` y `gridRow` (`FindSkillAt` / `FindNeighbourTreeColumn` en GameController), así que los ids pueden ir en cualquier orden.
 - **Descripción**: como mucho unos 45 caracteres (3 líneas de 15).
 - **`applyDebuff`**: debe ser un estado que exista en `CombatSystem.StatusEffects` (no hay `"stun"`; Lightning Bolt usa `paralyze`).
+- **Requisitos**: `Skill:CanLearnSkill` exige toda la cadena de `requiredSkill` y la primera skill del árbol (`gridRow` 0), además del nivel y los puntos. El árbol pinta en gris con la misma función. Al cargar partida, una skill guardada sin sus previas se descarta y devuelve sus puntos.
 - **Aprender**: la UI usa `Skill:CanLearnSkill` (si falla, explica el motivo en el log) y `Skill:LearnSkill`, que aplica el `statBonus` de las pasivas. Las pasivas no se equipan.
 - **Usar en combate**: las activas equipadas salen en el menú de combate (`BuildCombatOptions`) y ScreenButton0/1 las lanzan (`UseCombatSkill`). Sin maná suficiente no se gasta el turno.
 - **`target`**: `nil` = un enemigo (con varios vivos, se elige con la cruceta), `"all"` = todos los enemigos vivos, `"self"` = solo el lanzador (buffs).
 - **Otros campos**: `debuffChance` (0–100, probabilidad de `applyDebuff`; por defecto siempre), `applyBuff` + `buffDuration` (buff al lanzador; el turno en que se lanza ya descuenta 1).
+
+## NPCs y comerciantes (`BD.npcs`)
+```lua
+BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold = 60, sellRate = 0.25,
+    stock = {{item = "Health Potion", price = 15}, {item = "Bread", price = 5}} } }
+```
+- **Clave** (`scavenger`): es el id que usan los eventos (`npc = "..."`, `trader = "..."`).
+- **Comerciantes actuales**:
+
+  | Id | Dónde | Sprite | Oro | sellRate | Stock (precio) |
+  |---|---|---|---|---|---|
+  | `scavenger` | Capítulo 0, eventos 50–57 | (0,0) | 60 | 0.25 | Health Potion 15, Bread 5, Katana 40 |
+  | `tinker` | Capítulo 1, mercado (eventos 3–6) | (2,0) | 120 | 0.35 | Mana Potion 25, Green Potion 25, Glass jar 6, Leather coif 35, Leather boots 22, Mace 70, Coffee 8 |
+- **Sprite**: `spriteCol`/`spriteRow` en `Img/NPCs/npcSprites.png` (16×16); el frame 1 es `spriteCol + 1`.
+- **`stock`**: lo que vende, sin límite, al precio indicado (no al `price` de BD). Los nombres deben existir en BD.
+- **Venta del jugador** (`Trader:GetSellPrice`): `max(1, floor(price * sellRate))`, pero nunca igual o más que lo que el NPC cobra por ese ítem. Los ítems con `price` 0 no los compra. Lo equipado no sale (no está en el inventario).
+- **Oro**: el NPC empieza con `gold`, gana lo que le compras y paga lo que le vendes; no puede pagar más de lo que tiene. El actual vive en `gameState.npcGold[id]` y se guarda con la partida.
 
 ## Estados (`CombatSystem.StatusEffects`)
 Cada estado es `{ type = "buff"|"debuff", sprite = {col, fila}, name, description, activeColor, grayColor }`, y su efecto está programado a mano en:

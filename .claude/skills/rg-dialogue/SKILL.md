@@ -18,14 +18,17 @@ Chapters.CHAPTER_0 = {
     [11]  = { type = "reward", items = {"Rock"}, gold = 5, health = -5, hunger = 20, sleepyness = 0, text = "...", nextEvent = 12 },
     [7]   = { type = "check", stat = "agility", dc = 9, text = "...", onPass = 8, onFail = 9 },
     [53]  = { type = "rest", text = "...", nextEvent = 56 },
-    [52]  = { type = "shop", text = "...", stock = {{item = "Bread", price = 5}}, nextEvent = 51 },
-    [30]  = { type = "chapter_end", text = "...", nextChapter = 1, nextSubchapter = 0 },
+    [52]  = { type = "shop", npc = "scavenger", trader = "scavenger", text = "...", nextEvent = 51 },
+    [30]  = { type = "chapter_end", text = "...", nextChapter = 1, nextSubchapter = 0, startEvent = 0 },
   }
 }
 ```
 - **Ids de evento.** Son claves numéricas libres. Convención actual: 0–99 para narrativa y decisiones, 100 en adelante para combates.
-- **Elegir capítulo.** `Chapters.list = { [0] = CHAPTER_0 }`; `GetChapter`, `GetEvent` y `GetCurrentPhase` lo leen. Para añadir el capítulo 1, define `Chapters.CHAPTER_1` y añade `[1] = Chapters.CHAPTER_1` a la lista. El `chapter_end` del capítulo 0 ya salta a él en cuanto exista su evento 0.
-- **Fondos.** `phase.background` es una clave de `bgsSpr` en GameController (`{sewersBG = ...}`). `DrawBackground` usa las alcantarillas si la clave no existe. Para un fondo nuevo:
+- **Elegir capítulo.** `Chapters.list = { [0] = CHAPTER_0, [1] = CHAPTER_1 }`; `GetChapter`, `GetEvent` y `GetCurrentPhase` lo leen. Para añadir el capítulo 2, define `Chapters.CHAPTER_2` y añade `[2] = Chapters.CHAPTER_2` a la lista, y pon `nextChapter = 2` en el `chapter_end` (evento 31) del capítulo 1.
+- **Capítulos actuales.**
+  - **0 "Awakening"** (alcantarillas, `sewersBG`). Acaba en 30 (escaleras → capítulo 1, `startEvent = 0`) o 40 (túnel → capítulo 1, `startEvent = 60`).
+  - **1 "The Surface"**. Fase City (`cityBG`): eventos 0–14, 100 y 101; plaza (2) con mercado y tinker (3–6), callejones (7–11) y cementerio (12–14). Fase Catacombs (`catacombsBG`): 20–31, 60–64 y 102–105; el túnel (60–64) desemboca en 20, y el jefe es el Bone knight (105). El grafo completo está en el comentario de cabecera de `CHAPTER_1`. Acaba en 31 sin `nextChapter` ("To be continued...").
+- **Fondos.** `phase.background` es una clave de `bgsSpr` en GameController (`sewersBG`, `cityBG` y `catacombsBG`). `DrawBackground` usa las alcantarillas si la clave no existe. Para un fondo nuevo:
   - Añade el PNG de 128×64 a `Img/Backgrounds/`.
   - Añade la entrada a `bgsSpr`, por ejemplo `cityBG = rom.User.SpriteSheets["Img/Backgrounds/cityBG.png"]`.
 
@@ -47,16 +50,18 @@ Chapters.CHAPTER_0 = {
    - Al ganar, `CombatSystem:HandleVictory` deja `waitingForInput = true` con `nextEvent = onVictory`. El jugador pulsa Z para seguir.
    - Al perder (o con HP 0 fuera de combate), se pone `gameOver = true`: `HandleGameOver` pinta la pantalla y Z carga el último guardado (`ContinueGame`) o, si no hay, empieza de cero (`ResetGame`).
 6. **check / rest / shop**
-   - `check`: tirada de `stat` + 1d10 contra `dc`, con el resultado en el log; sigue a `onPass` u `onFail` (pulsando Z).
+   - `check`: tirada de `stat` + 1d10 contra `dc`, con el resultado en el log; sigue a `onPass` u `onFail` (pulsando Z). Si lleva `text`, se escribe en el log antes de la tirada.
    - `rest`: cura el 50% de la vida, llena el maná, +40 de sueño y -10 de hambre.
-   - `shop`: reutiliza el menú de decisiones. Cada ítem del `stock` es una opción (`buy`, `price`) que compra sin cerrar el menú (`Chapters:BuyOption`); "Leave" sigue a `nextEvent`.
+   - `shop`: abre la tienda del comerciante `trader` (un id de `BD.npcs`, que tiene su `stock`, `gold` y `sellRate`). `Chapters:HandleShop` crea `gameState.trader = {npc, nextEvent, tab, index, onTabs, scroll, popup}` y GameController la maneja (`HandleTraderInput`, `HandleTraderDPad`, `DrawTraderScreen`): pestañas BUY/SELL, Z compra o vende una unidad y X sale a `nextEvent`. La lógica está en `Trader.lua`. Sin `trader` válido, el evento solo espera Z y sigue.
+   - **`npc = "id"`** (en cualquier evento): mientras sea el evento actual y no haya combate, video1 pinta ese NPC encima del fondo con su nombre, tu oro y el suyo (`DrawNpcScene` → `Utils:PrintNpcScene`). Ponlo en todos los eventos de la escena (diálogo, decisión, descanso, tienda).
 7. **Guardado (FlashMemory).** Al llegar a cada `decision`, Chapters llama a `gameState.onDecisionReached`, que hace `SaveGame()` (log "Game saved."). Al arrancar con partida guardada sale la pantalla de título (Continue / New game). Continuar repite esa decisión. El guardado es plano: stats base, nivel, vida, inventario, equipo, skills, recetas, estados y `currentEvent`. Si cambia el formato, sube `SAVE_VERSION` en GameController (los guardados viejos se ignoran).
 5. **Avance con Z.** Lo hace `HandleChapterProgression()`, la primera función de `update()`:
-   - Está bloqueado si hay menús abiertos: inventario, filtrado, skill tree, opciones, ítem confirmado o selección de stat.
+   - Está bloqueado con `IsAdventureInputBlocked()`: cualquier menú abierto (`IsAnyMenuOpen()`, que incluye la tienda), ítem confirmado, selección de stat, confirmación de skill, modo equipar, o un menú que se cerró en este mismo tick (`combatInputBlocked`). La misma guarda protege `HandleDecisionInput` y la cruceta de las decisiones.
    - Con `waitingForInput` y Z, ejecuta `nextEvent` y hace `return` para no procesar una decisión en el mismo tick.
 
 ## Problemas conocidos
-- **Fin de capítulo.** `chapter_end` solo pasa al siguiente si `GetEvent(nextChapter, 0)` existe; si no, escribe "To be continued..." y pone `chapterComplete = true`.
+- **Fin de capítulo.** `chapter_end` solo pasa al siguiente si `GetEvent(nextChapter, startEvent or 0)` existe; si no, escribe "To be continued..." y pone `chapterComplete = true`.
+  - **`startEvent`** (opcional, 0 por defecto): evento del capítulo nuevo por el que se entra, para que cada final llegue a un sitio distinto. Z ejecuta ese evento, y `currentEvent` pasa a él al instante para que el fondo ya sea el de la fase nueva mientras se espera Z.
 - **Indicador de continuar.** Mientras `waitingForInput` sea true (fuera de combate y sin decisión), video3 muestra el botón Z parpadeando y "Continue" (`Utils:PrintContinueHint`).
 - **Texto de una tirada.** Cada `dialogue` es una sola entrada de log. Un texto largo hace scroll en un log de 32 px (unas 4 líneas).
   - Divide la narrativa larga en varios eventos `dialogue` encadenados: **máximo unos 80–90 caracteres por evento**, es decir, 3 líneas con icono.

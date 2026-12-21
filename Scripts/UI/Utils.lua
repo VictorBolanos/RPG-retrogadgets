@@ -1,5 +1,6 @@
 -- Imports y configuraciones iniciales
 local BD = require("/Scripts/Data/BD.lua")
+local Skill = require("/Scripts/Core/Skill.lua")
 
 -- Dispositivos hardware
 local audio = gdt.AudioChip0
@@ -32,6 +33,7 @@ local guiOptionSelector = rom.User.SpriteSheets["Img/GUI/guiOptionSelector.png"]
 local guiInventory = rom.User.SpriteSheets["Img/GUI/guiInventory.png"]
 local guiPlayerSheet = rom.User.SpriteSheets["Img/GUI/guiPlayerSheet.png"]
 local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
+local vfxSpr = rom.User.SpriteSheets["Img/Effects/vfxSprites.png"]  -- efectos de skill, 16x16
 
 ---------------------------------------------------------------------------
 -- systems
@@ -743,44 +745,11 @@ function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, g
     local iconX = 3 + (col * 12)
     local iconY = 3 + (row * 12)
     
-    -- Check if already learned
-    local isLearned = false
-    for _, learnedId in ipairs(player.skills) do
-        if learnedId == skillData.id then
-            isLearned = true
-            break
-        end
-    end
-    
-    -- Check if can be learned (requirements check)
-    local canLearn = true
-    
-    if not isLearned then
-        -- Check skill points
-        if player.skillPoints < (skillData.skillCost or 1) then
-            canLearn = false
-        end
+    -- Aprendida / aprendible: la misma regla que al pulsar Z (Skill:CanLearnSkill),
+    -- que exige la cadena entera de skills previas hasta la primera del árbol
+    local isLearned = Skill:IsLearned(player, skillData.id)
+    local canLearn = isLearned or Skill:CanLearnSkill(player, skillData.id)
 
-        -- Check required level
-        if skillData.requiredLevel and player.level < skillData.requiredLevel then
-            canLearn = false
-        end
-
-        -- Check required skill
-        if skillData.requiredSkill then
-            local hasRequiredSkill = false
-            for _, learnedId in ipairs(player.skills) do
-                if learnedId == skillData.requiredSkill then
-                    hasRequiredSkill = true
-                    break
-                end
-            end
-            if not hasRequiredSkill then
-                canLearn = false
-            end
-        end
-    end
-    
     -- Determine icon color based on state
     local iconColor
     if isLearned then
@@ -872,7 +841,7 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
     local maxStatus = (n > 1) and 3 or 6   -- con varios enemigos, 3 iconos (30 px) para no pisar al vecino
 
     for i, enemy in ipairs(enemies) do
-        local x = math.floor(56 + (i - (n + 1) / 2) * 40)
+        local x = self:EnemySlotX(i, n)
         local y = 14
 
         if enemy.health > 0 then
@@ -949,6 +918,127 @@ function Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)
     end
 end
 
+-- x del enemigo i de n en la pantalla de combate (sprite 16x16 en y=14).
+-- n cuenta también los muertos, que no se quitan de la lista.
+function Utils:EnemySlotX(i, n)
+    return math.floor(56 + (i - (n + 1) / 2) * 40)
+end
+
+---------------------------------------------------------------------------
+-- Efectos de skill (vfxSprites.png, celdas 16x16, 4 frames seguidos por efecto)
+-- Sobre un enemigo: se pintan encima de su sprite (x, 14).
+-- Propios: franja de chispas justo encima del HUD inferior (y 41..52) y una
+-- etiqueta centrada en y=45 con la cura (+N, verde) y el buff ganado (icono + nombre).
+
+local VFX = {
+    slash = {col = 0, row = 0},  -- tajo
+    smash = {col = 4, row = 0},  -- impacto
+    stab  = {col = 8, row = 0},  -- estocada
+    fire  = {col = 0, row = 1},  -- explosión
+    bolt  = {col = 4, row = 1},  -- rayo
+    ice   = {col = 8, row = 1},  -- esquirlas de hielo
+    fog   = {col = 12, row = 1}, -- espiral (control)
+    aura  = {col = 0, row = 2},  -- chispas que suben (propio, se tiñe)
+    heal  = {col = 4, row = 2},  -- cruces verdes (propio)
+}
+local VFX_FRAME_TIME = 0.08      -- golpe sobre enemigo: 4 frames = 0,32 s
+local SELF_FRAME_TIME = 0.1      -- franja propia: bucle de 4 frames
+local SELF_DURATION = 1.2
+
+local activeVfx = {}             -- {name, x, y, t, tint}
+local selfVfx = nil              -- {name, t, tint, heal, buff}
+
+local function VfxTint(skillData)
+    local t = skillData.vfxTint
+    if t then return Color(t[1], t[2], t[3]) end
+    return color.white
+end
+
+-- Efecto de una skill: vfx explícito o uno según su tipo
+local function VfxName(skillData)
+    if skillData.vfx and VFX[skillData.vfx] then return skillData.vfx end
+    if skillData.target == "self" then return skillData.healPercent and "heal" or "aura" end
+    if skillData.damageType == "physical" then return "slash" end
+    if skillData.damageType == "magical" then return "fire" end
+    return "fog"
+end
+
+-- Lanza los efectos de una skill ya resuelta.
+-- enemies: lista completa del combate; targets: los enemigos a los que se lanzó;
+-- healAmount: vida recuperada (o nil).
+function Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)
+    if not skillData then return end
+    local name, tint = VfxName(skillData), VfxTint(skillData)
+
+    if skillData.target == "self" then
+        selfVfx = {name = name, t = 0, tint = tint, heal = healAmount, buff = skillData.applyBuff}
+        return
+    end
+
+    local n = #enemies
+    for _, target in ipairs(targets or {}) do
+        for i, e in ipairs(enemies) do
+            if e == target then
+                table.insert(activeVfx, {name = name, x = self:EnemySlotX(i, n), y = 14, t = 0, tint = tint})
+            end
+        end
+    end
+end
+
+function Utils:ClearVfx()
+    activeVfx = {}
+    selfVfx = nil
+end
+
+-- Avanza los temporizadores (siempre, aunque haya un menú encima)
+function Utils:UpdateVfx(dt)
+    for i = #activeVfx, 1, -1 do
+        local v = activeVfx[i]
+        v.t = v.t + dt
+        if v.t >= VFX_FRAME_TIME * 4 then table.remove(activeVfx, i) end
+    end
+    if selfVfx then
+        selfVfx.t = selfVfx.t + dt
+        if selfVfx.t >= SELF_DURATION then selfVfx = nil end
+    end
+end
+
+-- Pinta los efectos en video1 (después del combate y antes del HUD)
+function Utils:DrawVfx()
+    for _, v in ipairs(activeVfx) do
+        local def = VFX[v.name]
+        local frame = math.min(3, math.floor(v.t / VFX_FRAME_TIME))
+        videoPrincipal:DrawSprite(vec2(v.x, v.y), vfxSpr, def.col + frame, def.row, v.tint, color.clear)
+    end
+
+    if selfVfx then
+        local def = VFX[selfVfx.name]
+        local base = math.floor(selfVfx.t / SELF_FRAME_TIME)
+        -- 8 copias a lo ancho, cada una desfasada, para que no se vea la repetición
+        for k = 0, 7 do
+            local frame = (base + k * 3) % 4
+            videoPrincipal:DrawSprite(vec2(k * 16, 37), vfxSpr, def.col + frame, def.row, selfVfx.tint, color.clear)
+        end
+
+        -- Etiqueta centrada: "+N" en verde y, si hay buff, su icono y nombre en amarillo
+        local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+        local healTxt = selfVfx.heal and ("+"..selfVfx.heal) or nil
+        local buffData = selfVfx.buff and CombatSystem.StatusEffects[selfVfx.buff] or nil
+        local width = 0
+        if healTxt then width = width + #healTxt * 4 end
+        if buffData then width = width + (healTxt and 4 or 0) + 10 + #buffData.name * 4 end
+        local x = 64 - math.floor(width / 2)
+        if healTxt then
+            self:Tprint(videoPrincipal, vec2(x, 45), gameFontAlter3, nil, nil, nil, healTxt)
+            x = x + #healTxt * 4 + 4
+        end
+        if buffData then
+            videoPrincipal:DrawSprite(vec2(x, 44), statusIcons, buffData.sprite[1], buffData.sprite[2], color.white, color.clear)
+            self:Tprint(videoPrincipal, vec2(x + 10, 45), gameFontAlter1, nil, nil, nil, buffData.name)
+        end
+    end
+end
+
 -- video3 mientras se elige objetivo: nombre, vida y controles
 function Utils:PrintTargetSelection(enemy)
     videoOptions:Clear(color.black)
@@ -961,6 +1051,151 @@ function Utils:PrintTargetSelection(enemy)
 end
 
 -- video3 mientras el juego espera Z para seguir: botón Z parpadeante y "Continue"
+---------------------------------------------------------------------------
+-- NPCs y tienda (guiTrader: celda 0 = pantalla de la tienda, celda 1 = placas del NPC)
+
+local guiTrader = rom.User.SpriteSheets["Img/GUI/guiTrader.png"]
+local npcSpr = rom.User.SpriteSheets["Img/NPCs/npcSprites.png"]
+local TAB_FILL = Color(62, 53, 70)        -- fondo de la pestaña activa (#3e3546)
+local TAB_CURSOR = Color(249, 194, 43)    -- marco amarillo de la pestaña con el cursor
+local TAB_OFF = Color(140, 140, 140)      -- texto de la pestaña inactiva
+
+-- Primeras maxLines líneas de un texto partido a maxChars caracteres
+local function WrappedLines(self, text, maxChars, maxLines)
+    local lines = {}
+    for line in self:WrapText(text or "", maxChars):gmatch("[^\n]+") do
+        if #lines >= maxLines then break end
+        table.insert(lines, line)
+    end
+    return lines
+end
+
+-- NPC de la escena encima del fondo (video1), como un enemigo en combate: sprite en
+-- (56,14), placa con el nombre centrado y placas de oro del jugador y del NPC.
+-- Va antes del HUD (guiPlayerConstants), que se pinta encima.
+function Utils:PrintNpcScene(npc, npcGold, playerGold, frame)
+    videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 1, 0, color.white, color.clear)
+    videoPrincipal:DrawSprite(vec2(56, 14), npcSpr, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
+    -- Nombre centrado en x=64 (4 px por carácter)
+    self:Tprint(videoPrincipal, vec2(64 - #npc.name * 2, 35), gameFontAlter1, nil, nil, nil, npc.name)
+    -- Oro del NPC (placa derecha, moneda ya dibujada en 48) y del jugador (placa izquierda)
+    self:Tprint(videoPrincipal, vec2(57, 44), gameFontAlter1, nil, nil, nil, tostring(npcGold))
+    self:Tprint(videoPrincipal, vec2(3, 44), gameFont, nil, nil, nil, "You")
+    self:Tprint(videoPrincipal, vec2(24, 44), gameFontAlter1, nil, nil, nil, tostring(playerGold))
+end
+
+-- Pantalla de la tienda (video1, tapa el HUD).
+--   state: gameState.trader (tab, index, onTabs, scroll, popup)
+--   list: Trader:GetList de la pestaña ({name, price, data, owned})
+--   Rejilla 5x3 de celdas de 13 px: ítem en (2+col*13, 14+fila*13), selector en (col*13, 12+fila*13).
+--   Panel derecho: retrato (70,8), nombre (89,8), oro del NPC (97,17), ítem (70,29),
+--   descripción (70,36) en 2 líneas de 14, precio (78,54) y "xN" que tienes (borde x=126).
+--   Pie: "You" (3,55), tu oro (25,55), +N/-N (43,55) y flechas de scroll (x 60..64).
+function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
+    videoPrincipal:Clear(color.black)
+    videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 0, 0, color.white, color.clear)
+
+    local selling = state.tab == "sell"
+
+    -- Pestañas BUY / SELL: la activa con fondo y texto amarillo
+    if selling then
+        videoPrincipal:FillRect(vec2(34, 1), vec2(64, 11), TAB_FILL)
+    else
+        videoPrincipal:FillRect(vec2(1, 1), vec2(31, 11), TAB_FILL)
+    end
+    self:Tprint(videoPrincipal, vec2(11, 3), selling and gameFont or gameFontAlter1, nil, nil, nil, "BUY", selling and TAB_OFF or nil)
+    self:Tprint(videoPrincipal, vec2(41, 3), selling and gameFontAlter1 or gameFont, nil, nil, nil, "SELL", (not selling) and TAB_OFF or nil)
+    if state.onTabs and math.floor(gdt.CPU0.Time * 3) % 2 == 0 then
+        if selling then
+            videoPrincipal:DrawRect(vec2(33, 0), vec2(65, 12), TAB_CURSOR)
+        else
+            videoPrincipal:DrawRect(vec2(0, 0), vec2(32, 12), TAB_CURSOR)
+        end
+    end
+
+    -- Rejilla de ítems. Gris si no se puede pagar (tú al comprar, el NPC al vender).
+    local cols, rows = 5, 3
+    for row = 0, rows - 1 do
+        for col = 0, cols - 1 do
+            local entry = list[(row + state.scroll) * cols + col + 1]
+            if entry then
+                local pos = vec2(2 + col * 13, 14 + row * 13)
+                local affordable = (selling and npcGold >= entry.price) or (not selling and player.gold >= entry.price)
+                videoPrincipal:DrawSprite(pos, itemSpr, entry.data.spr[1], entry.data.spr[2],
+                    affordable and color.white or color.gray, color.clear)
+                if selling and entry.owned > 1 then
+                    self:Tprint(videoPrincipal, pos + vec2(entry.owned < 10 and 6 or 2, 4),
+                        gameFontAlter1Shadow, nil, nil, nil, tostring(entry.owned))
+                end
+            end
+        end
+    end
+
+    -- Cursor en la rejilla (en las pestañas parpadea su marco)
+    local selected = list[state.index]
+    if selected and not state.onTabs then
+        local i = state.index - 1
+        local screenRow = math.floor(i / cols) - state.scroll
+        if screenRow >= 0 and screenRow < rows then
+            videoPrincipal:DrawSprite(vec2((i % cols) * 13, 12 + screenRow * 13), guiSelectors, 0, 0, color.white, color.clear)
+        end
+    end
+
+    -- Flechas de scroll en el pie si hay filas ocultas
+    local totalRows = math.ceil(#list / cols)
+    if state.scroll > 0 then
+        videoPrincipal:FillTriangle(vec2(62, 55), vec2(60, 57), vec2(64, 57), color.white)
+    end
+    if totalRows > state.scroll + rows then
+        videoPrincipal:FillTriangle(vec2(60, 59), vec2(64, 59), vec2(62, 61), color.white)
+    end
+
+    -- Panel del comerciante
+    videoPrincipal:DrawSprite(vec2(70, 8), npcSpr, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
+    self:Tprint(videoPrincipal, vec2(89, 8), gameFontAlter1, nil, nil, nil, npc.name)
+    self:Tprint(videoPrincipal, vec2(97, 17), gameFontAlter1, nil, nil, nil, tostring(npcGold))
+
+    -- Ítem seleccionado
+    if selected then
+        local data = selected.data
+        local desc = (data.effectTags and #data.effectTags > 0) and table.concat(data.effectTags, ", ") or data.description
+        self:Tprint(videoPrincipal, vec2(70, 29), gameFontAlter1, nil, nil, nil, selected.name:sub(1, 14))
+        for n, line in ipairs(WrappedLines(self, desc, 14, 2)) do
+            self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, line)
+        end
+
+        -- Precio (rojo si quien paga no llega) y cuántos tienes
+        local canPay = (selling and npcGold >= selected.price) or (not selling and player.gold >= selected.price)
+        self:Tprint(videoPrincipal, vec2(78, 54), canPay and gameFontAlter1 or gameFontAlter2, nil, nil, nil, tostring(selected.price))
+        local owned = "x"..(player.inventory[selected.name] or 0)
+        self:Tprint(videoPrincipal, vec2(126 - #owned * 4, 54), gameFont, nil, nil, nil, owned)
+    else
+        local msg = selling and "Nothing he wants to buy." or "Sold out."
+        for n, line in ipairs(WrappedLines(self, msg, 14, 3)) do
+            self:Tprint(videoPrincipal, vec2(70, 22 + n * 7), gameFont, nil, nil, nil, line)
+        end
+    end
+
+    -- Pie: tu oro y el último cambio (+N verde al vender, -N rojo al comprar)
+    self:Tprint(videoPrincipal, vec2(3, 55), gameFont, nil, nil, nil, "You")
+    self:Tprint(videoPrincipal, vec2(25, 55), gameFontAlter1, nil, nil, nil, tostring(player.gold))
+    if state.popup and state.popup.timer > 0 then
+        local amount = state.popup.amount
+        self:Tprint(videoPrincipal, vec2(43, 55), amount >= 0 and gameFontAlter3 or gameFontAlter2,
+            nil, nil, nil, (amount >= 0 and "+" or "")..amount)
+    end
+end
+
+-- Ayuda de la tienda en video3: Z compra o vende, X sale, arriba cambia de pestaña
+function Utils:PrintTraderHint(state)
+    videoOptions:Clear(color.black)
+    videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, state.tab == "sell" and "Sell" or "Buy")
+    videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, "Leave")
+    self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil, state.onTabs and "L/R: tabs" or "Up: tabs")
+end
+
 function Utils:PrintContinueHint()
     videoOptions:Clear(color.black)
     if math.floor(gdt.CPU0.Time * 2) % 2 == 0 then

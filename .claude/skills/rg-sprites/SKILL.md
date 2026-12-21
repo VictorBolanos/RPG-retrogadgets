@@ -63,7 +63,7 @@ frame: idle1
 
 ## Catálogo de sheets (`Img/`, todos de 256×64 RGBA salvo que se indique)
 
-Carpetas: `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons` (`itemSprites`, `skillSpr`, `statusIcons`, `logIcons`, `guiIcons`), `Img/Enemies`, `Img/Backgrounds` y `Img/Debug`.
+Carpetas: `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons` (`itemSprites`, `skillSpr`, `statusIcons`, `logIcons`, `guiIcons`), `Img/Enemies`, `Img/NPCs`, `Img/Effects` (`vfxSprites`), `Img/Backgrounds` y `Img/Debug`.
 
 | Sheet | Celda | Contenido y convención |
 |---|---|---|
@@ -78,9 +78,14 @@ Carpetas: `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons
 | `guiOptionSelector.png` | sheet completo | Barra roja de selección de sub-stats, pintada en (105,33). |
 | `guiExtraWindow.png` | 96×32 | Ventana de confirmación; se pinta la celda **(0,1)** en (16,16). |
 | `guiInventory`, `guiPlayerSheet`, `guiPlayerConstants`, `guiExtraStats`, `guiSkillList` | 128×64 en la celda (0,0) | Fondos de pantalla completos con las etiquetas ya dibujadas. Las coordenadas de los datos que van encima están en la skill `rg-ui`. |
-| `sewersBG.png` | 128×64 | Fondo de las alcantarillas. Solo se usa la mitad izquierda; **la derecha está libre** para otro fondo de 128×64. |
+| `sewersBG.png` | 128×64 | Fondo de las alcantarillas (capítulo 0). Solo se usa la mitad izquierda; **la derecha está libre** para otro fondo de 128×64. |
+| `cityBG.png` | 128×64 | Fondo de la ciudad (capítulo 1, fase City). Celda (0,0). |
+| `catacombsBG.png` | 128×64 | Fondo de las catacumbas y del túnel de entrada (capítulo 1, fase Catacombs). Celda (0,0). |
+| `vfxSprites.png` | 16×16 | Efectos de skill (`vfx` en `BD.skills`, tabla `VFX` en Utils), **4 frames seguidos** por efecto. Fila 0: slash (cols 0–3), smash (4–7), stab (8–11). Fila 1: fire (0–3), bolt (4–7), ice (8–11), fog (12–15). Fila 2: aura (0–3) y heal (4–7). **Libres**: fila 0 cols 12–15, fila 2 desde la col 8 y la fila 3 entera. Las skills los tiñen con `vfxTint`: un efecto nuevo que se vaya a teñir debe pintarse en tonos claros para que el tinte se note. |
 | `gameFont*.png` | 5×8 ASCII | `gameFont` blanca, `Alter1` amarilla (números), `Alter1Shadow` amarilla con sombra, `Alter2` roja, `Alter3` verde. |
 | `debugSpr.png` | — | Marca de depuración. |
+| `npcSprites.png` | 16×16 | NPCs de `BD.npcs`, 2 frames de idle por pareja de columnas (como los enemigos). Cols 0–1 fila 0: chatarrero (capucha morada, farol a la izquierda que parpadea entre frames, mochila a la derecha). Cols 2–3 fila 0: tinker (`BD.npcs.tinker`, comerciante del mercado del capítulo 1). Libre el resto. Mira de frente o a la izquierda; contorno `0`. |
+| `guiTrader.png` | 128×64 | Celda 0: pantalla de la tienda (pestañas, rejilla 5×3, pie con moneda, panel con toldo rojo y blanco, marco del retrato y monedas). Celda 1: placas transparentes del NPC en escena (nombre y oro). Coordenadas en `rg-ui`. |
 
 Revisa la ocupación real con `info` antes de fiarte de esta tabla: el usuario puede haber cambiado los sheets.
 

@@ -325,6 +325,9 @@ BD.skills = {
     -- target: nil = un enemigo (se elige), "all" = todos los enemigos vivos, "self" = el que la lanza
     -- debuffChance: % de aplicar applyDebuff a cada objetivo golpeado (100 si no se indica)
     -- skillCost: puntos de skill para aprenderla (sube con el nivel: 1, 2, 3, 4 y 5 la definitiva)
+    -- vfx: efecto en pantalla (Img/Effects/vfxSprites.png): slash, smash, stab, fire, bolt, ice,
+    --   fog (sobre el enemigo), aura y heal (propios, encima del HUD). vfxTint = {r,g,b} lo tiñe.
+    --   Sin vfx se elige uno según target/damageType (Utils:SpawnSkillVfx).
     {
         id = 1,
         name = "Power Strike",
@@ -334,6 +337,7 @@ BD.skills = {
         spriteX = 0, 
         spriteY = 0,
         type = "active",
+        vfx = "slash",
         manaCost = 4,
         description = "Powerful physical blow",
         requiredLevel = 1,
@@ -369,6 +373,7 @@ BD.skills = {
         spriteX = 2, 
         spriteY = 0,
         type = "active",
+        vfx = "slash",
         manaCost = 8,
         description = "Hits all enemies, may cause bleeding",
         requiredLevel = 4,
@@ -390,6 +395,8 @@ BD.skills = {
         spriteX = 3,
         spriteY = 0,
         type = "active",
+        vfx = "aura",
+        vfxTint = {245, 125, 74},
         manaCost = 5,
         description = "Gain Strength for 3 turns",
         requiredLevel = 3,
@@ -410,6 +417,7 @@ BD.skills = {
         spriteX = 0, 
         spriteY = 2,
         type = "active",
+        vfx = "fire",
         manaCost = 6,
         description = "Basic magic projectile",
         requiredLevel = 1,
@@ -445,6 +453,7 @@ BD.skills = {
         spriteX = 2, 
         spriteY = 2,
         type = "active",
+        vfx = "bolt",
         manaCost = 10,
         description = "Fast electric discharge",
         requiredLevel = 4,
@@ -464,6 +473,7 @@ BD.skills = {
         spriteX = 3,
         spriteY = 2,
         type = "active",
+        vfx = "fire",
         manaCost = 12,
         description = "Burns all enemies, may set them on fire",
         requiredLevel = 4,
@@ -487,6 +497,7 @@ BD.skills = {
         spriteX = 0,
         spriteY = 1,
         type = "active",
+        vfx = "stab",
         manaCost = 4,
         description = "Sneaky stab, high crit chance",
         requiredLevel = 1,
@@ -523,6 +534,8 @@ BD.skills = {
         spriteX = 3,
         spriteY = 1,
         type = "active",
+        vfx = "stab",
+        vfxTint = {249, 194, 43},
         manaCost = 5,
         description = "Hit and steal gold from the enemy",
         requiredLevel = 4,
@@ -542,6 +555,8 @@ BD.skills = {
         spriteX = 2,
         spriteY = 1,
         type = "active",
+        vfx = "stab",
+        vfxTint = {145, 219, 105},
         manaCost = 6,
         description = "Poisoned cut, always poisons",
         requiredLevel = 3,
@@ -564,6 +579,7 @@ BD.skills = {
         spriteX = 0,
         spriteY = 3,
         type = "active",
+        vfx = "ice",
         manaCost = 5,
         description = "Icy bolt, may freeze the enemy",
         requiredLevel = 1,
@@ -601,6 +617,7 @@ BD.skills = {
         spriteX = 2,
         spriteY = 3,
         type = "active",
+        vfx = "fog",
         manaCost = 8,
         description = "Confuses all enemies, no damage",
         requiredLevel = 4,
@@ -620,6 +637,7 @@ BD.skills = {
         spriteX = 3,
         spriteY = 3,
         type = "active",
+        vfx = "fog",
         manaCost = 6,
         description = "Strips enemy buffs, may paralyze",
         requiredLevel = 3,
@@ -643,6 +661,7 @@ BD.skills = {
         spriteX = 0,
         spriteY = 4,
         type = "active",
+        vfx = "heal",
         manaCost = 5,
         description = "Heal 30% of your max HP",
         requiredLevel = 1,
@@ -678,6 +697,8 @@ BD.skills = {
         spriteX = 2,
         spriteY = 4,
         type = "active",
+        vfx = "aura",
+        vfxTint = {145, 219, 105},
         manaCost = 8,
         description = "Cure all ailments and gain Regen",
         requiredLevel = 4,
@@ -718,6 +739,7 @@ BD.skills = {
         spriteX = 4,
         spriteY = 0,
         type = "active",
+        vfx = "smash",
         manaCost = 14,
         description = "Crushing blow x3, may paralyze",
         requiredLevel = 6,
@@ -738,6 +760,8 @@ BD.skills = {
         spriteX = 4,
         spriteY = 1,
         type = "active",
+        vfx = "stab",
+        vfxTint = {232, 59, 59},
         manaCost = 12,
         description = "Deadly strike, always critical",
         requiredLevel = 6,
@@ -757,6 +781,7 @@ BD.skills = {
         spriteX = 4,
         spriteY = 2,
         type = "active",
+        vfx = "fire",
         manaCost = 18,
         description = "Burns and crushes all enemies",
         requiredLevel = 6,
@@ -777,6 +802,7 @@ BD.skills = {
         spriteX = 4,
         spriteY = 3,
         type = "active",
+        vfx = "ice",
         manaCost = 14,
         description = "Freezes all enemies for 2 turns",
         requiredLevel = 6,
@@ -796,6 +822,8 @@ BD.skills = {
         spriteX = 4,
         spriteY = 4,
         type = "active",
+        vfx = "aura",
+        vfxTint = {249, 194, 43},
         manaCost = 16,
         description = "Full heal, cure all and gain Shield",
         requiredLevel = 6,
@@ -1158,6 +1186,48 @@ BD.enemies = {
         onHit = {status = "freeze", chance = 15, duration = 1},
         immunity = {"bleeding", "poison"},
         initialBuffs = {"shield"}
+    }
+}
+
+---------------------------------------------------------------------------
+-- NPCs (comerciantes y personajes con retrato). El evento lleva npc = "id" para pintarlo
+-- en video1, y los eventos "shop" llevan trader = "id" para abrir su tienda.
+--   spriteCol/spriteRow: celda del frame 0 en Img/NPCs/npcSprites.png (16x16); el frame 1
+--     es spriteCol + 1, como los enemigos.
+--   gold: oro inicial del comerciante (el actual se guarda en gameState.npcGold y en la
+--     partida). Con él paga lo que le vende el jugador; no puede pagar más de lo que tiene.
+--   sellRate: fracción del price de BD que paga por un ítem (mínimo 1; los de price 0 no
+--     los compra). Nunca paga tanto como lo que él mismo cobra por ese ítem.
+--   stock: lo que vende, sin límite de unidades, a su precio (no al price de BD).
+
+BD.npcs = {
+    scavenger = {
+        name = "Scavenger",
+        spriteCol = 0, spriteRow = 0,
+        gold = 60,
+        sellRate = 0.25,
+        stock = {
+            {item = "Health Potion", price = 15},
+            {item = "Bread", price = 5},
+            {item = "Katana", price = 40}
+        }
+    },
+
+    -- Chapter 1, mercado de la ciudad
+    tinker = {
+        name = "Tinker",
+        spriteCol = 2, spriteRow = 0,
+        gold = 120,
+        sellRate = 0.35,
+        stock = {
+            {item = "Mana Potion", price = 25},
+            {item = "Green Potion", price = 25},
+            {item = "Glass jar", price = 6},
+            {item = "Leather coif", price = 35},
+            {item = "Leather boots", price = 22},
+            {item = "Mace", price = 70},
+            {item = "Coffee", price = 8}
+        }
     }
 }
 

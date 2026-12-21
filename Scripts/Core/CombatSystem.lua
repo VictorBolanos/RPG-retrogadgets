@@ -374,7 +374,11 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
             local t = self:ResolveTarget(enemies, action.targetIndex)
             if t then targets = {t} end
         end
-        Skill:UseSkill(player, targets, action.skillId, log, logIcons, Utils)
+        local ok, _, healed = Skill:UseSkill(player, targets, action.skillId, log, logIcons, Utils)
+        -- Efecto en pantalla: sobre cada objetivo o, si es propia, encima del HUD
+        if ok then
+            Utils:SpawnSkillVfx(skillData, enemies, targets, healed)
+        end
     elseif action.type == "attack" then
         local enemy = self:ResolveTarget(enemies, action.targetIndex)
         if not enemy then return end

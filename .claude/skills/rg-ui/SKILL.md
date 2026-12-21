@@ -35,7 +35,7 @@ Al crear uno nuevo, usa siempre la fórmula general y documenta en un comentario
 ## 2. Mapa de pantallas
 
 ### video1 (`VideoChip0`, 128×64): pantalla principal
-Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abierto. Después van el combate, `PrintPlayerConstants` (oculto con el skill tree) y, encima, **un solo** menú según los flags: recetas > inventario filtrado > inventario > sub-stats > ficha.
+Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pantalla completa (`IsFullScreenMenuOpen()`: inventarios, ficha, sub-stats, recetas, skill tree y tienda). Después van el combate, los efectos de skill (`Utils:DrawVfx`, con la misma condición que el fondo), `PrintPlayerConstants` (oculto con el skill tree) y, encima, **un solo** menú según los flags: recetas > inventario filtrado > inventario > sub-stats > ficha.
 
 **HUD siempre visible (`guiPlayerConstants`, celda 0,0)**
 - Números en `gameFontAlter1`, a y=56, alineados a la derecha en x=12 (HP), x=38 (MP), x=90 (hambre) y x=116 (sueño).
@@ -104,7 +104,23 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 - ⚠ **La barra de estados del HUD tapa y=0..12** (`guiPlayerConstants` es opaco ahí y se pinta después del combate). Nada del combate puede ir por encima de y=13. El número flotante de daño sube de y=22 a y=14.
 - Número flotante (`enemy.popup`): daño en `gameFontAlter2`, curación en `gameFontAlter3` con "+", sube de y=18 a y≈6 en 0,9 s.
 - Borde rojo (`DrawRect` 0,0–127,63) en video1 mientras `player.hitTimer > 0`.
+- **Efectos de skill** (`Utils:SpawnSkillVfx` / `UpdateVfx` / `DrawVfx` / `ClearVfx`; hoja `vfxSprites`, 16×16):
+  - **Sobre el enemigo**: en la misma posición que su sprite, `(EnemySlotX(i, n), 14)`, uno por cada objetivo golpeado. 4 frames de 0,08 s (0,32 s en total) y desaparece.
+  - **Propios** (skills `target = "self"`): franja de 8 copias a lo ancho, en `(k*16, 37)` con k = 0..7, desfasadas 3 frames entre sí; el dibujo ocupa más o menos y 41..52, justo encima de los números del HUD (y=56). Bucle de frames de 0,1 s durante 1,2 s.
+  - **Etiqueta propia**, centrada en x=64: `+N` (vida curada) en `gameFontAlter3` en y=45 y, si la skill da un buff, su icono de `statusIcons` en y=44 y su nombre en `gameFontAlter1` en (+10, 45), separados 4 px del `+N`.
+  - `UpdateVfx(cpu.DeltaTime)` corre cada tick al principio de `update()`, aunque haya menús. `ClearVfx` se llama en `ResetState` (partida nueva y cargar).
 - Los temporizadores los descuentan `UpdateCombatAnimation` y `UpdatePlayerHitTimer` con `cpu.DeltaTime`.
+
+**NPC en escena (`Utils:PrintNpcScene`; encima del fondo, debajo del HUD)**
+- `guiTrader` celda (1,0) en (0,0): placa del nombre (30,32)-(97,42), placa de tu oro (1,41)-(42,51) con moneda en (15,42) y placa del oro del NPC (46,41)-(81,51) con moneda en (48,42).
+- Sprite (`npcSprites`, celda `spriteCol + frame`, `spriteRow`) en (56,14). Nombre en `gameFontAlter1` centrado en x=64 (`64 - len*2`, y=35). Oro del NPC en (57,44); "You" en (3,44) y tu oro en (24,44).
+
+**Tienda (`Utils:PrintTraderScreen`; `guiTrader` celda (0,0), tapa el HUD)**
+- **Pestañas**: BUY (0,0)-(32,12) y SELL (33,0)-(65,12). La activa se rellena con `Color(62,53,70)` y su texto va en amarillo; la otra en `gameFont` teñida de gris. Con el cursor en las pestañas, la activa parpadea con marco amarillo.
+- **Rejilla** 5×3 de celdas de 13 px: ítem en `(2+col*13, 14+fila*13)`, selector `guiSelectors` (0,0) en `(col*13, 12+fila*13)`. Gris si quien paga no llega. En SELL, la cantidad en `gameFontAlter1Shadow`.
+- **Panel derecho**: retrato en (70,8), nombre en (89,8), oro del NPC en (97,17). Ítem en (70,29) (14 caracteres) y descripción en (70,36), 2 líneas de 14. Precio en (78,54), en rojo si no se puede pagar, y "xN" (los que tienes) con borde en x=126.
+- **Pie**: "You" (3,55), tu oro (25,55), +N verde / -N rojo durante 1,2 s en (43,55), y flechas de scroll en x 60–64.
+- **video3** (`Utils:PrintTraderHint`): Z (2,1) "Buy"/"Sell" en (16,4), X (2,15) "Leave" en (16,18), "Up: tabs" en (2,29).
 
 ### video2 (`VideoChip1`): log
 - 32 px de alto. Las entradas se pintan de abajo arriba con `Utils:PrintLogEntries`; el scroll se controla con `buttonLogUp` y `buttonLogDown` (mantenidos, 1 px por tick).
@@ -129,13 +145,13 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú abiert
 
 Los flags están en GameController: `isInventoryOpen`, `isPlayerSheetOpen`, `isSubStatsOpen`, `showSubStatsSelector`, `isFilteredInventoryOpen` (+`filteredInventoryFromCombat`), `isOptionMenuOpen`, `isRecipesMenuOpen`, `isSkillTreeOpen`, `isSkillConfirmationOpen`, `isEquipModeActive`, y en `gameState`: `waitingForInput`, `waitingForDecision`, `combatMenuActive`.
 
-**Orden en `update()`** (importa para `ButtonDown`): `HandleChapterProgression` → `HandleButtonZ` → `HandleButtonX` → Toggles (S, A, D) → skill tree → combate (`HandleCombatInput` también lee Z) → render.
+**Orden en `update()`** (importa para `ButtonDown`): `HandleTraderInput` → `HandleChapterProgression` → `HandleButtonZ` → `HandleButtonX` → Toggles (S, A, D) → skill tree → combate (`HandleCombatInput` también lee Z) → render.
 
 **Cadena de Z en `HandleButtonZ`**: opciones > recetas > inventario sin confirmar (abre opciones) > sub-stats > mejora de stat > inventario filtrado > ficha (abre el inventario filtrado de ese slot).
 
 **Cadena de X en `HandleButtonX`**: recetas → inventario; opciones → cierra; sub-stats → ficha; filtrado → ficha o menú de combate; inventario → quita la confirmación.
 
-**DPad (`eventChannel1`)**, en orden: título > equip mode > skill tree > recetas > opciones > elegir objetivo > decisión > menú de combate > ficha o inventario. Cada rama hace `return`.
+**DPad (`eventChannel1`)**, en orden: título > tienda > equip mode > skill tree > recetas > opciones > elegir objetivo > decisión > menú de combate > ficha o inventario. Cada rama hace `return`.
 
 **Combate y Z del mismo tick**: al empezar `update()`, `combatInputBlocked = IsAnyMenuOpen()`. Si había un menú abierto, Z y X eran de ese menú y `HandleCombatInput` no los lee (así, usar un ítem desde el inventario no dispara también un ataque).
 
@@ -145,7 +161,7 @@ Los flags están en GameController: `isInventoryOpen`, `isPlayerSheetOpen`, `isS
 3. **X**: añade una rama en `HandleButtonX` que deje el estado como estaba antes de abrir.
 4. **DPad**: añade una rama en `eventChannel1` antes de las genéricas, con clamp de índices.
 5. **Render**: añade una rama en la cadena de render de `update()`, y excluye el menú del `if` que pinta el fondo si es de pantalla completa.
-6. **Bloqueos**: añade el flag a las guardas de `HandleChapterProgression` y `HandleDecisionInput`. Si no, Z avanzará también el diálogo.
+6. **Bloqueos**: añade el flag a `IsAnyMenuOpen()` (o a `IsAdventureInputBlocked()` si no es un menú de pantalla). Esa guarda la usan `HandleChapterProgression`, `HandleDecisionInput`, la cruceta de decisiones y el combate. Si no, Z avanzará también el diálogo.
 7. **Mismo tick**: si el menú se abre con Z, protege contra la confirmación en ese mismo tick (flag `JustOpened`, o mejor un `zPressed` consumible; ver `rg-luau`).
 8. **Prueba in-game**: abrir, navegar por los bordes, confirmar, cancelar, y abrir con otros menús ya abiertos y en combate.
 

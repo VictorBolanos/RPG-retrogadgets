@@ -6,6 +6,7 @@ local Enemy = require("/Scripts/Core/Enemy.lua")
 local Chapters = require("/Scripts/Data/Chapters.lua")
 local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 local BD = require("/Scripts/Data/BD.lua")
+local Trader = require("/Scripts/Core/Trader.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -56,7 +57,9 @@ local guiExtraWindow = rom.User.SpriteSheets["Img/GUI/guiExtraWindow.png"]
 local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
 -- Fondos de escena por nombre (phase.background en Chapters). Para uno nuevo: PNG de 128x64 en Img/Backgrounds y una entrada aqui.
 local bgsSpr = {
-    sewersBG = rom.User.SpriteSheets["Img/Backgrounds/sewersBG.png"]
+    sewersBG = rom.User.SpriteSheets["Img/Backgrounds/sewersBG.png"],
+    cityBG = rom.User.SpriteSheets["Img/Backgrounds/cityBG.png"],
+    catacombsBG = rom.User.SpriteSheets["Img/Backgrounds/catacombsBG.png"]
 }
 local debugSpr = rom.User.SpriteSheets["Img/Debug/debugSpr.png"]
 
@@ -86,10 +89,13 @@ local gameState = {
     enemyAnimTimer = 0,
     combatMenuActive = false,
     combatOptions = {},
-    selectedCombatOption = 1
+    selectedCombatOption = 1,
+    trader = nil,             -- tienda abierta (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
+    npcGold = {}              -- oro actual de cada comerciante (BD.npcs), se guarda con la partida
 }
 
--- true durante el tick en que Z o X los ha usado un menú: el combate no los vuelve a leer
+-- true durante el tick en que Z o X los ha usado un menú (o había uno abierto al empezar
+-- el tick): ni el combate ni la historia (diálogos y decisiones) los vuelven a leer
 local combatInputBlocked = false
 local zHintShown = false  -- true si video3 muestra el aviso "Continue" (para limpiarlo al quitarlo)
 
@@ -364,6 +370,9 @@ end
 function ToggleInventory()
     -- Don't allow opening inventory during combat (it opens via combat menu only)
     if gameState.inCombat then return end
+
+    -- Con la tienda abierta no se abren menús (la pestaña SELL ya enseña el inventario)
+    if gameState.trader then return end
     
     -- Don't toggle inventory if filtered inventory is open (combat items menu)
     if isFilteredInventoryOpen then return end
@@ -389,6 +398,8 @@ end
 
 function TogglePlayerSheet()
     if buttonS.ButtonDown then
+        if gameState.trader then return end
+
         -- Don't toggle player sheet if filtered inventory is open
         if isFilteredInventoryOpen then
             return
@@ -771,6 +782,12 @@ function eventChannel1(sender, event)
         return
     end
 
+    -- Tienda: la cruceta solo mueve su cursor
+    if gameState.trader then
+        HandleTraderDPad(event)
+        return
+    end
+
     -- Equip mode navigation (LEFT/RIGHT only)
     if isEquipModeActive then
         if event.X > 0 then
@@ -872,7 +889,7 @@ function eventChannel1(sender, event)
             MoveTarget(-1)
         end
         return
-    elseif gameState.waitingForDecision and gameState.currentDecision and not isInventoryOpen and not isFilteredInventoryOpen and not isPlayerSheetOpen and not isSkillTreeOpen then
+    elseif gameState.waitingForDecision and gameState.currentDecision and not IsAdventureInputBlocked() then
         -- Handle decision navigation (only if no menus open)
         local options = gameState.currentDecision.options
         if event.Y < 0 then -- Abajo
@@ -881,7 +898,7 @@ function eventChannel1(sender, event)
             selectedDecisionIndex = math.max(selectedDecisionIndex - 1, 1)
         end
         return
-    elseif gameState.combatMenuActive and not isInventoryOpen and not isFilteredInventoryOpen and not isPlayerSheetOpen then
+    elseif gameState.combatMenuActive and not IsAnyMenuOpen() then
         -- Handle combat menu navigation (only if no menus open)
         if event.Y < 0 then -- Abajo
             gameState.selectedCombatOption = math.min(gameState.selectedCombatOption + 1, #gameState.combatOptions)
@@ -1157,6 +1174,8 @@ end
 
 function ToggleSkillTree()
     if buttonD.ButtonDown then
+        if gameState.trader then return end
+
         -- Don't toggle skill tree if filtered inventory is open (combat items menu)
         if isFilteredInventoryOpen then return end
         
@@ -1211,14 +1230,14 @@ function HandleSkillTreeInput()
         else
             -- Skill not learned: show confirmation if requirements met
             -- (puntos, nivel y skill previa). Si falta algo, se explica en el log.
-            local canLearn, reason = Skill:CanLearnSkill(player, selectedSkillId)
+            local canLearn, reason, missing = Skill:CanLearnSkill(player, selectedSkillId)
             if not canLearn then
                 local msg = "You can't learn "..skillData.name.." yet."
                 if reason == "Insufficient level" then
                     msg = skillData.name.." requires level "..skillData.requiredLevel.."."
                 elseif reason == "Missing prerequisite" then
-                    local required = Skill:GetSkillData(skillData.requiredSkill)
-                    msg = skillData.name.." requires "..(required and required.name or "another skill").."."
+                    -- missing es la skill previa más cercana a la raíz del árbol
+                    msg = skillData.name.." requires "..(missing and missing.name or "another skill").." first."
                 elseif reason == "No skill points" then
                     msg = skillData.name.." needs "..Skill:GetCost(skillData).." skill points."
                 end
@@ -1318,7 +1337,14 @@ end
 -- true si hay algún menú abierto encima del combate (inventario, ficha, opciones...)
 function IsAnyMenuOpen()
     return isInventoryOpen or isFilteredInventoryOpen or isPlayerSheetOpen or isSubStatsOpen
-        or isOptionMenuOpen or isRecipesMenuOpen or isSkillTreeOpen
+        or isOptionMenuOpen or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil
+end
+
+-- true si Z, X y la cruceta son de un menú: la historia (seguir diálogos, elegir decisiones)
+-- no los lee. Incluye el tick en que se cierra un menú (combatInputBlocked).
+function IsAdventureInputBlocked()
+    return combatInputBlocked or IsAnyMenuOpen() or confirmedItemIndex ~= nil
+        or selectedStatIndex ~= nil or isSkillConfirmationOpen or isEquipModeActive
 end
 
 function HandleCombatInput()
@@ -1527,13 +1553,9 @@ function HandleChapterProgression()
         return
     end
     
-    -- Don't handle chapter events if menus are open or interacting with UI
-    if isInventoryOpen or isFilteredInventoryOpen or isSkillTreeOpen or isOptionMenuOpen or confirmedItemIndex or selectedStatIndex then
-        return
-    end
-    
-    -- Don't handle if player sheet is open AND equipment slot is being interacted with
-    if isPlayerSheetOpen and selectedEquipmentIndex and selectedEquipmentIndex ~= "lHand" then
+    -- Con cualquier menú abierto (inventario, ficha, sub-stats, recetas, skills, tienda...)
+    -- Z es de ese menú: no avanza la historia ni elige decisiones
+    if IsAdventureInputBlocked() then
         return
     end
     
@@ -1558,7 +1580,7 @@ function HandleDecisionInput()
     if not gameState.currentDecision then return end
     
     -- Don't handle if interactive menus are open
-    if isInventoryOpen or isFilteredInventoryOpen or isSkillTreeOpen or isOptionMenuOpen then
+    if IsAdventureInputBlocked() then
         return
     end
     
@@ -1571,12 +1593,6 @@ function HandleDecisionInput()
         local selectedOption = options[selectedDecisionIndex]
         if not selectedOption then return end
 
-        -- Tienda: comprar no cierra el menú (se puede comprar varias veces)
-        if selectedOption.buy then
-            Chapters:BuyOption(selectedOption, player, log, logIcons, Utils)
-            return
-        end
-
         gameState.waitingForDecision = false
         gameState.currentDecision = nil
         selectedDecisionIndex = 1
@@ -1587,6 +1603,151 @@ function HandleDecisionInput()
             Chapters:ExecuteEvent(selectedOption.nextEvent, player, gameState, log, logIcons, Utils)
         end
     end
+end
+
+--------------------------------------------------------------------------------------
+-- NPCs Y TIENDA (lógica en Trader.lua, pintado en Utils:PrintNpcScene / PrintTraderScreen)
+-- Rejilla de la tienda: 5 columnas x 3 filas visibles; state.index va desde 1.
+
+local TRADER_COLS, TRADER_ROWS = Trader.COLS, Trader.VISIBLE_ROWS
+
+-- Frame de animación de los NPC (2 frames, cambia cada 0,5 s)
+function NpcFrame()
+    return math.floor(cpu.Time * 2) % 2
+end
+
+-- Pinta el NPC del evento actual (event.npc) encima del fondo, fuera de combate y de la tienda
+function DrawNpcScene()
+    if gameState.inCombat or gameState.trader then return end
+    local event = Chapters:GetEvent(player.chapter, gameState.currentEvent)
+    local npc = event and Trader:GetNpc(event.npc)
+    if npc then
+        Utils:PrintNpcScene(npc, Trader:GetGold(gameState, event.npc), player.gold, NpcFrame())
+    end
+end
+
+-- Mantiene el índice dentro de la lista y la fila seleccionada a la vista
+function ClampTraderSelection(state, count)
+    if count == 0 then
+        state.index, state.scroll = 1, 0
+        return
+    end
+    state.index = math.max(1, math.min(state.index, count))
+    local row = math.floor((state.index - 1) / TRADER_COLS)
+    if row < state.scroll then
+        state.scroll = row
+    elseif row > state.scroll + TRADER_ROWS - 1 then
+        state.scroll = row - (TRADER_ROWS - 1)
+    end
+    local maxScroll = math.max(0, math.ceil(count / TRADER_COLS) - TRADER_ROWS)
+    state.scroll = math.max(0, math.min(state.scroll, maxScroll))
+end
+
+-- Cruceta en la tienda. Arriba desde la primera fila sube a las pestañas; en ellas,
+-- izquierda/derecha cambian BUY/SELL y abajo vuelve a la rejilla.
+function HandleTraderDPad(event)
+    local state = gameState.trader
+    if state.onTabs then
+        if event.X ~= 0 then
+            local tab = event.X > 0 and "sell" or "buy"
+            if tab ~= state.tab then
+                state.tab, state.index, state.scroll = tab, 1, 0
+            end
+        elseif event.Y < 0 then
+            state.onTabs = false
+        end
+        return
+    end
+
+    local count = #Trader:GetList(player, state.npc, state.tab)
+    local i = state.index - 1
+    local col, row = i % TRADER_COLS, math.floor(i / TRADER_COLS)
+    local lastRow = math.floor(math.max(0, count - 1) / TRADER_COLS)
+
+    if event.Y > 0 then
+        if row == 0 then
+            state.onTabs = true
+        else
+            state.index = state.index - TRADER_COLS
+        end
+    elseif event.Y < 0 then
+        if state.index + TRADER_COLS <= count then
+            state.index = state.index + TRADER_COLS
+        elseif row < lastRow then
+            state.index = count  -- última fila incompleta: al último ítem
+        end
+    elseif event.X > 0 then
+        if col < TRADER_COLS - 1 and state.index < count then
+            state.index = state.index + 1
+        end
+    elseif event.X < 0 then
+        if col > 0 then
+            state.index = state.index - 1
+        end
+    end
+    ClampTraderSelection(state, count)
+end
+
+-- Cierra la tienda y sigue la historia (nextEvent del evento shop)
+function CloseTrader()
+    local state = gameState.trader
+    gameState.trader = nil
+    combatInputBlocked = true  -- ese X/Z ya es de la tienda
+    video3:Clear(color.black)
+    if state and state.nextEvent then
+        Chapters:ExecuteEvent(state.nextEvent, player, gameState, log, logIcons, Utils)
+    end
+end
+
+-- Z compra o vende una unidad (en las pestañas, baja a la rejilla); X sale
+function HandleTraderInput()
+    local state = gameState.trader
+    if not state then return end
+
+    if state.popup then
+        state.popup.timer = state.popup.timer - cpu.DeltaTime
+        if state.popup.timer <= 0 then state.popup = nil end
+    end
+
+    if buttonX.ButtonDown then
+        CloseTrader()
+        return
+    end
+
+    if not buttonZ.ButtonDown then return end
+    if state.onTabs then
+        state.onTabs = false
+        return
+    end
+
+    local list = Trader:GetList(player, state.npc, state.tab)
+    local entry = list[state.index]
+    if not entry then return end
+
+    local ok, msg
+    if state.tab == "sell" then
+        ok, msg = Trader:Sell(player, gameState, state.npc, entry)
+    else
+        ok, msg = Trader:Buy(player, gameState, state.npc, entry)
+    end
+
+    if ok then
+        -- +N verde al vender, -N rojo al comprar (en el pie, 1,2 s)
+        state.popup = {amount = state.tab == "sell" and entry.price or -entry.price, timer = 1.2}
+        ClampTraderSelection(state, #Trader:GetList(player, state.npc, state.tab))
+    elseif msg then
+        Utils:AddLogEntry(log, logIcons, 0, 0, msg)
+    end
+end
+
+function DrawTraderScreen()
+    local state = gameState.trader
+    local npc = Trader:GetNpc(state.npc)
+    if not npc then return end
+    local list = Trader:GetList(player, state.npc, state.tab)
+    ClampTraderSelection(state, #list)
+    Utils:PrintTraderScreen(player, state, npc, Trader:GetGold(gameState, state.npc), list, NpcFrame())
+    Utils:PrintTraderHint(state)
 end
 
 --------------------------------------------------------------------------------------
@@ -1630,6 +1791,8 @@ function ResetState()
     gameState.combatMenuActive = false
     gameState.combatOptions = {}
     gameState.selectedCombatOption = 1
+    gameState.trader = nil
+    gameState.npcGold = {}
 
     -- Menús
     isInventoryOpen, isPlayerSheetOpen, isSubStatsOpen, showSubStatsSelector = false, false, false, false
@@ -1644,6 +1807,9 @@ function ResetState()
     -- Log
     log = {}
     logScrollOffset = 0
+
+    -- Efectos de skill a medias
+    Utils:ClearVfx()
 
     video3:Clear(color.black)
 end
@@ -1703,11 +1869,13 @@ function SaveGame()
         recipes = recipeNames,
         buffs = {},
         debuffs = {},
+        npcGold = {},
     }
     for slot, itemName in pairs(p.equipment) do data.equipment[slot] = itemName end
     for itemName, qty in pairs(p.inventory) do data.inventory[itemName] = qty end
     for name, turns in pairs(p.buffs) do data.buffs[name] = turns end
     for name, turns in pairs(p.debuffs) do data.debuffs[name] = turns end
+    for id, gold in pairs(gameState.npcGold or {}) do data.npcGold[id] = gold end
 
     local ok, saved = pcall(function() return flashMemory:Save(data) end)
     return ok and saved ~= false
@@ -1771,17 +1939,33 @@ function LoadGame()
         player:addItemToInventory(RenamedItem(itemName), tonumber(qty) or 1)
     end
 
-    -- Skills: las pasivas vuelven a sumar su statBonus
+    -- Skills: se añaden por orden de árbol (raíz primero) y solo si su cadena de skills
+    -- previas está completa. Una skill guardada sin sus previas (guardado viejo o de una
+    -- versión con otros requisitos) se descarta y devuelve sus puntos.
+    local savedSkills = {}
     for _, id in pairs(data.skills or {}) do
         id = tonumber(id)
-        if id then
-            table.insert(player.skills, id)
-            Skill:ApplyPassiveBonus(player, Skill:GetSkillData(id))
+        if id and Skill:GetSkillData(id) then savedSkills[id] = true end
+    end
+    local added = true
+    while added do
+        added = false
+        for id in pairs(savedSkills) do
+            local skillData = Skill:GetSkillData(id)
+            if not Skill:GetMissingPrerequisite(player, skillData) then
+                table.insert(player.skills, id)
+                Skill:ApplyPassiveBonus(player, skillData)
+                savedSkills[id] = nil
+                added = true
+            end
         end
     end
+    for id in pairs(savedSkills) do
+        player.skillPoints = player.skillPoints + Skill:GetCost(Skill:GetSkillData(id))
+    end
     local s1, s2 = tonumber(data.skill1), tonumber(data.skill2)
-    if s1 and s1 ~= SKILL_SLOT_EMPTY then player.selectedSkills[1] = s1 end
-    if s2 and s2 ~= SKILL_SLOT_EMPTY then player.selectedSkills[2] = s2 end
+    if s1 and s1 ~= SKILL_SLOT_EMPTY and Skill:IsLearned(player, s1) then player.selectedSkills[1] = s1 end
+    if s2 and s2 ~= SKILL_SLOT_EMPTY and Skill:IsLearned(player, s2) then player.selectedSkills[2] = s2 end
 
     -- Recetas conocidas (además de las que ya descubrió el inventario)
     local known = {}
@@ -1802,6 +1986,12 @@ function LoadGame()
 
     for name, turns in pairs(data.buffs or {}) do player.buffs[name] = turns end
     for name, turns in pairs(data.debuffs or {}) do player.debuffs[name] = turns end
+
+    -- Oro de los comerciantes (los guardados sin npcGold usan el inicial de BD.npcs)
+    gameState.npcGold = {}
+    for id, gold in pairs(data.npcGold or {}) do
+        if BD.npcs[id] and tonumber(gold) then gameState.npcGold[id] = tonumber(gold) end
+    end
 
     -- Los máximos guardados ya incluyen el MAXHEALTH/MAXMANA del equipo, que equipItem
     -- acaba de volver a sumar: mandan los guardados
@@ -1949,9 +2139,17 @@ function UpdateLeds(waitingZ)
     end
 end
 
+-- Menús que tapan toda la pantalla principal: con ellos no se pinta el fondo ni los efectos
+function IsFullScreenMenuOpen()
+    return isInventoryOpen or isPlayerSheetOpen or isFilteredInventoryOpen or isSubStatsOpen
+        or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil
+end
+
 -- update
 function update()
     UpdatePlayerHitTimer()
+    -- Efectos de skill: el tiempo corre siempre, aunque haya un menú encima
+    Utils:UpdateVfx(cpu.DeltaTime)
 
     -- Pantalla de título (solo al arrancar con partida guardada)
     if isTitleOpen then
@@ -1977,10 +2175,14 @@ function update()
     -- Si al empezar el tick hay un menú abierto, Z y X son de ese menú: el combate no los lee
     combatInputBlocked = IsAnyMenuOpen()
 
+    -- Tienda: antes que la historia, para que el Z que la abrió (ya leído) no compre nada
+    HandleTraderInput()
+
     -- Draw background ALWAYS on video1 (behind everything) - including combat
-    if not isInventoryOpen and not isPlayerSheetOpen and not isFilteredInventoryOpen and not isSubStatsOpen and not isRecipesMenuOpen and not isSkillTreeOpen then
+    if not IsFullScreenMenuOpen() then
         video1:Clear(color.black)
         DrawBackground()
+        DrawNpcScene()
     end
 
     -- Progresión de capítulos (PRIORITY - handle first)
@@ -2046,6 +2248,11 @@ function update()
         end
     end
 
+    -- Efectos de skill (encima del combate, debajo del HUD), solo sin menú de pantalla completa
+    if not IsFullScreenMenuOpen() then
+        Utils:DrawVfx()
+    end
+
     -- Draw player constants FIRST (so inventory/playersheet draw on top)
     player:updateSubStats()
     if not isSkillTreeOpen then
@@ -2053,7 +2260,9 @@ function update()
     end
 
     -- Renderizar la pantalla correcta según el estado (AFTER player constants)
-    if isRecipesMenuOpen then
+    if gameState.trader then
+        DrawTraderScreen()
+    elseif isRecipesMenuOpen then
         Utils:PrintRecipes(player, nil, selectedItemForRecipes, selectedRecipeIndex, recipeScrollOffset)
     elseif isFilteredInventoryOpen then
         -- Combat items: don't use filtered mode (no UNEQUIP option)

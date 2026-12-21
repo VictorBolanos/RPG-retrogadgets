@@ -30,37 +30,69 @@ function Skill:GetCost(skillData)
     return (skillData and skillData.skillCost) or 1
 end
 
+-- ¿Tiene aprendida esta skill? (la lista puede venir de un guardado con ids en string)
+function Skill:IsLearned(player, skillId)
+    for _, learnedId in ipairs(player.skills or {}) do
+        if tonumber(learnedId) == skillId then
+            return true
+        end
+    end
+    return false
+end
+
+-- Primera skill de un árbol (la de gridRow 0): es la raíz que abre todo el árbol
+function Skill:GetTreeRoot(tree)
+    for _, skill in ipairs(BD.skills) do
+        if skill.tree == tree and skill.gridRow == 0 then
+            return skill
+        end
+    end
+    return nil
+end
+
+-- Devuelve la primera skill que falta para poder aprender skillData, o nil si no falta ninguna.
+-- Recorre la cadena entera de requiredSkill (no solo la previa directa) y exige siempre la
+-- raíz del árbol. Devuelve la más cercana a la raíz, para que el aviso diga por dónde empezar.
+function Skill:GetMissingPrerequisite(player, skillData)
+    local missing = nil
+    local visited = {}
+    local current = skillData
+    while current and current.requiredSkill and not visited[current.id] do
+        visited[current.id] = true
+        local required = self:GetSkillData(current.requiredSkill)
+        if not required then break end
+        if not self:IsLearned(player, required.id) then
+            missing = required
+        end
+        current = required
+    end
+
+    local root = self:GetTreeRoot(skillData.tree)
+    if root and root.id ~= skillData.id and not self:IsLearned(player, root.id) then
+        missing = root
+    end
+    return missing
+end
+
+-- Devuelve canLearn, motivo y, si falta una skill previa, la skill que falta
 function Skill:CanLearnSkill(player, skillId)
     local skillData = self:GetSkillData(skillId)
     if not skillData then return false, "Skill doesn't exist" end
 
-    -- Check if already learned
-    for _, learnedId in ipairs(player.skills) do
-        if learnedId == skillId then
-            return false, "Already learned"
-        end
+    if self:IsLearned(player, skillId) then
+        return false, "Already learned"
     end
 
-    -- Check required level
-    if player.level < skillData.requiredLevel then
+    -- Skills previas: la cadena entera hasta la primera del árbol
+    local missing = self:GetMissingPrerequisite(player, skillData)
+    if missing then
+        return false, "Missing prerequisite", missing
+    end
+
+    if player.level < (skillData.requiredLevel or 1) then
         return false, "Insufficient level"
     end
 
-    -- Check prerequisite skill
-    if skillData.requiredSkill then
-        local hasPrerequisite = false
-        for _, learnedId in ipairs(player.skills) do
-            if learnedId == skillData.requiredSkill then
-                hasPrerequisite = true
-                break
-            end
-        end
-        if not hasPrerequisite then
-            return false, "Missing prerequisite"
-        end
-    end
-
-    -- Check skill points
     if player.skillPoints < self:GetCost(skillData) then
         return false, "No skill points"
     end
@@ -174,9 +206,11 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
 
     -- Efectos sobre uno mismo
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    local healed = nil
     if skillData.healPercent then
         local amount = math.max(1, math.floor(user.maxHealth * skillData.healPercent / 100))
         user:plusHealth(amount)
+        healed = amount
         Utils:AddLogEntry(log, logIcons, 3, 0, user.name.." recovers "..amount.." HP")
     end
     if skillData.cleanse then
@@ -195,7 +229,8 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         user:updateSubStats()
     end
 
-    return true, "Skill executed"
+    -- healed: vida recuperada, para la etiqueta del efecto propio (Utils:SpawnSkillVfx)
+    return true, "Skill executed", healed
 end
 
 -- Daño, acierto, crítico y debuff de una skill sobre un solo objetivo
@@ -246,6 +281,7 @@ function Skill:RollHit(user, target, skillData, log, logIcons, Utils)
     hitChance = math.max(10, math.min(95, hitChance))
     if math.random(1, 100) > hitChance then
         Utils:AddLogEntry(log, logIcons, 0, 0, skillData.name.." misses "..target.name.."!")
+        target.popup = {text = "Miss", heal = false, timer = 0.9}
         return false
     end
     return true

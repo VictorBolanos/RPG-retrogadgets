@@ -22,15 +22,18 @@ Las carpetas del repo son las mismas que las del gadget (ver [Carpetas y referen
 | `Scripts/Core/Player.lua` | Clase del jugador: stats, subStats, equipo, inventario, uso de ítems, recetas, buffs y debuffs, hambre y sueño. |
 | `Scripts/Core/Enemy.lua` | Clase del enemigo, creada desde `BD.enemies[id]`. Contiene la IA, los ataques, los estados y los drops. |
 | `Scripts/Core/CombatSystem.lua` | `StatusEffects`, `ExecuteTurn`, victoria y derrota. |
-| `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). |
-| `Scripts/Data/Chapters.lua` | Datos de capítulos y eventos, más el despachador `ExecuteEvent`. |
+| `Scripts/Core/Skill.lua` | Aprender, equipar y usar skills (`BD.skills`). Para aprender una skill hace falta toda su cadena de `requiredSkill`, hasta la primera del árbol. |
+| `Scripts/Core/Trader.lua` | Comerciantes (`BD.npcs`): listas de compra y venta, precios, `Buy`/`Sell` y el oro de cada NPC (`gameState.npcGold`). |
+| `Scripts/Data/Chapters.lua` | Datos de capítulos y eventos (capítulo 0, alcantarillas, y capítulo 1, ciudad y catacumbas), más el despachador `ExecuteEvent`. |
 | `Scripts/Data/BD.lua` | Base de datos: ítems, recetas, skills, enemigos. |
 | `Img/Fonts/` | Las 5 fuentes (`gameFont*.png`). |
 | `Img/GUI/` | Fondos de pantalla y ventanas (`gui*.png`), selectores y botones. |
 | `Img/Icons/` | Iconos: ítems, skills, estados, log y GUI. |
 | `Img/Enemies/` | `enemySprites.png`. |
-| `Img/Backgrounds/` | Fondos de escena (`sewersBG.png`). |
+| `Img/Backgrounds/` | Fondos de escena de 128×64: `sewersBG.png` (capítulo 0), `cityBG.png` y `catacombsBG.png` (capítulo 1). |
 | `Img/Debug/` | `debugSpr.png`. |
+| `Img/Effects/` | `vfxSprites.png` (16×16, 4 frames por efecto): efectos de las skills en combate. |
+| `Img/NPCs/` | `npcSprites.png` (16×16, 2 frames por NPC): chatarrero y tinker. |
 | `grids.json` | Celda (`gridSize`) de cada hoja de sprites, por nombre. |
 | `mp3/` | Audio. Todavía no se reproduce nada. |
 | `tools/rgsprite.py` | Herramienta de pixel art: PNG ↔ texto, preview, info y place. Solo stdlib. |
@@ -118,4 +121,4 @@ Los 14 bugs de la lista anterior están arreglados, y también la subida de nive
 
 `local DEBUG = true` en `GameController.lua`: `Testing()` añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills), y `TestingUpdate()` activa los keypads de buffs/debuffs (keypad0 buffs, keypad1 debuffs; fila de arriba y segunda fila, de izquierda a derecha, en el orden de `StatusEffects`). Con `false` se juega como una partida normal.
 
-**Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión. Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.
+**Guardado:** la partida se guarda en `FlashMemory0` al llegar a cada decisión (también el oro de los comerciantes, `npcGold`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.

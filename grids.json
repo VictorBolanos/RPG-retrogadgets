@@ -1,4 +1,6 @@
 {
+  "catacombsBG.png": "128x64",
+  "cityBG.png": "128x64",
   "debugSpr.png": "8x8",
   "enemySprites.png": "16x16",
   "gameFont.png": "5x8",
@@ -16,9 +18,12 @@
   "guiPlayerSheet.png": "128x64",
   "guiSelectors.png": "14x14",
   "guiSkillList.png": "128x64",
+  "guiTrader.png": "128x64",
   "itemSprites.png": "8x8",
   "logIcons.png": "8x8",
+  "npcSprites.png": "16x16",
   "sewersBG.png": "128x64",
   "skillSpr.png": "9x9",
-  "statusIcons.png": "8x8"
+  "statusIcons.png": "8x8",
+  "vfxSprites.png": "16x16"
 }
