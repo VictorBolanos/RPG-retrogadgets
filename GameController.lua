@@ -16,7 +16,7 @@ local Sound = require("/Scripts/Core/Sound.lua")
 Utils = Utils:new()
 
 -- DEBUG = true: equipo e items de prueba en Testing()
-local DEBUG = true
+local DEBUG = false
 
 -- Chip inits
 local rom = gdt.ROM

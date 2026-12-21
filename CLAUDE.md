@@ -244,7 +244,7 @@ No queda ninguno abierto. Revisión del 2026-12-21:
 
 ## Modo de prueba (`DEBUG`)
 
-`local DEBUG = true` en `GameController.lua`: `Testing()` (que llama a `C1Main:Testing`) añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills). La consola ya no tiene keypads de prueba. Con `false` se juega como una partida normal.
+`local DEBUG = true` en `GameController.lua`: `Testing()` (que llama a `C1Main:Testing`) añade al jugador inicial equipo e ítems de prueba, 113 de EXP (nivel 6), 30 de maná máximo y 75 puntos de skill (lo que cuestan las 25 skills). La consola ya no tiene keypads de prueba. Con `false` (el valor publicado) se juega como una partida normal.
 
 **Guardado:** la partida se guarda en la FlashMemory **del cartucho** (`FlashMemory3` en el 1) al llegar a cada decisión. Si falla (memoria llena), el log dice "Save failed: cartridge memory full?". La primera vez, si el cartucho está vacío, se copia la partida vieja de `FlashMemory0`. También se guardan el oro de los comerciantes (`npcGold`) y los flags de historia (`flags`). Si al arrancar hay partida guardada, sale una pantalla de título (Continue / New game). Para empezar de cero, elige New game.
 
