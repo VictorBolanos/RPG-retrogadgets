@@ -12,7 +12,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/Carts/Cart1/C1Chapters.lua` | 4109 | 0 |  |
 | `Scripts/Carts/Cart1/C1Data.lua` | 2164 | 0 |  |
 | `Scripts/Carts/Cart1/C1Lang.lua` | 1023 | 0 |  |
-| `Scripts/Carts/Cart1/C1Main.lua` | 176 | 2 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
+| `Scripts/Carts/Cart1/C1Main.lua` | 173 | 2 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
 | `Scripts/Carts/Cart1/C1Map.lua` | 189 | 0 |  |
 | `Scripts/Core/Cartridge.lua` | 153 | 11 | BD.lua, Chapters.lua, Lang.lua, WorldMap.lua, Sound.lua, C1Main.lua |
 | `Scripts/Core/Chapters.lua` | 884 | 35 | Enemy.lua, BD.lua, Lang.lua, WorldMap.lua, Sound.lua |

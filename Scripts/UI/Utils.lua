@@ -895,7 +895,7 @@ end
 -- así que nada del combate puede ir por encima de y=13.
 local CURSOR_COLOR = Color(249, 194, 43)   -- amarillo de Resurrect 64
 local HIT_TINT = Color(255, 70, 70)
-Utils.ENEMY_Y = 30   -- y del sprite del enemigo (y del NPC en escena): pies en el suelo del fondo
+Utils.ENEMY_Y = 33   -- y del sprite del enemigo (y del NPC en escena): pies (fila 14-15) en el suelo del fondo (y~47)
 
 function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)
     -- Don't clear - background is already drawn in update()
@@ -922,7 +922,7 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
             end
             videoPrincipal:DrawSprite(vec2(sx, y), enemySpr, (enemy.spriteCol or 0) + enemyFrame, enemy.spriteRow, tint, color.clear)
 
-            -- Corazón y HP encima del sprite (y-9) y, sobre ellos, buffs y debuffs (y-17 = 13,
+            -- Corazón y HP encima del sprite (y-9) y, sobre ellos, buffs y debuffs (y-17 = 16,
             -- justo bajo la barra de estados del jugador)
             videoPrincipal:DrawSprite(vec2(x - 4, y - 9), guiIcons, 0, 0, color.white, color.clear)
             self:Tprint(videoPrincipal, vec2(x + 4, y - 9), gameFont, nil, nil, nil, tostring(enemy.health))

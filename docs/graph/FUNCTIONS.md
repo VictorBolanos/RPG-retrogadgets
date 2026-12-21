@@ -118,8 +118,8 @@
 - `update()` :2974  -> Chapters:GetHazard, DrawBackground, DrawEquippedSkills, DrawNpcScene, DrawTraderScreen, HandleButtonX, HandleButtonZ, HandleChapterProgression, HandleCombatInput, HandleEquipModeInput, HandleGameOver, HandleMapScreen ...
 
 ## Scripts/Carts/Cart1/C1Main.lua
-- `C1Main:NewPlayer(Player)` :113  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats
-- `C1Main:Testing(player)` :128  -> Player:addExp, Player:addItemToInventory, Player:equipItem
+- `C1Main:NewPlayer(Player)` :110  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats
+- `C1Main:Testing(player)` :125  -> Player:addExp, Player:addItemToInventory, Player:equipItem
 
 ## Scripts/Core/Cartridge.lua
 - `local Module(name)` :35

@@ -23,19 +23,16 @@ local C1Main = {
         npcs = rom.User.SpriteSheets["Img/Carts/Cart1/C1Npcs.png"],
         -- Fondos por phase.background (claves de C1Chapters). Animados: lista de fotogramas
         -- {hoja, columna}. Las hojas son de 256x64 (2 celdas de 128x64): cada C1*BG.png lleva
-        -- los fotogramas 0 y 1, y el 2 va en C1BGFrames1-3.png (dos fondos por hoja).
+        -- los fotogramas 0 y 1, y su C1*BG2.png el fotograma 2 (celda 0; la celda 1 va vacia).
         backgrounds = (function()
-            local function anim(s, e, col) return {{s, 0}, {s, 1}, {e, col}} end
-            local f1 = rom.User.SpriteSheets["Img/Carts/Cart1/C1BGFrames1.png"]
-            local f2 = rom.User.SpriteSheets["Img/Carts/Cart1/C1BGFrames2.png"]
-            local f3 = rom.User.SpriteSheets["Img/Carts/Cart1/C1BGFrames3.png"]
+            local function anim(a, b) return {{a, 0}, {a, 1}, {b, 0}} end
             return {
-                sewersBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"], f1, 0),
-                cityBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"], f1, 1),
-                catacombsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"], f2, 0),
-                forestBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"], f2, 1),
-                minesBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"], f3, 0),
-                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"], f3, 1)
+                sewersBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG2.png"]),
+                cityBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG2.png"]),
+                catacombsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG2.png"]),
+                forestBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG2.png"]),
+                minesBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG2.png"]),
+                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG2.png"])
             }
         end)(),
         defaultBackground = "sewersBG",

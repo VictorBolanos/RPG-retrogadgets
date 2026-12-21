@@ -105,12 +105,12 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 
 **Combate (encima del fondo; `Utils:PrintCombatScreen(player, enemies, frame, targetIndex, enemySpr)`)**
 - Hasta 3 enemigos, cada uno en `x = floor(56 + (i - (n+1)/2) * 40)` (n=1: 56; n=2: 36 y 76; n=3: 16, 56 y 96). Los muertos no se pintan.
-- Sprite de 16×16 en (x,`Utils.ENEMY_Y` = 30, con los pies en el suelo del fondo; el NPC de `PrintNpcScene` va en (56,30)): columna = `enemyAnimFrame` (0/1), fila = `enemy.spriteRow`, tinte = `enemy.tint`. Con `hitTimer > 0`, tinte rojo y temblor de 1 px.
-- Corazón (`guiIcons` 0,0) en (x-4,21) y HP en `gameFont` en (x+4,21).
-- Estados del enemigo encima de la vida, en una fila desde (x-4,13), cada 10 px, buffs y luego debuffs en orden alfabético (`DrawEnemyStatusRow`). Como mucho 3 con varios enemigos y 6 con uno.
-- **Objetivo**: dos flechas amarillas (`249,194,43`) de 4×8 px, `> sprite <`, a 2 px del sprite (x-6..x-3 y x+18..x+21, y 34–41), parpadeando sobre `targetIndex` mientras se elige.
-- ⚠ **La barra de estados del HUD tapa y=0..12** (`guiPlayerConstants` es opaco ahí y se pinta después del combate). Nada del combate puede ir por encima de y=13. El número flotante de daño sube de y=38 a y=30.
-- Número flotante (`enemy.popup`): daño en `gameFontAlter2`, curación en `gameFontAlter3` con "+", sube de y=38 a y=30 en 0,9 s.
+- Sprite de 16×16 en (x,`Utils.ENEMY_Y` = 33, con los pies en el suelo del fondo; el NPC de `PrintNpcScene` va en (56,33)): columna = `enemyAnimFrame` (0/1), fila = `enemy.spriteRow`, tinte = `enemy.tint`. Con `hitTimer > 0`, tinte rojo y temblor de 1 px.
+- Corazón (`guiIcons` 0,0) en (x-4,24) y HP en `gameFont` en (x+4,24).
+- Estados del enemigo encima de la vida, en una fila desde (x-4,16), cada 10 px, buffs y luego debuffs en orden alfabético (`DrawEnemyStatusRow`). Como mucho 3 con varios enemigos y 6 con uno.
+- **Objetivo**: dos flechas amarillas (`249,194,43`) de 4×8 px, `> sprite <`, a 2 px del sprite (x-6..x-3 y x+18..x+21, y 37–44), parpadeando sobre `targetIndex` mientras se elige.
+- ⚠ **La barra de estados del HUD tapa y=0..12** (`guiPlayerConstants` es opaco ahí y se pinta después del combate). Nada del combate puede ir por encima de y=13. El número flotante de daño sube de y=41 a y=33.
+- Número flotante (`enemy.popup`): daño en `gameFontAlter2`, curación en `gameFontAlter3` con "+", sube de y=41 a y=33 en 0,9 s.
 - Borde rojo (`DrawRect` 0,0–127,63) en video1 mientras `player.hitTimer > 0`.
 - **Efectos de skill** (`Utils:SpawnSkillVfx` / `UpdateVfx` / `DrawVfx` / `ClearVfx`; hoja `vfxSprites`, 16×16):
   - **Sobre el enemigo**: en la misma posición que su sprite, `(EnemySlotX(i, n), 14)`, uno por cada objetivo golpeado. 4 frames de 0,08 s (0,32 s en total) y desaparece.
