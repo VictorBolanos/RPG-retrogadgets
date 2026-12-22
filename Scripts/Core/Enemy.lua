@@ -454,6 +454,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils,
     if math.random(1, 100) > hitChance then
         Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s but misses!", Lang:T(self.name), Lang:T(attackName)))
         Sound:Seq("miss")
+        target.missTimer = 0.9  -- "Miss!" on the combat screen instead of the red flash (Utils:PrintCombatScreen)
         return
     end
 

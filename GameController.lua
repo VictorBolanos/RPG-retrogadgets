@@ -1471,6 +1471,9 @@ function UpdatePlayerHitTimer()
     if player.hitTimer and player.hitTimer > 0 then
         player.hitTimer = math.max(0, player.hitTimer - cpu.DeltaTime)
     end
+    if player.missTimer and player.missTimer > 0 then
+        player.missTimer = math.max(0, player.missTimer - cpu.DeltaTime)
+    end
 end
 
 --------------------------------------------------------------------------------------

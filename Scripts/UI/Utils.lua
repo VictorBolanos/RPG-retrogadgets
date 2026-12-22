@@ -986,9 +986,16 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
             local p = enemy.popup
             local rise = math.min(8, math.floor((0.9 - p.timer) * 9))
             local txt = p.heal and ("+"..p.text) or Lang:T(p.text)
-            local font = p.heal and gameFontAlter3 or gameFontAlter2
+            local font = p.heal and gameFontAlter3 or (p.miss and gameFont) or gameFontAlter2
             self:Tprint(videoPrincipal, vec2(x + 8 - #txt * 2, self.ENEMY_Y + 8 - rise), font, nil, nil, nil, txt)
         end
+    end
+
+    -- An enemy missed the player: "Miss!" centred over the bottom HUD bar, rising 6 px
+    if player and player.missTimer and player.missTimer > 0 then
+        local txt = Lang:T("Miss!")
+        local rise = math.min(6, math.floor((0.9 - player.missTimer) * 9))
+        self:Tprint(videoPrincipal, vec2(64 - #txt * 2, 45 - rise), gameFontAlter1Shadow, nil, nil, nil, txt)
     end
 end
 
@@ -1080,21 +1087,28 @@ end
 function Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)
     if not skillData then return end
     local name, tint = VfxName(skillData), VfxTint(skillData)
-    Sound:Seq("skill_" .. name)
 
     if skillData.target == "self" then
+        Sound:Seq("skill_" .. name)
         selfVfx = {name = name, t = 0, tint = tint, heal = healAmount, buff = skillData.applyBuff}
         return
     end
 
-    local n = #enemies
+    -- A target the skill missed (Skill:RollHit) gets no effect, only its "Miss" popup
+    local n, hits = #enemies, 0
     for _, target in ipairs(targets or {}) do
-        for i, e in ipairs(enemies) do
-            if e == target then
-                table.insert(activeVfx, {name = name, x = self:EnemySlotX(i, n), y = self.ENEMY_Y, t = 0, tint = tint})
+        if target.missed then
+            target.missed = nil
+        else
+            for i, e in ipairs(enemies) do
+                if e == target then
+                    table.insert(activeVfx, {name = name, x = self:EnemySlotX(i, n), y = self.ENEMY_Y, t = 0, tint = tint})
+                    hits = hits + 1
+                end
             end
         end
     end
+    Sound:Seq((hits > 0 or #(targets or {}) == 0) and ("skill_" .. name) or "miss")
 end
 
 -- A single effect over one enemy of the combat list, after delay seconds (or at once).

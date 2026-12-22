@@ -278,9 +278,11 @@ function Skill:RollHit(user, target, skillData, log, logIcons, Utils)
     hitChance = math.max(10, math.min(95, hitChance))
     if math.random(1, 100) > hitChance then
         Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s misses %s!", Lang:T(skillData.name), Lang:T(target.name)))
-        target.popup = {text = "Miss", heal = false, timer = 0.9}
+        target.popup = {text = "Miss", heal = false, miss = true, timer = 0.9}
+        target.missed = true   -- Utils:SpawnSkillVfx draws no effect on it
         return false
     end
+    target.missed = nil
     return true
 end
 
