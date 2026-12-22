@@ -28,6 +28,7 @@ function Enemy:new(enemyId)
     local obj = {
         id = template.id,
         name = template.name,
+        sheet = template.sheet,                     -- 2 = second enemy sheet (BD.sheets.enemies2)
         spriteRow = template.spriteRow,
         spriteCol = template.spriteCol or 0,        -- column of frame 0 (frame 1 goes in the next one)
         tint = template.tint,                       -- {r,g,b} or nil (no tint)
@@ -501,13 +502,16 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils,
     -- Status on hitting (the slug's poison, the bat's bleeding...)
     if self.onHit and target.health > 0 and math.random(1, 100) <= (self.onHit.chance or 100) then
         local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
-        if CombatSystem:ApplyStatus(target, self.onHit.status, self.onHit.duration or 2) then
-            local statusData = CombatSystem.StatusEffects[self.onHit.status]
+        local applied, why = CombatSystem:ApplyStatus(target, self.onHit.status, self.onHit.duration or 2)
+        local statusData = CombatSystem.StatusEffects[self.onHit.status]
+        if applied then
             if statusData then
                 Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You suffer %s!", Lang:T(statusData.name)))
                 Sound:Seq("debuff")
             end
             target:updateSubStats()
+        elseif why == "resist" and statusData then
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Your gear resists %s!", Lang:T(statusData.name)))
         end
     end
 end

@@ -53,9 +53,10 @@ frame: idle1
 - **Paleta Resurrect 64** (`tools/palettes/resurrect64.pal`).
   - Los ítems, el enemigo y los iconos ya la usan.
   - Los colores "MS Paint" (`#ed1c24`, `#22b14c`, `#00a2e8`, `#a349a4`, `#ff7f27`, etc.) aparecen solo en selectores y placeholders. No los uses en sprites nuevos.
-- **Contorno** oscuro `#2e222f` (clave `0`) o un tono oscuro del propio material. Nada de antialiasing ni de semitransparencias.
+- **Contorno** oscuro `#2e222f` (clave `0`) en enemigos y NPCs. Nada de antialiasing ni de semitransparencias.
+- **Ítems sin contorno negro** (orden del usuario, 2026-12-22): el tono más oscuro de un ítem es su propia sombra (`#3e3546` o el oscuro de su material), nunca `#2e222f`. Así ganan 2 px de detalle: el ítem **llena la celda de 8×8**. El fondo del inventario es negro puro, así que los ítems oscuros (hierro, cuero negro) necesitan tonos algo más claros para leerse.
 - **Luz** desde arriba a la izquierda: un brillo de 1 px con un tono claro y la sombra abajo a la derecha.
-- **Ítems de 8×8**: deja como mínimo 1 px libre en algún borde; el inventario pinta la cantidad encima, en la esquina inferior derecha.
+- **Ítems de 8×8**: llenan la celda, pero el inventario pinta la cantidad encima, en la esquina inferior derecha: no pongas ahí el detalle que identifica el ítem.
 - **Enemigos de 16×16**: 2 frames de idle en la misma fila. Mira a la izquierda (hacia el jugador) y no dejes más de 1 px de diferencia de silueta entre frames.
 - **Iconos de estado de 8×8**: deben leerse aún teñidos de gris, porque el estado inactivo se pinta gris. Necesitan una silueta clara.
 - **Fuentes**: rejilla de 5×8 (32 celdas por fila, 160 px de ancho) ordenada por ASCII (celda = `byte%32`, `floor(byte/32)`). El glifo ocupa unos **4×7** px y el texto avanza 4 px por carácter y 7 px por línea.
@@ -63,7 +64,7 @@ frame: idle1
 
 ## Catálogo de sheets (`Img/`, todos de 256×64 RGBA salvo que se indique)
 
-Carpetas comunes (consola): `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons` (`statusIcons`, `logIcons`, `guiIcons`), `Img/Effects` (`vfxSprites`) y `Img/Debug`. Del cartucho 1: `Img/Carts/Cart1/` (`C1Items`, `C1Skills`, `C1Enemies`, `C1Npcs` y los fondos `C1*BG`), que el código lee por `BD.sheets` (ver `C1Main.lua`). Títulos: `Img/Titles` (`C1Title.png`, logo de 70×28 con celda 70x28, que también es la pegatina del cartucho). Pegatinas de la consola: `Img/Stickers` (`ConsoleSticker.png`, logo VOLTEX RPG SYSTEM de 102×12 con celda 102x12: letras de 10 px con borde y 2 px de margen para que el rayo sobresalga; se pinta en la pantalla sin cartucho). **Logos y pegatinas:** fondo transparente y un borde de 1 px de `0` alrededor de todo, para que se lean sobre cualquier color.
+Carpetas comunes (consola): `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiIcons`), `Img/Icons` (`statusIcons`, `logIcons`, `guiIcons`), `Img/Effects` (`vfxSprites`) y `Img/Debug`. Del cartucho 1: `Img/Carts/Cart1/Sprites/` (`C1Items`, `C1Skills`, `C1Enemies`, `C1Npcs`), `Img/Carts/Cart1/Maps/` (`C1Map*`, `C1MapIcons`) y los fondos `C1*BG` con su `C1*BG2` en `Img/Carts/Cart1/Backgrounds/Outdoor/` (exteriores) o `Backgrounds/Indoor/` (interiores), que el código lee por `BD.sheets` (ver `C1Main.lua`). Títulos: `Img/Titles` (`C1Title.png`, logo de 70×28 con celda 70x28, que también es la pegatina del cartucho). Pegatinas de la consola: `Img/Stickers` (`ConsoleSticker.png`, logo VOLTEX RPG SYSTEM de 102×12 con celda 102x12: letras de 10 px con borde y 2 px de margen para que el rayo sobresalga; se pinta en la pantalla sin cartucho). **Logos y pegatinas:** fondo transparente y un borde de 1 px de `0` alrededor de todo, para que se lean sobre cualquier color.
 
 **Hoja nueva y colores.** rgsync crea una hoja nueva copiando la paleta de otra, y solo caben unos 230 colores. Si `push` dice "la imagen tiene mas de 256 colores", fusiona los colores casi iguales (diferencia máxima 1 por canal) en un temporal antes de copiarla. Las hojas pintadas con Resurrect 64 no tienen este problema.
 
@@ -88,7 +89,7 @@ Carpetas comunes (consola): `Img/Fonts` (fuentes), `Img/GUI` (`gui*` salvo `guiI
 | `C1SewersBG.png` | 128×64 | Fondo de las alcantarillas (capítulo 0): ladrillo con musgo, colector con cascada, canal y pasarela. 3 fotogramas: cascada, ondas, gotas, farolillos y ojos de rata. |
 | `C1CityBG.png` | 128×64 | Fondo de la ciudad (capítulo 1, fase City). 3 fotogramas: estrellas que titilan, farola y ventanas. |
 | `C1CatacombsBG.png` | 128×64 | Fondo de las catacumbas y del túnel de entrada (capítulo 1, fase Catacombs). 3 fotogramas: las 4 velas parpadean. |
-| `vfxSprites.png` | 16×16 | Efectos de skill (`vfx` en `BD.skills`, tabla `VFX` en Utils), **4 frames seguidos** por efecto. Fila 0: slash (cols 0–3), smash (4–7), stab (8–11). Fila 1: fire (0–3), bolt (4–7), ice (8–11), fog (12–15). Fila 2: aura (0–3) y heal (4–7). **Libres**: fila 0 cols 12–15, fila 2 desde la col 8 y la fila 3 entera. Las skills los tiñen con `vfxTint`: un efecto nuevo que se vaya a teñir debe pintarse en tonos claros para que el tinte se note. |
+| `vfxSprites.png` | 16×16 | Efectos de skill (`vfx` en `BD.skills`, tabla `VFX` en Utils), **4 frames seguidos** por efecto. Fila 0: slash (cols 0–3), smash (4–7), stab (8–11). Fila 1: fire (0–3), bolt (4–7), ice (8–11), fog (12–15). Fila 2: aura (0–3), heal (4–7), hex (8–11) y blood (12–15). Fila 3: ember (0–3), venom (4–7), frost (8–11) y spark (12–15): los golpes de las armas elementales, hechos con el slash de la fila 0 recoloreado y partículas del elemento. **Libres**: fila 0 cols 12–15. Las skills los tiñen con `vfxTint`: un efecto nuevo que se vaya a teñir debe pintarse en tonos claros para que el tinte se note. |
 | `gameFont*.png` | 5×8 ASCII | `gameFont` blanca, `Alter1` amarilla (números), `Alter1Shadow` amarilla con sombra, `Alter2` roja, `Alter3` verde. |
 | `debugSpr.png` | — | Marca de depuración. |
 | `C1Npcs.png` | 16×16 | NPCs de `BD.npcs`, 2 frames de idle por pareja de columnas (como los enemigos). Cols 0–1 fila 0: chatarrero (capucha morada, farol a la izquierda que parpadea entre frames, mochila a la derecha). Cols 2–3 fila 0: tinker (`BD.npcs.tinker`, comerciante del mercado del capítulo 1). Cols 4–5 fila 0: Briar (`BD.npcs.briar`, herbolaria del capítulo 2: anciana con farol de campanitas). Libre el resto. Mira de frente o a la izquierda; contorno `0`. |
@@ -128,3 +129,38 @@ Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo cont
 - `C1Items.png`, minijuego de pesca: Eel (19,6), Sea pearl (22,5) y Old boot (23,5). Las cartas y la barra de pesca no usan hojas: se pintan con rectangulos en `MinigameUI.lua`.
 - `C1MapIcons.png`: iconos de lugar 53–60 (fila 2, cols 21–28): puerta, posada, reloj de mareas, ancla, salinas, faro, cueva y barco.
 - `C1MapCity.png` pasa a 256x64 (col 1: `harbor`). Fondo `C1HarborBG.png` + `C1HarborBG2.png` (128x64, `harborBG`).
+
+## Celdas ocupadas por el capítulo 6
+
+- `C1Enemies.png`: Barrow wight (6,3), Carrion crow (8,3), Order knight (10,3) y Dame Isolde (12,3), cada uno con su frame 1 a la derecha. Reutilizan sprite con tinte: Bog crawler (12,1), Corpse light (6,1), Unwound sapper y Overseer Dask (6,2). Siguen libres: fila 3 cols 14–15 y lo que `info` marque.
+- `C1Npcs.png`: Tilda (4,1), Hale (6,1) y Marten (8,1). Libres desde la col 10 de la fila 1.
+- `C1Items.png`: Wightbane (15,0), Order longsword (16,0), Marshal's helm (7,2), Barrow mail (7,3), Lion tabard (8,3), Watch lantern (31,5), Bronze plate (4,1), Grave dust (5,1), Bog iron (6,1), Ledger page (7,1), Barley bread (8,1), Peat tea (9,1) y Lion's draught (10,1). El Marshal's seal reutiliza el sello (29,7).
+- `C1MapIcons.png`: iconos de lugar 61–69: 61–63 en la fila 2 (cols 29–31: horca, Thornby y posada) y 64–69 en la fila 3 (cols 0–5: capilla, tumulos, turbera, excavacion, King's Barrow y ultimo tumulo). La fila sale de `1 + icono / 32` (`MapIconRow` en Utils).
+- `C1MapBarrow.png` (256x64, celda 128x64, nueva): col 0 el mapa `barrow`; col 1 el mapa `keep` (capítulo 7).
+- Fondos (128x64, con su `BG2`): `C1BarrowBG.png` (`barrowBG`, el paramo), `C1LanternBG.png` (posada), `C1ChapelBG.png` (capilla) y `C1BarrowInBG.png` (interior de los tumulos).
+- Fondos de interiores de los capitulos 1, 4 y 5 (128x64, con su `BG2`): `C1CogBG`, `C1CryptBG`, `C1GuildBG`, `C1WorkshopBG`, `C1KettleBG`, `C1AnchorBG`, `C1CaveBG`, `C1LighthouseBG` y `C1ShipBG`. Los engranajes de los fondos llevan dientes regulares (mismo ancho y paso), dibujados a mano.
+
+## Celdas ocupadas por el capítulo 7
+
+- `C1Enemies.png`: Order ghost (14,3) con su frame 1 en (15,3); el Ghost archer es el mismo con tinte. La hoja ya no cabe en 256x64 y `rgsync` no cambia el tamaño de una hoja que existe, así que los enemigos nuevos van en **`C1Enemies2.png`** (256x64, celda 16x16, `BD.sheets.enemies2`): el enemigo lleva `sheet = 2` y `spriteCol`/`spriteRow` cuentan en esa hoja. Ahí están el Gargoyle (0,0) y el Bronze Lion (2,0), cada uno con su frame 1 a la derecha. Libre el resto de la hoja. Reutilizan sprite con tinte: Unwound breaker (6,2), Unwound bolter (10,2), Cistern leech (2,2) y Breaker Vosk (8,1).
+- `C1Npcs.png`: Wenna (10,1), Gage (12,1) y Brannoc (14,1). La fila 1 está llena; la fila 2 está libre.
+- `C1Items.png`: Lion's fang (17,0), Keep halberd (18,0), Ghost cloak (11,1), Lion shield (12,1), Stone shard (13,1), Lion key (14,1), Mutton stew (15,1), Goat cheese (16,1), Spirit tonic (17,1), Warden plate (9,3) y Ridge boots (4,4).
+- `C1Items.png`, botas nuevas (fila 4): Fur boots (5,4), Sealskin boots (6,4), Brass sabatons (7,4) y Warden sabatons (8,4).
+- `C1MapIcons.png`: iconos de lugar 70–78 en la fila 3 (cols 6–14: Ridge Road, cabaña, patio, barracones, armería, murallas, cisterna, salón y puerta del león).
+- Fondos (128x64, con su `BG2`): `C1KeepBG.png` (`keepBG`, la fortaleza) y `C1HallBG.png` (`hallBG`, el gran salón). La cabaña, los barracones, la armería y la cisterna reutilizan interiores anteriores.
+- Todos los ítems hechos por la IA (capítulos 2 a 7) se redibujaron el 2026-12-22 sin contorno negro y llenando la celda.
+
+## Celdas de los sets y las armas elementales (2026-12-22)
+
+- `C1Items.png`, fila 0: Ember sword (21,0), Viper knife (22,0), Rime axe (23,0), Spark mace (24,0), Barbed spear (25,0) y Hex rod (26,0). Las cols 19 y 20 se reservan para el capítulo 8.
+- `C1Items.png`, cascos (fila 2): Fur hood (8,2), Sealskin hood (9,2), Brass helm (10,2) y Warden helm (11,2). Pecheras (fila 3): Fur coat (10,3), Sealskin vest (11,3) y Brass cuirass (12,3).
+- `vfxSprites.png`: hex (8–11,2), blood (12–15,2), ember (0–3,3), venom (4–7,3), frost (8–11,3) y spark (12–15,3).
+
+## Celdas ocupadas por el capítulo 8
+
+- `C1Enemies2.png`: Living gear (4,0) y la capitana Sorrel (6,0), cada uno con su frame 1 a la derecha. Libre desde la col 8 de la fila 0 y las filas 1-3. Reutilizan sprite con tinte: Spire warden e Iron Governor (4,2 de `C1Enemies.png`), Rime crow (8,3), Unwound sentry (6,2), Unwound winder (10,2) y Bell wraith (6,3).
+- `C1Npcs.png`, fila 2: Mirren (0,2), Oswin (2,2) y Quill (4,2). Libre desde la col 6.
+- `C1Items.png`: Clockhand (19,0), Winder's maul (20,0), Vell's lens (18,1), Pilgrim bread (19,1), Hot cider (20,1), Spire cog (21,1), Pilgrim token (22,1), Music box (23,1), Hearth charm (24,1) y Clockwork mail (13,3).
+- `C1MapIcons.png`: iconos de lugar 79-87 en la fila 3 (cols 15-23: camino helado, Tickhollow, taller, puente, puerta, engranajes, archivo, campanario y esfera).
+- Mapa `spire` en la columna 0 de `C1MapSpire.png` (256x64, celda 128x64; la col 1 está libre).
+- Fondos (128x64, con su `BG2`): `C1SpireBG.png` (`spireBG`, la torre sobre la nieve, las agujas del reloj avanzan por frame) y `C1GearsBG.png` (`gearsBG`, engranajes que giran un tercio de diente por frame, así el bucle no salta).

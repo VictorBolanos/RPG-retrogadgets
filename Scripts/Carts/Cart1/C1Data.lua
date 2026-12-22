@@ -33,6 +33,22 @@ C1Data.weapons = {
     -- Chapter 5 (Saltmere): Brann's harpoon and captain Marrow's sabre (peaceful ending)
     {name = "Harpoon", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG", "1 DEX"}, price = 160, description = "Barbed, for big fish.", spr = {13, 0}},
     {name = "Marrow's blade", type = "weapon", subType = "oneHanded", effectTags = {"6 DMG", "2 AGI"}, price = 0, description = "Salt never dulls it.", spr = {14, 0}},
+    -- Chapter 6 (Barrow Fields): Hale's bog-iron blade (quest) and the Order's longsword (recipe)
+    {name = "Wightbane", type = "weapon", subType = "oneHanded", effectTags = {"6 DMG", "2 STR"}, price = 0, description = "Bog iron. Bites the dead.", spr = {15, 0}},
+    {name = "Order longsword", type = "weapon", subType = "twoHanded", effectTags = {"8 DMG", "1 DEF"}, price = 240, description = "A knight's blade, lion hilt.", spr = {16, 0}},
+    -- Chapter 7 (Lionsgate Keep): the Bronze Lion's fang (peaceful ending) and the keep halberd
+    {name = "Lion's fang", type = "weapon", subType = "oneHanded", effectTags = {"7 DMG", "1 STR", "1 AGI"}, price = 0, description = "A bronze fang made blade.", spr = {17, 0}},
+    {name = "Keep halberd", type = "weapon", subType = "twoHanded", effectTags = {"9 DMG"}, price = 260, description = "Axe, spike and hook.", spr = {18, 0}},
+    -- Elemental weapons: "N% status" = chance of inflicting it on each basic attack (CombatSystem:WeaponOnHit)
+    {name = "Viper knife", type = "weapon", subType = "oneHanded", effectTags = {"3 DMG", "1 DEX", "20% poison"}, price = 130, description = "Its groove holds venom.", spr = {22, 0}},
+    {name = "Ember sword", type = "weapon", subType = "oneHanded", effectTags = {"6 DMG", "15% burn"}, price = 230, description = "Warm to the touch, always.", spr = {21, 0}},
+    {name = "Barbed spear", type = "weapon", subType = "oneHanded", effectTags = {"6 DMG", "1 DEX", "20% bleeding"}, price = 210, description = "Hooks that never let go.", spr = {25, 0}},
+    {name = "Hex rod", type = "weapon", subType = "oneHanded", effectTags = {"3 DMG", "3 INT", "15% confusion"}, price = 220, description = "Its eye follows you.", spr = {26, 0}},
+    {name = "Spark mace", type = "weapon", subType = "oneHanded", effectTags = {"8 DMG", "12% paralyze"}, price = 270, description = "It hums before a storm.", spr = {24, 0}},
+    {name = "Rime axe", type = "weapon", subType = "twoHanded", effectTags = {"10 DMG", "10% freeze"}, price = 320, description = "Frost never leaves its edge.", spr = {23, 0}},
+    -- Chapter 8 (The Clockspire): Oswin's reward and the winders' maul
+    {name = "Clockhand", type = "weapon", subType = "oneHanded", effectTags = {"8 DMG", "2 DEX"}, price = 0, description = "A minute hand, honed.", spr = {19, 0}},
+    {name = "Winder's maul", type = "weapon", subType = "twoHanded", effectTags = {"11 DMG", "1 STR"}, price = 300, description = "Spire steel. Heavy as a bell.", spr = {20, 0}},
 }
 
 C1Data.armor = {
@@ -60,6 +76,22 @@ C1Data.armor = {
     {name = "Leather boots", type = "armor", subType = "feet", effectTags = {"1 DEF"}, price = 30, description = "A basic pair of boots.", spr = {1, 4}},
     {name = "Iron boots", type = "armor", subType = "feet", effectTags = {"2 DEF"}, price = 30, description = "A pair of iron boots.", spr = {2, 4}},
     {name = "Steel boots", type = "armor", subType = "feet", effectTags = {"3 DEF"}, price = 30, description = "A pair of steel boots.", spr = {3, 4}},
+    {name = "Fur boots", type = "armor", subType = "feet", effectTags = {"2 DEF", "WARM"}, price = 60, description = "Lined with thick fur.", spr = {5, 4}, set = "fur"},
+    {name = "Sealskin boots", type = "armor", subType = "feet", effectTags = {"2 DEF", "2 AGI"}, price = 90, description = "Light, and they never slip.", spr = {6, 4}, set = "sealskin"},
+    {name = "Brass sabatons", type = "armor", subType = "feet", effectTags = {"4 DEF"}, price = 140, description = "Riveted brass plates.", spr = {7, 4}, set = "brass"},
+    {name = "Warden sabatons", type = "armor", subType = "feet", effectTags = {"5 DEF", "1 VIT"}, price = 220, description = "The keep's old guard wore them.", spr = {8, 4}, set = "warden"},
+    -- Armour sets: hood or helm and chest piece for each set of boots (BD.sets)
+    {name = "Fur hood", type = "armor", subType = "head", effectTags = {"2 DEF", "WARM"}, price = 50, description = "Wolf fur, ears and all.", spr = {8, 2}, set = "fur"},
+    {name = "Fur coat", type = "armor", subType = "body", effectTags = {"4 DEF", "WARM", "RESIST freeze"}, price = 110, description = "Heavy, and warm as a hearth.", spr = {10, 3}, set = "fur"},
+    {name = "Sealskin hood", type = "armor", subType = "head", effectTags = {"2 DEF", "1 AGI", "RESIST poison"}, price = 80, description = "Oiled hide, sealed tight.", spr = {9, 2}, set = "sealskin"},
+    {name = "Sealskin vest", type = "armor", subType = "body", effectTags = {"3 DEF", "2 AGI", "RESIST poison"}, price = 140, description = "Supple, and it sheds water.", spr = {11, 3}, set = "sealskin"},
+    {name = "Brass helm", type = "armor", subType = "head", effectTags = {"3 DEF", "RESIST burn"}, price = 120, description = "A guild helm with a visor.", spr = {10, 2}, set = "brass"},
+    {name = "Brass cuirass", type = "armor", subType = "body", effectTags = {"6 DEF", "RESIST burn"}, price = 230, description = "Riveted plates, foundry made.", spr = {12, 3}, set = "brass"},
+    {name = "Warden helm", type = "armor", subType = "head", effectTags = {"4 DEF", "1 MDEF", "RESIST confusion"}, price = 200, description = "The old guard's lion helm.", spr = {11, 2}, set = "warden"},
+    -- Chapter 8 (The Clockspire): Sorrel's mail, Quill's lens and Mirren's charm
+    {name = "Clockwork mail", type = "armor", subType = "body", effectTags = {"8 DEF", "1 AGI", "RESIST bleeding"}, price = 0, description = "Plates that move with you.", spr = {13, 3}},
+    {name = "Vell's lens", type = "armor", subType = "accesory", effectTags = {"LIGHT", "2 INT"}, price = 0, description = "It sees in the dark.", spr = {18, 1}},
+    {name = "Hearth charm", type = "armor", subType = "accesory", effectTags = {"WARM", "1 VIT", "RESIST freeze"}, price = 0, description = "Kept three Mirrens warm.", spr = {24, 1}},
 
     {name = "Ruby pendant", type = "armor", subType = "accesory", effectTags = {"2 STR"}, price = 120, description = "A ruby pendant.", spr = {0, 5}},
     {name = "Emerald pendant", type = "armor", subType = "accesory", effectTags = {"2 AGI"}, price = 120, description = "An emerald pendant.", spr = {1, 5}},
@@ -88,6 +120,16 @@ C1Data.armor = {
     {name = "Guild coat", type = "armor", subType = "body", effectTags = {"4 DEF", "2 MDEF"}, price = 140, description = "Blue wool, brass buttons.", spr = {5, 3}},
     -- Chapter 5 (Saltmere): Brann's mail (the shells job) and the lighthouse spyglass
     {name = "Crabshell mail", type = "armor", subType = "body", effectTags = {"5 DEF", "1 MDEF"}, price = 150, description = "Plates of salt crab.", spr = {6, 3}},
+    -- Chapter 6 (Barrow Fields)
+    {name = "Barrow mail", type = "armor", subType = "body", effectTags = {"6 DEF"}, price = 200, description = "Bronze rings from a barrow.", spr = {7, 3}},
+    {name = "Lion tabard", type = "armor", subType = "body", effectTags = {"5 DEF", "2 MDEF", "1 VIT"}, price = 0, description = "The Order's lion, faded.", spr = {8, 3}},
+    {name = "Marshal's helm", type = "armor", subType = "head", effectTags = {"4 DEF", "1 MDEF", "1 STR"}, price = 0, description = "Isolde's bronze helm.", spr = {7, 2}},
+    {name = "Watch lantern", type = "armor", subType = "accesory", effectTags = {"LIGHT", "1 VIT", "1 DEF"}, price = 0, description = "Lit from the Last Lantern.", spr = {31, 5}},
+    -- Chapter 7 (Lionsgate Keep): quest rewards and the captain's shield
+    {name = "Ridge boots", type = "armor", subType = "feet", effectTags = {"3 DEF", "1 AGI"}, price = 0, description = "A shepherd's boots.", spr = {4, 4}},
+    {name = "Ghost cloak", type = "armor", subType = "accesory", effectTags = {"WARM", "2 MDEF"}, price = 0, description = "Cold to see, warm to wear.", spr = {11, 1}},
+    {name = "Warden plate", type = "armor", subType = "body", effectTags = {"7 DEF", "1 VIT"}, price = 0, description = "Forged in ghost fire.", spr = {9, 3}, set = "warden"},
+    {name = "Lion shield", type = "armor", subType = "accesory", effectTags = {"3 DEF", "1 MDEF", "1 VIT"}, price = 0, description = "Your old shield.", spr = {12, 1}},
     {name = "Spyglass", type = "armor", subType = "accesory", effectTags = {"2 DEX", "1 INT"}, price = 80, description = "Sees ships, and lies.", spr = {18, 5}},
 }
 
@@ -115,6 +157,17 @@ C1Data.consumables = {
     {name = "Meat soup", type = "consumable", subType = "food", effectTags = {"30 HP", "90 HUNG"}, price = 10, description = "A meat soup.", spr = {17, 6}},
     -- Chapter 5: sold by Nessa at the Drowned Anchor
     {name = "Salted fish", type = "consumable", subType = "food", effectTags = {"8 HP", "20 HUNG"}, price = 10, description = "Keeps for a whole voyage.", spr = {18, 6}},
+    -- Chapter 6: Tilda's kitchen and the sexton's draught
+    {name = "Barley bread", type = "consumable", subType = "food", effectTags = {"10 HP", "35 HUNG"}, price = 8, description = "Dark moor bread.", spr = {8, 1}},
+    {name = "Peat tea", type = "consumable", subType = "food", effectTags = {"5 HP", "30 SLEEP"}, price = 9, description = "Smoky. Keeps you awake.", spr = {9, 1}},
+    {name = "Lion's draught", type = "consumable", subType = "potion", effectTags = {"CLEANSE ALL", "25 HP"}, price = 60, description = "Grave dust and herbs.", spr = {10, 1}},
+    -- Chapter 7: Wenna's kitchen and the ghost-fire tonic
+    {name = "Mutton stew", type = "consumable", subType = "food", effectTags = {"28 HP", "70 HUNG"}, price = 16, description = "Thick and peppery.", spr = {15, 1}},
+    {name = "Goat cheese", type = "consumable", subType = "food", effectTags = {"8 HP", "20 HUNG"}, price = 9, description = "Sharp and crumbly.", spr = {16, 1}},
+    {name = "Spirit tonic", type = "consumable", subType = "potion", effectTags = {"40 MANA", "CLEANSE freeze"}, price = 50, description = "Blue, and it hums.", spr = {17, 1}},
+    -- Chapter 8: the Stopped Clock's kitchen
+    {name = "Pilgrim bread", type = "consumable", subType = "food", effectTags = {"14 HP", "45 HUNG"}, price = 12, description = "Hard, sweet, keeps forever.", spr = {19, 1}},
+    {name = "Hot cider", type = "consumable", subType = "food", effectTags = {"18 HP", "25 HUNG", "CLEANSE freeze"}, price = 18, description = "Spiced. Thaws you out.", spr = {20, 1}},
     -- Fishing (minigame at the Saltmere docks)
     {name = "Eel", type = "consumable", subType = "food", effectTags = {"12 HP", "25 HUNG"}, price = 20, description = "Slippery. Good grilled.", spr = {19, 6}},
     -- Fishing journal species (BD.fishing): brook, flooded shaft and Saltmere docks
@@ -181,6 +234,19 @@ C1Data.misc = {
     {name = "Sea pearl", type = "misc", subType = "", effectTags = {}, price = 80, description = "A pearl. Worth good coin.", spr = {22, 5}},
     {name = "Old boot", type = "misc", subType = "", effectTags = {}, price = 1, description = "Someone lost it. Long ago.", spr = {23, 5}},
     {name = "Order seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal. Vell wants it.", spr = {29, 7}},
+    -- Chapter 6 (Barrow Fields)
+    {name = "Bronze plate", type = "misc", subType = "", effectTags = {}, price = 14, description = "A dead knight's name plate.", spr = {4, 1}},
+    {name = "Grave dust", type = "misc", subType = "", effectTags = {}, price = 10, description = "Grey dust from a barrow.", spr = {5, 1}},
+    {name = "Bog iron", type = "misc", subType = "", effectTags = {}, price = 16, description = "Rusty lumps from the peat.", spr = {6, 1}},
+    {name = "Ledger page", type = "misc", subType = "", effectTags = {}, price = 0, description = "Dask's list of stolen seals.", spr = {7, 1}},
+    {name = "Marshal's seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "Isolde's iron seal.", spr = {29, 7}},
+    -- Chapter 7 (Lionsgate Keep)
+    {name = "Stone shard", type = "misc", subType = "", effectTags = {}, price = 14, description = "Gargoyle stone. Still warm.", spr = {13, 1}},
+    {name = "Lion key", type = "misc", subType = "", effectTags = {}, price = 0, description = "It ticks. It opens the spire.", spr = {14, 1}},
+    -- Chapter 8 (The Clockspire)
+    {name = "Spire cog", type = "misc", subType = "", effectTags = {}, price = 18, description = "It won't stop turning.", spr = {21, 1}},
+    {name = "Pilgrim token", type = "misc", subType = "", effectTags = {}, price = 0, description = "A pilgrim's brass token.", spr = {22, 1}},
+    {name = "Music box", type = "misc", subType = "", effectTags = {}, price = 0, description = "Painted brass. A crank.", spr = {23, 1}},
     -- Recipe tools (recipe.tool): not used up when used
     {name = "Mortar", type = "misc", subType = "tool", effectTags = {}, price = 30, description = "Tool. Grind herbs for potions.", spr = {26, 5}},
     {name = "Cooking pot", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. For hot meals.", spr = {27, 5}},
@@ -223,6 +289,12 @@ C1Data.cons_recipes = {
     {name = "Salted fish Recipe", ingredients = {"1 Herring"}, type = "potion", description = "Recipe to create a salted fish."},
     {name = "Fish whipping Recipe", ingredients = {"1 Bread", "1 Fish"}, type = "potion", description = "Recipe to create a fish whipping."},
     {name = "Glow tonic Recipe", ingredients = {"1 Glass jar", "1 Glowfin", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a glow tonic."},
+    -- Chapter 6
+    {name = "Lion's draught Recipe", ingredients = {"1 Glass jar", "1 Grave dust", "1 Yellow herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a lion's draught."},
+    -- Chapter 7
+    {name = "Spirit tonic Recipe", ingredients = {"1 Glass jar", "1 Stone shard", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a spirit tonic."},
+    -- Chapter 8
+    {name = "Hot cider Recipe", ingredients = {"1 Glass jar", "2 Apple", "1 Yellow herb"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a hot cider."},
 }
 
 -- weapons
@@ -239,6 +311,12 @@ C1Data.weapon_recipes = {
     {name = "Piston hammer Recipe", ingredients = {"2 Steel ingot", "3 Brass gear"}, tool = "Anvil", type = "weapon", description = "Recipe to create a piston hammer."},
     -- Chapter 5
     {name = "Harpoon Recipe", ingredients = {"1 Steel ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a harpoon."},
+    -- Chapter 6
+    {name = "Order longsword Recipe", ingredients = {"2 Steel ingot", "1 Bronze plate"}, tool = "Anvil", type = "weapon", description = "Recipe to create an order longsword."},
+    -- Chapter 7
+    {name = "Keep halberd Recipe", ingredients = {"3 Steel ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a keep halberd."},
+    -- Chapter 8
+    {name = "Winder's maul Recipe", ingredients = {"3 Steel ingot", "2 Spire cog"}, tool = "Anvil", type = "weapon", description = "Recipe to create a winder's maul."},
     -- sword recipe
     {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a sword."},
     -- greatsword recipe
@@ -894,7 +972,7 @@ C1Data.skills = {
 
 ---------------------------------------------------------------------------
 -- ENEMIES DATABASE
--- Sprite: Img/Carts/Cart1/C1Enemies.png (16x16). spriteRow = row; spriteCol = column of frame 0 (default
+-- Sprite: Img/Carts/Cart1/Sprites/C1Enemies.png (16x16). spriteRow = row; spriteCol = column of frame 0 (default
 -- 0), frame 1 goes in spriteCol + 1. Taken: cols 0-1 (rat, bat, slug,
 -- cockroach) and cols 2-3 (dog, skeleton, -, spider). Free: row 2 cols 2+, and cols 4-15.
 -- Optional fields:
@@ -2290,13 +2368,845 @@ C1Data.enemies = {
             charge = {chance = 20, power = 1.6, name = "Undertow", text = "Marrow raises his blade. The deck tilts, water rising..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "The bell rings. Marrow staggers, then swings again."}
         }
+    },
+    {
+        id = 47,
+        name = "Barrow wight",
+        spriteRow = 3,
+        spriteCol = 6,              -- Chapter 6: wight in bronze rags (own sprite)
+        level = 14,
+        health = 58,
+        maxHealth = 58,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 13,
+            agility = 6,
+            dexterity = 9,
+            intelligence = 3,
+            vitality = 10
+        },
+        expReward = 40,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Bronze plate", chance = 55},
+            {name = "Grave dust", chance = 25}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Barrow chill",
+        onHit = {status = "freeze", chance = 20, duration = 1},
+        immunity = {"bleeding", "poison"}
+    },
+    {
+        id = 48,
+        name = "Carrion crow",
+        spriteRow = 3,
+        spriteCol = 8,              -- Chapter 6: big moor crow (own sprite)
+        level = 14,
+        health = 40,
+        maxHealth = 40,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 10,
+            agility = 13,
+            dexterity = 11,
+            intelligence = 2,
+            vitality = 6
+        },
+        expReward = 34,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Grave dust", chance = 20}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Peck",
+        onHit = {status = "bleeding", chance = 30, duration = 2}
+    },
+    {
+        id = 49,
+        name = "Order knight",
+        spriteRow = 3,
+        spriteCol = 10,             -- Chapter 6: risen knight of the Order (own sprite)
+        level = 15,
+        health = 72,
+        maxHealth = 72,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 14,
+            agility = 7,
+            dexterity = 10,
+            intelligence = 4,
+            vitality = 12
+        },
+        expReward = 48,
+        goldReward = 12,
+        itemDrops = {
+            {name = "Bronze plate", chance = 35},
+            {name = "Steel ingot", chance = 15}
+        },
+        aiPattern = "balanced",
+        attackName = "Bronze blade",
+        immunity = {"bleeding", "poison"},
+        abilities = {
+            buff = {status = "shield", turns = 2, chance = 25}
+        }
+    },
+    {
+        id = 50,
+        name = "Bog crawler",
+        spriteRow = 1,
+        spriteCol = 12,             -- Gas crawler's sprite, peat brown
+        level = 14,
+        health = 54,
+        maxHealth = 54,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 12,
+            agility = 5,
+            dexterity = 8,
+            intelligence = 2,
+            vitality = 11
+        },
+        expReward = 38,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Bog iron", chance = 45},
+            {name = "Green herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Acid spit",
+        onHit = {status = "poison", chance = 30, duration = 3},
+        immunity = {"poison"},
+        tint = {190, 150, 100}
+    },
+    {
+        id = 51,
+        name = "Corpse light",
+        spriteRow = 1,
+        spriteCol = 6,              -- Bog wisp's sprite, grave green
+        level = 14,
+        health = 36,
+        maxHealth = 36,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 6,
+            agility = 12,
+            dexterity = 10,
+            intelligence = 13,
+            vitality = 6
+        },
+        expReward = 36,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Grave dust", chance = 40},
+            {name = "Mana Potion", chance = 15}
+        },
+        aiPattern = "balanced",
+        attackName = "Flicker",
+        magicName = "Grave fire",
+        onHit = {status = "burn", chance = 20, duration = 2},
+        immunity = {"bleeding", "poison"},
+        tint = {150, 255, 200}
+    },
+    {
+        id = 52,
+        name = "Unwound sapper",
+        spriteRow = 2,
+        spriteCol = 6,              -- Unwound thief's sprite, orange
+        level = 14,
+        health = 50,
+        maxHealth = 50,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 12,
+            agility = 9,
+            dexterity = 10,
+            intelligence = 4,
+            vitality = 8
+        },
+        expReward = 38,
+        goldReward = 14,
+        itemDrops = {
+            {name = "Health Potion", chance = 25},
+            {name = "Iron ingot", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Blasting charge",
+        onHit = {status = "burn", chance = 25, duration = 2},
+        tint = {255, 170, 120}
+    },
+    {
+        id = 53,
+        name = "Overseer Dask",
+        spriteRow = 2,
+        spriteCol = 6,              -- Chapter 6 mid boss: Unwound thief's sprite, gold mask
+        level = 15,
+        health = 115,
+        maxHealth = 115,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 14,
+            agility = 9,
+            dexterity = 11,
+            intelligence = 8,
+            vitality = 11
+        },
+        expReward = 160,
+        goldReward = 80,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Gold spade",
+        tint = {249, 194, 43},
+        -- Mid boss: patches himself up once, calls a sapper and brings the trench down
+        abilities = {
+            heal = {below = 0.35, amount = 0.2, uses = 1, text = "Dask gulps a flask. His wounds close a little."},
+            summon = {id = 52, chance = 25, uses = 1, text = "Dask blows a whistle. A sapper climbs out of the trench."},
+            charge = {chance = 20, power = 1.7, name = "Cave-in", text = "Dask kicks a prop. The trench wall groans..."}
+        }
+    },
+    {
+        id = 54,
+        name = "Dame Isolde",
+        spriteRow = 3,
+        spriteCol = 12,             -- Chapter 6 boss: the Marshal in bronze (own sprite)
+        level = 17,
+        health = 175,
+        maxHealth = 175,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 17,
+            agility = 10,
+            dexterity = 13,
+            intelligence = 10,
+            vitality = 13
+        },
+        expReward = 280,
+        goldReward = 150,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 50}
+        },
+        aiPattern = "balanced",
+        attackName = "Marshal's sword",
+        magicName = "Grave command",
+        onHit = {status = "freeze", chance = 20, duration = 1},
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Chapter 6 boss: charged strike, calls her knights and at half health rages
+        abilities = {
+            charge = {chance = 25, power = 1.8, name = "Last charge", text = "Isolde levels her sword. The hall shakes with hooves..."},
+            summon = {id = 49, chance = 25, uses = 2, text = "Isolde raises a hand. A knight steps out of the wall."},
+            phase2 = {below = 0.5, buffs = {"strength", "haste"}, text = "'I held the north gate!' Isolde's eyes burn green."}
+        }
+    },
+    {
+        id = 55,
+        name = "Dame Isolde",
+        spriteRow = 3,
+        spriteCol = 12,             -- Same Marshal, half strength (her seal half calms her)
+        level = 17,
+        health = 120,
+        maxHealth = 120,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 15,
+            agility = 9,
+            dexterity = 12,
+            intelligence = 9,
+            vitality = 11
+        },
+        expReward = 220,
+        goldReward = 120,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Steel ingot", chance = 40}
+        },
+        aiPattern = "balanced",
+        attackName = "Marshal's sword",
+        magicName = "Grave command",
+        onHit = {status = "freeze", chance = 15, duration = 1},
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Half variant: the seal slows her, but a stranger's hand holds no oath
+        abilities = {
+            charge = {chance = 20, power = 1.6, name = "Last charge", text = "Isolde levels her sword. The hall shakes with hooves..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "Isolde clutches the seal, then swings again."}
+        }
+    },
+    {
+        id = 56,
+        name = "Order ghost",
+        spriteRow = 3,
+        spriteCol = 14,            -- Chapter 7: pale knight of Lionsgate (own sprite)
+        level = 16,
+        health = 60,
+        maxHealth = 60,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 14,
+            agility = 10,
+            dexterity = 12,
+            intelligence = 8,
+            vitality = 11
+        },
+        expReward = 44,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Mana Potion", chance = 15},
+            {name = "Spirit tonic", chance = 8}
+        },
+        aiPattern = "balanced",
+        attackName = "Pale blade",
+        magicName = "Chill touch",
+        onHit = {status = "freeze", chance = 20, duration = 1},
+        immunity = {"bleeding", "poison"}
+    },
+    {
+        id = 57,
+        name = "Ghost archer",
+        spriteRow = 3,
+        spriteCol = 14,            -- Order ghost's sprite, ice blue
+        level = 16,
+        health = 46,
+        maxHealth = 46,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 10,
+            agility = 13,
+            dexterity = 15,
+            intelligence = 6,
+            vitality = 8
+        },
+        expReward = 42,
+        goldReward = 4,
+        itemDrops = {
+            {name = "Health Potion", chance = 15},
+            {name = "Lockpick", chance = 15}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Pale arrow",
+        onHit = {status = "bleeding", chance = 25, duration = 3},
+        immunity = {"bleeding", "poison"},
+        tint = {170, 220, 255}
+    },
+    {
+        id = 58,
+        name = "Gargoyle",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 0,             -- Chapter 7: stone beast of the walls (own sprite)
+        level = 17,
+        health = 80,
+        maxHealth = 80,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 16,
+            agility = 6,
+            dexterity = 9,
+            intelligence = 4,
+            vitality = 16
+        },
+        expReward = 50,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Stone shard", chance = 50},
+            {name = "Health Potion", chance = 15}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Stone claws",
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Hardens its stone hide
+        abilities = {
+            buff = {status = "shield", turns = 3, chance = 25}
+        }
+    },
+    {
+        id = 59,
+        name = "Unwound breaker",
+        spriteRow = 2,
+        spriteCol = 6,             -- Unwound thief's sprite, iron grey
+        level = 16,
+        health = 62,
+        maxHealth = 62,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 15,
+            agility = 8,
+            dexterity = 10,
+            intelligence = 4,
+            vitality = 11
+        },
+        expReward = 42,
+        goldReward = 16,
+        itemDrops = {
+            {name = "Steel ingot", chance = 20},
+            {name = "Health Potion", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Pick swing",
+        tint = {175, 175, 190}
+    },
+    {
+        id = 60,
+        name = "Unwound bolter",
+        spriteRow = 2,
+        spriteCol = 10,            -- Smuggler's sprite, brass
+        level = 16,
+        health = 48,
+        maxHealth = 48,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 11,
+            agility = 12,
+            dexterity = 15,
+            intelligence = 5,
+            vitality = 8
+        },
+        expReward = 42,
+        goldReward = 14,
+        itemDrops = {
+            {name = "Lockpick", chance = 20},
+            {name = "Health Potion", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Crossbow bolt",
+        onHit = {status = "bleeding", chance = 25, duration = 3},
+        tint = {220, 190, 130}
+    },
+    {
+        id = 61,
+        name = "Cistern leech",
+        spriteRow = 2,
+        spriteCol = 2,             -- River leech's sprite, black water
+        level = 16,
+        health = 50,
+        maxHealth = 50,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 13,
+            agility = 9,
+            dexterity = 10,
+            intelligence = 2,
+            vitality = 12
+        },
+        expReward = 38,
+        goldReward = 3,
+        itemDrops = {
+            {name = "Green herb", chance = 25},
+            {name = "Blue herb", chance = 20}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Leech bite",
+        onHit = {status = "poison", chance = 35, duration = 3},
+        immunity = {"poison"},
+        tint = {110, 130, 170}
+    },
+    {
+        id = 62,
+        name = "Breaker Vosk",
+        spriteRow = 1,
+        spriteCol = 8,             -- Chapter 7 mid boss: guard's sprite, dented brass
+        level = 17,
+        health = 135,
+        maxHealth = 135,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 17,
+            agility = 8,
+            dexterity = 11,
+            intelligence = 6,
+            vitality = 14
+        },
+        expReward = 180,
+        goldReward = 60,
+        itemDrops = {
+            {name = "Steel ingot", chance = 60},
+            {name = "Health Potion", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Breaker's maul",
+        tint = {205, 150, 90},
+        -- Mid boss: drinks once, calls a breaker and charges like a ram
+        abilities = {
+            heal = {below = 0.35, amount = 0.2, uses = 1, text = "Vosk gulps a flask. His wounds close a little."},
+            summon = {id = 59, chance = 25, uses = 1, text = "Vosk bellows. A breaker runs in from the tents."},
+            charge = {chance = 20, power = 1.8, name = "Battering ram", text = "Vosk lowers his maul and paws the ground..."}
+        }
+    },
+    {
+        id = 63,
+        name = "Bronze Lion",
+        sheet = 2,
+        spriteRow = 0,
+        spriteCol = 2,             -- Chapter 7 boss: the keep's guardian (own sprite)
+        level = 19,
+        health = 210,
+        maxHealth = 210,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 19,
+            agility = 11,
+            dexterity = 13,
+            intelligence = 10,
+            vitality = 16
+        },
+        expReward = 320,
+        goldReward = 100,
+        itemDrops = {
+            {name = "Brass gear", chance = 80},
+            {name = "Steel ingot", chance = 50}
+        },
+        aiPattern = "balanced",
+        attackName = "Bronze claws",
+        magicName = "Furnace roar",
+        onHit = {status = "burn", chance = 20, duration = 2},
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Chapter 7 boss: pounces and, at half health, its mane flares into blades
+        abilities = {
+            charge = {chance = 25, power = 1.8, name = "Pounce", text = "The lion crouches low, gears whirring..."},
+            phase2 = {below = 0.5, buffs = {"strength", "haste"}, text = "Its mane flares into blades. The furnace in its chest roars."}
+        }
+    },
+    {
+        id = 64,
+        name = "Bronze Lion",
+        sheet = 2,
+        spriteRow = 0,
+        spriteCol = 2,             -- Same lion, half strength (the shield confuses it)
+        level = 19,
+        health = 140,
+        maxHealth = 140,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 17,
+            agility = 10,
+            dexterity = 12,
+            intelligence = 9,
+            vitality = 14
+        },
+        expReward = 260,
+        goldReward = 80,
+        itemDrops = {
+            {name = "Brass gear", chance = 70},
+            {name = "Steel ingot", chance = 40}
+        },
+        aiPattern = "balanced",
+        attackName = "Bronze claws",
+        magicName = "Furnace roar",
+        onHit = {status = "burn", chance = 15, duration = 2},
+        immunity = {"bleeding", "poison", "freeze"},
+        -- Half variant: it knows the shield, not the voice
+        abilities = {
+            charge = {chance = 20, power = 1.6, name = "Pounce", text = "The lion crouches low, gears whirring..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "The lion grinds to a halt, then pounces again."}
+        }
+    },
+    {
+        id = 65,
+        name = "Living gear",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 4,             -- Chapter 8: a gear that rolls and bites (own sprite)
+        level = 18,
+        health = 64,
+        maxHealth = 64,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 15,
+            agility = 13,
+            dexterity = 13,
+            intelligence = 4,
+            vitality = 12
+        },
+        expReward = 48,
+        goldReward = 6,
+        itemDrops = {
+            {name = "Spire cog", chance = 50},
+            {name = "Brass gear", chance = 30}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Gear teeth",
+        onHit = {status = "bleeding", chance = 20, duration = 2},
+        immunity = {"bleeding", "poison"}
+    },
+    {
+        id = 66,
+        name = "Spire warden",
+        spriteRow = 2,
+        spriteCol = 4,             -- Iron automaton's sprite, spire steel
+        level = 19,
+        health = 95,
+        maxHealth = 95,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 18,
+            agility = 7,
+            dexterity = 12,
+            intelligence = 5,
+            vitality = 17
+        },
+        expReward = 58,
+        goldReward = 12,
+        itemDrops = {
+            {name = "Steel ingot", chance = 25},
+            {name = "Spire cog", chance = 25}
+        },
+        aiPattern = "balanced",
+        attackName = "Iron fist",
+        immunity = {"bleeding", "poison"},
+        tint = {150, 170, 215},
+        -- Locks its plates
+        abilities = {
+            buff = {status = "shield", turns = 3, chance = 25}
+        }
+    },
+    {
+        id = 67,
+        name = "Rime crow",
+        spriteRow = 3,
+        spriteCol = 8,             -- Carrion crow's sprite, ice blue
+        level = 18,
+        health = 50,
+        maxHealth = 50,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 12,
+            agility = 16,
+            dexterity = 15,
+            intelligence = 6,
+            vitality = 9
+        },
+        expReward = 46,
+        goldReward = 5,
+        itemDrops = {
+            {name = "Pilgrim token", chance = 12},
+            {name = "Health Potion", chance = 15}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Ice beak",
+        onHit = {status = "freeze", chance = 20, duration = 1},
+        immunity = {"freeze"},
+        tint = {170, 220, 255}
+    },
+    {
+        id = 68,
+        name = "Unwound sentry",
+        spriteRow = 2,
+        spriteCol = 6,             -- Unwound thief's sprite, night blue
+        level = 19,
+        health = 72,
+        maxHealth = 72,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 16,
+            agility = 11,
+            dexterity = 13,
+            intelligence = 5,
+            vitality = 13
+        },
+        expReward = 52,
+        goldReward = 18,
+        itemDrops = {
+            {name = "Health Potion", chance = 20},
+            {name = "Lockpick", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Clock blade",
+        onHit = {status = "bleeding", chance = 20, duration = 3},
+        tint = {125, 145, 200}
+    },
+    {
+        id = 69,
+        name = "Unwound winder",
+        spriteRow = 2,
+        spriteCol = 10,            -- Smuggler's sprite, oily bronze
+        level = 19,
+        health = 60,
+        maxHealth = 60,
+        mana = 24,
+        maxMana = 24,
+        stats = {
+            strength = 11,
+            agility = 12,
+            dexterity = 14,
+            intelligence = 13,
+            vitality = 10
+        },
+        expReward = 52,
+        goldReward = 16,
+        itemDrops = {
+            {name = "Mana Potion", chance = 20},
+            {name = "Spire cog", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Wrench",
+        magicName = "Rewind",
+        onHit = {status = "confusion", chance = 20, duration = 2},
+        tint = {200, 165, 110}
+    },
+    {
+        id = 70,
+        name = "Bell wraith",
+        spriteRow = 3,
+        spriteCol = 6,             -- Barrow wight's sprite, bell bronze
+        level = 19,
+        health = 66,
+        maxHealth = 66,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 10,
+            agility = 12,
+            dexterity = 12,
+            intelligence = 16,
+            vitality = 10
+        },
+        expReward = 54,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Mana Potion", chance = 20},
+            {name = "Spirit tonic", chance = 8}
+        },
+        aiPattern = "balanced",
+        attackName = "Cold toll",
+        magicName = "Death knell",
+        onHit = {status = "paralyze", chance = 15, duration = 1},
+        immunity = {"bleeding", "poison"},
+        tint = {225, 185, 105}
+    },
+    {
+        id = 71,
+        name = "Iron Governor",
+        spriteRow = 2,
+        spriteCol = 4,             -- Chapter 8 mid boss: iron automaton's sprite, red lamps
+        level = 20,
+        health = 180,
+        maxHealth = 180,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 20,
+            agility = 8,
+            dexterity = 13,
+            intelligence = 8,
+            vitality = 18
+        },
+        expReward = 220,
+        goldReward = 80,
+        itemDrops = {
+            {name = "Steel ingot", chance = 60},
+            {name = "Spire cog", chance = 60}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Governor's fist",
+        immunity = {"bleeding", "poison", "freeze"},
+        tint = {225, 95, 75},
+        -- Mid boss: calls living gears, crushes and locks its plates
+        abilities = {
+            summon = {id = 65, chance = 25, uses = 2, text = "The governor shudders. A living gear rolls off the axle."},
+            charge = {chance = 20, power = 1.8, name = "Gear crush", text = "The governor's arms lock together, grinding..."},
+            buff = {status = "shield", turns = 3, chance = 15}
+        }
+    },
+    {
+        id = 72,
+        name = "Captain Sorrel",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 6,             -- Chapter 8 boss: the Unwound captain (own sprite)
+        level = 21,
+        health = 250,
+        maxHealth = 250,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 21,
+            agility = 15,
+            dexterity = 16,
+            intelligence = 10,
+            vitality = 16
+        },
+        expReward = 360,
+        goldReward = 120,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Spire cog", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Clock hands",
+        magicName = "Unwind",
+        onHit = {status = "bleeding", chance = 25, duration = 3},
+        immunity = {"poison"},
+        -- Chapter 8 boss: drinks once, strikes at midnight and, at half health, winds herself faster
+        abilities = {
+            heal = {below = 0.3, amount = 0.2, uses = 1, text = "Sorrel winds the key in her chest. Her wounds close."},
+            charge = {chance = 20, power = 1.9, name = "Midnight", text = "Sorrel crosses her blades like clock hands at twelve..."},
+            phase2 = {below = 0.5, buffs = {"strength", "haste"}, text = "Sorrel winds herself tighter. Her blades blur."}
+        }
+    },
+    {
+        id = 73,
+        name = "Captain Sorrel",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 6,             -- Same captain, half strength (the spire ticks again)
+        level = 21,
+        health = 165,
+        maxHealth = 165,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 18,
+            agility = 12,
+            dexterity = 14,
+            intelligence = 8,
+            vitality = 14
+        },
+        expReward = 300,
+        goldReward = 100,
+        itemDrops = {
+            {name = "Health Potion", chance = 40},
+            {name = "Spire cog", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Clock hands",
+        magicName = "Unwind",
+        onHit = {status = "bleeding", chance = 20, duration = 2},
+        immunity = {"poison"},
+        -- Half variant: every tick of the spire hurts her
+        abilities = {
+            charge = {chance = 15, power = 1.6, name = "Midnight", text = "Sorrel crosses her blades like clock hands at twelve..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "Sorrel staggers at a tick, then comes on again."}
+        }
     }
 }
 
 ---------------------------------------------------------------------------
 -- NPCs (traders and characters with a portrait). The event carries npc = "id" to draw it
 -- on video1, and "shop" events carry trader = "id" to open its shop.
---   spriteCol/spriteRow: cell of frame 0 in Img/Carts/Cart1/C1Npcs.png (16x16); frame 1
+--   spriteCol/spriteRow: cell of frame 0 in Img/Carts/Cart1/Sprites/C1Npcs.png (16x16); frame 1
 --     is spriteCol + 1, like the enemies.
 --   gold: the trader's starting gold (the current one is kept in gameState.npcGold and in the
 --     save). It pays with it for what the player sells; it cannot pay more than it has.
@@ -2322,15 +3232,22 @@ C1Data.forge = {
     items = {
         -- Steel
         ["Katana"] = "steel", ["Falchion"] = "steel", ["Greatsword"] = "steel", ["Piston hammer"] = "steel",
-        ["Harpoon"] = "steel", ["Marrow's blade"] = "steel",
+        ["Harpoon"] = "steel", ["Marrow's blade"] = "steel", ["Order longsword"] = "steel",
+        ["Wightbane"] = "iron", ["Barrow mail"] = "iron", ["Marshal's helm"] = "steel",
+        ["Lion's fang"] = "steel", ["Keep halberd"] = "steel", ["Warden plate"] = "steel",
+        ["Ember sword"] = "steel", ["Spark mace"] = "steel", ["Rime axe"] = "steel", ["Barbed spear"] = "steel",
         ["Steel helmet"] = "steel", ["Steel Chestplate"] = "steel", ["Steel boots"] = "steel",
+        ["Warden sabatons"] = "steel", ["Warden helm"] = "steel", ["Brass cuirass"] = "steel",
+        ["Clockhand"] = "steel", ["Winder's maul"] = "steel", ["Clockwork mail"] = "steel",
         -- Leather
         ["Leather cap"] = "leather", ["Leather coif"] = "leather", ["Leather shirt"] = "leather",
         ["Leather sandals"] = "leather", ["Leather boots"] = "leather", ["Crabshell mail"] = "leather",
+        ["Ridge boots"] = "leather", ["Fur boots"] = "leather", ["Sealskin boots"] = "leather",
+        ["Fur hood"] = "leather", ["Fur coat"] = "leather", ["Sealskin hood"] = "leather", ["Sealskin vest"] = "leather",
         -- Cloth
-        ["Linen shirt"] = "cloth", ["Guild coat"] = "cloth",
+        ["Linen shirt"] = "cloth", ["Guild coat"] = "cloth", ["Lion tabard"] = "cloth",
         -- Wood
-        ["Slingshot"] = "wood", ["Bow"] = "wood", ["Crossbow"] = "wood", ["Rod"] = "wood",
+        ["Slingshot"] = "wood", ["Bow"] = "wood", ["Crossbow"] = "wood", ["Rod"] = "wood", ["Hex rod"] = "wood",
         -- The rest (knife, sword, axes, maces, spear, pick, helmets and iron pieces): iron
     },
 }
@@ -2397,6 +3314,7 @@ C1Data.npcs = {
             {item = "Cherry", price = 4},
             {item = "Carrot", price = 4},
             {item = "Reed mask", price = 18, fixed = true},
+            {item = "Viper knife", price = 120},
             {item = "Mortar", price = 12, fixed = true},
             {item = "Cooking pot", price = 18, fixed = true},
             {item = "Leather", price = 12},
@@ -2427,7 +3345,10 @@ C1Data.npcs = {
             {item = "Leather", price = 12},
             {item = "Wood", price = 8},
             {item = "Lockpick", price = 9, fixed = true},
-            {item = "Fishing rod", price = 22, fixed = true}
+            {item = "Fishing rod", price = 22, fixed = true},
+            {item = "Fur boots", price = 55},
+            {item = "Fur hood", price = 45},
+            {item = "Fur coat", price = 100}
         }
     },
 
@@ -2484,7 +3405,11 @@ C1Data.npcs = {
             {item = "Anvil", price = 50, fixed = true},
             {item = "Jeweler's kit", price = 45, fixed = true},
             {item = "Leather", price = 12},
-            {item = "Wood", price = 8}
+            {item = "Wood", price = 8},
+            {item = "Brass sabatons", price = 130},
+            {item = "Brass helm", price = 110},
+            {item = "Brass cuirass", price = 210},
+            {item = "Ember sword", price = 220}
         }
     },
 
@@ -2531,7 +3456,11 @@ C1Data.npcs = {
             {item = "Silver ingot", price = 140},
             {item = "Anvil", price = 50, fixed = true},
             {item = "Sewing kit", price = 18, fixed = true},
-            {item = "Fishing rod", price = 22, fixed = true}
+            {item = "Fishing rod", price = 22, fixed = true},
+            {item = "Sealskin boots", price = 85},
+            {item = "Sealskin hood", price = 75},
+            {item = "Sealskin vest", price = 130},
+            {item = "Barbed spear", price = 200}
         }
     },
 
@@ -2542,6 +3471,181 @@ C1Data.npcs = {
         gold = 0,
         sellRate = 0,
         stock = {}
+    },
+
+    -- Chapter 6, the innkeeper of The Last Lantern (Barrow Fields): shop, bed and darts
+    tilda = {
+        name = "Tilda",
+        spriteCol = 4, spriteRow = 1,
+        gold = 200,
+        sellRate = 0.3,
+        slots = 6,
+        stock = {
+            {item = "Health Potion", price = 22, weight = 20},
+            {item = "Mana Potion", price = 30, weight = 15},
+            {item = "Barley bread", price = 7, weight = 20},
+            {item = "Peat tea", price = 8, weight = 15},
+            {item = "Meat soup", price = 14},
+            {item = "Cheese", price = 7},
+            {item = "Turkey", price = 16},
+            {item = "Green Potion", price = 26},
+            {item = "Yellow Potion", price = 42},
+            {item = "Lantern", price = 30, fixed = true},
+            {item = "Reed mask", price = 20, fixed = true},
+            {item = "Respirator", price = 45, fixed = true},
+            {item = "Cooking pot", price = 18, fixed = true},
+            {item = "Lockpick", price = 9, fixed = true}
+        }
+    },
+
+    -- Chapter 6, Thornby's smith: forges, sets gems and sells metal
+    hale = {
+        name = "Hale",
+        spriteCol = 6, spriteRow = 1,
+        gold = 240,
+        sellRate = 0.35,
+        slots = 5,
+        stock = {
+            {item = "Barrow mail", price = 230},
+            {item = "Hex rod", price = 210},
+            {item = "Steel helmet", price = 120},
+            {item = "Steel ingot", price = 55, weight = 15},
+            {item = "Iron ingot", price = 25},
+            {item = "Leather", price = 12},
+            {item = "Topaz", price = 60},
+            {item = "Emerald", price = 60},
+            {item = "Anvil", price = 50, fixed = true},
+            {item = "Jeweler's kit", price = 45, fixed = true},
+            {item = "Mortar", price = 12, fixed = true}
+        }
+    },
+
+    -- Chapter 6, the sexton of the Lion Chapel: only talks
+    marten = {
+        name = "Marten",
+        spriteCol = 8, spriteRow = 1,
+        gold = 0,
+        sellRate = 0,
+        stock = {}
+    },
+
+    -- Chapter 7, the shepherd of Hollin's Hut (Lionsgate Keep): shop, bed and darts
+    wenna = {
+        name = "Wenna",
+        spriteCol = 10, spriteRow = 1,
+        gold = 220,
+        sellRate = 0.3,
+        slots = 6,
+        stock = {
+            {item = "Health Potion", price = 24, weight = 20},
+            {item = "Mana Potion", price = 32, weight = 15},
+            {item = "Goat cheese", price = 8, weight = 20},
+            {item = "Mutton stew", price = 15, weight = 15},
+            {item = "Barley bread", price = 7},
+            {item = "Yellow Potion", price = 44},
+            {item = "Spirit tonic", price = 48},
+            {item = "Leather", price = 12},
+            {item = "Blue herb", price = 6},
+            {item = "Fur cloak", price = 45, fixed = true},
+            {item = "Lantern", price = 30, fixed = true},
+            {item = "Cooking pot", price = 18, fixed = true},
+            {item = "Mortar", price = 12, fixed = true},
+            {item = "Lockpick", price = 9, fixed = true}
+        }
+    },
+
+    -- Chapter 7, the ghost quartermaster of the Armory: forges, sets gems and sells Order stock
+    gage = {
+        name = "Gage",
+        spriteCol = 12, spriteRow = 1,
+        gold = 260,
+        sellRate = 0.35,
+        slots = 5,
+        stock = {
+            {item = "Keep halberd", price = 270},
+            {item = "Order longsword", price = 250},
+            {item = "Barrow mail", price = 220},
+            {item = "Steel helmet", price = 120},
+            {item = "Steel boots", price = 110},
+            {item = "Warden sabatons", price = 200},
+            {item = "Warden helm", price = 190},
+            {item = "Spark mace", price = 260},
+            {item = "Steel ingot", price = 55, weight = 15},
+            {item = "Iron ingot", price = 25},
+            {item = "Wood", price = 10},
+            {item = "Sapphire", price = 60},
+            {item = "Ruby", price = 60},
+            {item = "Anvil", price = 50, fixed = true},
+            {item = "Jeweler's kit", price = 45, fixed = true},
+            {item = "Lockpick", price = 9, fixed = true}
+        }
+    },
+
+    -- Chapter 7, the ghost sergeant of the Barracks: only talks (the three trials)
+    brannoc = {
+        name = "Brannoc",
+        spriteCol = 14, spriteRow = 1,
+        gold = 0,
+        sellRate = 0,
+        stock = {}
+    },
+
+    -- Chapter 8, the innkeeper of the Stopped Clock (Tickhollow): shop, bed and darts
+    mirren = {
+        name = "Mirren",
+        spriteCol = 0, spriteRow = 2,
+        gold = 240,
+        sellRate = 0.3,
+        slots = 6,
+        stock = {
+            {item = "Health Potion", price = 25, weight = 20},
+            {item = "Mana Potion", price = 33, weight = 15},
+            {item = "Pilgrim bread", price = 11, weight = 20},
+            {item = "Hot cider", price = 17, weight = 15},
+            {item = "Mutton stew", price = 16},
+            {item = "Spirit tonic", price = 48},
+            {item = "Yellow Potion", price = 45},
+            {item = "Apple", price = 9},
+            {item = "Yellow herb", price = 7},
+            {item = "Fur cloak", price = 45, fixed = true},
+            {item = "Lantern", price = 30, fixed = true},
+            {item = "Cooking pot", price = 18, fixed = true},
+            {item = "Glass jar", price = 4, fixed = true},
+            {item = "Lockpick", price = 10, fixed = true}
+        }
+    },
+
+    -- Chapter 8, the old clockmaker of Tickhollow: forges, sets gems and sells clockwork
+    oswin = {
+        name = "Oswin",
+        spriteCol = 2, spriteRow = 2,
+        gold = 300,
+        sellRate = 0.35,
+        slots = 5,
+        stock = {
+            {item = "Rime axe", price = 310},
+            {item = "Winder's maul", price = 290},
+            {item = "Keep halberd", price = 260},
+            {item = "Warden helm", price = 195},
+            {item = "Steel Chestplate", price = 170},
+            {item = "Steel ingot", price = 55, weight = 15},
+            {item = "Spire cog", price = 30, weight = 10},
+            {item = "Topaz", price = 60},
+            {item = "Sapphire", price = 60},
+            {item = "Emerald", price = 70},
+            {item = "Anvil", price = 50, fixed = true},
+            {item = "Jeweler's kit", price = 45, fixed = true},
+            {item = "Lockpick", price = 10, fixed = true}
+        }
+    },
+
+    -- Chapter 8, Vell's automaton clerk in the Archive: only talks (the music box)
+    quill = {
+        name = "Quill",
+        spriteCol = 4, spriteRow = 2,
+        gold = 0,
+        sellRate = 0,
+        stock = {}
     }
 }
 
@@ -2549,6 +3653,19 @@ C1Data.npcs = {
 
 -- GEM SOCKETING (Chapters:HandleSocket): one gem per weapon or armor piece, its tag is added
 -- to the piece (Player:GemTag). A new gem destroys the old one.
+-- Armour sets: wearing 2 or 3 pieces (item field set = id) adds the tags of each tier reached
+-- (Player:RefreshSets). "RESIST x" halves the chance of status x, "IMMUNE x" blocks it.
+C1Data.sets = {
+    fur = {name = "Fur set", pieces = {"Fur hood", "Fur coat", "Fur boots"},
+        bonus = {[2] = {"RESIST freeze"}, [3] = {"IMMUNE freeze", "2 VIT"}}},
+    sealskin = {name = "Sealskin set", pieces = {"Sealskin hood", "Sealskin vest", "Sealskin boots"},
+        bonus = {[2] = {"3 DODGE"}, [3] = {"IMMUNE poison", "FILTER", "2 SPEED"}}},
+    brass = {name = "Brass set", pieces = {"Brass helm", "Brass cuirass", "Brass sabatons"},
+        bonus = {[2] = {"COOL"}, [3] = {"IMMUNE burn", "2 STR"}}},
+    warden = {name = "Warden set", pieces = {"Warden helm", "Warden plate", "Warden sabatons"},
+        bonus = {[2] = {"RESIST paralyze", "2 MDEF"}, [3] = {"IMMUNE paralyze", "IMMUNE confusion", "LIGHT", "1 STR"}}},
+}
+
 C1Data.gems = {
     ["Ruby"] = "2 STR",
     ["Emerald"] = "2 AGI",
@@ -2604,19 +3721,53 @@ C1Data.loot = {
     wreck_chest = {gold = {120, 200}, rolls = 3,
         always = {{"Sea pearl", 1}},
         items = {{item = "Diamond", weight = 1.5}, {item = "Emerald necklace", weight = 0.5}, {item = "Gold ingot", weight = 3}, {item = "Yellow Potion", weight = 3, qty = {1, 2}}, {item = "Amethyst", weight = 3}}},
+    barrow_chest = {gold = {100, 170}, rolls = 3,
+        always = {{"Bronze plate", 1}},
+        items = {{item = "Topaz", weight = 3}, {item = "Ruby", weight = 2}, {item = "Topaz necklace", weight = 0.5}, {item = "Silver ingot", weight = 2}, {item = "Grave dust", weight = 3, qty = {1, 2}}}},
+    dig_chest = {gold = {140, 220}, rolls = 3,
+        always = {{"Steel ingot", 1}},
+        items = {{item = "Diamond", weight = 1}, {item = "Gold ingot", weight = 3}, {item = "Lion's draught", weight = 2}, {item = "Lockpick", weight = 3, qty = {1, 3}}, {item = "Emerald", weight = 2}}},
+    keep_chest = {gold = {150, 230}, rolls = 3,
+        always = {{"Steel ingot", 1}},
+        items = {{item = "Diamond", weight = 1}, {item = "Gold ingot", weight = 3}, {item = "Ruby", weight = 2}, {item = "Lockpick", weight = 3, qty = {1, 3}}, {item = "Spirit tonic", weight = 2}}},
+    tower_chest = {gold = {130, 210}, rolls = 3,
+        always = {{"Spirit tonic", 1}},
+        items = {{item = "Sapphire", weight = 2}, {item = "Amethyst", weight = 2}, {item = "Silver ingot", weight = 2}, {item = "Yellow Potion", weight = 3, qty = {1, 2}}, {item = "Sapphire necklace", weight = 0.5}}},
+    spire_chest = {gold = {160, 240}, rolls = 3,
+        always = {{"Pilgrim token", 1}},
+        items = {{item = "Diamond", weight = 1}, {item = "Gold ingot", weight = 3}, {item = "Hot cider", weight = 3, qty = {1, 2}}, {item = "Lockpick", weight = 3, qty = {1, 3}}, {item = "Topaz", weight = 2}}},
+    bell_chest = {gold = {170, 260}, rolls = 3,
+        always = {{"Spire cog", 1}},
+        items = {{item = "Diamond", weight = 1}, {item = "Emerald", weight = 2}, {item = "Spirit tonic", weight = 2}, {item = "Silver ingot", weight = 2}, {item = "Lion's draught", weight = 2}}},
 }
 
--- BOUNTY BOARDS (Bounty.lua): kills count only after taking the notice.
+-- BOUNTY BOARDS (Bounty.lua): up to 3 notices each; hunts (enemy) and deliveries (item, from
+-- the drops of the zone's monsters).
 C1Data.bounties = {
     gearford = {title = "Gearford watch", list = {
         {id = "b_leech", enemy = "River leech", count = 4, gold = 60, exp = 30},
         {id = "b_crawler", enemy = "Slag crawler", count = 3, gold = 80, exp = 40},
-        {id = "b_automaton", enemy = "Iron automaton", count = 1, gold = 90, exp = 45},
+        {id = "b_gears", item = "Brass gear", count = 3, gold = 75, exp = 35},   -- brass hounds, automatons
     }},
     saltmere = {title = "Harbor guard", list = {
-        {id = "b_crab", enemy = "Salt crab", count = 3, gold = 70, exp = 35},
+        {id = "b_silver", item = "Silver ore", count = 2, gold = 80, exp = 40},  -- drowned sailors
         {id = "b_sailor", enemy = "Drowned sailor", count = 3, gold = 100, exp = 50},
         {id = "b_smuggler", enemy = "Smuggler", count = 2, gold = 110, exp = 55},
+    }},
+    barrow = {title = "Moor wardens", list = {
+        {id = "b_wight", enemy = "Barrow wight", count = 3, gold = 120, exp = 60},
+        {id = "b_crow", enemy = "Carrion crow", count = 4, gold = 110, exp = 55},
+        {id = "b_dust", item = "Grave dust", count = 3, gold = 100, exp = 50},  -- wights, crows, corpse lights
+    }},
+    keep = {title = "Ridge herders", list = {
+        {id = "b_breaker", enemy = "Unwound breaker", count = 3, gold = 130, exp = 65},
+        {id = "b_gargoyle", enemy = "Gargoyle", count = 3, gold = 140, exp = 70},
+        {id = "b_shard", item = "Stone shard", count = 3, gold = 120, exp = 60},  -- gargoyles on the ramparts
+    }},
+    spire = {title = "Tickhollow clocks", list = {
+        {id = "b_livegear", enemy = "Living gear", count = 4, gold = 150, exp = 75},
+        {id = "b_rimecrow", enemy = "Rime crow", count = 3, gold = 140, exp = 70},
+        {id = "b_cog", item = "Spire cog", count = 3, gold = 130, exp = 65},  -- living gears, wardens
     }},
 }
 

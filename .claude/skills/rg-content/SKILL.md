@@ -29,6 +29,9 @@ description: Data schemas and balance formulas for this Retro Gadgets RPG (cartr
 `STR AGI DEX INT VIT DMG MATK DEF MDEF SPEED DODGE HIT CRIT HEALTHR MANAR MAXHEALTH MAXMANA`.
 Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen efecto.
 **Tags de proteccion** (sin numero): `WARM`, `COOL`, `LIGHT` y `FILTER` protegen de los peligros de zona (`Chapters.HAZARDS`) mientras el ítem esta equipado (`Player:HasTag`, coincidencia exacta). Su traduccion va en `tagWords` de `Lang.lua`.
+**Resistencias** (sin numero, `Player:StatusResist`): `"RESIST estado"` divide a la mitad la probabilidad de ese estado negativo y `"IMMUNE estado"` la deja en 0. Cuentan las del equipo y las de los sets.
+**Armas elementales** (`CombatSystem:WeaponOnHit`): `"N% estado"` (por ejemplo `"15% burn"`) en un arma da un N% de causar el estado en cada ataque basico; los turnos, el efecto de golpe y el de estallido salen de `CombatSystem.WEAPON_ELEMENTS`. Porcentajes de la casa: 20 para veneno y sangrado, 15 para quemadura y confusion, 12 para paralisis y 10 para hielo (el que mas pega).
+**Sets** (`set = "id"` en el ítem): `BD.sets[id] = {name, pieces = {casco, pechera, botas}, bonus = {[2] = {tags}, [3] = {tags}}}`. Los niveles se acumulan: con 3 piezas valen las tags del 2 y las del 3.
 
 **Consumibles** (`Player:useItem`):
 
@@ -64,6 +67,7 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 ```
 - **`aiPattern`**: `basic_physical`, `balanced` o `smart_aggressive` (ver `Enemy:DecideAction`).
 - **`spriteRow` y `spriteCol`** dan la celda del frame 0 en `C1Enemies.png` (`BD.sheets.enemies`, 16×16); el frame 1 es `spriteCol + 1`, y `spriteCol` vale 0 si no se pone.
+  - **`sheet = 2`** dibuja el enemigo desde `C1Enemies2.png` (`BD.sheets.enemies2`), y entonces `spriteCol`/`spriteRow` cuentan en esa hoja. Sin `sheet`, la primera hoja. Lo leen `Enemy:new`, `Utils` (combate) y `BountyUI`.
   - Ocupación: col 0 → rata, murciélago, babosa, cucaracha (filas 0–3); col 2 → perro (fila 0), esqueleto (1) y araña (3).
   - Las variantes de una especie comparten celda y se distinguen con **`tint = {r,g,b}`** (Alpha Rat rojiza, Plague rat verdosa, Rabid dog verdoso, Grave rat gris, Crypt bat pálido, Tomb spider color hueso, Skeleton guard azulado).
 - **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
@@ -120,7 +124,7 @@ BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold
 ```
 - **Clave** (`scavenger`): es el id que usan los eventos (`npc = "..."`, `trader = "..."`).
 - **Comerciantes**: `scavenger` (caps. 0 y 2), `tinker` (cap. 1), `briar` (cap. 2), `maud` y `dunstan` (cap. 3; Dunstan solo forja, `stock = {}`), `pell` y `corra` (cap. 4). El catálogo de cada uno está en `C1Data.lua`.
-- **Sprite**: `spriteCol`/`spriteRow` en `Img/Carts/Cart1/C1Npcs.png` (`BD.sheets.npcs`, 16×16); el frame 1 es `spriteCol + 1`.
+- **Sprite**: `spriteCol`/`spriteRow` en `Img/Carts/Cart1/Sprites/C1Npcs.png` (`BD.sheets.npcs`, 16×16); el frame 1 es `spriteCol + 1`.
 - **`stock` es el catálogo** (pool), al precio indicado (no al `price` de BD). Los nombres deben existir en BD. Cada entrada:
   - `fixed = true`: siempre a la venta y sin límite. Úsalo para el equipo de protección de los peligros (Lantern, Reed mask, Respirator, Fur cloak, Frost charm, Welder's mask), las herramientas de receta y lo que pide una misión (Brass gear de Corra).
   - `weight` (10 por defecto): probabilidad de salir en el escaparate.
@@ -235,3 +239,26 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - **Pesca** (`BD.fishing`): `spots = {{id, name, fish = {3 especies}, junk = {{"Item", peso}}}}` y `fish[nombre] = {weight, size = {min, max} cm, speed, rest = {a, b}}`. El record va en `gameState.fishLog` (`data.fish`).
 - **Botin** (`BD.loot[id] = {gold = {min, max}, rolls = N, always = {{"Item", n}}, items = {{item, weight, qty = {min, max}}}}`) para cofres (`Loot.lua`). Ganzua: ítem misc `Lockpick` (receta Anvil, `yield = 3`).
 - **Recompensas** (`BD.bounties[tablon] = {title, list = {{id, enemy = nombre, count, gold, exp}}}`): cuenta las muertes por nombre (`gameState.kills`, `data.kills`) desde que se acepta (`gameState.bounties[id]`, -1 = cobrada).
+
+## Añadidos del capítulo 7 (Lionsgate Keep)
+
+- **Botas** (`feet`): Fur boots (2 DEF, WARM; Maud), Sealskin boots (2 DEF, 2 AGI; Brann), Brass sabatons (4 DEF; Corra), Warden sabatons (5 DEF, 1 VIT; Gage) y Ridge boots (3 DEF, 1 AGI; recompensa de una misión del capítulo 7). En `BD.forge.items`, las Warden sabatons van con acero y las de piel y foca con cuero.
+- Enemigos con sprite propio en la segunda hoja (`sheet = 2`): Gargoyle y Bronze Lion (dos entradas, la segunda a media fuerza). Con tinte: Ghost archer, Unwound breaker, Unwound bolter, Cistern leech y Breaker Vosk (jefe con carga).
+- NPCs `wenna` (posadera de la cabaña), `gage` (armero: forja y engarce) y `brannoc` (instructor, sin tienda).
+
+## Sets de armadura y armas elementales (2026-12-22)
+
+| Set | Piezas (tienda) | 2 piezas | 3 piezas |
+|---|---|---|---|
+| `fur` (Fur set) | Fur hood (2 DEF, WARM), Fur coat (4 DEF, WARM, RESIST freeze), Fur boots (Maud) | RESIST freeze | IMMUNE freeze, 2 VIT |
+| `sealskin` | Sealskin hood (2 DEF, 1 AGI, RESIST poison), Sealskin vest (3 DEF, 2 AGI, RESIST poison), Sealskin boots (Brann) | 3 DODGE | IMMUNE poison, FILTER, 2 SPEED |
+| `brass` | Brass helm (3 DEF, RESIST burn), Brass cuirass (6 DEF, RESIST burn), Brass sabatons (Corra) | COOL | IMMUNE burn, 2 STR |
+| `warden` | Warden helm (4 DEF, 1 MDEF, RESIST confusion; Gage), Warden plate (recompensa), Warden sabatons (Gage) | RESIST paralyze, 2 MDEF | IMMUNE paralyze, IMMUNE confusion, LIGHT, 1 STR |
+
+Armas elementales: Viper knife (3 DMG, 1 DEX, 20% poison; Briar), Ember sword (6 DMG, 15% burn; Corra), Barbed spear (6 DMG, 1 DEX, 20% bleeding; Brann), Hex rod (3 DMG, 3 INT, 15% confusion; Hale), Spark mace (8 DMG, 12% paralyze; Gage) y Rime axe (dos manos, 10 DMG, 10% freeze; capitulo 8). Forja: las de metal con acero y la Hex rod con madera.
+
+## Añadidos del capítulo 8 (The Clockspire)
+
+- Armas: Clockhand (una mano, 8 DMG, 2 DEX; recompensa de Oswin) y Winder's maul (dos manos, 11 DMG, 1 STR; Oswin o receta con el Anvil: 3 Steel ingot y 2 Spire cog). Armadura: Clockwork mail (cuerpo, 8 DEF, 1 AGI, RESIST bleeding). Accesorios: Vell's lens (LIGHT, 2 INT) y Hearth charm (WARM, 1 VIT, RESIST freeze). Comida: Pilgrim bread y Hot cider (CLEANSE freeze; receta con la Cooking pot). Misc: Spire cog, Pilgrim token y Music box. Forja: Clockhand, Winder's maul y Clockwork mail con acero.
+- Enemigos (ids 65-73, nivel 18-20): Living gear y Captain Sorrel con sprite propio (`sheet = 2`); con tinte Spire warden, Rime crow, Unwound sentry, Unwound winder, Bell wraith e Iron Governor (jefe: llama engranajes vivos y carga "Gear crush"). Sorrel tiene una entrada a media fuerza (73) para cuando la torre ya late (`spire_wound`).
+- NPCs `mirren` (posadera), `oswin` (relojero: tienda, forja y engarce) y `quill` (escribano autómata, sin tienda). Tablón `spire`, botines `spire_chest` y `bell_chest`.

@@ -544,7 +544,12 @@ function Utils:ItemEffects(player, data)
     local gemTag = player and player.GemTag and player:GemTag(data)
     if gemTag then table.insert(tags, gemTag) end
     if #tags == 0 then return nil end
-    return Lang:Tags(tags)
+    local text = Lang:Tags(tags)
+    -- Armour set: its name and how many pieces are worn ("Fur set 2/3")
+    local set, worn, total = nil, 0, 0
+    if player and player.SetOf then set, worn, total = player:SetOf(data) end
+    if set then text = text..", "..Lang:T(set.name).." "..worn.."/"..total end
+    return text
 end
 
 function Utils:ShowOptions(chip, options, selectedIndex)
@@ -924,7 +929,8 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
                 tint = HIT_TINT
                 sx = x + ((math.floor(enemy.hitTimer * 30) % 2 == 0) and 1 or -1)
             end
-            videoPrincipal:DrawSprite(vec2(sx, y), enemySpr, (enemy.spriteCol or 0) + enemyFrame, enemy.spriteRow, tint, color.clear)
+            local sheet = (enemy.sheet == 2 and BD.sheets.enemies2) or enemySpr
+            videoPrincipal:DrawSprite(vec2(sx, y), sheet, (enemy.spriteCol or 0) + enemyFrame, enemy.spriteRow, tint, color.clear)
 
             -- Heart and HP above the sprite (y-9) and, above them, buffs and debuffs (y-17 = 16,
             -- just under the player's status bar)
@@ -1008,6 +1014,13 @@ local VFX = {
     fog   = {col = 12, row = 1}, -- spiral (control)
     aura  = {col = 0, row = 2},  -- rising sparks (on self, tinted)
     heal  = {col = 4, row = 2},  -- green crosses (self)
+    -- Elemental weapon hits (CombatSystem:WeaponOnHit): coloured slash and particles
+    hex   = {col = 8, row = 2},  -- purple slash, cursed motes
+    blood = {col = 12, row = 2}, -- red slash, spray
+    ember = {col = 0, row = 3},  -- fire slash, embers
+    venom = {col = 4, row = 3},  -- green slash, drips
+    frost = {col = 8, row = 3},  -- ice slash, crystals
+    spark = {col = 12, row = 3}, -- electric slash, arcs
 }
 local VFX_FRAME_TIME = 0.08      -- hit on an enemy: 4 frames = 0.32 s
 local SELF_FRAME_TIME = 0.1      -- self strip: 4 frame loop
@@ -1054,6 +1067,19 @@ function Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)
     end
 end
 
+-- A single effect over one enemy of the combat list, after delay seconds (or at once).
+-- tint: {r, g, b} or nil
+function Utils:SpawnHitVfx(name, enemies, target, delay, tint)
+    if not VFX[name] then return end
+    local n = #enemies
+    for i, e in ipairs(enemies) do
+        if e == target then
+            table.insert(activeVfx, {name = name, x = self:EnemySlotX(i, n), y = self.ENEMY_Y, t = -(delay or 0),
+                tint = tint and Color(tint[1], tint[2], tint[3]) or color.white})
+        end
+    end
+end
+
 function Utils:ClearVfx()
     activeVfx = {}
     selfVfx = nil
@@ -1075,9 +1101,11 @@ end
 -- Draws the effects on video1 (after the combat and before the HUD)
 function Utils:DrawVfx()
     for _, v in ipairs(activeVfx) do
-        local def = VFX[v.name]
-        local frame = math.min(3, math.floor(v.t / VFX_FRAME_TIME))
-        videoPrincipal:DrawSprite(vec2(v.x, v.y), vfxSpr, def.col + frame, def.row, v.tint, color.clear)
+        if v.t >= 0 then  -- delayed effects wait their turn
+            local def = VFX[v.name]
+            local frame = math.min(3, math.floor(v.t / VFX_FRAME_TIME))
+            videoPrincipal:DrawSprite(vec2(v.x, v.y), vfxSpr, def.col + frame, def.row, v.tint, color.clear)
+        end
     end
 
     if selfVfx then

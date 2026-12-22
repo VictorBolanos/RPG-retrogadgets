@@ -62,6 +62,32 @@ function Chapters:GetPlace(chapter, eventId)
     return phase and phase.place or nil
 end
 
+-- Background of an event (key of BD.sheets.backgrounds). Priority: the event's own
+-- (event.background), the chapter's eventBackgrounds ({bgKey = {eventIds}}: a room inside
+-- a place, like a crypt), the chapter's backgrounds by place ({place = bgKey}: taverns,
+-- halls, caves...) and last the phase's background.
+local bgIndex = setmetatable({}, {__mode = "k"})  -- cache per chapter: eventId -> bgKey
+
+function Chapters:GetBackground(chapter, eventId)
+    local data = self:GetChapter(chapter)
+    if not data then return nil end
+    local event = data.events and data.events[eventId]
+    if event and event.background then return event.background end
+    local index = bgIndex[data]
+    if not index then
+        index = {}
+        for key, events in pairs(data.eventBackgrounds or {}) do
+            for _, evId in ipairs(events) do index[evId] = key end
+        end
+        bgIndex[data] = index
+    end
+    if index[eventId] then return index[eventId] end
+    local place = self:GetPlace(chapter, eventId)
+    if place and data.backgrounds and data.backgrounds[place] then return data.backgrounds[place] end
+    local phase = self:GetCurrentPhase(chapter, eventId)
+    return phase and phase.background or nil
+end
+
 -- All the places of a chapter (those in places and those of its phases)
 function Chapters:PlacesOf(chapter)
     local data = self:GetChapter(chapter)
@@ -88,17 +114,18 @@ function Chapters:AtHub(chapter, eventId, gameState)
 end
 
 ---------------------------------------------------------------------------
--- Free exploration: resume each place and travel to the neighbouring ones
+-- Free exploration: resume each place and travel between them from the map
 --
 -- * gameState.resume[place] = the last decision you reached in that place (saved with
 --   the game and cleared on changing chapter).
--- * On returning to a place (map or "Travel" option), Chapters:TravelTarget picks the event: if the
+-- * Travelling is only done from the map (M, then Z on a visited place of the chapter): the
+--   decisions never get a "Travel" option, so their own options (go to a place, go back) are the
+--   only way on foot. The first landing decision with a visited neighbour shows a one-time tip.
+-- * On returning to a place from the map, Chapters:TravelTarget picks the event: if the
 --   saved decision is a "landing" one (the one that reaches the hub without going through another decision),
 --   you enter through the hub, so its pending scenes fire (quest rewards, first
 --   visits...); if it is an inner decision (talking to someone, a corner of the place), you go back
 --   right there.
--- * The landing decisions of a place with a hub get the "Travel" option at the end, which lists
---   the places joined by a path on the map, already visited and with a hub in this chapter.
 
 -- Landing decisions of a place: the ones reached from its hub following dialogues,
 -- rewards and branches (both arms), without going through another decision. Cached per chapter.
@@ -157,21 +184,6 @@ function Chapters:Neighbours(chapter, place, gameState)
         end
     end
     return out
-end
-
--- "Travel" menu: one option per neighbouring place and "Stay" (back to the decision it came from)
-function Chapters:HandleTravelMenu(fromEvent, player, gameState, log, logIcons, Utils)
-    local place = self:GetPlace(player.chapter, fromEvent)
-    local options = {}
-    for _, node in ipairs(self:Neighbours(player.chapter, place, gameState)) do
-        table.insert(options, {text = node.name, travelTo = node.id})
-    end
-    table.insert(options, {text = "Stay", nextEvent = fromEvent})
-    Utils:AddLogEntry(log, logIcons, 3, 0, "Where to?")
-    gameState.waitingForInput = false
-    gameState.nextEvent = nil
-    gameState.currentDecision = {question = "Where to?", options = options}
-    gameState.waitingForDecision = true
 end
 
 -- Travels to a place of the current chapter: log, sound and its event (TravelTarget)
@@ -406,16 +418,18 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
         end
     end
 
-    -- Free exploration: the decision is remembered in its place and, if it is the landing one of a place
-    -- with a hub and there are visited neighbouring places, "Travel" is offered at the end
+    -- Free exploration: the decision is remembered in its place. Travelling is done from the map;
+    -- the first time a landing decision has a visited neighbour, the log says how (once per game)
     local eventId = gameState.currentEvent
     local place = self:GetPlace(player.chapter, eventId)
     if place and self:HubOf(player.chapter, place) then
         gameState.resume = gameState.resume or {}
         gameState.resume[place] = eventId
-        if self:LandingsOf(player.chapter, place)[eventId]
+        gameState.flags = gameState.flags or {}
+        if not gameState.flags.tip_travel and self:LandingsOf(player.chapter, place)[eventId]
             and #self:Neighbours(player.chapter, place, gameState) > 0 then
-            table.insert(options, {text = "Travel", travel = eventId})
+            gameState.flags.tip_travel = true
+            Utils:AddLogEntry(log, logIcons, 6, 0, "Tip: open the map (M) and press Z on a place to travel.")
         end
     end
 
@@ -763,8 +777,8 @@ end
 --   {type = "minigame", game = "bounty", board = "gearford", nextEvent = N}
 -- npc (betting games) is the BD.npcs id acting as the bank: pays with its gold (Trader:GetGold).
 local MINIGAMES = {fishing = true, lockpick = true, loot = true, bounty = true,
-    cards = "npc", twentyone = "npc", darts = "npc"}
-local MINIGAME_FIELDS = {"game", "npc", "bet", "casts", "spot", "level", "flag", "loot", "title", "okEvent", "board", "nextEvent"}
+    cards = "npc", twentyone = "npc", darts = "npc", dice = "npc"}
+local MINIGAME_FIELDS = {"game", "npc", "bet", "casts", "spot", "level", "flag", "loot", "title", "okEvent", "board", "patron", "nextEvent"}
 
 function Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)
     if event.text then
@@ -774,9 +788,9 @@ function Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)
     gameState.waitingForDecision = false
     gameState.currentDecision = nil
 
-    -- Unknown game (or cards without a bank): the story goes on with Z
+    -- Unknown game (or a betting game without a bank: an npc or a random patron): the story goes on with Z
     local kind = MINIGAMES[event.game]
-    local ok = kind == true or (kind == "npc" and event.npc and BD.npcs[event.npc])
+    local ok = kind == true or (kind == "npc" and (event.patron or (event.npc and BD.npcs[event.npc])))
     if not ok then
         gameState.waitingForInput = true
         gameState.nextEvent = event.nextEvent

@@ -17,23 +17,43 @@ local C1Main = {
     startEvent = 0,
 
     sheets = {
-        items = rom.User.SpriteSheets["Img/Carts/Cart1/C1Items.png"],
-        skills = rom.User.SpriteSheets["Img/Carts/Cart1/C1Skills.png"],
-        enemies = rom.User.SpriteSheets["Img/Carts/Cart1/C1Enemies.png"],
-        npcs = rom.User.SpriteSheets["Img/Carts/Cart1/C1Npcs.png"],
+        items = rom.User.SpriteSheets["Img/Carts/Cart1/Sprites/C1Items.png"],
+        skills = rom.User.SpriteSheets["Img/Carts/Cart1/Sprites/C1Skills.png"],
+        enemies = rom.User.SpriteSheets["Img/Carts/Cart1/Sprites/C1Enemies.png"],
+        enemies2 = rom.User.SpriteSheets["Img/Carts/Cart1/Sprites/C1Enemies2.png"],   -- enemies with sheet = 2
+        npcs = rom.User.SpriteSheets["Img/Carts/Cart1/Sprites/C1Npcs.png"],
         -- Backgrounds by phase.background (C1Chapters keys). Animated: list of frames
         -- {sheet, column}. The sheets are 256x64 (2 cells of 128x64): each C1*BG.png holds
         -- frames 0 and 1, and its C1*BG2.png frame 2 (cell 0; cell 1 is empty).
         backgrounds = (function()
             local function anim(a, b) return {{a, 0}, {a, 1}, {b, 0}} end
             return {
-                sewersBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1SewersBG2.png"]),
-                cityBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1CityBG2.png"]),
-                catacombsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1CatacombsBG2.png"]),
-                forestBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1ForestBG2.png"]),
-                minesBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1MinesBG2.png"]),
-                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1FoundryBG2.png"]),
-                harborBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/C1HarborBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/C1HarborBG2.png"])
+                sewersBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1SewersBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1SewersBG2.png"]),
+                cityBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1CityBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1CityBG2.png"]),
+                catacombsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1CatacombsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1CatacombsBG2.png"]),
+                forestBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1ForestBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1ForestBG2.png"]),
+                minesBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1MinesBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1MinesBG2.png"]),
+                foundryBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1FoundryBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1FoundryBG2.png"]),
+                harborBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1HarborBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1HarborBG2.png"]),
+                cogBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1CogBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1CogBG2.png"]),
+                kettleBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1KettleBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1KettleBG2.png"]),
+                anchorBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1AnchorBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1AnchorBG2.png"]),
+                guildBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GuildBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GuildBG2.png"]),
+                workshopBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1WorkshopBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1WorkshopBG2.png"]),
+                cryptBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1CryptBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1CryptBG2.png"]),
+                caveBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1CaveBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1CaveBG2.png"]),
+                shipBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1ShipBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1ShipBG2.png"]),
+                lighthouseBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1LighthouseBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1LighthouseBG2.png"]),
+                -- Chapter 6: the moor, the inn, the chapel and the barrow halls
+                barrowBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1BarrowBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1BarrowBG2.png"]),
+                lanternBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1LanternBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1LanternBG2.png"]),
+                chapelBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1ChapelBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1ChapelBG2.png"]),
+                barrowInBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1BarrowInBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1BarrowInBG2.png"]),
+                keepBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1KeepBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1KeepBG2.png"]),
+                hallBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1HallBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1HallBG2.png"]),
+                -- Chapter 8: the snows under the spire and its gear halls
+                spireBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1SpireBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1SpireBG2.png"]),
+                gearsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GearsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GearsBG2.png"])
             }
         end)(),
         defaultBackground = "sewersBG",
@@ -41,12 +61,14 @@ local C1Main = {
         backgroundFrameTime = 0.25,
         -- Maps (128x64 cell, by map.sheet of C1Map) and map icons (8x8 cell)
         maps = {
-            mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWorld.png"],
-            mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapUnder.png"],
-            mapWild = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWild.png"],
-            mapCity = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapCity.png"]
+            mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapWorld.png"],
+            mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapUnder.png"],
+            mapWild = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapWild.png"],
+            mapCity = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapCity.png"],
+            mapBarrow = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapBarrow.png"],
+            mapSpire = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapSpire.png"]
         },
-        mapIcons = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapIcons.png"],
+        mapIcons = rom.User.SpriteSheets["Img/Carts/Cart1/Maps/C1MapIcons.png"],
         -- Title image (64x64, cell 0,0); it is the same as the cartridge sticker
         title = rom.User.SpriteSheets["Img/Titles/C1Title.png"]
     },
@@ -59,7 +81,7 @@ local C1Main = {
             title = "C1MusTitle.ogg",
             battle = "C1MusBattle.ogg",
             boss = "C1MusBoss.ogg",       -- fights with boss = true
-            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg"},  -- bosses with their own music (boss = "id")
+            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg", isolde = "C1MusHarrow.ogg", lion = "C1MusHarrow.ogg", sorrel = "C1MusHarrow.ogg"},  -- bosses with their own music (boss = "id")
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
@@ -85,7 +107,37 @@ local C1Main = {
                 saltflats = "C1MusMire.ogg",
                 lighthouse = "C1MusCrypt.ogg",
                 caves = "C1MusSewers.ogg",
-                ship = "C1MusHeart.ogg"
+                ship = "C1MusHeart.ogg",
+                -- Barrow Fields (chapter 6)
+                gallows = "C1MusTown.ogg",
+                thornby = "C1MusTown.ogg",
+                lantern = "C1MusTavern.ogg",
+                chapel = "C1MusHermit.ogg",
+                fields = "C1MusCrypt.ogg",
+                peatbog = "C1MusMire.ogg",
+                digsite = "C1MusCamp.ogg",
+                kingsbarrow = "C1MusHeart.ogg",
+                lastbarrow = "C1MusHermit.ogg",
+                -- Lionsgate Keep (chapter 7)
+                ridge = "C1MusTown.ogg",
+                hollin = "C1MusTavern.ogg",
+                bailey = "C1MusCamp.ogg",
+                barracks = "C1MusHermit.ogg",
+                armory = "C1MusSmelter.ogg",
+                ramparts = "C1MusMines.ogg",
+                cistern = "C1MusSewers.ogg",
+                captainhall = "C1MusCrypt.ogg",
+                liongate = "C1MusHeart.ogg",
+                -- The Clockspire (chapter 8)
+                frostroad = "C1MusTown.ogg",
+                tickhollow = "C1MusTavern.ogg",
+                oswinshop = "C1MusHermit.ogg",
+                pendulum = "C1MusMines.ogg",
+                spiregate = "C1MusCamp.ogg",
+                gearworks = "C1MusSmelter.ogg",
+                archive = "C1MusCrypt.ogg",
+                bellchamber = "C1MusGas.ogg",
+                clockface = "C1MusHeart.ogg"
             },
             backgrounds = {
                 sewersBG = "C1MusSewers.ogg",
@@ -94,7 +146,10 @@ local C1Main = {
                 forestBG = "C1MusForest.ogg",
                 minesBG = "C1MusMines.ogg",
                 foundryBG = "C1MusTown.ogg",
-                harborBG = "C1MusTown.ogg"
+                harborBG = "C1MusTown.ogg",
+                barrowBG = "C1MusCrypt.ogg",
+                keepBG = "C1MusTown.ogg",
+                spireBG = "C1MusMines.ogg"
             },
             default = "C1MusTown.ogg"
         }
@@ -176,6 +231,20 @@ function C1Main:Testing(player)
     player.maxMana = 30
     player.mana = 30
     player.skillPoints = 75   -- the 5 full trees (each tree costs 1+2+3+4+5 = 15)
+
+    -- Minigame tests: 10 extra stat points, gold for bets and gems, lockpicks and craft materials
+    player:plusPoints(10)
+    player.gold = player.gold + 500
+    player:addItemToInventory("Lockpick", 6)
+    player:addItemToInventory("Sewing kit", 1)
+    player:addItemToInventory("Iron ingot", 2)
+    player:addItemToInventory("Glass jar", 2)
+    player:addItemToInventory("Blue herb", 2)
+    player:addItemToInventory("Glowfin", 2)
+    player:addItemToInventory("Leather", 3)
+    player:addItemToInventory("Linen", 1)
+    player:addItemToInventory("Ruby", 1)
+
 end
 
 return C1Main

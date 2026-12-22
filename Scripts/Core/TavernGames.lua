@@ -1,7 +1,7 @@
--- Tavern games: Twenty-One and darts. Logic only; drawn by Scripts/UI/TavernUI.lua.
+-- Tavern games: Twenty-One, darts and Farkle (dice). Logic only; drawn by Scripts/UI/TavernUI.lua.
 -- Opened by a minigame event (see Minigame.lua, which dispatches here by s.game).
 --
--- Twenty-one {type = "minigame", game = "twentyone", npc = "nessa", bet = 10, nextEvent = N}
+-- Twenty-one {type = "minigame", game = "twentyone", patron = true, bet = 10, nextEvent = N}
 --   Cards from 1 to 9. You get two and the bank two more (one face down). Up = another card,
 --   Z = you stand. Over 21 you lose. The bank draws up to 17. Whoever gets closest
 --   to 21 without going over wins; tie = you get the bet back. Winning pays the bet (x2).
@@ -9,7 +9,15 @@
 --   Three darts. The sight sweeps side to side: Z fixes it; then it sweeps up and down: Z
 --   throws. Dexterity (DEX) slows the sight and steadies the hand. You must beat the
 --   rival's score (shown at the start). Winning pays the bet (x2); tie = you get the bet back.
--- The bank is the NPC's gold (Trader:GetGold), as in Higher or Lower.
+-- Farkle {type = "minigame", game = "dice", patron = true, bet = 10, nextEvent = N}
+--   Five dice. Each roll keeps its scoring dice on its own (1 = 100, 5 = 50, three of a
+--   kind = face x 100, three 1s = 1000, 1-2-3-4-5 or 2-3-4-5-6 = 500). Up = roll the rest,
+--   Z = bank the turn. A roll that scores nothing loses the turn. All five scored = roll
+--   five again. First to 1000 wins the bet (x2).
+--
+-- The bank: with `patron = true` a random tavern patron sits down with a purse of their own
+-- (s.purse); a broke patron leaves and another one takes the seat. Otherwise the bank is the
+-- NPC's gold (Trader:GetGold).
 
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
@@ -18,18 +26,70 @@ local Trader = require("/Scripts/Core/Trader.lua")
 
 local TavernGames = {}
 
+-- Patron names (the cartridge can bring its own list in BD.patrons)
+TavernGames.PATRONS = {"Gus", "Lia", "Tobin", "Mags", "Wim", "Ottla", "Barnaby", "Jory",
+    "Fen", "Hesk", "Rook", "Della", "Abel", "Sorrel", "Quill", "Bess"}
+TavernGames.PURSE_MIN, TavernGames.PURSE_MAX = 6, 16   -- purse = bet x random(min, max)
+
+-- A new patron sits down: random name (not the one who just left) and purse
+function TavernGames:NewPatron(s)
+    local list = (BD.patrons and #BD.patrons > 0) and BD.patrons or self.PATRONS
+    local name = list[math.random(1, #list)]
+    for _ = 1, 4 do
+        if name ~= s.patronName or #list < 2 then break end
+        name = list[math.random(1, #list)]
+    end
+    s.patronName = name
+    s.purse = (s.bet or 5) * math.random(self.PURSE_MIN, self.PURSE_MAX)
+end
+
+-- Name of the bank (already translated): the patron or the NPC
 local function HouseName(s)
+    if s.patron then
+        if not s.patronName then TavernGames:NewPatron(s) end
+        return s.patronName
+    end
     local npc = BD.npcs and BD.npcs[s.npc]
     return Lang:T(npc and npc.name or "The house")
 end
 TavernGames.HouseName = HouseName
 
-local function HouseGold(s, ctx)
+-- Gold of the bank and its update (Minigame.lua uses them for Higher or Lower too)
+function TavernGames:Bank(s, ctx)
+    if s.patron then
+        if not s.patronName then self:NewPatron(s) end
+        return s.purse or 0
+    end
     return Trader:GetGold(ctx.gameState, s.npc)
+end
+
+function TavernGames:SetBank(s, ctx, value)
+    if s.patron then
+        s.purse = math.max(0, value)
+    else
+        Trader:SetGold(ctx.gameState, s.npc, value)
+    end
+end
+
+local function HouseGold(s, ctx)
+    return TavernGames:Bank(s, ctx)
+end
+
+-- Before a hand: a broke patron leaves and another one sits down. Returns true if it happened
+function TavernGames:CheckPatron(s, ctx, need)
+    if not s.patron then return false end
+    if s.patronName and (s.purse or 0) >= (need or s.bet or 0) then return false end
+    local old = s.patronName
+    self:NewPatron(s)
+    if old then
+        ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 1, 0, Lang:F("%s is broke. %s sits down.", old, s.patronName))
+    end
+    return true
 end
 
 -- Takes the bet at the start of the hand. false (with a message) if some side has no gold
 local function PayBet(s, ctx)
+    TavernGames:CheckPatron(s, ctx)
     if ctx.player.gold < s.bet then
         Sound:Play("error")
         s.message, s.good = Lang:F("You need %s gold.", tostring(s.bet)), false
@@ -48,7 +108,7 @@ end
 local function Settle(s, ctx, result, text)
     if result > 0 then
         ctx.player.gold = ctx.player.gold + s.bet * 2
-        Trader:SetGold(ctx.gameState, s.npc, HouseGold(s, ctx) - s.bet)
+        TavernGames:SetBank(s, ctx, HouseGold(s, ctx) - s.bet)
         Sound:Play("coin")
         ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 1, 0, Lang:F("You win %s gold!", tostring(s.bet)))
         s.good = true
@@ -57,7 +117,7 @@ local function Settle(s, ctx, result, text)
         Sound:Play("miss")
         s.good = nil
     else
-        Trader:SetGold(ctx.gameState, s.npc, HouseGold(s, ctx) + s.bet)
+        TavernGames:SetBank(s, ctx, HouseGold(s, ctx) + s.bet)
         Sound:Play("error")
         ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 0, 0, Lang:F("You lose %s gold.", tostring(s.bet)))
         s.good = false
@@ -101,13 +161,13 @@ end
 local function ResolveTwentyOne(s, ctx)
     local me, house = TavernGames:Total(s.hand), TavernGames:Total(s.dealer)
     if house > 21 then
-        Settle(s, ctx, 1, Lang:F("House busts! +%s", tostring(s.bet)))
+        Settle(s, ctx, 1, Lang:F("%s busts! +%s", HouseName(s), tostring(s.bet)))
     elseif me > house then
         Settle(s, ctx, 1, Lang:F("%s beats %s! +%s", tostring(me), tostring(house), tostring(s.bet)))
     elseif me == house then
         Settle(s, ctx, 0, "Tie. You get your bet back.")
     else
-        Settle(s, ctx, -1, Lang:F("House wins with %s.", tostring(house)))
+        Settle(s, ctx, -1, Lang:F("%s wins with %s.", HouseName(s), tostring(house)))
     end
 end
 
@@ -264,22 +324,211 @@ local function UpdateDarts(s, ctx)
 end
 
 ---------------------------------------------------------------------------
+-- Farkle (dice)
+TavernGames.DICE = 5
+TavernGames.DICE_TARGET = 1000
+local ROLL_TIME = 0.7      -- the dice tumble before they land
+local AI_PAUSE = 0.9       -- pause between the patron's rolls
+
+-- Score of a roll. Returns the points and a list of booleans (which dice score)
+function TavernGames:ScoreDice(roll)
+    local count = {0, 0, 0, 0, 0, 0}
+    for _, f in ipairs(roll) do count[f] = count[f] + 1 end
+    local scoring = {}
+    -- Straight with all five dice
+    if #roll == 5 then
+        local low = count[1] == 1 and count[2] == 1 and count[3] == 1 and count[4] == 1 and count[5] == 1
+        local high = count[2] == 1 and count[3] == 1 and count[4] == 1 and count[5] == 1 and count[6] == 1
+        if low or high then
+            for i = 1, 5 do scoring[i] = true end
+            return 500, scoring
+        end
+    end
+    local points = 0
+    local triple = {}
+    for f = 1, 6 do
+        if count[f] >= 3 then
+            points = points + (f == 1 and 1000 or f * 100)
+            triple[f] = 3
+            count[f] = count[f] - 3
+        end
+    end
+    points = points + count[1] * 100 + count[5] * 50
+    for i, f in ipairs(roll) do
+        if triple[f] and triple[f] > 0 then
+            triple[f] = triple[f] - 1
+            scoring[i] = true
+        elseif f == 1 or f == 5 then
+            scoring[i] = true
+        else
+            scoring[i] = false
+        end
+    end
+    return points, scoring
+end
+
+local function RollDice(s, n)
+    s.roll = {}
+    for i = 1, n do s.roll[i] = math.random(1, 6) end
+    s.scoring = nil
+    s.timer = ROLL_TIME
+    s.rolling = true
+    Sound:Play("door")
+end
+
+local function StartTurn(s, who)
+    s.turnOf = who
+    s.turn = 0
+    s.left = TavernGames.DICE
+    s.roll, s.scoring = nil, nil
+    if who == "you" then
+        s.phase = "start"
+        s.message, s.good = "Your turn. Z: roll.", nil
+    else
+        s.phase = "ai"
+        s.timer = AI_PAUSE
+        s.message, s.good = Lang:F("%s rolls...", HouseName(s)), nil
+    end
+end
+
+local function StartDice(s, ctx)
+    if not PayBet(s, ctx) then return end
+    s.mine, s.theirs = 0, 0
+    StartTurn(s, "you")
+    Sound:Play("map")
+end
+
+local function EndDiceMatch(s, ctx)
+    if s.mine >= TavernGames.DICE_TARGET then
+        Settle(s, ctx, 1, Lang:F("You reach %s! +%s", tostring(s.mine), tostring(s.bet)))
+    else
+        Settle(s, ctx, -1, Lang:F("%s reaches %s.", HouseName(s), tostring(s.theirs)))
+    end
+end
+
+-- The dice landed: score them. Returns false on a farkle (the turn is lost)
+local function LandDice(s)
+    s.rolling = false
+    local points, scoring = TavernGames:ScoreDice(s.roll)
+    s.scoring = scoring
+    if points == 0 then
+        s.turn = 0
+        Sound:Play("error")
+        return false
+    end
+    local kept = 0
+    for _, v in ipairs(scoring) do if v then kept = kept + 1 end end
+    s.turn = s.turn + points
+    s.left = s.left - kept
+    if s.left <= 0 then s.left = TavernGames.DICE end   -- hot dice: all five again
+    Sound:Play(points >= 300 and "upgrade" or "hit")
+    return true
+end
+
+-- The patron's mind: bank on a good turn, push when behind
+local function PatronBanks(s)
+    local total = s.theirs + s.turn
+    if total >= TavernGames.DICE_TARGET then return true end
+    local need = (s.mine >= 700) and 450 or 300
+    if s.left <= 2 then need = need - 100 end
+    if s.left == TavernGames.DICE then need = need + 150 end
+    return s.turn >= need
+end
+
+local function UpdateDice(s, ctx)
+    if not s.phase then
+        s.bet = s.bet or 5
+        s.phase = "rules"
+    end
+    s.timer = (s.timer or 0) - ctx.dt
+    local dir = s.pendingDir
+    s.pendingDir = nil
+
+    if s.phase == "rules" or s.phase == "over" then
+        if ctx.xDown then return true end
+        if ctx.zDown then StartDice(s, ctx) end
+    elseif s.phase == "start" then
+        if ctx.zDown or dir == 1 then
+            RollDice(s, s.left)
+            s.phase = "rolling"
+        end
+    elseif s.phase == "rolling" then
+        if s.timer <= 0 then
+            if LandDice(s) then
+                s.phase = "choose"
+                s.message, s.good = Lang:F("Turn: %s. Up: roll %s.", tostring(s.turn), tostring(s.left)), true
+            else
+                s.message, s.good = "Farkle! Turn lost.", false
+                s.phase = "pass"
+                s.timer = 1.4
+            end
+        end
+    elseif s.phase == "choose" then
+        if ctx.zDown then
+            s.mine = s.mine + s.turn
+            Sound:Play("coin")
+            if s.mine >= TavernGames.DICE_TARGET then
+                EndDiceMatch(s, ctx)
+            else
+                s.message, s.good = Lang:F("You bank %s.", tostring(s.turn)), true
+                s.phase = "pass"
+                s.timer = 1.2
+            end
+        elseif dir == 1 then
+            RollDice(s, s.left)
+            s.phase = "rolling"
+        end
+    elseif s.phase == "pass" then
+        if s.timer <= 0 then StartTurn(s, s.turnOf == "you" and "them" or "you") end
+    elseif s.phase == "ai" then
+        if s.timer <= 0 then
+            if s.rolling then
+                if LandDice(s) then
+                    if PatronBanks(s) then
+                        s.theirs = s.theirs + s.turn
+                        Sound:Play("coin")
+                        if s.theirs >= TavernGames.DICE_TARGET then
+                            EndDiceMatch(s, ctx)
+                            return false
+                        end
+                        s.message, s.good = Lang:F("%s banks %s.", HouseName(s), tostring(s.turn)), nil
+                        s.phase = "pass"
+                        s.timer = 1.4
+                    else
+                        s.message, s.good = Lang:F("%s rolls again...", HouseName(s)), nil
+                        s.timer = AI_PAUSE
+                    end
+                else
+                    s.message, s.good = Lang:F("%s farkles!", HouseName(s)), true
+                    s.phase = "pass"
+                    s.timer = 1.4
+                end
+            else
+                RollDice(s, s.left)
+            end
+        end
+    end
+    return false
+end
+
+---------------------------------------------------------------------------
 -- Entry (Minigame dispatches here)
 
 function TavernGames:Update(s, ctx)
     if s.game == "twentyone" then return UpdateTwentyOne(s, ctx) end
+    if s.game == "dice" then return UpdateDice(s, ctx) end
     return UpdateDarts(s, ctx)
 end
 
 function TavernGames:DPad(s, event)
-    if s.game == "twentyone" and s.phase == "play" and event.Y > 0 then
+    if (s.game == "twentyone" and s.phase == "play" or s.game == "dice") and event.Y > 0 then
         s.pendingDir = 1
     end
 end
 
 function TavernGames:WantsZ(s)
     return s.phase == "rules" or s.phase == "over" or s.phase == "play"
-        or s.phase == "aimX" or s.phase == "aimY"
+        or s.phase == "aimX" or s.phase == "aimY" or s.phase == "start" or s.phase == "choose"
 end
 
 return TavernGames

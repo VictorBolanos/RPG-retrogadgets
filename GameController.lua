@@ -20,7 +20,7 @@ local FishLogUI = require("/Scripts/UI/FishLogUI.lua")
 Utils = Utils:new()
 
 -- DEBUG = true: test gear and items in Testing()
-local DEBUG = false
+local DEBUG = true
 
 -- Chip inits
 local rom = gdt.ROM
@@ -189,13 +189,18 @@ end
 function DrawBackground()
     -- Get current phase and background
     local held = gameState.heldBackground   -- chapter end: the background of the chapter that ends
-    local phase = held and Chapters:GetCurrentPhase(held.chapter, held.event)
-        or Chapters:GetCurrentPhase(player.chapter, gameState.currentEvent)
-    
-    if phase and phase.background then
-        -- Cartridge backgrounds (BD.sheets); if the phase asks for a missing one, the default
+    -- Event, room, place or phase background (Chapters:GetBackground)
+    local key
+    if held then
+        key = Chapters:GetBackground(held.chapter, held.event)
+    else
+        key = Chapters:GetBackground(player.chapter, gameState.currentEvent)
+    end
+
+    if key then
+        -- Cartridge backgrounds (BD.sheets); if the event asks for a missing one, the default
         local bgs = BD.sheets.backgrounds
-        local bgSprite = bgs[phase.background] or bgs[BD.sheets.defaultBackground]
+        local bgSprite = bgs[key] or bgs[BD.sheets.defaultBackground]
         if bgSprite then
             DrawBackgroundSprite(bgSprite, color.white)
         end
@@ -1560,16 +1565,6 @@ function HandleDecisionInput()
             return
         end
 
-        -- Free exploration: "Travel" opens the list of neighbouring places and each one travels there
-        if selectedOption.travel then
-            Chapters:HandleTravelMenu(selectedOption.travel, player, gameState, log, logIcons, Utils)
-            return
-        end
-        if selectedOption.travelTo then
-            Chapters:TravelTo(selectedOption.travelTo, player, gameState, log, logIcons, Utils)
-            return
-        end
-
         -- Run the next event
         if selectedOption.nextEvent then
             Chapters:ExecuteEvent(selectedOption.nextEvent, player, gameState, log, logIcons, Utils)
@@ -2123,7 +2118,7 @@ function LoadGame()
     for slot, itemName in pairs(data.equipment or {}) do
         itemName = RenamedItem(itemName)
         player:addItemToInventory(itemName, 1)
-        player:equipItem(itemName, slot)
+        player:equipItem(itemName, slot, true)
     end
     for itemName, qty in pairs(data.inventory or {}) do
         player:addItemToInventory(RenamedItem(itemName), tonumber(qty) or 1)
@@ -2820,8 +2815,7 @@ function SelectMusic()
     end
     if gameState.trader then return Sound:Track("shop") or Sound:ZoneTrack(nil, nil) end
     local place = Chapters:GetPlace(player.chapter, gameState.currentEvent)
-    local phase = Chapters:GetCurrentPhase(player.chapter, gameState.currentEvent)
-    return Sound:ZoneTrack(place, phase and phase.background)
+    return Sound:ZoneTrack(place, Chapters:GetBackground(player.chapter, gameState.currentEvent))
 end
 
 local sliderLast, sliderSaveTimer = nil, 0

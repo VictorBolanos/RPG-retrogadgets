@@ -135,6 +135,14 @@ function CombatSystem:ApplyStatus(target, statusName, duration)
     if target.immunity and type(target.immunity) == "table" and tableContains(target.immunity, statusName) then
         return false
     end
+
+    -- Gear resistances (Player:StatusResist: RESIST halves the chance, IMMUNE blocks it)
+    if statusData.type ~= "buff" and target.StatusResist then
+        local mult = target:StatusResist(statusName)
+        if mult <= 0 or (mult < 1 and math.random() >= mult) then
+            return false, "resist"
+        end
+    end
     
     -- Apply status (stacking adds turns)
     if statusData.type == "buff" then
@@ -420,9 +428,50 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
         else
             Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You attack %s: %s damage", Lang:T(enemy.name), damage))
         end
+        self:WeaponOnHit(player, enemies, enemy, log, logIcons, Utils)
     elseif action.type == "item" then
         -- Item already used by player:useItem() before calling this
         Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s used %s!", player.name, Lang:T(action.itemName)))
+    end
+end
+
+-- Elemental weapons, by the status they inflict: turns of the status, the hit effect
+-- (every blow) and the burst when the status takes hold (vfx name, tint and sound)
+CombatSystem.WEAPON_ELEMENTS = {
+    burn      = {turns = 2, hit = "ember", burst = "fire"},
+    poison    = {turns = 3, hit = "venom", burst = "fog", tint = {120, 255, 120}},
+    freeze    = {turns = 1, hit = "frost", burst = "ice"},
+    paralyze  = {turns = 2, hit = "spark", burst = "bolt"},
+    bleeding  = {turns = 3, hit = "blood", burst = "slash", tint = {255, 90, 90}},
+    confusion = {turns = 2, hit = "hex", burst = "fog"},
+}
+local BURST_DELAY = 0.28  -- the burst plays as the hit slash ends
+
+-- Elemental weapons: a "N% status" tag on a weapon in either hand ("15% burn") paints
+-- its elemental slash on every basic attack and gives an N% chance of inflicting the status
+function CombatSystem:WeaponOnHit(player, enemies, enemy, log, logIcons, Utils)
+    if not enemy then return end
+    local delay = 0
+    for _, slot in ipairs({"rHand", "lHand"}) do
+        local data = Utils:GetItemData(player.equipment and player.equipment[slot])
+        if data and data.type == "weapon" then
+            for _, tag in ipairs(data.effectTags or {}) do
+                local chance, status = tag:match("^(%d+)%% (%a+)$")
+                local statusData = status and self.StatusEffects[status]
+                local element = status and self.WEAPON_ELEMENTS[status]
+                if statusData and element then
+                    Utils:SpawnHitVfx(element.hit, enemies, enemy, delay)
+                    if enemy.health > 0 and math.random(1, 100) <= tonumber(chance)
+                        and self:ApplyStatus(enemy, status, element.turns) then
+                        Utils:SpawnHitVfx(element.burst, enemies, enemy, delay + BURST_DELAY, element.tint)
+                        Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s is %s!", Lang:T(enemy.name), Lang:T(statusData.name)))
+                        Sound:Seq("skill_" .. element.burst)
+                        if enemy.updateSubStats then enemy:updateSubStats() end
+                    end
+                    delay = delay + BURST_DELAY  -- a second elemental weapon strikes after the first
+                end
+            end
+        end
     end
 end
 

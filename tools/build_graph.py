@@ -215,12 +215,13 @@ for cart in carts:
         enemies = lualit.find_assign(dsrc, "%sData.enemies" % pre)
         if enemies:
             W("")
-            W("Enemigos `id nombre lvl hp sprite(col,fila) [jefe]`:")
+            W("Enemigos `id nombre lvl hp sprite([hN:]col,fila) [jefe]` (hN = hoja N, `sheet`):")
             W("")
             el = []
             for e in arr(enemies):
-                el.append("%s %s L%s %shp (%s,%s)%s" % (e["id"], e["name"], e.get("level"), e.get("maxHealth"),
-                          e.get("spriteCol", 0), e.get("spriteRow"), " [jefe]" if isinstance(e.get("abilities"), dict) else ""))
+                el.append("%s %s L%s %shp (%s%s,%s)%s" % (e["id"], e["name"], e.get("level"), e.get("maxHealth"),
+                          "h%s:" % e["sheet"] if e.get("sheet") else "", e.get("spriteCol", 0), e.get("spriteRow"),
+                          " [jefe]" if isinstance(e.get("abilities"), dict) else ""))
             W("; ".join(el))
         npcs = lualit.find_assign(dsrc, "%sData.npcs" % pre)
         if npcs:

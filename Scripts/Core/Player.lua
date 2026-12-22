@@ -112,6 +112,10 @@ function Player:new(chapter, subChapter, gold, name, level, exp, expToNextLevel,
         -- Like the forge, goes by item type and is saved (data.gems)
         gems = {},
 
+        -- Armour sets (BD.sets): bonus tags applied now and the tier reached per set
+        setBonusTags = {},
+        setTiers = {},
+
         -- Status effects
         immunity = {},      -- Player never has immunities by default
         buffs = {},         -- Active buffs
@@ -355,7 +359,8 @@ end
 ---------------------------------------------------------------------------
 -- equipmen
 
-function Player:equipItem(itemName, slot)
+-- quiet = true: no log line if a set bonus turns on (loading a game)
+function Player:equipItem(itemName, slot, quiet)
     local itemData = Utils:GetItemData(itemName)
     if not itemData then
         return
@@ -399,6 +404,7 @@ function Player:equipItem(itemName, slot)
     self.equipment[slot] = itemName
     self:applyEquipEffects(itemData)
     self:removeItemFromInventory(itemName, 1)
+    self:RefreshSets(not quiet)
 end
 
 function Player:unequipItem(slot)
@@ -414,6 +420,77 @@ function Player:unequipItem(slot)
 
     self.equipment[slot] = nil
     self:addItemToInventory(itemName, 1)
+    self:RefreshSets(false)
+end
+
+---------------------------------------------------------------------------
+-- armour sets (BD.sets): wearing 2 or 3 pieces of a set adds its bonus tags
+
+-- Set of an item and how many of its pieces are equipped (nil if it has no set)
+function Player:SetOf(itemData)
+    local set = itemData and itemData.set and (BD.sets or {})[itemData.set]
+    if not set then return nil end
+    local worn = 0
+    for _, piece in ipairs(set.pieces or {}) do
+        for _, name in pairs(self.equipment or {}) do
+            if name == piece then worn = worn + 1; break end
+        end
+    end
+    return set, worn, #(set.pieces or {})
+end
+
+-- Removes the old set bonuses and applies the ones the current gear reaches. announce:
+-- logs each set whose tier went up
+function Player:RefreshSets(announce)
+    local function neg(v) return -v end
+    local function pos(v) return v end
+    if self.setBonusTags and #self.setBonusTags > 0 then
+        self:processEquipEffects({effectTags = self.setBonusTags}, neg)
+    end
+    local tags, tiers = {}, {}
+    for id, set in pairs(BD.sets or {}) do
+        local worn = 0
+        for _, piece in ipairs(set.pieces or {}) do
+            for _, name in pairs(self.equipment or {}) do
+                if name == piece then worn = worn + 1; break end
+            end
+        end
+        local tier = 0
+        for n, bonus in pairs(set.bonus or {}) do
+            if worn >= n then
+                for _, t in ipairs(bonus) do table.insert(tags, t) end
+                if n > tier then tier = n end
+            end
+        end
+        if tier > 0 then tiers[id] = tier end
+        if announce and tier > ((self.setTiers or {})[id] or 0) then
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s (%s/%s): %s", Lang:T(set.name), worn, #set.pieces, Lang:Tags(set.bonus[tier])))
+            Sound:Seq("upgrade")
+        end
+    end
+    self.setBonusTags = tags
+    self.setTiers = tiers
+    if #tags > 0 then
+        self:processEquipEffects({effectTags = tags}, pos)
+    else
+        self:updateSubStats()
+    end
+end
+
+-- Chance multiplier of a status on the player (1 = normal, 0 = immune): every "RESIST x"
+-- tag of the gear or the sets halves it and an "IMMUNE x" tag blocks it
+function Player:StatusResist(status)
+    local mult = 1
+    local function check(t)
+        if t == "IMMUNE "..status then mult = 0
+        elseif t == "RESIST "..status then mult = mult * 0.5 end
+    end
+    for _, itemName in pairs(self.equipment or {}) do
+        local data = Utils:GetItemData(itemName)
+        for _, t in ipairs(data and data.effectTags or {}) do check(t) end
+    end
+    for _, t in ipairs(self.setBonusTags or {}) do check(t) end
+    return mult
 end
 
 
@@ -880,6 +957,9 @@ function Player:HasTag(tag)
         for _, t in ipairs(data and data.effectTags or {}) do
             if t == tag then return true end
         end
+    end
+    for _, t in ipairs(self.setBonusTags or {}) do
+        if t == tag then return true end
     end
     return false
 end

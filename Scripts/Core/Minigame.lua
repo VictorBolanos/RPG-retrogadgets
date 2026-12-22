@@ -17,11 +17,12 @@
 --   Each fish has a random size (big ones are rare): the rarer (base speed)
 --   and bigger, the faster it moves. Each species' record size goes to the fishing journal
 --   (gameState.fishLog) and, with every species of a spot, the flag fish_all_<spot> is set.
--- Cards {type = "minigame", game = "cards", npc = "pell", bet = 5, nextEvent = N}
+-- Cards {type = "minigame", game = "cards", patron = true, bet = 5, nextEvent = N}
 --   A card comes out (1-9). Up = the next one is higher, down = lower. The bet is paid
 --   on guessing the first time. Each hit doubles the pot (up to CARD_MAX_WINS); a miss
---   loses it and a tie changes nothing. Z or X take the pot. The bank is the NPC's gold
---   (Trader:GetGold): without gold to cover the next pot, you take the one there is.
+--   loses it and a tie changes nothing. Z or X take the pot. The bank is a random patron's
+--   purse (patron = true) or the NPC's gold (npc, Trader:GetGold); see TavernGames:Bank.
+--   Without gold to cover the next pot, you take the one there is.
 
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
@@ -36,7 +37,7 @@ local Minigame = {}
 
 -- Games from other modules: each one has Update(s, ctx), DPad(s, event) and WantsZ(s)
 local MODULES = {
-    twentyone = TavernGames, darts = TavernGames,
+    twentyone = TavernGames, darts = TavernGames, dice = TavernGames,
     lockpick = Loot, loot = Loot,
     bounty = Bounty,
     craft = Craft,
@@ -291,21 +292,20 @@ local function DrawCard()
     return math.random(1, Minigame.CARD_MAX)
 end
 
--- Name of the NPC acting as the bank (already translated)
+-- Name of the bank (already translated): a random patron (patron = true) or the NPC
 function Minigame:HouseName(s)
-    local npc = BD.npcs and BD.npcs[s.npc]
-    return Lang:T(npc and npc.name or "The house")
+    return TavernGames.HouseName(s)
 end
 
 local function HouseGold(s, ctx)
-    return Trader:GetGold(ctx.gameState, s.npc)
+    return TavernGames:Bank(s, ctx)
 end
 
 -- You take the pot: the bank pays the winnings (pot - bet)
 local function CashOut(s, ctx, reason)
     local pot = s.pot
     ctx.player.gold = ctx.player.gold + pot
-    Trader:SetGold(ctx.gameState, s.npc, HouseGold(s, ctx) - (pot - s.bet))
+    TavernGames:SetBank(s, ctx, HouseGold(s, ctx) - (pot - s.bet))
     Sound:Play("coin")
     if pot > s.bet then
         ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 1, 0, Lang:F("You win %s gold!", tostring(pot - s.bet)))
@@ -333,7 +333,8 @@ end
 -- dir = 1 higher, -1 lower
 local function Guess(s, ctx, dir)
     if s.pot == 0 then
-        -- First bet of the hand
+        -- First bet of the hand (a broke patron leaves and another one sits down)
+        TavernGames:CheckPatron(s, ctx)
         if ctx.player.gold < s.bet then
             Sound:Play("error")
             s.message = Lang:F("You need %s gold.", tostring(s.bet))
@@ -381,7 +382,7 @@ local function Resolve(s, ctx)
             s.phase = "guess"
         end
     else
-        Trader:SetGold(ctx.gameState, s.npc, HouseGold(s, ctx) + s.bet)
+        TavernGames:SetBank(s, ctx, HouseGold(s, ctx) + s.bet)
         Sound:Play("error")
         ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 0, 0, Lang:F("You lose %s gold.", tostring(s.bet)))
         s.message = Lang:F("Wrong! You lose %s.", tostring(s.bet))

@@ -389,13 +389,19 @@ C1Chapters.CHAPTER_1 = {
     places = {
         plaza = {0, 1, 2, 3, 66, 67, 68, 69, 84, 87, 88},
         market = {10, 11, 12, 13, 14, 15, 16, 17},
-        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210},
+        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210, 212, 213, 214},
         alleys = {7, 8, 9, 19, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 100, 101},
         churchyard = {41, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 99, 106},
         tunnel = {60, 61, 62, 63, 64, 65, 102},
         catacombs = {70, 71, 72, 73, 74, 75, 76, 77, 78, 103, 104},
         galleries = {80, 81, 82, 83, 85, 86, 107, 108, 211},
         tomb = {89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 105, 109},
+    },
+
+    -- Interior backgrounds (Chapters:GetBackground): place -> background, and events that
+    -- happen indoors inside an outdoor place (eventBackgrounds = {background = {ids}})
+    backgrounds = {
+        tavern = "cogBG",
     },
 
     -- Fast travel from the map (M key): place -> entry event
@@ -413,7 +419,34 @@ C1Chapters.CHAPTER_1 = {
             npc = "scavenger",
             bet = 5,
             text = "The scavenger pulls three darts from the wall. 'Five a round?'",
-            nextEvent = 21
+            nextEvent = 212
+        },
+        -- Tavern games of the Rusty Cog: patrons play cards and dice (random patron, own purse)
+        [212] = {
+            type = "decision",
+            question = "Cards rattle, dice clack. Who plays?",
+            options = {
+                {text = "Higher or Lower", ifGold = 5, nextEvent = 213},
+                {text = "Dice: Farkle", ifGold = 5, nextEvent = 214},
+                {text = "Darts", ifGold = 5, nextEvent = 210},
+                {text = "Back", nextEvent = 21}
+            }
+        },
+        [213] = {
+            type = "minigame",
+            game = "cards",
+            patron = true,
+            bet = 5,
+            text = "A dockhand slaps a deck on the table. 'Higher or Lower. Five a hand.'",
+            nextEvent = 212
+        },
+        [214] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            bet = 5,
+            text = "A grey-bearded patron rattles five dice in a cup. 'Farkle? First to a thousand.'",
+            nextEvent = 212
         },
         [211] = {
             type = "minigame",
@@ -539,7 +572,7 @@ C1Chapters.CHAPTER_1 = {
                 {text = "Rent a room (5g)", nextEvent = 22, ifGold = 5},
                 {text = "Talk to someone", nextEvent = 23},
                 {text = "Arm wrestling (5g)", nextEvent = 4, ifGold = 5, ifNotFlag = "wrestled"},
-                {text = "Darts (5g)", ifGold = 5, nextEvent = 210},
+                {text = "Tavern games", nextEvent = 212},
                 {text = "Leave", nextEvent = 3}
             }
         },
@@ -3199,13 +3232,23 @@ C1Chapters.CHAPTER_4 = {
     -- Places of the "city" map (C1Map) -> events
     places = {
         ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162, 210},
-        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200, 212},
+        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216, 217},
         forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179, 211},
         clocktower = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 151},
         sluice = {40, 41, 42, 43, 44, 45, 46, 47, 48, 101, 152, 153, 154, 155, 156, 157, 180},
         slagpits = {50, 51, 52, 53, 54, 55, 56, 57, 102, 103, 181},
         guildhall = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 104, 105, 213, 214},
         workshop = {80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 106, 107, 130, 139, 140, 141, 142, 143, 144, 145, 99},
+    },
+
+    -- Interior backgrounds (Chapters:GetBackground): place -> background, and events that
+    -- happen indoors inside an outdoor place (eventBackgrounds = {background = {ids}})
+    backgrounds = {
+        kettle = "kettleBG",
+        workshop = "workshopBG",
+    },
+    eventBackgrounds = {
+        guildBG = {65, 66, 67, 68, 69, 70, 71, 72, 105, 214},
     },
 
     -- Fast travel from the map: place -> entry event (the workshop has none)
@@ -3296,7 +3339,7 @@ C1Chapters.CHAPTER_4 = {
             npc = "pell",
             bet = 5,
             text = "Pell points at a battered board. 'Five a round. The house rarely misses.'",
-            nextEvent = 12
+            nextEvent = 215
         },
         [213] = {
             type = "minigame",
@@ -3444,19 +3487,45 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Trade", nextEvent = 163 },
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
-                { text = "Play cards", nextEvent = 200 },
-                { text = "Darts (5g)", ifGold = 5, nextEvent = 212 },
+                { text = "Tavern games", nextEvent = 215 },
                 { text = "Back", nextEvent = 5 }
             }
         },
-        -- Card minigame (Higher or Lower): Pell is the bank with his gold
+        -- Tavern games of the Copper Kettle: a random patron with their own purse plays you
+        [215] = {
+            type = "decision",
+            question = "Pell nods at the corner tables. 'Pick a game.'",
+            options = {
+                { text = "Higher or Lower", ifGold = 5, nextEvent = 200 },
+                { text = "Twenty-One", ifGold = 5, nextEvent = 216 },
+                { text = "Dice: Farkle", ifGold = 5, nextEvent = 217 },
+                { text = "Darts", ifGold = 5, nextEvent = 212 },
+                { text = "Back", nextEvent = 12 }
+            }
+        },
         [200] = {
             type = "minigame",
             game = "cards",
-            npc = "pell",
+            patron = true,
             bet = 5,
-            text = "Pell shuffles a worn deck. 'Higher or Lower. Five a hand.'",
-            nextEvent = 12
+            text = "A clerk with inky cuffs shuffles a worn deck. 'Higher or Lower. Five a hand.'",
+            nextEvent = 215
+        },
+        [216] = {
+            type = "minigame",
+            game = "twentyone",
+            patron = true,
+            bet = 5,
+            text = "A foundry hand deals two cards. 'Twenty-One. Five a hand.'",
+            nextEvent = 215
+        },
+        [217] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            bet = 5,
+            text = "Two carters clear the table for dice. 'Farkle. First to a thousand.'",
+            nextEvent = 215
         },
         [163] = {
             type = "shop",
@@ -4340,13 +4409,26 @@ C1Chapters.CHAPTER_5 = {
     -- Places of the "harbor" map (C1Map) -> events
     places = {
         saltgate = {0, 1, 2, 3, 5, 6, 7, 210},
-        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200, 212},
+        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216},
         docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198, 211, 213},
         tideclock = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 104, 120},
         saltflats = {40, 41, 42, 43, 44, 45, 101, 180},
         lighthouse = {50, 51, 52, 53, 55, 56, 57, 58, 59, 105, 121, 122, 123, 124},
         caves = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 106, 181, 214},
         ship = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 97, 98, 107, 108, 109, 110, 130, 99},
+    },
+
+    -- Interior backgrounds (Chapters:GetBackground): place -> background, and events that
+    -- happen indoors inside an outdoor place (eventBackgrounds = {background = {ids}})
+    backgrounds = {
+        anchor = "anchorBG",
+        caves = "caveBG",
+        ship = "shipBG",
+    },
+    eventBackgrounds = {
+        cryptBG = {34, 35, 36, 37, 38, 104, 120},
+        lighthouseBG = {55, 56, 57, 59, 105, 121, 122},
+        shipBG = {67},
     },
 
     -- Fast travel from the map: place -> entry event (the ship has none)
@@ -4424,7 +4506,7 @@ C1Chapters.CHAPTER_5 = {
     },
 
     events = {
-        -- Bounty board, Brann's gem setting, Twenty-One with Nessa, Hobb's tally and the cave chest
+        -- Bounty board, Brann's gem setting, Twenty-One with a patron, Hobb's tally and the cave chest
         [210] = {
             type = "minigame",
             game = "bounty",
@@ -4443,10 +4525,10 @@ C1Chapters.CHAPTER_5 = {
         [212] = {
             type = "minigame",
             game = "twentyone",
-            npc = "nessa",
+            patron = true,
             bet = 10,
-            text = "Nessa deals two cards. 'Twenty-One. Ten a hand. Don't go over.'",
-            nextEvent = 12
+            text = "A one-eyed fisherman deals two cards. 'Twenty-One. Ten a hand. Don't go over.'",
+            nextEvent = 215
         },
         [213] = {
             type = "reward",
@@ -4541,19 +4623,36 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Trade", nextEvent = 160 },
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
-                { text = "Play cards", nextEvent = 200 },
-                { text = "Twenty-One (10g)", ifGold = 10, nextEvent = 212 },
+                { text = "Tavern games", nextEvent = 215 },
                 { text = "Back", nextEvent = 5 }
             }
         },
-        -- Card minigame (Higher or Lower): Nessa is the bank with her gold
+        -- Tavern games of the Drowned Anchor: a random patron with their own purse plays you
+        [215] = {
+            type = "decision",
+            question = "Sailors wave you to the back tables.",
+            options = {
+                { text = "Higher or Lower", ifGold = 10, nextEvent = 200 },
+                { text = "Twenty-One", ifGold = 10, nextEvent = 212 },
+                { text = "Dice: Farkle", ifGold = 10, nextEvent = 216 },
+                { text = "Back", nextEvent = 12 }
+            }
+        },
         [200] = {
             type = "minigame",
             game = "cards",
-            npc = "nessa",
+            patron = true,
             bet = 10,
-            text = "Nessa cuts the deck. 'Sailors' game. Ten a hand.'",
-            nextEvent = 12
+            text = "A sailor cuts the deck. 'Sailors' game. Ten a hand.'",
+            nextEvent = 215
+        },
+        [216] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            bet = 10,
+            text = "A net-mender rattles her dice cup. 'Farkle. Ten a game, first to a thousand.'",
+            nextEvent = 215
         },
         [160] = {
             type = "shop",
@@ -5513,6 +5612,3760 @@ do
     table.sort(ids)
 end
 
+---------------------------------------------------------------------------
+-- CHAPTER 6: "Barrow Fields"  (CONTAINS SPOILERS: see also docs/WORLD.md)
+--
+-- Entered through chapter 5's chapter_end (99 -> startEvent 0): five seals sail north with Vell.
+-- Zoom map "barrow" (C1Map, sheet mapBarrow col 0), background barrowBG, interiors per place
+-- (lanternBG, chapelBG, barrowInBG), music per place and for the boss (music.bosses.isolde) in C1Main.
+-- Story: the Order's barrows were all opened in one night by the Unwound. Overseer Dask digs toward
+-- the King's Barrow for the seal of Dame Isolde, the Marshal; without it "the north gate stays
+-- shut". Under the King's Barrow lies a newer, empty grave with the player's name: the player is
+-- the last captain of Lionsgate, reborn. The scavenger confesses he was his squire and reveals
+-- Lionsgate Keep.
+--
+-- Flags:
+--   fields_arrived                                arrival (starts "The open barrows")
+--   met_thornby / met_hale / met_tilda / met_marten / met_fields / met_bog / met_dig / met_king
+--   iron_quest -> hale_done (+ hale_trust)        quest "Bog iron" (Hale, Peat Bog)
+--   hale_trust                                    Hale forges up to +3 (brann_trust, corra_trust or the quest)
+--   watch_quest -> watch_done -> watch_paid       quest "The night watch" (Tilda, Thornby's fence)
+--   names_quest -> names_done                     quest "Restless names" (Marten, 3 Bronze plate)
+--   knows_isolde                                  the roll (INT 13) or Dask's ledger page
+--   courier_read / bog_lights / dig_clear / sallow_help (spared_sallow in ch. 2) / dask_down
+--   isolde_peace / isolde_fought                  quest "Isolde's seal" (peace, or fail)
+--   knows_self / squire_told                      the empty grave and the scavenger's confession
+--
+-- Event graph (ids). [cond] = the option only shows if met.
+-- GALLOWS: 0 -> 1 -> 2 -> 7 -> 3 {Moor roads: 5 | Scavenger: 6 shop | Notice post: 210 bounty}
+--   5 {Thornby: 20 | Lion Chapel: 30 | Peat Bog: 60 | Gallows Cross: 3}
+-- THORNBY: 20 branch [met_thornby: 22 | 21 -> 22]
+--   22 {Hale's forge: 23 | The Last Lantern: 10 | Night watch [watch_quest, no watch_done]: 40
+--      | Lion Chapel: 30 | Gallows Cross: 3}
+--   23 branch [met_hale: 27 | 26 -> 141 branch [brann_trust | 145 corra_trust: 142 hale_trust] -> 27]
+--   27 {Forge: 28 branch [hale_trust: 164 +3 | 163 +2] | Trade: 161 | Set a gem: 211 | Talk: 29 | Back: 22}
+--   29 branch [hale_done: 143 | 146 branch [iron_quest: 147 branch [3 Bog iron: 149 -> 139 | 140] | 148]]
+--   NIGHT WATCH: 40 -> fight 41 -> 42 -> fight 43 -> 44 -> fight 45 -> 46 (watch_done) -> 22 (flee: 22)
+-- INN: 10 branch [met_tilda: 12 | 11 -> 12]  12 {Trade: 160 | Talk: 13 | Rest: 14 | Tavern games: 215 | Back: 22}
+--   13 {The barrows: 16 -> 19 | Night watch [no watch_paid]: 17 branch [watch_done: 170 reward
+--      | 173 branch [watch_quest: 172 | 171 quest]] | The lantern: 18 | Never mind: 12}
+--   14 branch [blessed: 165 free | 15 {Pay 12 gold: 167}] -> 166 rest -> 12
+--   215 {Higher or Lower: 200 | Twenty-One: 212 | Dice: 216 | Darts: 217 (Tilda) | Back: 12}
+-- CHAPEL: 30 branch [met_marten: 32 | 31 -> 33 -> 32]
+--   32 {Read the roll: 34 branch [knows_isolde: 39 | 37 INT 13 {38 knows_isolde | 150}] | Pray: 35
+--      | Talk: 36 branch [names_done: 153 | 154 branch [names_quest: 155 branch [3 Bronze plate: 157 | 158] | 156]]
+--      | The Barrows: 50 | Thornby: 22 | Gallows Cross: 3}
+-- BARROWS: 50 branch [met_fields: 52 | 51 -> 53 -> fight 104 (flee: 52) -> 54 -> 52]
+--   52 {Search the mounds: 180 explore | A sealed mound [no chest_c6a]: 214 lockpick | King's Barrow: 80
+--      | Unwound Dig: 70 | Lion Chapel: 30}
+-- PEAT BOG (poison): 60 branch [met_bog: 62 | 61 -> 62]
+--   62 {Follow the lights [no bog_lights]: 63 -> fight 105 (flee: 62) -> 65 | Dig for bog iron: 181 explore
+--      | A body in the peat [no courier_read]: 64 -> 66 | Unwound Dig: 70 | Gallows Cross: 3}
+-- DIG: 70 branch [met_dig: 72 | 71 -> 73 branch [spared_sallow: 74 sallow_help | 72]]
+--   72 {Rush the trench [no dig_clear]: fight 106 -> 78 | Dask's tent [no dask_down]: 77 branch
+--      [sallow_help | 76 dig_clear: 79 | 75 DEX 12 {79 | 120 -> fight 121 -> 79}] -> 79 -> fight 107 (Dask,
+--      boss) -> 122 -> 123 (knows_isolde) | Dask's chest [dask_down]: 213 | King's Barrow: 80 | ...}
+-- KING'S BARROW (dark): 80 branch [met_king: 82 | 81 -> 82]
+--   82 {Go inside: 83 -> fight 108 (flee: 82) -> 84 {Go on (no return): 85 | Not yet: 82} | Search: 182 | ...}
+--   85 -> 86 -> 87 {Return her seal [Marshal's seal]: 88 branch [knows_isolde: 89 -> 130 (peace)
+--      | 90 -> fight 109 (half)] | Draw steel: 92 -> fight 110 (full)};  all -> 91 -> 93
+-- LAST BARROW: 94 -> 95 (knows_self) -> 96 -> 97 -> 98 (reveal lionsgate) -> 131 branch [isolde_peace: 132] -> 99
+--   99 end (no chapter 7 yet: "To be continued...")
+
+C1Chapters.CHAPTER_6 = {
+    id = 6,
+    name = "Barrow Fields",
+
+    phases = {
+        [1] = {
+            name = "Barrow Fields",
+            background = "barrowBG",
+            events = {}  -- filled below with every id in events
+        }
+    },
+
+    -- Places of the "barrow" map (C1Map) -> events
+    places = {
+        gallows = {0, 1, 2, 3, 5, 6, 7, 210},
+        lantern = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 200, 212, 215, 216, 217},
+        thornby = {20, 21, 22, 23, 26, 27, 28, 29, 40, 41, 42, 43, 44, 45, 46, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 161, 163, 164, 211},
+        chapel = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 153, 154, 155, 156, 157, 158},
+        fields = {50, 51, 52, 53, 54, 104, 180, 214},
+        peatbog = {60, 61, 62, 63, 64, 65, 66, 105, 181},
+        digsite = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 106, 107, 120, 121, 122, 123, 213},
+        kingsbarrow = {80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 108, 109, 110, 130, 182},
+        lastbarrow = {94, 95, 96, 97, 98, 131, 132, 99},
+    },
+
+    -- Interiors: their own background (Chapters:GetBackground)
+    backgrounds = {lantern = "lanternBG", chapel = "chapelBG", kingsbarrow = "barrowInBG", lastbarrow = "barrowInBG"},
+
+    -- Fast travel from the map: place -> entry event (the burial hall and the last barrow have none)
+    hubs = {
+        gallows = 3,
+        lantern = 10,
+        thornby = 20,
+        chapel = 30,
+        fields = 50,
+        peatbog = 60,
+        digsite = 70,
+        kingsbarrow = 80,
+    },
+
+    -- Zone hazards (Chapters.HAZARDS): gas in the Peat Bog (FILTER) and darkness in the King's
+    -- Barrow (LIGHT; Tilda's Watch lantern)
+    hazards = {
+        peatbog = "poison",
+        kingsbarrow = "dark",
+    },
+
+    -- Journal (A on the map). Hints <= 2 lines of 31
+    quests = {
+        {
+            name = "The open barrows",
+            start = "fields_arrived",
+            done = "knows_self",
+            hints = {
+                { ifFlag = "dask_down", text = "Dask dug toward the King's Barrow. Go inside.", place = "kingsbarrow" },
+                { ifFlag = "courier_read", text = "Find Dask at the Unwound Dig, by the bog.", place = "digsite" },
+                { text = "Who opened the barrows? Ask at the Last Lantern.", place = "lantern" }
+            },
+            doneText = "You found your own grave."
+        },
+        {
+            name = "Restless names",
+            start = "names_quest",
+            done = "names_done",
+            hints = {
+                { ifItem = "Bronze plate", ifCount = 3, text = "You have 3 name plates. Take them to Marten.", place = "chapel" },
+                { text = "The wights in the Barrows carry bronze name plates.", place = "fields" }
+            },
+            doneText = "Marten laid the names to rest."
+        },
+        {
+            name = "Bog iron",
+            start = "iron_quest",
+            done = "hale_done",
+            hints = {
+                { ifItem = "Bog iron", ifCount = 3, text = "You have 3 bog iron. Take it to Hale.", place = "thornby" },
+                { text = "Dig in the Peat Bog. Mind the gas.", place = "peatbog" }
+            },
+            doneText = "Hale forged you Wightbane."
+        },
+        {
+            name = "The night watch",
+            start = "watch_quest",
+            done = "watch_paid",
+            hints = {
+                { ifFlag = "watch_done", text = "Thornby held. Tell Tilda at the Last Lantern.", place = "lantern" },
+                { text = "Stand watch at Thornby's fence at night.", place = "thornby" }
+            },
+            doneText = "Tilda gave you her lantern."
+        },
+        {
+            name = "Isolde's seal",
+            start = "knows_isolde",
+            done = "isolde_peace",
+            fail = "isolde_fought",
+            failText = "Isolde never got her peace.",
+            hints = {
+                { ifItem = "Marshal's seal", text = "Return the seal to Isolde in the King's Barrow.", place = "kingsbarrow" },
+                { text = "Dask, at the Unwound Dig, has her seal.", place = "digsite" }
+            },
+            doneText = "Isolde has her seal back."
+        },
+    },
+
+    events = {
+        [0] = {
+            type = "dialogue",
+            setFlag = "fields_arrived",
+            text = "North of Gearford the road climbs onto a grey moor. Mounds everywhere, and every one is open.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "A gallows marks the crossroads. Fresh spade marks in the mud, and a dropped brass buckle.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger sits under the gallows. For once he is not smiling.",
+            nextEvent = 7
+        },
+        [3] = {
+            type = "decision",
+            question = "Gallows Cross. Crows on the beam.",
+            options = {
+                { text = "Moor roads", nextEvent = 5 },
+                { text = "Scavenger", nextEvent = 6 },
+                { text = "Notice post", nextEvent = 210 }
+            }
+        },
+        [5] = {
+            type = "decision",
+            question = "Three roads cross the moor.",
+            options = {
+                { text = "Thornby", nextEvent = 20 },
+                { text = "Lion Chapel", nextEvent = 30 },
+                { text = "Peat Bog", nextEvent = 60 },
+                { text = "Gallows Cross", nextEvent = 3 }
+            }
+        },
+        [6] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'Graves and gear, eh? I sell to the living. Mostly.'",
+            nextEvent = 3
+        },
+        [7] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'The Order's dead lie here. Lay here. Watch yourself, friend. Watch who bows to you.'",
+            nextEvent = 3
+        },
+        [210] = {
+            type = "minigame",
+            game = "bounty",
+            board = "barrow",
+            text = "Notices are nailed to the gallows post, some in fresh ink.",
+            nextEvent = 3
+        },
+        [10] = {
+            type = "branch",
+            ifFlag = "met_tilda",
+            onTrue = 12,
+            onFalse = 11
+        },
+        [11] = {
+            type = "dialogue",
+            npc = "tilda",
+            setFlag = "met_tilda",
+            text = "A peat fire, a long table and one lantern that never goes out. 'Tilda. Sit. You look half dead.'",
+            nextEvent = 12
+        },
+        [12] = {
+            type = "decision",
+            npc = "tilda",
+            question = "The Last Lantern.",
+            options = {
+                { text = "Trade", nextEvent = 160 },
+                { text = "Talk", nextEvent = 13 },
+                { text = "Rest", nextEvent = 14 },
+                { text = "Tavern games", nextEvent = 215 },
+                { text = "Back", nextEvent = 22 }
+            }
+        },
+        [13] = {
+            type = "decision",
+            npc = "tilda",
+            question = "'What's on your mind?'",
+            options = {
+                { text = "The barrows", nextEvent = 16 },
+                { text = "Night watch", nextEvent = 17, ifNotFlag = "watch_paid" },
+                { text = "The lantern", nextEvent = 18 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [14] = {
+            type = "branch",
+            ifFlag = "blessed",
+            onTrue = 165,
+            onFalse = 15
+        },
+        [15] = {
+            type = "decision",
+            npc = "tilda",
+            question = "'A bed is twelve coins.'",
+            options = {
+                { text = "Pay 12 gold", nextEvent = 167, ifGold = 12 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [16] = {
+            type = "dialogue",
+            npc = "tilda",
+            text = "'Opened in one night, every one. Brass masks with spades. Since then the dead walk at dusk.'",
+            nextEvent = 19
+        },
+        [17] = {
+            type = "branch",
+            ifFlag = "watch_done",
+            onTrue = 170,
+            onFalse = 173
+        },
+        [18] = {
+            type = "dialogue",
+            npc = "tilda",
+            text = "'My great-grandmother lit it for the Order's last march. Nobody ever came back for it.'",
+            nextEvent = 13
+        },
+        [19] = {
+            type = "dialogue",
+            npc = "tilda",
+            text = "'Marten keeps the old chapel and the roll of the dead. Mad as a crow, but kind.'",
+            nextEvent = 13
+        },
+        [160] = {
+            type = "shop",
+            npc = "tilda",
+            trader = "tilda",
+            text = "'Bread, broth and peat tea. Nothing fancy out here.'",
+            nextEvent = 12
+        },
+        [165] = {
+            type = "dialogue",
+            npc = "tilda",
+            text = "Tilda sees the chapel mark on you. 'Blessed folk sleep free under my roof.'",
+            nextEvent = 166
+        },
+        [166] = {
+            type = "rest",
+            npc = "tilda",
+            text = "Something scratches at the shutters all night. The lantern keeps it out.",
+            nextEvent = 12
+        },
+        [167] = {
+            type = "reward",
+            npc = "tilda",
+            gold = -12,
+            text = "You pay. The straw is dry and the fire is warm.",
+            nextEvent = 166
+        },
+        [170] = {
+            type = "reward",
+            npc = "tilda",
+            setFlag = "watch_paid",
+            questDone = "The night watch",
+            items = {"Watch lantern"},
+            gold = 60,
+            exp = 50,
+            text = "Tilda hangs a small lantern on your belt. 'Lit from this fire. It never goes out.'",
+            nextEvent = 13
+        },
+        [171] = {
+            type = "dialogue",
+            npc = "tilda",
+            setFlag = "watch_quest",
+            text = "'Thornby has no men left to watch the fence. Stand one night there and I'll pay you in light.'",
+            nextEvent = 13
+        },
+        [172] = {
+            type = "dialogue",
+            npc = "tilda",
+            text = "'The fence at Thornby, at midnight. They can't hold another night alone.'",
+            nextEvent = 13
+        },
+        [173] = {
+            type = "branch",
+            ifFlag = "watch_quest",
+            onTrue = 172,
+            onFalse = 171
+        },
+        [200] = {
+            type = "minigame",
+            game = "cards",
+            patron = true,
+            text = "A shepherd shuffles a greasy deck. 'Twelve a hand. Higher or lower.'",
+            bet = 12,
+            nextEvent = 215
+        },
+        [212] = {
+            type = "minigame",
+            game = "twentyone",
+            patron = true,
+            text = "A grave-digger deals two cards. 'Twenty-One. Twelve a hand.'",
+            bet = 12,
+            nextEvent = 215
+        },
+        [215] = {
+            type = "decision",
+            question = "Moor folk play by the fire.",
+            options = {
+                { text = "Higher or Lower", nextEvent = 200, ifGold = 12 },
+                { text = "Twenty-One", nextEvent = 212, ifGold = 12 },
+                { text = "Dice: Farkle", nextEvent = 216, ifGold = 12 },
+                { text = "Darts", nextEvent = 217, ifGold = 10 },
+                { text = "Back", nextEvent = 12 }
+            }
+        },
+        [216] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            text = "A peat cutter rattles her cup. 'Farkle. Twelve a game.'",
+            bet = 12,
+            nextEvent = 215
+        },
+        [217] = {
+            type = "minigame",
+            npc = "tilda",
+            game = "darts",
+            text = "Tilda wipes her hands. 'Ten a round. I've had a lot of long nights to practise.'",
+            bet = 10,
+            nextEvent = 215
+        },
+        [20] = {
+            type = "branch",
+            ifFlag = "met_thornby",
+            onTrue = 22,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            setFlag = "met_thornby",
+            text = "Thornby: a dozen houses with nailed shutters, garlic on every door. A forge glows red.",
+            nextEvent = 22
+        },
+        [22] = {
+            type = "decision",
+            question = "Thornby. Doors shut at dusk.",
+            options = {
+                { text = "Hale's forge", nextEvent = 23 },
+                { text = "The Last Lantern", nextEvent = 10 },
+                { text = "Night watch", nextEvent = 40, ifFlag = "watch_quest", ifNotFlag = "watch_done" },
+                { text = "Lion Chapel", nextEvent = 30 },
+                { text = "Gallows Cross", nextEvent = 3 }
+            }
+        },
+        [23] = {
+            type = "branch",
+            ifFlag = "met_hale",
+            onTrue = 27,
+            onFalse = 26
+        },
+        [26] = {
+            type = "dialogue",
+            npc = "hale",
+            setFlag = "met_hale",
+            text = "A broad woman beats a red blade. 'Hale. I shoe horses and kill wights. Mostly wights now.'",
+            nextEvent = 141
+        },
+        [27] = {
+            type = "decision",
+            npc = "hale",
+            question = "Hale's forge.",
+            options = {
+                { text = "Forge", nextEvent = 28 },
+                { text = "Trade", nextEvent = 161 },
+                { text = "Set a gem", nextEvent = 211 },
+                { text = "Talk", nextEvent = 29 },
+                { text = "Back", nextEvent = 22 }
+            }
+        },
+        [28] = {
+            type = "branch",
+            ifFlag = "hale_trust",
+            onTrue = 164,
+            onFalse = 163
+        },
+        [29] = {
+            type = "branch",
+            ifFlag = "hale_done",
+            onTrue = 143,
+            onFalse = 146
+        },
+        [40] = {
+            type = "dialogue",
+            text = "You stand watch at the garlic fence. At midnight the mist moves against the wind.",
+            nextEvent = 41
+        },
+        [41] = {
+            type = "combat",
+            enemyIds = {47},
+            onVictory = 42,
+            onDefeat = "game_over",
+            onFlee = 22
+        },
+        [42] = {
+            type = "dialogue",
+            text = "More shapes in the mist. Crows first, black and quiet.",
+            nextEvent = 43
+        },
+        [43] = {
+            type = "combat",
+            enemyIds = {48, 48},
+            onVictory = 44,
+            onDefeat = "game_over",
+            onFlee = 22
+        },
+        [44] = {
+            type = "dialogue",
+            text = "The last one walks right up to the fence, in bronze plate. It looks at you. Then it draws.",
+            nextEvent = 45
+        },
+        [45] = {
+            type = "combat",
+            enemyIds = {49},
+            onVictory = 46,
+            onDefeat = "game_over",
+            onFlee = 22
+        },
+        [46] = {
+            type = "dialogue",
+            setFlag = "watch_done",
+            text = "Dawn. Thornby's doors creak open one by one. Tilda will want to hear.",
+            nextEvent = 22
+        },
+        [139] = {
+            type = "dialogue",
+            npc = "hale",
+            setFlag = "hale_trust",
+            text = "'And my anvil's yours. Up to +3 from now on.'",
+            nextEvent = 27
+        },
+        [140] = {
+            type = "dialogue",
+            npc = "hale",
+            text = "'Three lumps of bog iron. Dig in the Peat Bog, or gut the crawlers that swallow it.'",
+            nextEvent = 27
+        },
+        [141] = {
+            type = "branch",
+            ifFlag = "brann_trust",
+            onTrue = 142,
+            onFalse = 145
+        },
+        [142] = {
+            type = "dialogue",
+            npc = "hale",
+            setFlag = "hale_trust",
+            text = "She turns your blade in the light. 'A real smith worked this. Then you get my best.'",
+            nextEvent = 27
+        },
+        [143] = {
+            type = "dialogue",
+            npc = "hale",
+            text = "'Wightbane holding up? Bronze-eaters hate bog iron. Ha!'",
+            nextEvent = 27
+        },
+        [145] = {
+            type = "branch",
+            ifFlag = "corra_trust",
+            onTrue = 142,
+            onFalse = 27
+        },
+        [146] = {
+            type = "branch",
+            ifFlag = "iron_quest",
+            onTrue = 147,
+            onFalse = 148
+        },
+        [147] = {
+            type = "branch",
+            ifItem = "Bog iron",
+            ifCount = 3,
+            onTrue = 149,
+            onFalse = 140
+        },
+        [148] = {
+            type = "dialogue",
+            npc = "hale",
+            setFlag = "iron_quest",
+            text = "'Bog iron from the peat bites wights. Bring me three lumps and I'll forge you a blade.'",
+            nextEvent = 27
+        },
+        [149] = {
+            type = "reward",
+            npc = "hale",
+            setFlag = "hale_done",
+            questDone = "Bog iron",
+            removeItems = {{"Bog iron", 3}},
+            items = {"Wightbane"},
+            exp = 60,
+            text = "Hale quenches a black blade in the trough. 'Wightbane. It'll bite what steel won't.'",
+            nextEvent = 139
+        },
+        [161] = {
+            type = "shop",
+            npc = "hale",
+            trader = "hale",
+            text = "'Iron, bronze and garlic. All three keep the dead off.'",
+            nextEvent = 27
+        },
+        [163] = {
+            type = "forge",
+            npc = "hale",
+            text = "Hale heats the coals. 'Up to +2. My best work I keep for friends.'",
+            question = "'What needs work?'",
+            maxLevel = 2,
+            nextEvent = 27
+        },
+        [164] = {
+            type = "forge",
+            npc = "hale",
+            text = "Hale grins and pumps the bellows hard. 'Up to +3, friend.'",
+            question = "'What needs work?'",
+            maxLevel = 3,
+            nextEvent = 27
+        },
+        [211] = {
+            type = "socket",
+            npc = "hale",
+            gold = 30,
+            text = "'I set stones too. A good stone in the hilt keeps a man brave. Thirty.'",
+            question = "Set a gem in what?",
+            nextEvent = 27
+        },
+        [30] = {
+            type = "branch",
+            ifFlag = "met_marten",
+            onTrue = 32,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            npc = "marten",
+            setFlag = "met_marten",
+            text = "A roofless chapel. A stone lion over the door, and a thin old man sweeping leaves off graves.",
+            nextEvent = 33
+        },
+        [32] = {
+            type = "decision",
+            npc = "marten",
+            question = "Lion Chapel.",
+            options = {
+                { text = "Read the roll", nextEvent = 34 },
+                { text = "Pray", nextEvent = 35 },
+                { text = "Talk", nextEvent = 36 },
+                { text = "The Barrows", nextEvent = 50 },
+                { text = "Thornby", nextEvent = 22 },
+                { text = "Gallows Cross", nextEvent = 3 }
+            }
+        },
+        [33] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "'Marten. Sexton. I keep the roll of the dead, and now they won't keep to it.'",
+            nextEvent = 32
+        },
+        [34] = {
+            type = "branch",
+            ifFlag = "knows_isolde",
+            onTrue = 39,
+            onFalse = 37
+        },
+        [35] = {
+            type = "dialogue",
+            text = "You kneel. The words come by themselves: an old prayer you don't remember learning.",
+            nextEvent = 32
+        },
+        [36] = {
+            type = "branch",
+            ifFlag = "names_done",
+            onTrue = 153,
+            onFalse = 154
+        },
+        [37] = {
+            type = "check",
+            stat = "intelligence",
+            dc = 13,
+            text = "Faded ink, a hundred knights. One line is scratched out with a knife.",
+            onPass = 38,
+            onFail = 150
+        },
+        [38] = {
+            type = "dialogue",
+            setFlag = "knows_isolde",
+            text = "Under the scratches: 'Dame Isolde, Marshal. Buried with her seal in the King's Barrow.'",
+            nextEvent = 32
+        },
+        [39] = {
+            type = "dialogue",
+            text = "The roll again. Isolde, Marshal. Lower down, a line with no name at all, only a lion.",
+            nextEvent = 32
+        },
+        [150] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "The ink swims. Marten taps the scratched line. 'Her. Read it again when your head is clear.'",
+            nextEvent = 32
+        },
+        [153] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "'They sleep easier with their names back. Strange, how you knew the rite.'",
+            nextEvent = 32
+        },
+        [154] = {
+            type = "branch",
+            ifFlag = "names_quest",
+            onTrue = 155,
+            onFalse = 156
+        },
+        [155] = {
+            type = "branch",
+            ifItem = "Bronze plate",
+            ifCount = 3,
+            onTrue = 157,
+            onFalse = 158
+        },
+        [156] = {
+            type = "dialogue",
+            npc = "marten",
+            setFlag = "names_quest",
+            text = "'The wights wear bronze plates with their names. Bring me three, so I can lay them down.'",
+            nextEvent = 32
+        },
+        [157] = {
+            type = "reward",
+            npc = "marten",
+            setFlag = "names_done",
+            questDone = "Restless names",
+            removeItems = {{"Bronze plate", 3}},
+            items = {"Lion tabard"},
+            exp = 70,
+            text = "Marten lays the plates on the altar. 'Take this tabard. The last one left in the vestry.'",
+            nextEvent = 32
+        },
+        [158] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "'Three name plates, from the wights in the Barrows. Then I'll say the words.'",
+            nextEvent = 32
+        },
+        [50] = {
+            type = "branch",
+            ifFlag = "met_fields",
+            onTrue = 52,
+            onFalse = 51
+        },
+        [51] = {
+            type = "dialogue",
+            setFlag = "met_fields",
+            text = "Hundreds of mounds, every one broken open from inside. Bronze glints in the mist.",
+            nextEvent = 53
+        },
+        [52] = {
+            type = "decision",
+            question = "The Barrows. Open graves.",
+            options = {
+                { text = "Search the mounds", nextEvent = 180 },
+                { text = "A sealed mound", nextEvent = 214, ifNotFlag = "chest_c6a" },
+                { text = "King's Barrow", nextEvent = 80 },
+                { text = "Unwound Dig", nextEvent = 70 },
+                { text = "Lion Chapel", nextEvent = 30 }
+            }
+        },
+        [53] = {
+            type = "dialogue",
+            text = "Two wights shamble out of a mound. They stop and bow their heads to you. Then they come on.",
+            nextEvent = 104
+        },
+        [54] = {
+            type = "dialogue",
+            text = "The wights crumble. Bronze plates lie in the mud, each one stamped with a name.",
+            nextEvent = 52
+        },
+        [104] = {
+            type = "combat",
+            enemyIds = {47, 47},
+            onVictory = 54,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [180] = {
+            type = "explore",
+            chance = 50,
+            text = "You walk between the open graves.",
+            enemies = {
+                { ids = {47}, weight = 3 },
+                { ids = {48, 48}, weight = 2 },
+                { ids = {47, 48}, weight = 1 }
+            },
+            finds = {
+                { items = {"Bronze plate"}, text = "A name plate, trodden into the mud.", weight = 2 },
+                { items = {"Grave dust"}, text = "Grey dust spilt from a broken urn.", weight = 2 },
+                { gold = 12, text = "Grave coins, green with age.", weight = 1 },
+                { text = "Mist, crows and empty graves.", weight = 2 }
+            },
+            nextEvent = 52
+        },
+        [214] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 3,
+            flag = "chest_c6a",
+            loot = "barrow_chest",
+            title = "Sealed mound",
+            text = "One mound is still shut, a bronze hatch with a lock shaped like a lion's mouth.",
+            nextEvent = 52
+        },
+        [60] = {
+            type = "branch",
+            ifFlag = "met_bog",
+            onTrue = 62,
+            onFalse = 61
+        },
+        [61] = {
+            type = "dialogue",
+            setFlag = "met_bog",
+            text = "Black water and cut peat. A sweet, rotten smell that stings the eyes. Lights bob over the pools.",
+            nextEvent = 62
+        },
+        [62] = {
+            type = "decision",
+            question = "Peat Bog. Lights over the water.",
+            options = {
+                { text = "Follow the lights", nextEvent = 63, ifNotFlag = "bog_lights" },
+                { text = "Dig for bog iron", nextEvent = 181 },
+                { text = "A body in the peat", nextEvent = 64, ifNotFlag = "courier_read" },
+                { text = "Unwound Dig", nextEvent = 70 },
+                { text = "Gallows Cross", nextEvent = 3 }
+            }
+        },
+        [63] = {
+            type = "dialogue",
+            text = "The lights lead you to a pool. They are not lights. They are watching you.",
+            nextEvent = 105
+        },
+        [64] = {
+            type = "dialogue",
+            setFlag = "courier_read",
+            text = "A courier face down in the peat, a brass mask on his belt. A letter wrapped in oilcloth.",
+            nextEvent = 66
+        },
+        [65] = {
+            type = "reward",
+            setFlag = "bog_lights",
+            items = {"Grave dust"},
+            gold = 20,
+            text = "Where the lights hung, a dead peat cutter. His purse, and a pinch of grey dust.",
+            nextEvent = 62
+        },
+        [66] = {
+            type = "dialogue",
+            text = "'Dask: dig faster. The Marshal's seal by the new moon, or the north gate stays shut. -V'",
+            nextEvent = 62
+        },
+        [105] = {
+            type = "combat",
+            enemyIds = {51, 51},
+            onVictory = 65,
+            onDefeat = "game_over",
+            onFlee = 62
+        },
+        [181] = {
+            type = "explore",
+            chance = 45,
+            text = "You cut into the wet peat.",
+            enemies = {
+                { ids = {50}, weight = 3 },
+                { ids = {50, 51}, weight = 1 }
+            },
+            finds = {
+                { items = {"Bog iron"}, text = "A lump of rusty bog iron, heavy as a fist.", weight = 3 },
+                { items = {"Grave dust"}, text = "A bog body. You take a pinch of its dust.", weight = 1 },
+                { gold = 10, text = "A peat cutter's lost coins.", weight = 1 },
+                { text = "Only peat and black water.", weight = 1 }
+            },
+            nextEvent = 62
+        },
+        [70] = {
+            type = "branch",
+            ifFlag = "met_dig",
+            onTrue = 72,
+            onFalse = 71
+        },
+        [71] = {
+            type = "dialogue",
+            setFlag = "met_dig",
+            text = "Trenches, cranes and a camp of brass masks, digging toward the King's Barrow. One tent has a lamp.",
+            nextEvent = 73
+        },
+        [72] = {
+            type = "decision",
+            question = "Unwound Dig. The spades never stop.",
+            options = {
+                { text = "Rush the trench", nextEvent = 106, ifNotFlag = "dig_clear" },
+                { text = "Dask's tent", nextEvent = 77, ifNotFlag = "dask_down" },
+                { text = "Dask's chest", nextEvent = 213, ifFlag = "dask_down", ifNotFlag = "chest_c6b" },
+                { text = "King's Barrow", nextEvent = 80 },
+                { text = "The Barrows", nextEvent = 50 },
+                { text = "Peat Bog", nextEvent = 60 }
+            }
+        },
+        [73] = {
+            type = "branch",
+            ifFlag = "spared_sallow",
+            onTrue = 74,
+            onFalse = 72
+        },
+        [74] = {
+            type = "dialogue",
+            setFlag = "sallow_help",
+            text = "A mask by the trench lifts a little. Sallow's voice. 'I owe you. Dask's tent. Go round the back.'",
+            nextEvent = 72
+        },
+        [75] = {
+            type = "check",
+            stat = "dexterity",
+            dc = 12,
+            text = "You slip between the cranes toward the tent.",
+            onPass = 79,
+            onFail = 120
+        },
+        [76] = {
+            type = "branch",
+            ifFlag = "dig_clear",
+            onTrue = 79,
+            onFalse = 75
+        },
+        [77] = {
+            type = "branch",
+            ifFlag = "sallow_help",
+            onTrue = 79,
+            onFalse = 76
+        },
+        [78] = {
+            type = "dialogue",
+            setFlag = "dig_clear",
+            text = "The sappers scatter. Their trench runs straight under the King's Barrow.",
+            nextEvent = 72
+        },
+        [79] = {
+            type = "dialogue",
+            text = "Overseer Dask counts seals by lamplight, in a gold mask. 'The old captain's dog, sniffing at last.'",
+            nextEvent = 107
+        },
+        [106] = {
+            type = "combat",
+            enemyIds = {52, 52},
+            onVictory = 78,
+            onDefeat = "game_over",
+            onFlee = 72
+        },
+        [107] = {
+            type = "combat",
+            enemyIds = {53},
+            boss = true,
+            onVictory = 122,
+            onDefeat = "game_over",
+            onFlee = 72
+        },
+        [120] = {
+            type = "dialogue",
+            text = "A spade clangs on your armour. 'Intruder!'",
+            nextEvent = 121
+        },
+        [121] = {
+            type = "combat",
+            enemyIds = {52, 52},
+            onVictory = 79,
+            onDefeat = "game_over",
+            onFlee = 72
+        },
+        [122] = {
+            type = "reward",
+            setFlag = "dask_down",
+            items = {"Marshal's seal", "Ledger page"},
+            gold = 60,
+            exp = 80,
+            text = "Dask falls. In his chest: an iron seal with a lion and a gear, and a torn ledger page.",
+            nextEvent = 123
+        },
+        [123] = {
+            type = "dialogue",
+            setFlag = "knows_isolde",
+            text = "The page lists seals by name. 'Marshal Isolde, King's Barrow: seal taken. She will wake angry.'",
+            nextEvent = 72
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 4,
+            flag = "chest_c6b",
+            loot = "dig_chest",
+            title = "Dask's chest",
+            text = "Dask's pay chest, under his cot. The Unwound pay well for graves.",
+            nextEvent = 72
+        },
+        [80] = {
+            type = "branch",
+            ifFlag = "met_king",
+            onTrue = 82,
+            onFalse = 81
+        },
+        [81] = {
+            type = "dialogue",
+            setFlag = "met_king",
+            text = "The King's Barrow: a hill of stone with a bronze door, forced open. Cold air breathes out.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "decision",
+            question = "King's Barrow. The door breathes.",
+            options = {
+                { text = "Go inside", nextEvent = 83 },
+                { text = "Search the passage", nextEvent = 182 },
+                { text = "The Barrows", nextEvent = 50 },
+                { text = "Unwound Dig", nextEvent = 70 }
+            }
+        },
+        [83] = {
+            type = "dialogue",
+            text = "Knights in bronze stand along the passage as if on parade. Their heads turn, all at once.",
+            nextEvent = 108
+        },
+        [84] = {
+            type = "decision",
+            question = "The burial hall is ahead. Once you go in, there is no way back.",
+            options = {
+                { text = "Go on", nextEvent = 85 },
+                { text = "Not yet", nextEvent = 82 }
+            }
+        },
+        [85] = {
+            type = "dialogue",
+            text = "A stone throne. On it a woman in bronze armour, a sword across her knees. Her eyes open, green.",
+            nextEvent = 86
+        },
+        [86] = {
+            type = "dialogue",
+            text = "'Thief. You took my seal and woke me. Give it back, or join my knights in the dark.'",
+            nextEvent = 87
+        },
+        [87] = {
+            type = "decision",
+            question = "Dame Isolde rises.",
+            options = {
+                { text = "Return her seal", nextEvent = 88, ifItem = "Marshal's seal" },
+                { text = "Draw steel", nextEvent = 92 }
+            }
+        },
+        [88] = {
+            type = "branch",
+            ifFlag = "knows_isolde",
+            onTrue = 89,
+            onFalse = 90
+        },
+        [89] = {
+            type = "dialogue",
+            text = "You kneel and hold out the seal. 'Isolde. Marshal.' She stops. 'You know my name... and that face.'",
+            nextEvent = 130
+        },
+        [90] = {
+            type = "dialogue",
+            setFlag = "isolde_fought",
+            text = "She snatches the seal, but a stranger's hand holds no oath. 'Not enough!' It only half calms her.",
+            nextEvent = 109
+        },
+        [91] = {
+            type = "dialogue",
+            text = "Isolde sinks back onto the throne and is still. Behind it, a narrow stair leads down.",
+            nextEvent = 93
+        },
+        [92] = {
+            type = "dialogue",
+            setFlag = "isolde_fought",
+            text = "You draw. Isolde laughs, and the bones of her knights rise from the floor around her.",
+            nextEvent = 110
+        },
+        [93] = {
+            type = "dialogue",
+            text = "The stair ends in a small barrow, newer than the rest. The air is dry. Nothing moves.",
+            nextEvent = 94
+        },
+        [108] = {
+            type = "combat",
+            enemyIds = {49, 49},
+            onVictory = 84,
+            onDefeat = "game_over",
+            onFlee = 82
+        },
+        [109] = {
+            type = "combat",
+            enemyIds = {55},
+            boss = "isolde",
+            onVictory = 91,
+            onDefeat = "game_over"
+        },
+        [110] = {
+            type = "combat",
+            enemyIds = {54},
+            boss = "isolde",
+            onVictory = 91,
+            onDefeat = "game_over"
+        },
+        [130] = {
+            type = "reward",
+            setFlag = "isolde_peace",
+            questDone = "Isolde's seal",
+            removeItems = {{"Marshal's seal", 1}},
+            items = {"Marshal's helm"},
+            exp = 200,
+            text = "She takes the seal and hands you her helm. 'Wear it better than I did. Captain.'",
+            nextEvent = 91
+        },
+        [182] = {
+            type = "explore",
+            chance = 50,
+            text = "You feel your way along the dark passage.",
+            enemies = {
+                { ids = {49}, weight = 2 },
+                { ids = {47, 47}, weight = 2 }
+            },
+            finds = {
+                { items = {"Bronze plate"}, text = "A name plate, fallen from a niche.", weight = 2 },
+                { gold = 25, text = "Grave gold, left for a dead king.", weight = 1 },
+                { items = {"Grave dust"}, text = "Dust from a shattered burial urn.", weight = 1 },
+                { text = "Only cold stone under your hand.", weight = 1 }
+            },
+            nextEvent = 82
+        },
+        [94] = {
+            type = "dialogue",
+            text = "A single grave, empty. The earth was thrown out from inside, long ago. A name is carved on the stone.",
+            nextEvent = 95
+        },
+        [95] = {
+            type = "dialogue",
+            setFlag = "knows_self",
+            text = "You know the name at once. It is yours. Below it: 'Captain of Lionsgate. The first to fall.'",
+            nextEvent = 96
+        },
+        [96] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "Steps on the stair. The scavenger, hat in his hands. 'I knew you in the sewers. I was your squire.'",
+            nextEvent = 97
+        },
+        [97] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'She took your seal first, to see if it worked. It did. Lionsgate still stands. Your keep.'",
+            nextEvent = 98
+        },
+        [98] = {
+            type = "reward",
+            npc = "scavenger",
+            setFlag = "squire_told",
+            questDone = "The open barrows",
+            exp = 100,
+            reveal = "lionsgate",
+            text = "He draws a map in the dust: Lionsgate Keep, on the ridge to the north-east.",
+            nextEvent = 131
+        },
+        [131] = {
+            type = "branch",
+            ifFlag = "isolde_peace",
+            onTrue = 132,
+            onFalse = 99
+        },
+        [132] = {
+            type = "dialogue",
+            text = "Above you, Isolde's knights lie down in their graves, one by one. The moor goes quiet.",
+            nextEvent = 99
+        },
+        [99] = {
+            type = "chapter_end",
+            text = "Your own grave is empty. Lionsgate waits on the northern ridge.",
+            nextChapter = 7,
+            nextSubchapter = 0,
+            startEvent = 0
+        }
+    }
+}
+
+-- Phase 1 lists all the chapter's events
+do
+    local ids = C1Chapters.CHAPTER_6.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_6.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
+
+---------------------------------------------------------------------------
+-- CHAPTER 7: "Lionsgate Keep"  (CONTAINS SPOILERS: see also docs/WORLD.md)
+--
+-- Entered through chapter 6's chapter_end (99 -> startEvent 0): the player knows they were the last
+-- captain of Lionsgate. Zoom map "keep" (C1Map, sheet mapBarrow col 1), background keepBG,
+-- interiors per place (hallBG; the hut, barracks, armory and cistern reuse older interiors), music per place and
+-- for the boss (music.bosses.lion) in C1Main.
+-- Story: the ghosts of the Order still hold the keep and do not know their captain. Breaker Vosk's
+-- Unwound dig a tunnel under the inner wall to steal the Lion key, the only key to the Clockspire.
+-- Three memories (the banner, the letters, the oath) give the player back their name in the
+-- captain's chair. The Bronze Lion guards the north gate: with the shield and the memory it lies
+-- down (peace), otherwise it fights. The scavenger, his old squire, shows the road to the spire.
+--
+-- Flags:
+--   keep_arrived                                 arrival (starts "Lionsgate")
+--   met_wenna / met_bailey / met_brannoc / met_gage / met_ramparts / met_cistern / met_hall
+--   mem_quest -> mem_banner + mem_letters + mem_oath -> captain_memory   quest "The captain's memory"
+--   trials_quest -> trial_steel + trial_mercy + trial_oath -> trials_done
+--                   (trial_cruel fails it)       quest "Brannoc's trials"
+--   tobin_quest -> tobin_saved -> tobin_paid     quest "Wenna's boy" (also postern_known)
+--   forge_quest -> gage_done                     quest "The cold forge"
+--   gage_trust                                   Gage forges up to +3 (hale/brann/corra_trust or the quest)
+--   vosk_down / knows_key / postern_known / has_lionshield
+--   lion_peace / lion_fought                     the Bronze Lion (peace or fight)
+--   keep_done                                    quest "Lionsgate" (reveal clockspire)
+--
+-- Event graph (ids). [cond] = the option only shows if met.
+-- RIDGE: 0 -> 1 -> 2 -> 7 -> 3 {Up to the keep: 5 | Scavenger: 6 shop | Notice stone: 210 bounty}
+--   5 {Outer Bailey: 20 | Hollin's Hut: 10 | Ramparts: 50 | The Cistern: 60 | Ridge Road: 3}
+-- HUT: 10 branch [met_wenna: 12 | 11 -> 12]  12 {Trade: 160 | Talk: 13 | Rest: 14 | Games: 215 | Back: 5}
+--   13 {The keep: 16 -> 19 | Your son [no tobin_paid]: 17 branch [tobin_saved: 170 reward -> 174
+--      | 173 branch [tobin_quest: 172 | 171 quest]] | The ghosts: 18 | Never mind: 12}
+--   14 branch [blessed: 165 free | 15 {Pay 14 gold: 167}] -> 166 rest -> 12
+--   215 {Higher or Lower: 200 | Twenty-One: 212 | Dice: 216 | Darts: 217 (Wenna) | Back: 12}
+-- BAILEY: 20 branch [met_bailey: 22 | 21 -> 23 -> fight 100 (flee: 3) -> 24 -> 22]
+--   22 {Inner gate: 25 branch [trials_done: 27 -> 70 | 29] | Vosk's breach [no vosk_down]: 26 -> 120
+--      -> fight 121 (boss, flee: 22) -> 122 -> 123 (knows_key) | Vosk's tunnel [vosk_down]: 28 -> 70
+--      | Vosk's chest: 213 lockpick | Search: 180 explore | Barracks: 30 | Armory: 40 | Ridge Road: 3}
+-- BARRACKS: 30 branch [met_brannoc: 32 | 31 -> 33 -> 34 (trials_quest) -> 32]
+--   32 {Steel: 140 -> fight 141 -> 142 | Mercy: 139 branch [trial_cruel: 39 | 143 -> 144 {145 spare
+--      | 148 trial_cruel}] | Oath: 146 {147 -> 152 (mem_oath) | 151 wrong} | Talk: 36 | ...}
+--   142/145/152 -> 149 -> 153 -> 154 (all three) -> 155 reward (trials_done) -> 32
+-- ARMORY: 40 branch [met_gage: 42 | 41 -> 43 -> 44/46/47 (any trust: 45 gage_trust) -> 42]
+--   42 {Forge: 48 branch [gage_trust: 164 +3 | 163 +2] | Trade: 161 | Set a gem: 211 | Talk: 49
+--      branch [gage_done: 156 | 157 branch [forge_quest: 158 (2 Steel ingot: 150 -> 175 | 162) | 159]]}
+-- RAMPARTS (cold): 50 branch [met_ramparts: 52 | 51 -> fight 53 (flee: 52) -> 54 -> 52]
+--   52 {Beacon tower [no mem_banner]: 55 -> fight 105 -> 56 -> 57 (mem_banner) | Tower chest: 214
+--      | Walk the walls: 181 explore | Outer Bailey: 22 | Ridge Road: 3}
+-- CISTERN (dark): 60 branch [met_cistern: 62 | 61 -> 62]
+--   62 {Call for Tobin [tobin_quest]: 63 -> fight 106 -> 64 (tobin_saved) -> 65 (postern_known)
+--      | A dry niche: 66 -> fight 107 -> 69 -> 67 (mem_letters) | Postern stair: 68 -> 70 | Wade: 182}
+-- HALL: 70 branch [met_hall: 72 | 71 -> 73 -> 72]
+--   72 {Take the shield: 74 | The captain's chair: 75 -> 76 -> 77 (all three memories: 78 -> 130
+--      -> 131 branch [isolde_peace: 132]) else 79 | The Lion Gate: 80 {Go on: 81 | Not yet: 72}}
+-- LION GATE: 81 -> 82 -> 83 branch [trials_done: 84 heal] -> 85 {Raise the shield [has_lionshield]:
+--   86 branch [captain_memory: 87 -> 88 peace | 90 -> fight 109 (half)] | Draw steel: 92 -> fight 110}
+--   fights -> 89; all -> 91 -> 93 -> 94 -> 95 branch [captain_memory: 96 | 97] -> 98 (reveal) -> 99
+--   99 end -> chapter 8
+
+C1Chapters.CHAPTER_7 = {
+    id = 7,
+    name = "Lionsgate Keep",
+
+    phases = {
+        [1] = {
+            name = "Lionsgate Keep",
+            background = "keepBG",
+            events = {}  -- filled below with every id in events
+        }
+    },
+
+    -- Places of the "keep" map (C1Map) -> events
+    places = {
+        ridge = {0, 1, 2, 3, 5, 6, 7, 210},
+        hollin = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217},
+        bailey = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 100, 120, 121, 122, 123, 180, 213},
+        barracks = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 151, 152, 153, 154, 155},
+        armory = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 156, 157, 158, 159, 161, 162, 163, 164, 175, 211},
+        ramparts = {50, 51, 52, 53, 54, 55, 56, 57, 105, 181, 214},
+        cistern = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 106, 107, 182},
+        captainhall = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 130, 131, 132},
+        liongate = {81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 109, 110, 99},
+    },
+
+    -- Interiors: their own background (Chapters:GetBackground)
+    backgrounds = {hollin = "lanternBG", barracks = "cryptBG", armory = "workshopBG", cistern = "caveBG", captainhall = "hallBG"},
+
+    -- Fast travel from the map: place -> entry event (the Lion Gate has none)
+    hubs = {
+        ridge = 3,
+        hollin = 10,
+        bailey = 20,
+        barracks = 30,
+        armory = 40,
+        ramparts = 50,
+        cistern = 60,
+        captainhall = 70,
+    },
+
+    -- Zone hazards (Chapters.HAZARDS): wind on the Ramparts (WARM; the Ghost cloak) and the
+    -- black Cistern (LIGHT)
+    hazards = {
+        ramparts = "cold",
+        cistern = "dark",
+    },
+
+    -- Journal (A on the map). Hints <= 2 lines of 31
+    quests = {
+        {
+            name = "Lionsgate",
+            start = "keep_arrived",
+            done = "keep_done",
+            hints = {
+                { ifFlag = "vosk_down", text = "Get into the hall and find the Lion Gate.", place = "captainhall" },
+                { ifFlag = "trials_done", text = "The inner gate is open. Go to the hall.", place = "bailey" },
+                { ifFlag = "postern_known", text = "A stair in the Cistern leads into the keep.", place = "cistern" },
+                { text = "Get past the inner gate, in the Outer Bailey.", place = "bailey" }
+            },
+            doneText = "You hold the Lion key."
+        },
+        {
+            name = "The captain's memory",
+            start = "mem_quest",
+            done = "captain_memory",
+            hints = {
+                { ifFlag = "mem_oath", ifItem = "Lion shield", text = "Sit in the captain's chair, in the hall.", place = "captainhall" },
+                { ifNotFlag = "mem_banner", text = "Climb the beacon tower on the Ramparts.", place = "ramparts" },
+                { ifNotFlag = "mem_letters", text = "Something of yours lies in the Cistern.", place = "cistern" },
+                { ifNotFlag = "mem_oath", text = "Brannoc in the Barracks knows the oath.", place = "barracks" },
+                { text = "Sit in the captain's chair, in the hall.", place = "captainhall" }
+            },
+            doneText = "You remember your name."
+        },
+        {
+            name = "Brannoc's trials",
+            start = "trials_quest",
+            done = "trials_done",
+            fail = "trial_cruel",
+            failText = "Brannoc will not open the gate.",
+            hints = {
+                { ifFlag = "trial_steel", text = "Pass the trials of mercy and the oath.", place = "barracks" },
+                { text = "Steel, mercy and the oath. Ask Brannoc.", place = "barracks" }
+            },
+            doneText = "The inner gate is open to you."
+        },
+        {
+            name = "Wenna's boy",
+            start = "tobin_quest",
+            done = "tobin_paid",
+            hints = {
+                { ifFlag = "tobin_saved", text = "Take Tobin home to Hollin's Hut.", place = "hollin" },
+                { text = "Find Tobin in the dark Cistern. Take a light.", place = "cistern" }
+            },
+            doneText = "Tobin is home with his mother."
+        },
+        {
+            name = "The cold forge",
+            start = "forge_quest",
+            done = "gage_done",
+            hints = {
+                { ifItem = "Steel ingot", ifCount = 2, text = "You have 2 steel ingots. Take them to Gage.", place = "armory" },
+                { text = "Gage needs 2 steel ingots. Breakers carry them.", place = "bailey" }
+            },
+            doneText = "Gage lit the forge with ghost fire."
+        },
+    },
+
+    events = {
+        [0] = {
+            type = "dialogue",
+            setFlag = "keep_arrived",
+            text = "The road leaves the moor and climbs a bare ridge. At the top, black against the sky: Lionsgate Keep.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "Banners hang in rags from the towers. Smoke rises in the outer yard: brass masks have made camp there.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger is waiting at the last bend, out of breath. 'Captain. Sir. I mean... welcome home.'",
+            nextEvent = 7
+        },
+        [3] = {
+            type = "decision",
+            question = "Ridge Road. The keep looms above.",
+            options = {
+                { text = "Up to the keep", nextEvent = 5 },
+                { text = "Scavenger", nextEvent = 6 },
+                { text = "Notice stone", nextEvent = 210 }
+            }
+        },
+        [5] = {
+            type = "decision",
+            question = "Paths up the ridge.",
+            options = {
+                { text = "Outer Bailey", nextEvent = 20 },
+                { text = "Hollin's Hut", nextEvent = 10 },
+                { text = "Ramparts", nextEvent = 50 },
+                { text = "The Cistern", nextEvent = 60 },
+                { text = "Ridge Road", nextEvent = 3 }
+            }
+        },
+        [6] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'Still selling, sir. Old habits. You used to haggle worse than this.'",
+            nextEvent = 3
+        },
+        [7] = {
+            type = "dialogue",
+            npc = "scavenger",
+            setFlag = "mem_quest",
+            text = "'The ghosts of your knights still hold the keep. They don't know you. Vell's breakers want in.'",
+            nextEvent = 3
+        },
+        [210] = {
+            type = "minigame",
+            game = "bounty",
+            board = "keep",
+            text = "A milestone covered in notices, pinned under stones against the wind.",
+            nextEvent = 3
+        },
+        [10] = {
+            type = "branch",
+            ifFlag = "met_wenna",
+            onTrue = 12,
+            onFalse = 11
+        },
+        [11] = {
+            type = "dialogue",
+            npc = "wenna",
+            setFlag = "met_wenna",
+            text = "A stone hut under the walls, goats in the yard. A tall shepherd bars the door. 'Wenna. Friend or mask?'",
+            nextEvent = 12
+        },
+        [12] = {
+            type = "decision",
+            npc = "wenna",
+            question = "Hollin's Hut. Goats and peat smoke.",
+            options = {
+                { text = "Trade", nextEvent = 160 },
+                { text = "Talk", nextEvent = 13 },
+                { text = "Rest", nextEvent = 14 },
+                { text = "Fireside games", nextEvent = 215 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [13] = {
+            type = "decision",
+            npc = "wenna",
+            question = "'Well? Say it.'",
+            options = {
+                { text = "The keep", nextEvent = 16 },
+                { text = "Your son", nextEvent = 17, ifNotFlag = "tobin_paid" },
+                { text = "The ghosts", nextEvent = 18 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [14] = {
+            type = "branch",
+            ifFlag = "blessed",
+            onTrue = 165,
+            onFalse = 15
+        },
+        [15] = {
+            type = "decision",
+            npc = "wenna",
+            question = "'Fourteen coins for the loft.'",
+            options = {
+                { text = "Pay 14 gold", nextEvent = 167, ifGold = 14 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [16] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "'My family kept the Order's goats for two hundred years. Then the clock in the keep stopped.'",
+            nextEvent = 19
+        },
+        [17] = {
+            type = "branch",
+            ifFlag = "tobin_saved",
+            onTrue = 170,
+            onFalse = 173
+        },
+        [18] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "'They don't hurt us. They look for someone. Every night, the same name, and I can't make it out.'",
+            nextEvent = 13
+        },
+        [19] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "'Now the knights walk the walls at night, and the masks dig under them by day.'",
+            nextEvent = 13
+        },
+        [160] = {
+            type = "shop",
+            npc = "wenna",
+            trader = "wenna",
+            text = "'Cheese, mutton, wool. And what the masks left behind.'",
+            nextEvent = 12
+        },
+        [165] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "Wenna sees the chapel mark on you. 'The blessed sleep free here. Mind the goats.'",
+            nextEvent = 166
+        },
+        [166] = {
+            type = "rest",
+            npc = "wenna",
+            text = "All night, armour clanks on the walls above. Nobody comes down.",
+            nextEvent = 12
+        },
+        [167] = {
+            type = "reward",
+            npc = "wenna",
+            gold = -14,
+            text = "You pay. The loft smells of hay and goat, and it is warm.",
+            nextEvent = 166
+        },
+        [170] = {
+            type = "reward",
+            npc = "wenna",
+            setFlag = "tobin_paid",
+            questDone = "Wenna's boy",
+            items = {"Ridge boots"},
+            gold = 70,
+            exp = 80,
+            text = "Wenna hugs Tobin until he squeaks. Then she gives you her husband's boots.",
+            nextEvent = 174
+        },
+        [171] = {
+            type = "dialogue",
+            npc = "wenna",
+            setFlag = "tobin_quest",
+            text = "'My Tobin went into the old cistern for scrap. Three days gone. Bring him back. Please.'",
+            nextEvent = 13
+        },
+        [172] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "'The cistern is under the west wall, dark as a grave. Take a light, and bring my boy.'",
+            nextEvent = 13
+        },
+        [173] = {
+            type = "branch",
+            ifFlag = "tobin_quest",
+            onTrue = 172,
+            onFalse = 171
+        },
+        [174] = {
+            type = "dialogue",
+            setFlag = "postern_known",
+            text = "Tobin grins. 'There's a stair in the cistern, sir. It goes right up into the keep.'",
+            nextEvent = 13
+        },
+        [200] = {
+            type = "minigame",
+            game = "cards",
+            patron = true,
+            text = "A drover cuts the deck on his knee. 'Fifteen a hand. Higher or lower.'",
+            bet = 15,
+            nextEvent = 215
+        },
+        [212] = {
+            type = "minigame",
+            game = "twentyone",
+            patron = true,
+            text = "An old herder deals by the fire. 'Twenty-One. Fifteen a hand.'",
+            bet = 15,
+            nextEvent = 215
+        },
+        [215] = {
+            type = "decision",
+            question = "Herders play by the fire.",
+            options = {
+                { text = "Higher or Lower", nextEvent = 200, ifGold = 15 },
+                { text = "Twenty-One", nextEvent = 212, ifGold = 15 },
+                { text = "Dice: Farkle", nextEvent = 216, ifGold = 15 },
+                { text = "Darts", nextEvent = 217, ifGold = 12 },
+                { text = "Back", nextEvent = 12 }
+            }
+        },
+        [216] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            text = "A girl shakes the dice in a horn cup. 'Farkle. Fifteen a game.'",
+            bet = 15,
+            nextEvent = 215
+        },
+        [217] = {
+            type = "minigame",
+            npc = "wenna",
+            game = "darts",
+            text = "Wenna pulls three darts from the door. 'Twelve a round. I hunt crows.'",
+            bet = 12,
+            nextEvent = 215
+        },
+        [20] = {
+            type = "branch",
+            ifFlag = "met_bailey",
+            onTrue = 22,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            setFlag = "met_bailey",
+            text = "The outer yard is a camp of tents and siege cranes. Breakers in brass masks hack at the inner wall.",
+            nextEvent = 23
+        },
+        [22] = {
+            type = "decision",
+            question = "Outer Bailey. Picks ring on stone.",
+            options = {
+                { text = "The inner gate", nextEvent = 25 },
+                { text = "Vosk's breach", nextEvent = 26, ifNotFlag = "vosk_down" },
+                { text = "Vosk's tunnel", nextEvent = 28, ifFlag = "vosk_down" },
+                { text = "Vosk's chest", nextEvent = 213, ifFlag = "vosk_down", ifNotFlag = "chest_c7a" },
+                { text = "Search the camp", nextEvent = 180 },
+                { text = "Barracks", nextEvent = 30 },
+                { text = "Armory", nextEvent = 40 },
+                { text = "Ridge Road", nextEvent = 3 }
+            }
+        },
+        [23] = {
+            type = "dialogue",
+            text = "Two of them see you and drop their picks. 'It's him! The one Dask wrote about!'",
+            nextEvent = 100
+        },
+        [24] = {
+            type = "dialogue",
+            text = "They run for the tents. On the inner wall, a carved lion's head watches the yard.",
+            nextEvent = 22
+        },
+        [25] = {
+            type = "branch",
+            ifFlag = "trials_done",
+            onTrue = 27,
+            onFalse = 29
+        },
+        [26] = {
+            type = "dialogue",
+            text = "A tent of red canvas by the breach. Inside, a big man in a dented brass mask reads a map.",
+            nextEvent = 120
+        },
+        [27] = {
+            type = "dialogue",
+            text = "Brannoc's ghosts lift the bar. The gate swings open without a sound. 'Your hall, Captain.'",
+            nextEvent = 70
+        },
+        [28] = {
+            type = "dialogue",
+            text = "Vosk's tunnel runs under the inner wall, shored with stolen coffin boards. Light at the far end.",
+            nextEvent = 70
+        },
+        [29] = {
+            type = "dialogue",
+            text = "The inner gate is oak and iron, barred from inside. A cold voice through the slot: 'Prove yourself first.'",
+            nextEvent = 22
+        },
+        [100] = {
+            type = "combat",
+            enemyIds = {59, 60},
+            onVictory = 24,
+            onDefeat = "game_over",
+            onFlee = 3
+        },
+        [120] = {
+            type = "dialogue",
+            text = "'Vosk. Breaker. Vell wants the Lion key from the hall in there. Step aside, dead man.'",
+            nextEvent = 121
+        },
+        [121] = {
+            type = "combat",
+            enemyIds = {62},
+            boss = true,
+            onVictory = 122,
+            onDefeat = "game_over",
+            onFlee = 22
+        },
+        [122] = {
+            type = "reward",
+            setFlag = "vosk_down",
+            gold = 80,
+            exp = 120,
+            text = "Vosk falls on his map. It shows a tunnel under the inner wall, almost done.",
+            nextEvent = 123
+        },
+        [123] = {
+            type = "dialogue",
+            setFlag = "knows_key",
+            text = "A note in his belt: 'Lion key to the Clockspire before the frost. Only it opens the spire. -V'",
+            nextEvent = 22
+        },
+        [180] = {
+            type = "explore",
+            chance = 50,
+            text = "You search between the tents.",
+            enemies = {
+                { ids = {59}, weight = 3 },
+                { ids = {59, 60}, weight = 2 },
+                { ids = {56}, weight = 1 }
+            },
+            finds = {
+                { items = {"Steel ingot"}, text = "A steel ingot, meant for a battering ram.", weight = 1 },
+                { items = {"Mutton stew"}, text = "A pot of stew, still warm. Nobody will miss it.", weight = 2 },
+                { gold = 18, text = "A breaker's purse, dropped in the mud.", weight = 2 },
+                { text = "Cold ashes and broken picks.", weight = 2 }
+            },
+            nextEvent = 22
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 4,
+            flag = "chest_c7a",
+            loot = "keep_chest",
+            title = "Vosk's chest",
+            text = "Vosk's pay chest, iron-bound, under his map table.",
+            nextEvent = 22
+        },
+        [30] = {
+            type = "branch",
+            ifFlag = "met_brannoc",
+            onTrue = 32,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            setFlag = "met_brannoc",
+            text = "Bunks in neat rows, blankets folded. Pale knights sit on them, polishing swords that aren't there.",
+            nextEvent = 33
+        },
+        [32] = {
+            type = "decision",
+            npc = "brannoc",
+            question = "Barracks. The ghosts watch you.",
+            options = {
+                { text = "Trial of steel", nextEvent = 140, ifNotFlag = "trial_steel" },
+                { text = "Trial of mercy", nextEvent = 139, ifNotFlag = "trial_mercy" },
+                { text = "Trial of the oath", nextEvent = 146, ifNotFlag = "trial_oath" },
+                { text = "Talk", nextEvent = 36 },
+                { text = "Outer Bailey", nextEvent = 22 },
+                { text = "Armory", nextEvent = 40 }
+            }
+        },
+        [33] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "A broad ghost stands. 'Sergeant Brannoc. You wear the captain's face. Lots of things do, these days.'",
+            nextEvent = 34
+        },
+        [34] = {
+            type = "dialogue",
+            npc = "brannoc",
+            setFlag = "trials_quest",
+            text = "'Pass the three trials of the Order, and the gate is yours. Steel, mercy and the oath.'",
+            nextEvent = 32
+        },
+        [35] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "'Steel, mercy and the oath. The captain wrote them himself, the day the Order swore.'",
+            nextEvent = 32
+        },
+        [36] = {
+            type = "branch",
+            ifFlag = "trials_done",
+            onTrue = 37,
+            onFalse = 38
+        },
+        [37] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "'The lads feel better with you here, sir. Even if you don't remember their names.'",
+            nextEvent = 32
+        },
+        [38] = {
+            type = "branch",
+            ifFlag = "trial_cruel",
+            onTrue = 39,
+            onFalse = 35
+        },
+        [39] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "Brannoc won't look at you. 'The gate stays barred. Find your own way in, stranger.'",
+            nextEvent = 32
+        },
+        [139] = {
+            type = "branch",
+            ifFlag = "trial_cruel",
+            onTrue = 39,
+            onFalse = 143
+        },
+        [140] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "'Steel first.' Two knights rise from their bunks and draw pale blades. 'Don't hold back, sir.'",
+            nextEvent = 141
+        },
+        [141] = {
+            type = "combat",
+            enemyIds = {56, 56},
+            onVictory = 142,
+            onDefeat = "game_over",
+            onFlee = 32
+        },
+        [142] = {
+            type = "dialogue",
+            npc = "brannoc",
+            setFlag = "trial_steel",
+            text = "The knights bow and sit down again. 'Good. The captain fought just like that. Badly, but bravely.'",
+            nextEvent = 149
+        },
+        [143] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "Two ghosts drag in a boy in a brass mask, shaking. 'A breaker. Caught him in the well. Your call.'",
+            nextEvent = 144
+        },
+        [144] = {
+            type = "decision",
+            question = "The boy waits for the blade.",
+            options = {
+                { text = "Let him go", nextEvent = 145 },
+                { text = "Strike him down", nextEvent = 148 }
+            }
+        },
+        [145] = {
+            type = "dialogue",
+            npc = "brannoc",
+            setFlag = "trial_mercy",
+            text = "You cut his ropes. He runs. Brannoc nods slowly. 'The captain never killed the beaten. Mercy, passed.'",
+            nextEvent = 149
+        },
+        [146] = {
+            type = "decision",
+            npc = "brannoc",
+            question = "'Finish the oath. Wind the clock...'",
+            options = {
+                { text = "...keep the gate", nextEvent = 147 },
+                { text = "...wake the dead", nextEvent = 151 },
+                { text = "...take the gold", nextEvent = 151 }
+            }
+        },
+        [147] = {
+            type = "dialogue",
+            npc = "brannoc",
+            setFlag = "trial_oath",
+            text = "Every ghost in the room says it with you: 'Wind the clock, keep the gate.' Brannoc's voice cracks.",
+            nextEvent = 152
+        },
+        [148] = {
+            type = "dialogue",
+            npc = "brannoc",
+            setFlag = "trial_cruel",
+            text = "The boy falls. The barracks go cold. 'The captain would never...' Brannoc turns away. 'Failed.'",
+            nextEvent = 32
+        },
+        [149] = {
+            type = "branch",
+            ifFlag = "trial_steel",
+            onTrue = 153,
+            onFalse = 32
+        },
+        [151] = {
+            type = "dialogue",
+            npc = "brannoc",
+            text = "'No. Not those words.' Brannoc shakes his head. 'Ask the quartermaster. He never forgets.'",
+            nextEvent = 32
+        },
+        [152] = {
+            type = "dialogue",
+            npc = "brannoc",
+            setFlag = "mem_oath",
+            text = "'You remember the words. Not the man yet, maybe. But the words.'",
+            nextEvent = 149
+        },
+        [153] = {
+            type = "branch",
+            ifFlag = "trial_mercy",
+            onTrue = 154,
+            onFalse = 32
+        },
+        [154] = {
+            type = "branch",
+            ifFlag = "trial_oath",
+            onTrue = 155,
+            onFalse = 32
+        },
+        [155] = {
+            type = "reward",
+            npc = "brannoc",
+            setFlag = "trials_done",
+            questDone = "Brannoc's trials",
+            items = {"Ghost cloak"},
+            exp = 150,
+            text = "Brannoc kneels, and the barracks kneel with him. 'Captain. The inner gate is open to you.'",
+            nextEvent = 32
+        },
+        [40] = {
+            type = "branch",
+            ifFlag = "met_gage",
+            onTrue = 42,
+            onFalse = 41
+        },
+        [41] = {
+            type = "dialogue",
+            setFlag = "met_gage",
+            text = "Racks of rusty pikes, and a cold forge. A thin ghost counts arrows into a barrel, over and over.",
+            nextEvent = 43
+        },
+        [42] = {
+            type = "decision",
+            npc = "gage",
+            question = "The Armory. 'Next!'",
+            options = {
+                { text = "Forge", nextEvent = 48 },
+                { text = "Trade", nextEvent = 161 },
+                { text = "Set a gem", nextEvent = 211 },
+                { text = "Talk", nextEvent = 49 },
+                { text = "Barracks", nextEvent = 30 },
+                { text = "Outer Bailey", nextEvent = 22 }
+            }
+        },
+        [43] = {
+            type = "dialogue",
+            npc = "gage",
+            text = "'Gage, quartermaster. Sign for what you take. Wind the clock, keep the gate. Next!'",
+            nextEvent = 44
+        },
+        [44] = {
+            type = "branch",
+            ifFlag = "hale_trust",
+            onTrue = 45,
+            onFalse = 46
+        },
+        [45] = {
+            type = "dialogue",
+            npc = "gage",
+            setFlag = "gage_trust",
+            text = "He squints at your blade. 'Good smithing on that. A friend of smiths is a friend of mine.'",
+            nextEvent = 42
+        },
+        [46] = {
+            type = "branch",
+            ifFlag = "brann_trust",
+            onTrue = 45,
+            onFalse = 47
+        },
+        [47] = {
+            type = "branch",
+            ifFlag = "corra_trust",
+            onTrue = 45,
+            onFalse = 42
+        },
+        [48] = {
+            type = "branch",
+            ifFlag = "gage_trust",
+            onTrue = 164,
+            onFalse = 163
+        },
+        [49] = {
+            type = "branch",
+            ifFlag = "gage_done",
+            onTrue = 156,
+            onFalse = 157
+        },
+        [150] = {
+            type = "reward",
+            npc = "gage",
+            setFlag = "gage_done",
+            questDone = "The cold forge",
+            removeItems = {{"Steel ingot", 2}},
+            items = {"Warden plate"},
+            exp = 90,
+            text = "Gage feeds the steel to the forge. Blue fire roars up. He hands you a coat of plate.",
+            nextEvent = 175
+        },
+        [156] = {
+            type = "dialogue",
+            npc = "gage",
+            text = "'Forge is hot, stock is counted. Wind the clock, keep the gate. Next!'",
+            nextEvent = 42
+        },
+        [157] = {
+            type = "branch",
+            ifFlag = "forge_quest",
+            onTrue = 158,
+            onFalse = 159
+        },
+        [158] = {
+            type = "branch",
+            ifItem = "Steel ingot",
+            ifCount = 2,
+            onTrue = 150,
+            onFalse = 162
+        },
+        [159] = {
+            type = "dialogue",
+            npc = "gage",
+            setFlag = "forge_quest",
+            text = "'Forge went cold with the clock. Two steel ingots and I can light it with ghost fire.'",
+            nextEvent = 42
+        },
+        [161] = {
+            type = "shop",
+            npc = "gage",
+            trader = "gage",
+            text = "'Order stock. Gold only, the dead take gold. Don't ask me why.'",
+            nextEvent = 42
+        },
+        [162] = {
+            type = "dialogue",
+            npc = "gage",
+            text = "'Two steel ingots, sir. The breakers in the bailey carry them for their rams.'",
+            nextEvent = 42
+        },
+        [163] = {
+            type = "forge",
+            npc = "gage",
+            text = "'The forge is cold. Up to +2 on embers. Bring steel and I'll light it proper.'",
+            question = "'Sign here. What is it?'",
+            maxLevel = 2,
+            nextEvent = 42
+        },
+        [164] = {
+            type = "forge",
+            npc = "gage",
+            text = "The forge roars blue with ghost fire. 'Up to +3, sir. Like the old days.'",
+            question = "'Sign here. What is it?'",
+            maxLevel = 3,
+            nextEvent = 42
+        },
+        [175] = {
+            type = "dialogue",
+            npc = "gage",
+            setFlag = "gage_trust",
+            text = "'Forge is yours now, sir. Up to +3, any day.'",
+            nextEvent = 42
+        },
+        [211] = {
+            type = "socket",
+            npc = "gage",
+            gold = 35,
+            text = "'Gems in the hilt? The captain liked a garnet. Thirty-five.'",
+            question = "Set a gem in what?",
+            nextEvent = 42
+        },
+        [50] = {
+            type = "branch",
+            ifFlag = "met_ramparts",
+            onTrue = 52,
+            onFalse = 51
+        },
+        [51] = {
+            type = "dialogue",
+            setFlag = "met_ramparts",
+            text = "Wind howls along the walls. Frost on every stone. A stone beast on a merlon turns its head.",
+            nextEvent = 53
+        },
+        [52] = {
+            type = "decision",
+            question = "The Ramparts. Ice and wind.",
+            options = {
+                { text = "Beacon tower", nextEvent = 55, ifNotFlag = "mem_banner" },
+                { text = "Tower chest", nextEvent = 214, ifNotFlag = "chest_c7b" },
+                { text = "Walk the walls", nextEvent = 181 },
+                { text = "Outer Bailey", nextEvent = 22 },
+                { text = "Ridge Road", nextEvent = 3 }
+            }
+        },
+        [53] = {
+            type = "combat",
+            enemyIds = {58},
+            onVictory = 54,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [54] = {
+            type = "dialogue",
+            text = "The gargoyle cracks apart. Further along, the beacon tower stands dark against the snow.",
+            nextEvent = 52
+        },
+        [55] = {
+            type = "dialogue",
+            text = "Ghost archers still hold the beacon tower. They nock pale arrows as you climb.",
+            nextEvent = 105
+        },
+        [56] = {
+            type = "dialogue",
+            text = "Behind the cold beacon, a chest. In it, a folded banner: a lion holding a gear, in your colours.",
+            nextEvent = 57
+        },
+        [57] = {
+            type = "dialogue",
+            setFlag = "mem_banner",
+            text = "You remember raising it here, the morning the Order rode north. Rain, horns, a squire laughing.",
+            nextEvent = 52
+        },
+        [105] = {
+            type = "combat",
+            enemyIds = {57, 57},
+            onVictory = 56,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [181] = {
+            type = "explore",
+            chance = 50,
+            text = "You walk the frozen walls.",
+            enemies = {
+                { ids = {58}, weight = 3 },
+                { ids = {57}, weight = 2 },
+                { ids = {58, 57}, weight = 1 }
+            },
+            finds = {
+                { items = {"Stone shard"}, text = "A chip of gargoyle, still warm.", weight = 2 },
+                { items = {"Steel ingot"}, text = "A steel ingot in an old arrow crate.", weight = 1 },
+                { gold = 20, text = "A purse frozen into the ice.", weight = 1 },
+                { text = "Snow, wind and empty arrow slits.", weight = 2 }
+            },
+            nextEvent = 52
+        },
+        [214] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 4,
+            flag = "chest_c7b",
+            loot = "tower_chest",
+            title = "Tower chest",
+            text = "An archers' chest, frozen to the floor of a tower. The lock is rimed with ice.",
+            nextEvent = 52
+        },
+        [60] = {
+            type = "branch",
+            ifFlag = "met_cistern",
+            onTrue = 62,
+            onFalse = 61
+        },
+        [61] = {
+            type = "dialogue",
+            setFlag = "met_cistern",
+            text = "Stairs go down into black water. Arches, chains, and something moving under the surface.",
+            nextEvent = 62
+        },
+        [62] = {
+            type = "decision",
+            question = "The Cistern. Water drips.",
+            options = {
+                { text = "Call for Tobin", nextEvent = 63, ifFlag = "tobin_quest", ifNotFlag = "tobin_saved" },
+                { text = "A dry niche", nextEvent = 66, ifNotFlag = "mem_letters" },
+                { text = "Postern stair", nextEvent = 68, ifFlag = "postern_known" },
+                { text = "Wade the tunnels", nextEvent = 182 },
+                { text = "Ridge Road", nextEvent = 3 }
+            }
+        },
+        [63] = {
+            type = "dialogue",
+            text = "A thin voice from a ledge: 'Here! Mind the leeches!' Something long slides toward you.",
+            nextEvent = 106
+        },
+        [64] = {
+            type = "dialogue",
+            setFlag = "tobin_saved",
+            text = "Tobin: cold and starving, but alive. He clings to your arm and won't let go.",
+            nextEvent = 65
+        },
+        [65] = {
+            type = "dialogue",
+            setFlag = "postern_known",
+            text = "He points into the dark. 'There's a stair back there, sir. Up into the keep. Mum won't believe me.'",
+            nextEvent = 62
+        },
+        [66] = {
+            type = "dialogue",
+            text = "A strongbox in a dry niche, stamped with a lion. A pale knight stands over it. 'The captain's. Begone.'",
+            nextEvent = 107
+        },
+        [67] = {
+            type = "dialogue",
+            setFlag = "mem_letters",
+            text = "Your own hand: 'If I fall, keep the gate.' You remember writing it by candlelight.",
+            nextEvent = 62
+        },
+        [68] = {
+            type = "dialogue",
+            text = "A narrow stair climbs inside the wall, slick with damp. At the top, a door into the keep.",
+            nextEvent = 70
+        },
+        [69] = {
+            type = "dialogue",
+            text = "Inside the box, letters tied with a ribbon. To a squire. To a marshal. Never sent.",
+            nextEvent = 67
+        },
+        [106] = {
+            type = "combat",
+            enemyIds = {61, 61},
+            onVictory = 64,
+            onDefeat = "game_over",
+            onFlee = 62
+        },
+        [107] = {
+            type = "combat",
+            enemyIds = {56},
+            onVictory = 69,
+            onDefeat = "game_over",
+            onFlee = 62
+        },
+        [182] = {
+            type = "explore",
+            chance = 50,
+            text = "You wade through the flooded tunnels.",
+            enemies = {
+                { ids = {61}, weight = 3 },
+                { ids = {61, 61}, weight = 1 },
+                { ids = {56}, weight = 1 }
+            },
+            finds = {
+                { items = {"Health Potion"}, text = "A potion in a drowned pack.", weight = 1 },
+                { gold = 22, text = "Coins thrown in a well, long ago.", weight = 2 },
+                { items = {"Mana Potion"}, text = "A blue vial on a ledge.", weight = 1 },
+                { text = "Only black water and the drip.", weight = 2 }
+            },
+            nextEvent = 62
+        },
+        [70] = {
+            type = "branch",
+            ifFlag = "met_hall",
+            onTrue = 72,
+            onFalse = 71
+        },
+        [71] = {
+            type = "dialogue",
+            setFlag = "met_hall",
+            text = "The great hall of Lionsgate. Long tables, a cold hearth, and a chair at the end carved with a lion.",
+            nextEvent = 73
+        },
+        [72] = {
+            type = "decision",
+            question = "The Captain's Hall.",
+            options = {
+                { text = "Take the shield", nextEvent = 74, ifNotFlag = "has_lionshield" },
+                { text = "The captain's chair", nextEvent = 75, ifNotFlag = "captain_memory" },
+                { text = "The Lion Gate", nextEvent = 80 },
+                { text = "Outer Bailey", nextEvent = 22 }
+            }
+        },
+        [73] = {
+            type = "dialogue",
+            text = "Over the hearth hangs a shield, dented and polished: a lion holding a gear.",
+            nextEvent = 72
+        },
+        [74] = {
+            type = "reward",
+            setFlag = "has_lionshield",
+            items = {"Lion shield"},
+            text = "You lift it down. It fits your arm as if it had never left it.",
+            nextEvent = 72
+        },
+        [75] = {
+            type = "branch",
+            ifFlag = "mem_banner",
+            onTrue = 76,
+            onFalse = 79
+        },
+        [76] = {
+            type = "branch",
+            ifFlag = "mem_letters",
+            onTrue = 77,
+            onFalse = 79
+        },
+        [77] = {
+            type = "branch",
+            ifFlag = "mem_oath",
+            onTrue = 78,
+            onFalse = 79
+        },
+        [78] = {
+            type = "reward",
+            setFlag = "captain_memory",
+            questDone = "The captain's memory",
+            exp = 200,
+            text = "You sit in the chair, and it all comes back: your name, your knights, the night Vell took your seal.",
+            nextEvent = 130
+        },
+        [79] = {
+            type = "dialogue",
+            text = "You sit. Pieces come back, but not enough. A banner, a letter, the words... something is missing.",
+            nextEvent = 72
+        },
+        [80] = {
+            type = "decision",
+            question = "The Lion Gate is ahead. Once you go, there is no way back.",
+            options = {
+                { text = "Go on", nextEvent = 81 },
+                { text = "Not yet", nextEvent = 72 }
+            }
+        },
+        [130] = {
+            type = "dialogue",
+            text = "'I was the first to fall,' you say aloud. Somewhere in the keep, a ghost starts to sing.",
+            nextEvent = 131
+        },
+        [131] = {
+            type = "branch",
+            ifFlag = "isolde_peace",
+            onTrue = 132,
+            onFalse = 72
+        },
+        [132] = {
+            type = "dialogue",
+            text = "A shape by the hearth, faint as smoke: Isolde. 'Captain. The lion will know you now.'",
+            nextEvent = 72
+        },
+        [81] = {
+            type = "dialogue",
+            text = "A yard atop the keep, open to the north. Before the great gate, a bronze lion as big as a cart.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "dialogue",
+            text = "Its eyes light up, gear by gear. It rises with the sound of a clock being wound, and roars.",
+            nextEvent = 83
+        },
+        [83] = {
+            type = "branch",
+            ifFlag = "trials_done",
+            onTrue = 84,
+            onFalse = 85
+        },
+        [84] = {
+            type = "reward",
+            health = 60,
+            text = "Brannoc's ghosts file in behind you, pale blades raised. Their strength flows into you.",
+            nextEvent = 85
+        },
+        [85] = {
+            type = "decision",
+            question = "The Bronze Lion blocks the gate.",
+            options = {
+                { text = "Raise the shield", nextEvent = 86, ifFlag = "has_lionshield" },
+                { text = "Draw steel", nextEvent = 92 }
+            }
+        },
+        [86] = {
+            type = "branch",
+            ifFlag = "captain_memory",
+            onTrue = 87,
+            onFalse = 90
+        },
+        [87] = {
+            type = "dialogue",
+            text = "You raise the shield and give the old command. The lion stops. Slowly, it lies down at your feet.",
+            nextEvent = 88
+        },
+        [88] = {
+            type = "reward",
+            setFlag = "lion_peace",
+            items = {"Lion key", "Lion's fang"},
+            exp = 250,
+            text = "A hatch opens in its mane: the Lion key, and a bronze fang ground into a blade.",
+            nextEvent = 91
+        },
+        [89] = {
+            type = "reward",
+            items = {"Lion key"},
+            text = "The lion sinks down, smoking. A hatch in its mane falls open: inside lies the Lion key.",
+            nextEvent = 91
+        },
+        [90] = {
+            type = "dialogue",
+            setFlag = "lion_fought",
+            text = "The lion sees the shield and stalls, gears grinding. But it doesn't know your voice. It strikes.",
+            nextEvent = 109
+        },
+        [91] = {
+            type = "dialogue",
+            text = "The key is heavy brass, its bow shaped like a lion's head. It ticks faintly in your hand.",
+            nextEvent = 93
+        },
+        [92] = {
+            type = "dialogue",
+            setFlag = "lion_fought",
+            text = "You draw. The lion's mane flares out in blades, and its chest opens on a furnace glow.",
+            nextEvent = 110
+        },
+        [93] = {
+            type = "dialogue",
+            text = "From the gate you see the north: snow peaks, and on the highest a needle of a tower. The Clockspire.",
+            nextEvent = 94
+        },
+        [94] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger climbs up, out of breath. 'The spire, sir. Vell is up there. Everyone says so.'",
+            nextEvent = 95
+        },
+        [95] = {
+            type = "branch",
+            ifFlag = "captain_memory",
+            onTrue = 96,
+            onFalse = 97
+        },
+        [96] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "You call him by his name. He cries like a boy. 'Welcome back, Captain.'",
+            nextEvent = 98
+        },
+        [97] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'You'll remember, sir. Maybe up there. It's where it all started.'",
+            nextEvent = 98
+        },
+        [98] = {
+            type = "reward",
+            npc = "scavenger",
+            setFlag = "keep_done",
+            questDone = "Lionsgate",
+            exp = 120,
+            reveal = "clockspire",
+            text = "He points out the road along the ridge, north toward the Clockspire.",
+            nextEvent = 99
+        },
+        [109] = {
+            type = "combat",
+            enemyIds = {64},
+            boss = "lion",
+            onVictory = 89,
+            onDefeat = "game_over"
+        },
+        [110] = {
+            type = "combat",
+            enemyIds = {63},
+            boss = "lion",
+            onVictory = 89,
+            onDefeat = "game_over"
+        },
+        [99] = {
+            type = "chapter_end",
+            text = "The Lion key is yours. The Clockspire waits in the snow.",
+            nextChapter = 8,
+            nextSubchapter = 0,
+            startEvent = 0
+        }
+    }
+}
+
+-- Phase 1 lists all the chapter's events
+do
+    local ids = C1Chapters.CHAPTER_7.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_7.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
+
+---------------------------------------------------------------------------
+-- CHAPTER 8: "The Clockspire"  (CONTAINS SPOILERS: see also docs/WORLD.md)
+--
+-- Entered through chapter 7's chapter_end (99 -> startEvent 0): the player holds the Lion key.
+-- Zoom map "spire" (C1Map, sheet mapSpire col 0), background spireBG, interiors per place
+-- (gearsBG; the inn, the shop, the archive and the bells reuse older interiors), music per place
+-- and for the boss (music.bosses.sorrel) in C1Main.
+-- Story: the Clockspire, the tower of the Great Mechanism, stands half stopped. The clockmakers
+-- of Tickhollow live under it. The Lion key opens its gate. The Iron Governor jams the great
+-- gears; beating it opens the stair to the clockface. Winding the three governors makes the spire
+-- tick again, which weakens the Unwound. On the clockface Vell escapes north with the seals while
+-- Captain Sorrel blocks the way. Lisette's music box (with knows_lisette) makes Vell doubt.
+--
+-- Flags:
+--   spire_arrived                                arrival (starts "The Clockspire")
+--   met_mirren / met_oswin / met_pendulum / met_gears / met_quill / met_bells
+--   gate_open / governor_down / stair_open       the way up
+--   spire_quest -> gov_bridge + gov_gears + gov_bells -> spire_wound   quest "Wind the spire"
+--   pilgrims_quest -> pilgrims_done              quest "Frozen pilgrims" (3 Pilgrim token)
+--   cog_quest -> oswin_done                      quest "Oswin's cogs" (3 Spire cog)
+--   oswin_trust                                  Oswin forges up to +3 (gage/hale/brann/corra_trust or the quest)
+--   box_quest -> has_box -> knows_lisette, quill_done   quest "Lisette's music box"
+--   read_ledger / chest_c8a / chest_c8b
+--   vell_doubt                                   Vell heard the music box (carried to chapter 9)
+--   sorrel_weak / sorrel_down                    the boss (half strength with spire_wound)
+--   spire_done                                   quest "The Clockspire" (reveal north)
+--
+-- Event graph (ids). [cond] = the option only shows if met.
+-- FROST ROAD: 0 -> 1 -> 2 -> 7 -> 3 {To the spire: 5 | Scavenger: 6 shop | Mile post: 210 bounty
+--   | Search: 183 explore}  5 {Tickhollow: 10 | Oswin's Clocks: 40 | Pendulum Bridge: 50 | Frost Road: 3}
+-- TICKHOLLOW: 10 branch [met_mirren: 12 | 11 -> 19 -> 12]
+--   12 {Trade: 160 | Talk: 13 | Rest: 14 | Inn games: 215 | Back: 5}
+--   13 {The spire: 16 -> 168 | The pilgrims [no pilgrims_done]: 17 branch [pilgrims_quest: 171
+--      (3 tokens: 172 reward -> 174 | 173) | 169 -> 170 quest] | The masks: 18 | Never mind: 12}
+--   14 branch [blessed: 165 free | 15 {Pay 15 gold: 167}] -> 166 rest -> 12
+--   215 {Higher or Lower: 200 | Twenty-One: 212 | Dice: 216 | Darts: 217 (Mirren) | Back: 12}
+-- OSWIN: 40 branch [met_oswin: 42 | 41 -> 43 -> 44/46/47/48 (any trust: 45 oswin_trust) -> 42]
+--   42 {Forge: 49 branch [oswin_trust: 164 +3 | 163 +2] | Trade: 161 | Set a gem: 211 | Talk: 150}
+--   150 {The way in: 151 -> 155 | Spire cogs: 152 branch [cog_quest: 156 (3 cogs: 158 -> 176 | 159)
+--      | 157] | The governors: 153 branch [spire_quest: 178 | 177 -> 179 quest] | Vell: 154}
+-- PENDULUM (cold): 50 branch [met_pendulum: 52 | 51 -> 53 -> fight 105 (flee: 52) -> 54 -> 52]
+--   52 {Wind the governor [spire_quest]: 55 -> fight 56 -> 57 (gov_bridge) -> 190 | Chain chest: 214
+--      | Search: 181 explore | Spire Gate: 20 | Tickhollow: 10 | Frost Road: 3}
+-- SPIRE GATE: 20 branch [gate_open: 22 | 21 -> 23 (Lion key: 24 -> fight 100 -> 25 gate_open | 29)]
+--   22 {Gearworks: 30 | The Archive: 60 | Bell Chamber: 70 | Search: 184 explore | Pendulum Bridge: 50}
+-- GEARWORKS (heat): 30 branch [met_gears: 32 | 31 -> 33 -> 32]
+--   32 {The iron figure: 34 -> fight 120 (boss) -> 121 (governor_down) -> 122 (stair_open)
+--      | Wind the governor: 35 branch [governor_down: 36 (gov_gears) -> 194 | 39] | Search: 180}
+-- ARCHIVE: 60 branch [met_quill: 62 | 61 -> 63 -> 62]
+--   62 {Talk: 64 {Vell: 140 | The masks: 141} | The music box: 65 branch [box_quest: 143
+--      (Music box: 145 -> 147 knows_lisette -> 148 reward | 146) | 142 -> 144 quest]
+--      | Read the ledgers: 66 -> 149}
+-- BELLS (dark): 70 branch [met_bells: 72 | 71 -> 72]
+--   72 {A dusty corner: 73 -> fight 106 -> 74 (Music box) | Wind the governor: 75 -> fight 107
+--      -> 76 (gov_bells) -> 186 | Bell chest: 213 | Search: 182 | Up the stair [stair_open]: 80}
+-- GOVERNORS: 190/194/186 branch gov_bridge -> gov_gears -> gov_bells -> 193/197/189 reward
+--   (spire_wound), each chain back to its own place (52 / 32 / 72)
+-- CLOCKFACE: 80 {Climb: 81 | Not yet: 72} 81 -> 82 -> 83 -> 84 branch [has_box: 85 branch
+--   [knows_lisette: 86 {Play the music box: 87 -> 89 (vell_doubt) -> 90 | Stop her: 88}] ] -> 91
+--   -> 92 branch [spire_wound: 93 -> fight 109 (half) | 94 -> fight 110] -> 95 -> 96 -> 97
+--   -> 98 branch [vell_doubt: 130] -> 131 -> 132 (reveal north) -> 99 end -> chapter 9
+
+C1Chapters.CHAPTER_8 = {
+    id = 8,
+    name = "The Clockspire",
+
+    phases = {
+        [1] = {
+            name = "The Clockspire",
+            background = "spireBG",
+            events = {}  -- filled below with every id in events
+        }
+    },
+
+    -- Places of the "spire" map (C1Map) -> events
+    places = {
+        frostroad = {0, 1, 2, 3, 5, 6, 7, 210, 183},
+        tickhollow = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217},
+        oswinshop = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 161, 163, 164, 176, 177, 178, 179, 211},
+        pendulum = {50, 51, 52, 53, 54, 55, 56, 57, 105, 181, 214, 190, 191, 192, 193},
+        spiregate = {20, 21, 22, 23, 24, 25, 29, 100, 184},
+        gearworks = {30, 31, 32, 33, 34, 35, 36, 39, 120, 121, 122, 180, 194, 195, 196, 197},
+        archive = {60, 61, 62, 63, 64, 65, 66, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149},
+        bellchamber = {70, 71, 72, 73, 74, 75, 76, 106, 107, 182, 213, 186, 187, 188, 189},
+        clockface = {80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 109, 110, 130, 131, 132, 99},
+    },
+
+    -- Interiors: their own background (Chapters:GetBackground)
+    backgrounds = {tickhollow = "lanternBG", oswinshop = "workshopBG", archive = "guildBG", gearworks = "gearsBG", bellchamber = "gearsBG"},
+
+    -- Fast travel from the map: place -> entry event (the clockface has none)
+    hubs = {
+        frostroad = 3,
+        tickhollow = 10,
+        oswinshop = 40,
+        pendulum = 50,
+        spiregate = 20,
+        gearworks = 30,
+        archive = 60,
+        bellchamber = 70,
+    },
+
+    -- Zone hazards (Chapters.HAZARDS): wind on the bridge (WARM), the red-hot gears (COOL) and the
+    -- black bell chamber (LIGHT; Vell's lens)
+    hazards = {
+        pendulum = "cold",
+        gearworks = "heat",
+        bellchamber = "dark",
+    },
+
+    -- Journal (A on the map). Hints <= 2 lines of 31
+    quests = {
+        {
+            name = "The Clockspire",
+            start = "spire_arrived",
+            done = "spire_done",
+            hints = {
+                { ifFlag = "stair_open", text = "Climb to the clockface from the Bell Chamber.", place = "bellchamber" },
+                { ifFlag = "gate_open", text = "Something jams the gears in the Gearworks.", place = "gearworks" },
+                { ifFlag = "met_oswin", text = "Open the Spire Gate, past the bridge.", place = "spiregate" },
+                { text = "Ask the clockmakers how to get in.", place = "oswinshop" }
+            },
+            doneText = "Vell fled north with the seals."
+        },
+        {
+            name = "Wind the spire",
+            start = "spire_quest",
+            done = "spire_wound",
+            hints = {
+                { ifNotFlag = "gov_bridge", text = "Wind the governor on Pendulum Bridge.", place = "pendulum" },
+                { ifNotFlag = "gov_gears", text = "Wind the governor in the Gearworks.", place = "gearworks" },
+                { text = "Wind the governor in the Bell Chamber.", place = "bellchamber" }
+            },
+            doneText = "The spire ticks again."
+        },
+        {
+            name = "Frozen pilgrims",
+            start = "pilgrims_quest",
+            done = "pilgrims_done",
+            hints = {
+                { ifItem = "Pilgrim token", ifCount = 3, text = "You have 3 tokens. Take them to Mirren.", place = "tickhollow" },
+                { text = "Find 3 pilgrim tokens in the snow.", place = "pendulum" }
+            },
+            doneText = "The pilgrims are going home."
+        },
+        {
+            name = "Oswin's cogs",
+            start = "cog_quest",
+            done = "oswin_done",
+            hints = {
+                { ifItem = "Spire cog", ifCount = 3, text = "You have 3 spire cogs. Take them to Oswin.", place = "oswinshop" },
+                { text = "Living gears carry spire cogs.", place = "gearworks" }
+            },
+            doneText = "Oswin has his tools again."
+        },
+        {
+            name = "Lisette's music box",
+            start = "box_quest",
+            done = "quill_done",
+            hints = {
+                { ifItem = "Music box", text = "Take the music box to Quill.", place = "archive" },
+                { text = "Find the music box in the Bell Chamber.", place = "bellchamber" }
+            },
+            doneText = "Quill finished the inventory."
+        },
+    },
+
+    events = {
+        [0] = {
+            type = "dialogue",
+            setFlag = "spire_arrived",
+            text = "The ridge road climbs into the snow. Ahead, on the highest peak, a needle of black iron: the Clockspire.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "Its great dial faces the valley. The hands are still. Now and then, deep inside, something ticks once.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger catches up, stamping the cold out of his boots. 'Vell's up there, sir. With every seal.'",
+            nextEvent = 7
+        },
+        [3] = {
+            type = "decision",
+            question = "Frost Road. The spire above.",
+            options = {
+                { text = "To the spire", nextEvent = 5 },
+                { text = "Scavenger", nextEvent = 6 },
+                { text = "Mile post", nextEvent = 210 },
+                { text = "Search the drifts", nextEvent = 183 }
+            }
+        },
+        [5] = {
+            type = "decision",
+            question = "Roads under the spire.",
+            options = {
+                { text = "Tickhollow", nextEvent = 10 },
+                { text = "Oswin's Clocks", nextEvent = 40 },
+                { text = "Pendulum Bridge", nextEvent = 50 },
+                { text = "Frost Road", nextEvent = 3 }
+            }
+        },
+        [6] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'Last shop before the clouds, sir. Prices go up with the road.'",
+            nextEvent = 3
+        },
+        [7] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'There's a village under the spire, Tickhollow. Clockmakers. They'll know a way in.'",
+            nextEvent = 3
+        },
+        [210] = {
+            type = "minigame",
+            game = "bounty",
+            board = "spire",
+            text = "A mile post plastered with frozen notices. Some are years old.",
+            nextEvent = 3
+        },
+        [183] = {
+            type = "explore",
+            chance = 50,
+            text = "You dig through the drifts by the road.",
+            enemies = {
+                { ids = {67}, weight = 3 },
+                { ids = {67, 67}, weight = 1 },
+                { ids = {68}, weight = 1 }
+            },
+            finds = {
+                { items = {"Pilgrim token"}, text = "A frozen hand still clutches a pilgrim's token.", weight = 2 },
+                { items = {"Pilgrim bread"}, text = "A loaf in a lost pack, hard as stone.", weight = 2 },
+                { gold = 20, text = "A purse under the snow.", weight = 1 },
+                { text = "Snow, and more snow.", weight = 2 }
+            },
+            nextEvent = 3
+        },
+        [10] = {
+            type = "branch",
+            ifFlag = "met_mirren",
+            onTrue = 12,
+            onFalse = 11
+        },
+        [11] = {
+            type = "dialogue",
+            setFlag = "met_mirren",
+            text = "Crooked houses huddle under the spire. Every door has a clock on it, every clock stopped at twelve.",
+            nextEvent = 19
+        },
+        [12] = {
+            type = "decision",
+            npc = "mirren",
+            question = "The Stopped Clock. A fire.",
+            options = {
+                { text = "Trade", nextEvent = 160 },
+                { text = "Talk", nextEvent = 13 },
+                { text = "Rest", nextEvent = 14 },
+                { text = "Inn games", nextEvent = 215 },
+                { text = "Back", nextEvent = 5 }
+            }
+        },
+        [13] = {
+            type = "decision",
+            npc = "mirren",
+            question = "'Go on, I'm listening.'",
+            options = {
+                { text = "The spire", nextEvent = 16 },
+                { text = "The pilgrims", nextEvent = 17, ifNotFlag = "pilgrims_done" },
+                { text = "The masks", nextEvent = 18 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [14] = {
+            type = "branch",
+            ifFlag = "blessed",
+            onTrue = 165,
+            onFalse = 15
+        },
+        [15] = {
+            type = "decision",
+            npc = "mirren",
+            question = "'Fifteen for a bed by the fire.'",
+            options = {
+                { text = "Pay 15 gold", nextEvent = 167, ifGold = 15 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [16] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "'The spire kept the valley's time. When it stopped, our clocks stopped with it, and the dead got restless.'",
+            nextEvent = 168
+        },
+        [17] = {
+            type = "branch",
+            ifFlag = "pilgrims_quest",
+            onTrue = 171,
+            onFalse = 169
+        },
+        [18] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "'Masks came through in autumn, wagons of them. Up to the spire. Nobody's come down since.'",
+            nextEvent = 13
+        },
+        [19] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "The inn is the Stopped Clock. A round woman wipes the bar. 'Mirren. Sit, before you freeze to it.'",
+            nextEvent = 12
+        },
+        [160] = {
+            type = "shop",
+            npc = "mirren",
+            trader = "mirren",
+            text = "'Cider, bread, wool. And whatever the pilgrims left.'",
+            nextEvent = 12
+        },
+        [165] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "Mirren sees the chapel mark on you. 'No charge for the blessed. Bed's by the chimney.'",
+            nextEvent = 166
+        },
+        [166] = {
+            type = "rest",
+            npc = "mirren",
+            text = "You sleep under a stopped clock. Once, near dawn, it ticks.",
+            nextEvent = 12
+        },
+        [167] = {
+            type = "reward",
+            npc = "mirren",
+            gold = -15,
+            text = "You pay. The bed is narrow and the chimney roars all night.",
+            nextEvent = 166
+        },
+        [168] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "'Old Oswin up the lane built half its gears. If anyone knows the way in, it's him.'",
+            nextEvent = 13
+        },
+        [169] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "'Pilgrims came every winter to hear the spire chime. This year the snow took them on the road.'",
+            nextEvent = 170
+        },
+        [170] = {
+            type = "dialogue",
+            npc = "mirren",
+            setFlag = "pilgrims_quest",
+            text = "'Each one carried a brass token. Bring three back, so I can send them home to their families.'",
+            nextEvent = 13
+        },
+        [171] = {
+            type = "branch",
+            ifItem = "Pilgrim token",
+            ifCount = 3,
+            onTrue = 172,
+            onFalse = 173
+        },
+        [172] = {
+            type = "reward",
+            npc = "mirren",
+            setFlag = "pilgrims_done",
+            questDone = "Frozen pilgrims",
+            removeItems = {{"Pilgrim token", 3}},
+            items = {"Hearth charm"},
+            gold = 60,
+            exp = 110,
+            text = "Mirren holds the tokens to the fire, one by one. Then she ties her own charm round your neck.",
+            nextEvent = 174
+        },
+        [173] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "'Three tokens. The drifts on the Frost Road, and the bridge. The snow keeps what it takes.'",
+            nextEvent = 13
+        },
+        [174] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "'My grandmother's. It's kept three Mirrens warm. It can keep one soldier.'",
+            nextEvent = 13
+        },
+        [200] = {
+            type = "minigame",
+            game = "cards",
+            patron = true,
+            text = "A clockmaker shuffles with tweezer fingers. 'Sixteen a hand. Higher or lower.'",
+            bet = 16,
+            nextEvent = 215
+        },
+        [212] = {
+            type = "minigame",
+            game = "twentyone",
+            patron = true,
+            text = "An apprentice deals on a crate. 'Twenty-One. Sixteen a hand.'",
+            bet = 16,
+            nextEvent = 215
+        },
+        [215] = {
+            type = "decision",
+            question = "Clockmakers play by the fire.",
+            options = {
+                { text = "Higher or Lower", nextEvent = 200, ifGold = 16 },
+                { text = "Twenty-One", nextEvent = 212, ifGold = 16 },
+                { text = "Dice: Farkle", nextEvent = 216, ifGold = 16 },
+                { text = "Darts", nextEvent = 217, ifGold = 14 },
+                { text = "Back", nextEvent = 12 }
+            }
+        },
+        [216] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            text = "An old winder rattles the dice. 'Farkle. Sixteen a game.'",
+            bet = 16,
+            nextEvent = 215
+        },
+        [217] = {
+            type = "minigame",
+            npc = "mirren",
+            game = "darts",
+            text = "Mirren takes the darts off the clock face. 'Fourteen a round.'",
+            bet = 14,
+            nextEvent = 215
+        },
+        [40] = {
+            type = "branch",
+            ifFlag = "met_oswin",
+            onTrue = 42,
+            onFalse = 41
+        },
+        [41] = {
+            type = "dialogue",
+            setFlag = "met_oswin",
+            text = "A shop full of clocks, every one stopped. An old man with a lens in one eye files a tiny gear.",
+            nextEvent = 43
+        },
+        [42] = {
+            type = "decision",
+            npc = "oswin",
+            question = "Oswin's Clocks. Tick, tick.",
+            options = {
+                { text = "Forge", nextEvent = 49 },
+                { text = "Trade", nextEvent = 161 },
+                { text = "Set a gem", nextEvent = 211 },
+                { text = "Talk", nextEvent = 150 },
+                { text = "Tickhollow", nextEvent = 10 },
+                { text = "Pendulum Bridge", nextEvent = 50 }
+            }
+        },
+        [43] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'Oswin. I built the spire's bells, forty years ago. And you have a Lion key. Well, well.'",
+            nextEvent = 44
+        },
+        [44] = {
+            type = "branch",
+            ifFlag = "gage_trust",
+            onTrue = 45,
+            onFalse = 46
+        },
+        [45] = {
+            type = "dialogue",
+            npc = "oswin",
+            setFlag = "oswin_trust",
+            text = "He turns your blade in the light. 'Good hands made this. I'll work my best for you.'",
+            nextEvent = 42
+        },
+        [46] = {
+            type = "branch",
+            ifFlag = "hale_trust",
+            onTrue = 45,
+            onFalse = 47
+        },
+        [47] = {
+            type = "branch",
+            ifFlag = "brann_trust",
+            onTrue = 45,
+            onFalse = 48
+        },
+        [48] = {
+            type = "branch",
+            ifFlag = "corra_trust",
+            onTrue = 45,
+            onFalse = 42
+        },
+        [49] = {
+            type = "branch",
+            ifFlag = "oswin_trust",
+            onTrue = 164,
+            onFalse = 163
+        },
+        [150] = {
+            type = "decision",
+            npc = "oswin",
+            question = "'Ask, then. Time is short.'",
+            options = {
+                { text = "The way in", nextEvent = 151 },
+                { text = "Spire cogs", nextEvent = 152, ifNotFlag = "oswin_done" },
+                { text = "The governors", nextEvent = 153, ifNotFlag = "spire_wound" },
+                { text = "Vell", nextEvent = 154 },
+                { text = "Never mind", nextEvent = 42 }
+            }
+        },
+        [151] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'The Lion key opens the gate, past Pendulum Bridge. Inside: the gearworks, the archive, the bells.'",
+            nextEvent = 155
+        },
+        [152] = {
+            type = "branch",
+            ifFlag = "cog_quest",
+            onTrue = 156,
+            onFalse = 157
+        },
+        [153] = {
+            type = "branch",
+            ifFlag = "spire_quest",
+            onTrue = 178,
+            onFalse = 177
+        },
+        [154] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'Vell was my best student. Brilliant. Then her girl died, and she stopped listening to anyone.'",
+            nextEvent = 150
+        },
+        [155] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'The way to the clockface is through the bells. But the great gears are jammed. Something holds them.'",
+            nextEvent = 150
+        },
+        [156] = {
+            type = "branch",
+            ifItem = "Spire cog",
+            ifCount = 3,
+            onTrue = 158,
+            onFalse = 159
+        },
+        [157] = {
+            type = "dialogue",
+            npc = "oswin",
+            setFlag = "cog_quest",
+            text = "'My tools are spire-made, and they're worn out. Bring me three spire cogs. The living gears carry them.'",
+            nextEvent = 150
+        },
+        [158] = {
+            type = "reward",
+            npc = "oswin",
+            setFlag = "oswin_done",
+            questDone = "Oswin's cogs",
+            removeItems = {{"Spire cog", 3}},
+            items = {"Clockhand"},
+            exp = 110,
+            text = "Oswin works all night. At dawn he hands you a blade made from a clock's minute hand.",
+            nextEvent = 176
+        },
+        [159] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'Three cogs. Living gears roll about the spire gate and the gearworks. Mind their teeth.'",
+            nextEvent = 150
+        },
+        [161] = {
+            type = "shop",
+            npc = "oswin",
+            trader = "oswin",
+            text = "'Clockwork, mostly. And one axe a hunter never paid for.'",
+            nextEvent = 42
+        },
+        [163] = {
+            type = "forge",
+            npc = "oswin",
+            text = "'I'm a clockmaker, not a smith. Up to +2, and fine work.'",
+            question = "'What shall I tune?'",
+            maxLevel = 2,
+            nextEvent = 42
+        },
+        [164] = {
+            type = "forge",
+            npc = "oswin",
+            text = "He opens a drawer of spire steel. 'For you, up to +3.'",
+            question = "'What shall I tune?'",
+            maxLevel = 3,
+            nextEvent = 42
+        },
+        [176] = {
+            type = "dialogue",
+            npc = "oswin",
+            setFlag = "oswin_trust",
+            text = "'And now I have tools again. Bring me anything. Up to +3.'",
+            nextEvent = 150
+        },
+        [177] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'Three governors keep the spire's time: on the bridge, in the gearworks and in the bell chamber.'",
+            nextEvent = 179
+        },
+        [178] = {
+            type = "dialogue",
+            npc = "oswin",
+            text = "'Each governor has a crank. Turn it till the bell inside rings. Mind your fingers.'",
+            nextEvent = 150
+        },
+        [179] = {
+            type = "dialogue",
+            npc = "oswin",
+            setFlag = "spire_quest",
+            text = "'Wind all three and the spire will tick again. The masks hate the tick. It hurts them, somehow.'",
+            nextEvent = 150
+        },
+        [211] = {
+            type = "socket",
+            npc = "oswin",
+            gold = 40,
+            text = "'A gem? I set jewels in bearings all my life. Forty.'",
+            question = "Set a gem in what?",
+            nextEvent = 42
+        },
+        [50] = {
+            type = "branch",
+            ifFlag = "met_pendulum",
+            onTrue = 52,
+            onFalse = 51
+        },
+        [51] = {
+            type = "dialogue",
+            setFlag = "met_pendulum",
+            text = "A bridge of iron chains over a chasm. Under it swings a pendulum as big as a house, slow and silent.",
+            nextEvent = 53
+        },
+        [52] = {
+            type = "decision",
+            question = "Pendulum Bridge. Wind howls.",
+            options = {
+                { text = "Wind the governor", nextEvent = 55, ifFlag = "spire_quest", ifNotFlag = "gov_bridge" },
+                { text = "Chain chest", nextEvent = 214, ifNotFlag = "chest_c8a" },
+                { text = "Search the bridge", nextEvent = 181 },
+                { text = "Spire Gate", nextEvent = 20 },
+                { text = "Tickhollow", nextEvent = 10 },
+                { text = "Frost Road", nextEvent = 3 }
+            }
+        },
+        [53] = {
+            type = "dialogue",
+            text = "Ice crows burst from the chains, shrieking, and dive at you.",
+            nextEvent = 105
+        },
+        [54] = {
+            type = "dialogue",
+            text = "The crows scatter into the fog. Halfway across, a brass box with a crank hangs off the rail.",
+            nextEvent = 52
+        },
+        [55] = {
+            type = "dialogue",
+            text = "You crank. The governor groans, then clicks. Far below, the great pendulum stirs.",
+            nextEvent = 56
+        },
+        [56] = {
+            type = "combat",
+            enemyIds = {67, 66},
+            onVictory = 57,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [57] = {
+            type = "dialogue",
+            setFlag = "gov_bridge",
+            text = "A spire warden came down the chains to stop you. Too late: the governor's bell rings once.",
+            nextEvent = 190
+        },
+        [105] = {
+            type = "combat",
+            enemyIds = {67, 67},
+            onVictory = 54,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [181] = {
+            type = "explore",
+            chance = 55,
+            text = "You edge along the icy chains.",
+            enemies = {
+                { ids = {67}, weight = 3 },
+                { ids = {67, 67}, weight = 2 },
+                { ids = {66}, weight = 1 }
+            },
+            finds = {
+                { items = {"Pilgrim token"}, text = "A pilgrim's token, frozen to a chain.", weight = 3 },
+                { items = {"Spire cog"}, text = "A cog fallen from the spire, still turning.", weight = 1 },
+                { gold = 24, text = "Coins in a crack, offerings to the bells.", weight = 1 },
+                { text = "Only wind and the creak of chains.", weight = 2 }
+            },
+            nextEvent = 52
+        },
+        [214] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 5,
+            flag = "chest_c8a",
+            loot = "spire_chest",
+            title = "Chain chest",
+            text = "A pilgrim's chest, chained to the bridge so the wind won't take it.",
+            nextEvent = 52
+        },
+        [190] = {
+            type = "branch",
+            ifFlag = "gov_bridge",
+            onTrue = 191,
+            onFalse = 52
+        },
+        [191] = {
+            type = "branch",
+            ifFlag = "gov_gears",
+            onTrue = 192,
+            onFalse = 52
+        },
+        [192] = {
+            type = "branch",
+            ifFlag = "gov_bells",
+            onTrue = 193,
+            onFalse = 52
+        },
+        [193] = {
+            type = "reward",
+            setFlag = "spire_wound",
+            questDone = "Wind the spire",
+            exp = 150,
+            text = "The third bell. Through the walls, slow and heavy, the spire begins to tick. TOCK. TOCK.",
+            nextEvent = 52
+        },
+        [20] = {
+            type = "branch",
+            ifFlag = "gate_open",
+            onTrue = 22,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            text = "The spire's gate: two leaves of black iron, and in the middle a keyhole shaped like a lion's head.",
+            nextEvent = 23
+        },
+        [22] = {
+            type = "decision",
+            question = "Spire Gate. Inside, the gears.",
+            options = {
+                { text = "Gearworks", nextEvent = 30 },
+                { text = "The Archive", nextEvent = 60 },
+                { text = "Bell Chamber", nextEvent = 70 },
+                { text = "Search the hall", nextEvent = 184 },
+                { text = "Pendulum Bridge", nextEvent = 50 }
+            }
+        },
+        [23] = {
+            type = "branch",
+            ifItem = "Lion key",
+            ifCount = 1,
+            onTrue = 24,
+            onFalse = 29
+        },
+        [24] = {
+            type = "dialogue",
+            text = "The key turns by itself, tick by tick. The gate opens, and two masks inside turn round.",
+            nextEvent = 100
+        },
+        [25] = {
+            type = "dialogue",
+            setFlag = "gate_open",
+            text = "The sentries fall. Beyond them, stairs go up into the dark, and the air smells of oil and cold iron.",
+            nextEvent = 22
+        },
+        [29] = {
+            type = "dialogue",
+            text = "Without the Lion key, the gate won't even notice you.",
+            nextEvent = 52
+        },
+        [100] = {
+            type = "combat",
+            enemyIds = {68, 69},
+            onVictory = 25,
+            onDefeat = "game_over",
+            onFlee = 52
+        },
+        [184] = {
+            type = "explore",
+            chance = 55,
+            text = "You search the gate hall.",
+            enemies = {
+                { ids = {65}, weight = 3 },
+                { ids = {65, 65}, weight = 1 },
+                { ids = {68}, weight = 2 },
+                { ids = {68, 69}, weight = 1 }
+            },
+            finds = {
+                { items = {"Spire cog"}, text = "A spire cog in a sentry's pouch.", weight = 2 },
+                { items = {"Health Potion"}, text = "A potion in a guard box.", weight = 1 },
+                { gold = 26, text = "A mask's dice money, left on a barrel.", weight = 1 },
+                { text = "Oil stains and boot prints, all going up.", weight = 2 }
+            },
+            nextEvent = 22
+        },
+        [30] = {
+            type = "branch",
+            ifFlag = "met_gears",
+            onTrue = 32,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            setFlag = "met_gears",
+            text = "A forest of turning gears, red-hot from the friction. Everything moves, but nothing goes anywhere.",
+            nextEvent = 33
+        },
+        [32] = {
+            type = "decision",
+            question = "The Gearworks. Heat and noise.",
+            options = {
+                { text = "The iron figure", nextEvent = 34, ifNotFlag = "governor_down" },
+                { text = "Wind the governor", nextEvent = 35, ifFlag = "spire_quest", ifNotFlag = "gov_gears" },
+                { text = "Search the gears", nextEvent = 180 },
+                { text = "Spire Gate", nextEvent = 22 },
+                { text = "Bell Chamber", nextEvent = 70 }
+            }
+        },
+        [33] = {
+            type = "dialogue",
+            text = "At the heart of it, a great iron figure is welded to the main axle. It holds the gears still.",
+            nextEvent = 32
+        },
+        [34] = {
+            type = "dialogue",
+            text = "The figure lifts its head. Two red lamps light in its face. 'Time is stopped. By order of the Clockmaker.'",
+            nextEvent = 120
+        },
+        [35] = {
+            type = "branch",
+            ifFlag = "governor_down",
+            onTrue = 36,
+            onFalse = 39
+        },
+        [36] = {
+            type = "dialogue",
+            setFlag = "gov_gears",
+            text = "You crank, sweating in the heat. Somewhere above, a bell answers. The gears turn smoother.",
+            nextEvent = 194
+        },
+        [39] = {
+            type = "dialogue",
+            text = "The governor's crank is behind the iron figure. It won't let you near.",
+            nextEvent = 32
+        },
+        [120] = {
+            type = "combat",
+            enemyIds = {71},
+            boss = true,
+            onVictory = 121,
+            onDefeat = "game_over",
+            onFlee = 32
+        },
+        [121] = {
+            type = "reward",
+            setFlag = "governor_down",
+            gold = 90,
+            exp = 140,
+            text = "The Iron Governor topples off the axle. All through the spire, gears groan and begin to turn.",
+            nextEvent = 122
+        },
+        [122] = {
+            type = "dialogue",
+            setFlag = "stair_open",
+            text = "Up through the bell chamber, a stair you could not see before swings into place. To the clockface.",
+            nextEvent = 32
+        },
+        [180] = {
+            type = "explore",
+            chance = 55,
+            text = "You climb between the hot gears.",
+            enemies = {
+                { ids = {65}, weight = 3 },
+                { ids = {65, 65}, weight = 2 },
+                { ids = {69}, weight = 1 }
+            },
+            finds = {
+                { items = {"Spire cog"}, text = "A spire cog, worn loose from a gear.", weight = 3 },
+                { items = {"Steel ingot"}, text = "A steel bar left by the masks.", weight = 1 },
+                { gold = 22, text = "A winder's wages in an oily tin.", weight = 1 },
+                { text = "Heat, noise and turning teeth.", weight = 2 }
+            },
+            nextEvent = 32
+        },
+        [194] = {
+            type = "branch",
+            ifFlag = "gov_bridge",
+            onTrue = 195,
+            onFalse = 32
+        },
+        [195] = {
+            type = "branch",
+            ifFlag = "gov_gears",
+            onTrue = 196,
+            onFalse = 32
+        },
+        [196] = {
+            type = "branch",
+            ifFlag = "gov_bells",
+            onTrue = 197,
+            onFalse = 32
+        },
+        [197] = {
+            type = "reward",
+            setFlag = "spire_wound",
+            questDone = "Wind the spire",
+            exp = 150,
+            text = "The third bell. Through the walls, slow and heavy, the spire begins to tick. TOCK. TOCK.",
+            nextEvent = 32
+        },
+        [60] = {
+            type = "branch",
+            ifFlag = "met_quill",
+            onTrue = 62,
+            onFalse = 61
+        },
+        [61] = {
+            type = "dialogue",
+            setFlag = "met_quill",
+            text = "Shelves to the ceiling, ledgers of every clock in the valley. A brass clerk writes with three hands.",
+            nextEvent = 63
+        },
+        [62] = {
+            type = "decision",
+            npc = "quill",
+            question = "The Archive. Quill scribbles.",
+            options = {
+                { text = "Talk", nextEvent = 64 },
+                { text = "The music box", nextEvent = 65, ifNotFlag = "quill_done" },
+                { text = "Read the ledgers", nextEvent = 66, ifNotFlag = "read_ledger" },
+                { text = "Spire Gate", nextEvent = 22 }
+            }
+        },
+        [63] = {
+            type = "dialogue",
+            npc = "quill",
+            text = "'Visitor. I am Quill, clerk of the spire. Mistress Vell built me. Please do not touch the shelves.'",
+            nextEvent = 62
+        },
+        [64] = {
+            type = "decision",
+            npc = "quill",
+            question = "'Ask. I keep every record.'",
+            options = {
+                { text = "Vell", nextEvent = 140 },
+                { text = "The masks", nextEvent = 141 },
+                { text = "Never mind", nextEvent = 62 }
+            }
+        },
+        [65] = {
+            type = "branch",
+            ifFlag = "box_quest",
+            onTrue = 143,
+            onFalse = 142
+        },
+        [66] = {
+            type = "dialogue",
+            text = "The last page, in Vell's hand: 'Seven seals. The Heart of Ash. Wind it back, and she wakes.'",
+            nextEvent = 149
+        },
+        [140] = {
+            type = "dialogue",
+            npc = "quill",
+            text = "'Mistress Vell wrote here every night. Since the fever, she writes only one name. Lisette.'",
+            nextEvent = 64
+        },
+        [141] = {
+            type = "dialogue",
+            npc = "quill",
+            text = "'The Unwound obey Captain Sorrel. She winds them backwards, so they never tire. Nor rest.'",
+            nextEvent = 64
+        },
+        [142] = {
+            type = "dialogue",
+            npc = "quill",
+            text = "'My inventory is incomplete. Item four thousand and one: a music box. It was Lisette's.'",
+            nextEvent = 144
+        },
+        [143] = {
+            type = "branch",
+            ifItem = "Music box",
+            ifCount = 1,
+            onTrue = 145,
+            onFalse = 146
+        },
+        [144] = {
+            type = "dialogue",
+            npc = "quill",
+            setFlag = "box_quest",
+            text = "'It was lost in the bell chamber, the night the spire stopped. Bring it, please. I must finish my list.'",
+            nextEvent = 62
+        },
+        [145] = {
+            type = "dialogue",
+            npc = "quill",
+            text = "Quill winds the box. A thin tune plays: a lullaby. The clerk stops writing for the first time.",
+            nextEvent = 147
+        },
+        [146] = {
+            type = "dialogue",
+            npc = "quill",
+            text = "'The bell chamber. It is dark there now, and the bells are not empty.'",
+            nextEvent = 62
+        },
+        [147] = {
+            type = "dialogue",
+            npc = "quill",
+            setFlag = "knows_lisette",
+            text = "'Lisette hummed this. Vell made it for her ninth birthday. She died on her tenth.'",
+            nextEvent = 148
+        },
+        [148] = {
+            type = "reward",
+            npc = "quill",
+            setFlag = "quill_done",
+            questDone = "Lisette's music box",
+            items = {"Vell's lens"},
+            exp = 120,
+            text = "'Keep the box. Mistress Vell should hear it again.' It hands you a lens from her desk.",
+            nextEvent = 62
+        },
+        [149] = {
+            type = "dialogue",
+            setFlag = "read_ledger",
+            text = "Under it, smaller: 'Whatever it costs the valley.' The ink is smudged, as if by a tear.",
+            nextEvent = 62
+        },
+        [70] = {
+            type = "branch",
+            ifFlag = "met_bells",
+            onTrue = 72,
+            onFalse = 71
+        },
+        [71] = {
+            type = "dialogue",
+            setFlag = "met_bells",
+            text = "Bells hang in the black, big as cottages. You can't see their tops. Something hums inside them.",
+            nextEvent = 72
+        },
+        [72] = {
+            type = "decision",
+            question = "The Bell Chamber. Black and still.",
+            options = {
+                { text = "A dusty corner", nextEvent = 73, ifNotFlag = "has_box" },
+                { text = "Wind the governor", nextEvent = 75, ifFlag = "spire_quest", ifNotFlag = "gov_bells" },
+                { text = "Bell chest", nextEvent = 213, ifNotFlag = "chest_c8b" },
+                { text = "Search the bells", nextEvent = 182 },
+                { text = "Up the stair", nextEvent = 80, ifFlag = "stair_open" },
+                { text = "Spire Gate", nextEvent = 22 }
+            }
+        },
+        [73] = {
+            type = "dialogue",
+            text = "Under the smallest bell, a child's box of painted brass. A pale shape rises from the bell above it.",
+            nextEvent = 106
+        },
+        [74] = {
+            type = "reward",
+            setFlag = "has_box",
+            items = {"Music box"},
+            text = "The wraith tolls once and fades. The box is cold and scratched. A little crank on the side.",
+            nextEvent = 72
+        },
+        [75] = {
+            type = "dialogue",
+            text = "The governor hangs among the bells. As you crank, they all begin to hum, louder and louder.",
+            nextEvent = 107
+        },
+        [76] = {
+            type = "dialogue",
+            setFlag = "gov_bells",
+            text = "The wraiths shatter in the noise. The last crank turn, and every bell in the spire rings once.",
+            nextEvent = 186
+        },
+        [106] = {
+            type = "combat",
+            enemyIds = {70},
+            onVictory = 74,
+            onDefeat = "game_over",
+            onFlee = 72
+        },
+        [107] = {
+            type = "combat",
+            enemyIds = {70, 70},
+            onVictory = 76,
+            onDefeat = "game_over",
+            onFlee = 72
+        },
+        [182] = {
+            type = "explore",
+            chance = 55,
+            text = "You feel your way between the bells.",
+            enemies = {
+                { ids = {70}, weight = 3 },
+                { ids = {70, 68}, weight = 1 },
+                { ids = {65}, weight = 1 }
+            },
+            finds = {
+                { items = {"Mana Potion"}, text = "A blue vial on a ringer's stool.", weight = 1 },
+                { items = {"Spire cog"}, text = "A cog from a bell's wheel.", weight = 1 },
+                { gold = 28, text = "Coins in a bell's lip, offerings from long ago.", weight = 1 },
+                { text = "A low hum, and your own breath.", weight = 2 }
+            },
+            nextEvent = 72
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 5,
+            flag = "chest_c8b",
+            loot = "bell_chest",
+            title = "Bell chest",
+            text = "The bell-ringers' chest, its lock green with age.",
+            nextEvent = 72
+        },
+        [186] = {
+            type = "branch",
+            ifFlag = "gov_bridge",
+            onTrue = 187,
+            onFalse = 72
+        },
+        [187] = {
+            type = "branch",
+            ifFlag = "gov_gears",
+            onTrue = 188,
+            onFalse = 72
+        },
+        [188] = {
+            type = "branch",
+            ifFlag = "gov_bells",
+            onTrue = 189,
+            onFalse = 72
+        },
+        [189] = {
+            type = "reward",
+            setFlag = "spire_wound",
+            questDone = "Wind the spire",
+            exp = 150,
+            text = "The third bell. Through the walls, slow and heavy, the spire begins to tick. TOCK. TOCK.",
+            nextEvent = 72
+        },
+        [80] = {
+            type = "decision",
+            question = "The stair climbs to the clockface. Once you go, there is no way back.",
+            options = {
+                { text = "Climb", nextEvent = 81 },
+                { text = "Not yet", nextEvent = 72 }
+            }
+        },
+        [81] = {
+            type = "dialogue",
+            text = "You come out behind the great dial, high over the valley. Wind screams through the gears of the hands.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "dialogue",
+            text = "On the ledge, a woman in a grey hood loads a sled with seven glowing seals. Vell.",
+            nextEvent = 83
+        },
+        [83] = {
+            type = "dialogue",
+            text = "'You again. The knight who won't stay dead.' She doesn't turn round. 'You're late, Captain.'",
+            nextEvent = 84
+        },
+        [84] = {
+            type = "branch",
+            ifFlag = "has_box",
+            onTrue = 85,
+            onFalse = 88
+        },
+        [85] = {
+            type = "branch",
+            ifFlag = "knows_lisette",
+            onTrue = 86,
+            onFalse = 88
+        },
+        [86] = {
+            type = "decision",
+            question = "Vell checks the sled's ropes.",
+            options = {
+                { text = "Play the music box", nextEvent = 87 },
+                { text = "Stop her", nextEvent = 88 }
+            }
+        },
+        [87] = {
+            type = "dialogue",
+            text = "You turn the crank. The lullaby, thin in the wind. Vell freezes. Her hands shake on the ropes.",
+            nextEvent = 89
+        },
+        [88] = {
+            type = "dialogue",
+            text = "'Sorrel. Keep him busy.' Vell cuts the ropes. The sled slides off the ledge and down the north slope.",
+            nextEvent = 91
+        },
+        [89] = {
+            type = "dialogue",
+            setFlag = "vell_doubt",
+            text = "'Where did you...' She turns. Her eyes are wet. 'She hummed that. Every night.' Then she looks away.",
+            nextEvent = 90
+        },
+        [90] = {
+            type = "dialogue",
+            text = "'It changes nothing.' But her voice does. 'Sorrel. Keep him busy.'",
+            nextEvent = 91
+        },
+        [91] = {
+            type = "dialogue",
+            text = "A tall figure steps from the gears, a mask like the spire's own dial. Captain Sorrel of the Unwound.",
+            nextEvent = 92
+        },
+        [92] = {
+            type = "branch",
+            ifFlag = "spire_wound",
+            onTrue = 93,
+            onFalse = 94
+        },
+        [93] = {
+            type = "dialogue",
+            setFlag = "sorrel_weak",
+            text = "TOCK. The spire ticks, and Sorrel staggers. 'You wound it. You fool, you WOUND it!' Every tick hurts her.",
+            nextEvent = 109
+        },
+        [94] = {
+            type = "dialogue",
+            text = "'Unwound, Captain? So are we. Let's see who runs down first.' Her blades unfold like clock hands.",
+            nextEvent = 110
+        },
+        [95] = {
+            type = "reward",
+            setFlag = "sorrel_down",
+            items = {"Clockwork mail"},
+            gold = 120,
+            exp = 260,
+            text = "Sorrel falls against the dial. Her mask cracks. Under it: a young woman's face, very tired.",
+            nextEvent = 96
+        },
+        [96] = {
+            type = "dialogue",
+            text = "'She'll wind it back. All of it. Then nobody has to stop.' Sorrel's eyes close. Her mask stops ticking.",
+            nextEvent = 97
+        },
+        [97] = {
+            type = "dialogue",
+            text = "Far north, a black mountain smokes against the sky: Mount Cinder. Vell's sled tracks lead there.",
+            nextEvent = 98
+        },
+        [98] = {
+            type = "branch",
+            ifFlag = "vell_doubt",
+            onTrue = 130,
+            onFalse = 131
+        },
+        [109] = {
+            type = "combat",
+            enemyIds = {73},
+            boss = "sorrel",
+            onVictory = 95,
+            onDefeat = "game_over"
+        },
+        [110] = {
+            type = "combat",
+            enemyIds = {72},
+            boss = "sorrel",
+            onVictory = 95,
+            onDefeat = "game_over"
+        },
+        [130] = {
+            type = "dialogue",
+            text = "Vell left a ledger page on the ledge. Crossed out, over and over: 'Lisette, forgive me.'",
+            nextEvent = 131
+        },
+        [131] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger climbs up, breathless. 'The north, sir. The Shattered North. Nobody comes back from there.'",
+            nextEvent = 132
+        },
+        [132] = {
+            type = "reward",
+            npc = "scavenger",
+            setFlag = "spire_done",
+            questDone = "The Clockspire",
+            exp = 150,
+            reveal = "north",
+            text = "'So we'll be the first,' you say. He laughs, and points out the old pass through the ice.",
+            nextEvent = 99
+        },
+        [99] = {
+            type = "chapter_end",
+            text = "The spire ticks again. Vell flees north to Mount Cinder with the seals.",
+            nextChapter = 9,
+            nextSubchapter = 0,
+            startEvent = 0
+        }
+    }
+}
+
+-- Phase 1 lists all the chapter's events
+do
+    local ids = C1Chapters.CHAPTER_8.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_8.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
+
 -- Chapters by number. To add one: C1Chapters.CHAPTER_N = {...} and list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
@@ -5520,7 +9373,10 @@ C1Chapters.list = {
     [2] = C1Chapters.CHAPTER_2,
     [3] = C1Chapters.CHAPTER_3,
     [4] = C1Chapters.CHAPTER_4,
-    [5] = C1Chapters.CHAPTER_5
+    [5] = C1Chapters.CHAPTER_5,
+    [6] = C1Chapters.CHAPTER_6,
+    [7] = C1Chapters.CHAPTER_7,
+    [8] = C1Chapters.CHAPTER_8
 }
 
 return C1Chapters

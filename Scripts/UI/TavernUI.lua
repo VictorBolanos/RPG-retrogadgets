@@ -1,4 +1,4 @@
--- Drawing of the tavern games (Twenty-One and darts; the logic is in Scripts/Core/TavernGames.lua).
+-- Drawing of the tavern games (Twenty-One, darts and Farkle; the logic is in Scripts/Core/TavernGames.lua).
 -- video1: the game full screen. video3: which buttons to press.
 
 local Lang = require("/Scripts/Core/Lang.lua")
@@ -15,14 +15,19 @@ local function MessageFont(s)
     return s.good == true and fontGreen or s.good == false and fontRed or gameFont
 end
 
-local function Gold(Utils, player, y)
-    D.Right(Utils, video1, 125, y, fontYellow, Lang:F("Gold %s", tostring(player.gold)))
+-- Bottom row: your gold on the left and the patron's purse on the right
+function TavernUI:Purses(Utils, s, player, y)
+    Utils:Tprint(video1, vec2(3, y), fontYellow, nil, nil, nil, Lang:F("Gold %s", tostring(player.gold)), nil, 16)
+    if s.patron then
+        D.Right(Utils, video1, 125, y, gameFont,
+            Lang:F("%s: %s", TavernGames.HouseName(s), tostring(TavernGames:Bank(s))))
+    end
 end
 
 ---------------------------------------------------------------------------
 -- Twenty-one
 local SMALL_W, SMALL_H = 12, 17
-local ROW_HOUSE, ROW_YOU = 10, 32
+local ROW_HOUSE, ROW_YOU = 9, 28
 
 local function DrawHand(hand, y, hideSecond)
     for i, n in ipairs(hand or {}) do
@@ -39,7 +44,7 @@ local function DrawTwentyOne(s, Utils, player)
             "Get closer to 21 than the house. Over 21 loses. The house draws to 17.", nil, 30)
         Utils:Tprint(video1, vec2(3, 45), fontYellow, nil, nil, nil,
             Lang:F("Bet: %s gold. Win pays x2.", tostring(s.bet)), nil, 30)
-        Gold(Utils, player, 55)
+        TavernUI:Purses(Utils, s, player, 55)
         return
     end
     local hide = s.hidden and s.phase == "play"
@@ -52,7 +57,8 @@ local function DrawTwentyOne(s, Utils, player)
     D.Right(Utils, video1, 125, ROW_YOU + 2, gameFont, "You")
     local mine = TavernGames:Total(s.hand)
     D.Right(Utils, video1, 125, ROW_YOU + 9, mine > 21 and fontRed or fontYellow, tostring(mine))
-    D.Centered(Utils, video1, 52, MessageFont(s), s.message or "")
+    D.Centered(Utils, video1, 47, MessageFont(s), s.message or "")
+    TavernUI:Purses(Utils, s, player, 56)
 end
 
 local function HintTwentyOne(s, Utils)
@@ -63,7 +69,7 @@ local function HintTwentyOne(s, Utils)
         D.HintRow(Utils, 1, 6, "Up: one more card")
         D.HintRow(Utils, 15, 4, "Stand", fontYellow)
     else
-        D.HintRow(Utils, 1, nil, "The house draws...")
+        D.HintRow(Utils, 1, nil, Lang:F("%s draws...", TavernGames.HouseName(s)))
     end
     D.Footer(Utils, Lang:F("Bet: %s gold", tostring(s.bet or 0)))
 end
@@ -100,6 +106,9 @@ local function DrawDarts(s, Utils, player)
     video1:Clear(C.ink)
     DrawBoard(s)
     Utils:Tprint(video1, vec2(2, 2), fontYellow, nil, nil, nil, "DARTS", nil, 15)
+    if s.phase ~= "rules" then
+        D.Right(Utils, video1, 62, 2, fontYellow, Lang:F("Gold %s", tostring(player.gold)))
+    end
     if s.phase == "rules" then
         Utils:Tprint(video1, vec2(2, 11), gameFont, nil, nil, nil, "Z stops the line, then Z throws. DEX steadies you.", nil, 15)
         Utils:Tprint(video1, vec2(2, 48), fontYellow, nil, nil, nil, Lang:F("Bet: %s", tostring(s.bet)), nil, 15)
@@ -137,9 +146,103 @@ local function HintDarts(s, Utils)
     D.Footer(Utils, "Center 50, rings 25-1")
 end
 
+---------------------------------------------------------------------------
+-- Farkle (dice)
+local DIE = 12          -- die size (px)
+local DIE_GAP = 4
+local DIE_Y = 24
+-- Pip offsets inside the die (2x2 pips at 2, 5 or 8)
+local PIPS = {
+    {{5, 5}},
+    {{2, 2}, {8, 8}},
+    {{2, 2}, {5, 5}, {8, 8}},
+    {{2, 2}, {8, 2}, {2, 8}, {8, 8}},
+    {{2, 2}, {8, 2}, {5, 5}, {2, 8}, {8, 8}},
+    {{2, 2}, {8, 2}, {2, 5}, {8, 5}, {2, 8}, {8, 8}},
+}
+
+-- One die: white face; scoring dice yellow, dead ones grey
+function TavernUI:DrawDie(x, y, face, look)
+    local faceCol = look == "score" and C.cream or look == "dead" and C.lightGray or C.white
+    local pipCol = look == "dead" and C.ink or C.midRed
+    video1:FillRect(vec2(x, y), vec2(x + DIE - 1, y + DIE - 1), C.ink)
+    video1:FillRect(vec2(x + 1, y + 1), vec2(x + DIE - 2, y + DIE - 2), faceCol)
+    for _, p in ipairs(PIPS[face] or {}) do
+        video1:FillRect(vec2(x + p[1], y + p[2]), vec2(x + p[1] + 1, y + p[2] + 1), pipCol)
+    end
+    if look == "score" then
+        video1:DrawRect(vec2(x - 1, y - 1), vec2(x + DIE, y + DIE), C.yellow)
+    end
+end
+
+local function DrawDiceRow(s)
+    local roll = s.roll or {}
+    local n = #roll
+    if n == 0 then return end
+    local x0 = 64 - math.floor((n * DIE + (n - 1) * DIE_GAP) / 2)
+    local t = math.floor(gdt.CPU0.Time * 12)
+    for i, face in ipairs(roll) do
+        local x = x0 + (i - 1) * (DIE + DIE_GAP)
+        if s.rolling then
+            -- Tumbling: faces change and the dice jump a little
+            local f = (t + i * 3) % 6 + 1
+            TavernUI:DrawDie(x, DIE_Y - (t + i) % 2, f, nil)
+        else
+            local look = nil
+            if s.scoring then look = s.scoring[i] and "score" or "dead" end
+            TavernUI:DrawDie(x, DIE_Y, face, look)
+        end
+    end
+end
+
+local function DrawDice(s, Utils, player)
+    D.Table()
+    D.Centered(Utils, video1, 1, fontYellow, "FARKLE")
+    if s.phase == "rules" then
+        Utils:Tprint(video1, vec2(3, 10), gameFont, nil, nil, nil,
+            "First to 1000. 1=100, 5=50, three alike=face x100, three 1s=1000, straight=500. No points: turn lost.", nil, 30)
+        Utils:Tprint(video1, vec2(3, 46), fontYellow, nil, nil, nil,
+            Lang:F("Bet: %s gold. Win pays x2.", tostring(s.bet)), nil, 30)
+        TavernUI:Purses(Utils, s, player, 55)
+        return
+    end
+    -- Scores: you on the left, the patron on the right (green = whose turn it is)
+    local mineFont = s.turnOf == "you" and fontGreen or gameFont
+    local theirFont = s.turnOf == "them" and fontGreen or gameFont
+    Utils:Tprint(video1, vec2(3, 8), mineFont, nil, nil, nil, "You", nil, 12)
+    Utils:Tprint(video1, vec2(3, 15), fontYellow, nil, nil, nil, tostring(s.mine or 0), nil, 12)
+    D.Right(Utils, video1, 125, 8, theirFont, TavernGames.HouseName(s))
+    D.Right(Utils, video1, 125, 15, fontYellow, tostring(s.theirs or 0))
+    D.Centered(Utils, video1, 11, gameFont, Lang:F("Goal %s", tostring(TavernGames.DICE_TARGET)))
+    DrawDiceRow(s)
+    D.Centered(Utils, video1, 40, MessageFont(s), s.message or "")
+    if s.phase ~= "over" then
+        D.Centered(Utils, video1, 47, fontYellow, Lang:F("Turn %s", tostring(s.turn or 0)))
+    end
+    TavernUI:Purses(Utils, s, player, 56)
+end
+
+local function HintDice(s, Utils)
+    if s.phase == "rules" or s.phase == "over" then
+        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Play" or "Play again")
+        D.HintRow(Utils, 15, 5, "Leave")
+    elseif s.phase == "start" then
+        D.HintRow(Utils, 1, 4, "Roll the dice", fontYellow)
+    elseif s.phase == "choose" then
+        D.HintRow(Utils, 1, 6, "Up: roll again")
+        D.HintRow(Utils, 15, 4, Lang:F("Bank %s", tostring(s.turn or 0)), fontYellow)
+    else
+        D.HintRow(Utils, 1, nil, "...")
+    end
+    D.Footer(Utils, Lang:F("Bet: %s gold", tostring(s.bet or 0)))
+end
+
 function TavernUI:Draw(s, Utils, player)
     video3:Clear(color.black)
-    if s.game == "twentyone" then
+    if s.game == "dice" then
+        DrawDice(s, Utils, player)
+        HintDice(s, Utils)
+    elseif s.game == "twentyone" then
         DrawTwentyOne(s, Utils, player)
         HintTwentyOne(s, Utils)
     else

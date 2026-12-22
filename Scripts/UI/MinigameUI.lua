@@ -8,6 +8,7 @@ local Minigame = require("/Scripts/Core/Minigame.lua")
 
 local D = require("/Scripts/UI/MgDraw.lua")
 local TavernUI = require("/Scripts/UI/TavernUI.lua")
+local TavernGames = require("/Scripts/Core/TavernGames.lua")
 local LootUI = require("/Scripts/UI/LootUI.lua")
 local BountyUI = require("/Scripts/UI/BountyUI.lua")
 local CraftUI = require("/Scripts/UI/CraftUI.lua")
@@ -174,17 +175,25 @@ end
 
 local DrawTable = D.Table
 
-local function DrawCardRules(s, Utils)
+local function DrawCardRules(s, Utils, player)
     Centered(Utils, video1, 2, fontYellow, "HIGHER OR LOWER")
     Utils:Tprint(video1, vec2(3, 11), gameFont, nil, nil, nil,
         "Guess if the next card is HIGHER or LOWER. Each right guess doubles the pot. A miss loses it. Take the pot any time.",
         nil, 30)
-    Utils:Tprint(video1, vec2(3, 52), fontYellow, nil, nil, nil,
+    Utils:Tprint(video1, vec2(3, 48), fontYellow, nil, nil, nil,
         Lang:F("Bet: %s gold. Cards 1 to 9.", tostring(s.bet)), nil, 30)
+    TavernUI:Purses(Utils, s, player, 56)
 end
 
 local function DrawCardGame(s, Utils, player)
-    Centered(Utils, video1, 2, fontYellow, "HIGHER OR LOWER")
+    if s.patron then
+        -- Title on the left, the patron and their purse on the right
+        Utils:Tprint(video1, vec2(3, 2), fontYellow, nil, nil, nil, "HIGHER OR LOWER", nil, 16)
+        D.Right(Utils, video1, 125, 2, gameFont,
+            Lang:F("%s: %s", TavernGames.HouseName(s), tostring(TavernGames:Bank(s))))
+    else
+        Centered(Utils, video1, 2, fontYellow, "HIGHER OR LOWER")
+    end
     DrawCard(LEFT_X, CARD_Y, s.card)
     local revealed = s.phase == "reveal" and s.next or nil
     DrawCard(RIGHT_X, CARD_Y, revealed)
@@ -237,7 +246,7 @@ end
 function MinigameUI:DrawCards(s, Utils, player)
     DrawTable()
     if s.phase == "rules" or not s.phase then
-        DrawCardRules(s, Utils)
+        DrawCardRules(s, Utils, player)
     else
         DrawCardGame(s, Utils, player)
     end
@@ -250,7 +259,7 @@ function MinigameUI:Draw(s, Utils, player)
         self:DrawFishing(s, Utils)
     elseif s.game == "cards" then
         self:DrawCards(s, Utils, player)
-    elseif s.game == "twentyone" or s.game == "darts" then
+    elseif s.game == "twentyone" or s.game == "darts" or s.game == "dice" then
         TavernUI:Draw(s, Utils, player)
     elseif s.game == "lockpick" or s.game == "loot" then
         LootUI:Draw(s, Utils, player)
