@@ -10,9 +10,10 @@
 --   qty    units per restock (by default: 1 weapons and armour, 3 consumables, 4 the rest)
 -- The window: the fixed entries plus MIN_RANDOM..MAX_RANDOM of the others, at random by weight.
 -- It lives in gameState.shops[id] = {at, ch, v, items = {name = units}} and restocks on
--- opening the shop if the chapter changed or RESTOCK_SECONDS of play went by
--- (gameState.clock: seconds played, GameController). Resting or walking in and out does not
--- restock it. On restocking, the NPC recovers half its starting gold (without going over
+-- opening the shop only once RESTOCK_SECONDS of play went by (gameState.clock: seconds
+-- played, GameController). Changing chapter (or going back to an earlier one), resting or
+-- walking in and out does not restock it.
+-- On restocking, the NPC recovers half its starting gold (without going over
 -- it). Everything is saved with the game.
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
@@ -126,7 +127,7 @@ function Trader:GetShop(gameState, npcId, chapter)
     gameState.shops = gameState.shops or {}
     local clock = gameState.clock or 0
     local shop = gameState.shops[npcId]
-    local due = not shop or shop.v ~= self.SHOP_VERSION or shop.ch ~= chapter
+    local due = not shop or shop.v ~= self.SHOP_VERSION
         or clock - (shop.at or 0) >= self.RESTOCK_SECONDS
     if due then
         if shop then

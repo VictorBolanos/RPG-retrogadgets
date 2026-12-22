@@ -445,21 +445,21 @@
 - `TavernGames:WantsZ(s)` :529
 
 ## Scripts/Core/Trader.lua
-- `local FindItem(name)` :31
-- `local SortKey(entry)` :41
-- `Trader:GetNpc(npcId)` :45  <- DrawNpcScene, DrawTraderScreen, Trader:GetBuyList, Trader:GetGold, Trader:GetSellList, Trader:GetShop ...
-- `Trader:GetGold(gameState, npcId)` :49  -> Trader:GetNpc  <- DrawNpcScene, DrawTraderScreen, TavernGames:Bank, Trader:Buy, Trader:GetShop, Trader:Sell
-- `Trader:SetGold(gameState, npcId, gold)` :61  <- TavernGames:SetBank, Trader:Buy, Trader:GetShop, Trader:Sell
-- `Trader:GetStockPrice(npc, itemName)` :67  <- Trader:GetSellPrice
-- `Trader:GetSellPrice(npc, itemData)` :76  -> Trader:GetStockPrice  <- Trader:GetSellList
-- `local DefaultQty(entry, data)` :87
-- `local RollShop(npc)` :95
-- `Trader:GetShop(gameState, npcId, chapter)` :123  -> Trader:GetGold, Trader:GetNpc, Trader:SetGold  <- Trader:GetBuyList
-- `Trader:GetBuyList(player, npcId, gameState)` :146  -> Trader:GetNpc, Trader:GetShop  <- Trader:GetList
-- `Trader:GetSellList(player, npcId)` :164  -> Trader:GetNpc, Trader:GetSellPrice  <- Trader:GetList
-- `Trader:GetList(player, npcId, tab, gameState)` :181  -> Trader:GetBuyList, Trader:GetSellList  <- TraderList
-- `Trader:Buy(player, gameState, npcId, entry)` :189  -> Lang:F, Lang:T, Player:addItemToInventory, Trader:GetGold, Trader:SetGold  <- HandleTraderInput
-- `Trader:Sell(player, gameState, npcId, entry)` :210  -> Lang:F, Lang:T, Player:removeItemFromInventory, Trader:GetGold, Trader:GetNpc, Trader:SetGold  <- HandleTraderInput
+- `local FindItem(name)` :32
+- `local SortKey(entry)` :42
+- `Trader:GetNpc(npcId)` :46  <- DrawNpcScene, DrawTraderScreen, Trader:GetBuyList, Trader:GetGold, Trader:GetSellList, Trader:GetShop ...
+- `Trader:GetGold(gameState, npcId)` :50  -> Trader:GetNpc  <- DrawNpcScene, DrawTraderScreen, TavernGames:Bank, Trader:Buy, Trader:GetShop, Trader:Sell
+- `Trader:SetGold(gameState, npcId, gold)` :62  <- TavernGames:SetBank, Trader:Buy, Trader:GetShop, Trader:Sell
+- `Trader:GetStockPrice(npc, itemName)` :68  <- Trader:GetSellPrice
+- `Trader:GetSellPrice(npc, itemData)` :77  -> Trader:GetStockPrice  <- Trader:GetSellList
+- `local DefaultQty(entry, data)` :88
+- `local RollShop(npc)` :96
+- `Trader:GetShop(gameState, npcId, chapter)` :124  -> Trader:GetGold, Trader:GetNpc, Trader:SetGold  <- Trader:GetBuyList
+- `Trader:GetBuyList(player, npcId, gameState)` :147  -> Trader:GetNpc, Trader:GetShop  <- Trader:GetList
+- `Trader:GetSellList(player, npcId)` :165  -> Trader:GetNpc, Trader:GetSellPrice  <- Trader:GetList
+- `Trader:GetList(player, npcId, tab, gameState)` :182  -> Trader:GetBuyList, Trader:GetSellList  <- TraderList
+- `Trader:Buy(player, gameState, npcId, entry)` :190  -> Lang:F, Lang:T, Player:addItemToInventory, Trader:GetGold, Trader:SetGold  <- HandleTraderInput
+- `Trader:Sell(player, gameState, npcId, entry)` :211  -> Lang:F, Lang:T, Player:removeItemFromInventory, Trader:GetGold, Trader:GetNpc, Trader:SetGold  <- HandleTraderInput
 
 ## Scripts/Core/WorldMap.lua
 - `WorldMap:SetCart(data)` :16  <- Cartridge:Load

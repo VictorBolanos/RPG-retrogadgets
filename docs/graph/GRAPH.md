@@ -28,7 +28,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/Core/Sound.lua` | 379 | 23 |  |
 | `Scripts/Core/Stash.lua` | 94 | 7 | BD.lua, Lang.lua |
 | `Scripts/Core/TavernGames.lua` | 535 | 32 | BD.lua, Lang.lua, Sound.lua, Trader.lua |
-| `Scripts/Core/Trader.lua` | 226 | 15 | BD.lua, Lang.lua |
+| `Scripts/Core/Trader.lua` | 227 | 15 | BD.lua, Lang.lua |
 | `Scripts/Core/WorldMap.lua` | 241 | 17 |  |
 | `Scripts/Data/BD.lua` | 29 | 1 |  |
 | `Scripts/UI/BountyUI.lua` | 88 | 2 | BD.lua, Lang.lua, Bounty.lua, MgDraw.lua |
