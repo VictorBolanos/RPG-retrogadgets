@@ -20,7 +20,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/Core/CombatSystem.lua` | 600 | 18 | Lang.lua, Sound.lua, Skill.lua |
 | `Scripts/Core/Craft.lua` | 267 | 17 | Lang.lua, Sound.lua |
 | `Scripts/Core/Enemy.lua` | 601 | 21 | BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
-| `Scripts/Core/Lang.lua` | 607 | 10 |  |
+| `Scripts/Core/Lang.lua` | 609 | 10 |  |
 | `Scripts/Core/Loot.lua` | 227 | 16 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Minigame.lua` | 461 | 23 | BD.lua, Lang.lua, Sound.lua, Trader.lua, TavernGames.lua, Loot.lua, Bounty.lua, Craft.lua |
 | `Scripts/Core/Player.lua` | 1016 | 46 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |

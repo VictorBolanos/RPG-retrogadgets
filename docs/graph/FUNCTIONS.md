@@ -259,14 +259,14 @@
 ## Scripts/Core/Lang.lua
 - `Lang:Glyphs(s)` :27  <- PrepareDict, Utils:Tprint
 - `local PrepareDict(dict)` :32  -> Lang:Glyphs
-- `Lang:SetCart(dict)` :536  <- Cartridge:Load
-- `Lang:T(s)` :545  <- Bounty:Update, BuildRoll, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat ...
-- `Lang:F(fmt, ...)` :556  -> Lang:T  <- Bounty:Update, BuildCombatOptions, BuildRoll, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent ...
-- `Lang:Tags(list)` :561  <- Chapters:HandleSocket, Chapters:Socket, Player:RefreshSets, Utils:ItemEffects
-- `Lang:Set(code)` :570  <- ChangeLanguage, Lang:Load
-- `Lang:Next()` :577  <- ChangeSetting, UpdateLanguage
-- `Lang:Load(mem)` :587  -> Lang:Set  <- UpdateLanguage
-- `Lang:Save(mem)` :597  <- ChangeLanguage, SaveConsoleSettings
+- `Lang:SetCart(dict)` :538  <- Cartridge:Load
+- `Lang:T(s)` :547  <- Bounty:Update, BuildRoll, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat ...
+- `Lang:F(fmt, ...)` :558  -> Lang:T  <- Bounty:Update, BuildCombatOptions, BuildRoll, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent ...
+- `Lang:Tags(list)` :563  <- Chapters:HandleSocket, Chapters:Socket, Player:RefreshSets, Utils:ItemEffects
+- `Lang:Set(code)` :572  <- ChangeLanguage, Lang:Load
+- `Lang:Next()` :579  <- ChangeSetting, UpdateLanguage
+- `Lang:Load(mem)` :589  -> Lang:Set  <- UpdateLanguage
+- `Lang:Save(mem)` :599  <- ChangeLanguage, SaveConsoleSettings
 
 ## Scripts/Core/Loot.lua
 - `local DexOf(ctx)` :27

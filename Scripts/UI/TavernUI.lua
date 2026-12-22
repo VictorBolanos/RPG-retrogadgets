@@ -63,7 +63,7 @@ end
 
 local function HintTwentyOne(s, Utils)
     if s.phase == "rules" or s.phase == "over" then
-        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Deal" or "Play again")
+        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Deal" or "New hand")
         D.HintRow(Utils, 15, 5, "Leave")
     elseif s.phase == "play" then
         D.HintRow(Utils, 1, 6, "Up: one more card")
@@ -135,7 +135,7 @@ end
 
 local function HintDarts(s, Utils)
     if s.phase == "rules" or s.phase == "over" then
-        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Play" or "Play again")
+        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Play" or "Throw again")
         D.HintRow(Utils, 15, 5, "Leave")
     elseif s.phase == "aimX" then
         D.HintRow(Utils, 1, 4, "Stop the line")
@@ -238,7 +238,7 @@ end
 
 local function HintDice(s, Utils)
     if s.phase == "rules" or s.phase == "over" then
-        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Play" or "Play again")
+        D.HintRow(Utils, 1, 4, s.phase == "rules" and "Play" or "Roll again")
         D.HintRow(Utils, 15, 5, "Leave")
     elseif s.phase == "start" then
         D.HintRow(Utils, 1, 4, "Roll the dice", fontYellow)

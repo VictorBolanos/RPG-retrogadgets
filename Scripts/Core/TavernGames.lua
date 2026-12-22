@@ -264,7 +264,7 @@ end
 
 -- Sight sweep: goes back and forth across the board's diameter. DEX slows it
 local function SweepSpeed(ctx)
-    return 3.6 / (1 + DexOf(ctx) * 0.05)
+    return 5.0 / (1 + DexOf(ctx) * 0.05)
 end
 
 local function Throw(s, ctx)

@@ -240,7 +240,7 @@ local function DrawCardHint(s, Utils)
     elseif s.phase == "reveal" then
         HintRow(Utils, 1, nil, "...")
     elseif s.phase == "over" then
-        HintRow(Utils, 1, 4, "Play again")
+        HintRow(Utils, 1, 4, "New hand")
         HintRow(Utils, 15, 5, "Leave")
     end
     Utils:Tprint(video3, vec2(2, 29), fontYellow, nil, nil, nil, Lang:F("Bet: %s gold", tostring(s.bet or 0)), nil, 24)
