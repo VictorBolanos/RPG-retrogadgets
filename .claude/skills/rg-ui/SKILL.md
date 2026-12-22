@@ -185,7 +185,7 @@ Los flags están en GameController: `isInventoryOpen`, `isPlayerSheetOpen`, `isS
 
 **Cadena de Z en `HandleButtonZ`**: opciones > recetas > inventario sin confirmar (abre opciones) > sub-stats > mejora de stat > inventario filtrado > ficha (abre el inventario filtrado de ese slot).
 
-**Cadena de X en `HandleButtonX`**: recetas → inventario; opciones → cierra; sub-stats → ficha; filtrado → ficha o menú de combate; inventario → quita la confirmación.
+**Cadena de X en `HandleButtonX`**: recetas → inventario; opciones → cierra; sub-stats → ficha; filtrado → ficha o menú de combate; inventario → quita la confirmación y, si no había, lo cierra; ficha → la cierra; skill tree → lo cierra, salvo con la ventana de aprender o el modo equipar abiertos (X los cancela a ellos, en `HandleSkillConfirmation` y `HandleEquipModeInput`). Regla: X siempre cierra o vuelve atrás si no está reservada para otra cosa.
 
 **DPad (`eventChannel1`)**, en orden: título > tienda > equip mode > skill tree > recetas > opciones > elegir objetivo > decisión > menú de combate > ficha o inventario. Cada rama hace `return`.
 

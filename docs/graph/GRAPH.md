@@ -8,7 +8,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 
 | Archivo | Lineas | Funciones | require |
 |---|---|---|---|
-| `GameController.lua` | 3441 | 118 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua |
+| `GameController.lua` | 3456 | 118 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | 11493 | 0 |  |
 | `Scripts/Carts/Cart1/C1Data.lua` | 4240 | 0 |  |
 | `Scripts/Carts/Cart1/C1Lang.lua` | 2471 | 0 |  |

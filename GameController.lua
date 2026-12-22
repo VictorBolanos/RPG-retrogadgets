@@ -619,7 +619,22 @@ function HandleButtonX()
                 filteredInventoryFromCombat = false  -- Reset flag
             end
         elseif isInventoryOpen then
-            confirmedItemIndex = nil
+            -- First X drops the selected item; with nothing selected, it closes the inventory (A)
+            if confirmedItemIndex then
+                confirmedItemIndex = nil
+            else
+                isInventoryOpen = false
+                showSubStatsSelector, selectedStatIndex, selectedEquipmentIndex = false, nil, "lHand"
+            end
+        elseif isPlayerSheetOpen then
+            -- Closes the player sheet (S), like pressing S again
+            isPlayerSheetOpen = false
+            selectedStatIndex, showSubStatsSelector, selectedEquipmentIndex = nil, false, "lHand"
+            gameState.combatPlayerSheetReadOnly = false
+        elseif isSkillTreeOpen and not isSkillConfirmationOpen and not isEquipModeActive then
+            -- Closes the skill tree (D); with the learn window or equip mode open, X cancels
+            -- those instead (HandleSkillConfirmation / HandleEquipModeInput, later this tick)
+            isSkillTreeOpen = false
         end
     end
 end
