@@ -39,7 +39,7 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 |---|---|
 | `"N HP"` | `plusHealth(N)` |
 | `"N MANA"` | `plusMana(N)`, con tope en `maxMana` |
-| `"N HUNG"` | Hambre + N, con tope en 100. |
+| `"N HUNG"` | Comida + N (`player.hunger`, 100 = lleno, 0 = hambriento), con tope en 100. En la ficha sale como "N FOOD" / "N COMIDA". |
 | `"N SLEEP"` | Sueño + N, con tope en 100. |
 | `"CLEANSE poison"` | Quita ese debuff. |
 | `"CLEANSE ALL"` | Quita todos los debuffs. |
@@ -177,7 +177,7 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 | crit | 0.5·STR + 0.5·DEX |
 | healthRegen | 0.5·VIT |
 | manaRegen | 0.5·INT |
-| hungerDecay, sleepDecay | 0.25·STR + 0.25·AGI. No se usan: el decaimiento real es de 1 fijo por turno. |
+| hungerDecay, sleepDecay | 0.25·STR + 0.25·AGI (+ equipo). Probabilidad (×4 %, tope 60 %) de que la comida o el sueño no bajen ese turno (`ApplyHungerSleepDecay`). |
 
 **Sub-stats del enemigo** (`Enemy:updateSubStats`; son otras fórmulas)
 
@@ -202,7 +202,7 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - **Flee**: probabilidad = 50 + 5·(speed del jugador − speed media de los enemigos vivos), limitada a 10–90 (`CombatSystem:FleeChance`). Solo sale en el menú si el evento tiene `onFlee`; los jefes no lo llevan. Si falla, se pierde el turno.
 - **Regeneración de maná**: al final de cada ronda, `max(1, floor(manaRegen/2))`.
 - **Regeneración de vida fuera de combate**: en cada evento, `max(1, floor(healthRegen/2))`, solo con hambre ≥ 25.
-- **Al final de cada turno**: hambre -1 y sueño -1. Con hambre por debajo de 25 se pierde 1 HP; con hambre 0, 3 HP. Con sueño 0 el jugador se desmaya: pierde el 10% de la EXP y el sueño vuelve a 50.
+- **Al final de cada turno**: comida -1 y sueño -1 (salvo que lo salve `hungerDecay` / `sleepDecay`). Con hambre por debajo de 25 se pierde 1 HP; con hambre 0, 3 HP. Con sueño 0 el jugador se desmaya: pierde el 10% de la EXP y el sueño vuelve a 50.
 
 **Progresión**
 - EXP para el siguiente nivel: `floor(6 · nivel² + 28)`, con nivel máximo 20 (acumulada: nivel 5 ≈ 290, nivel 10 ≈ 1950, nivel 20 ≈ 15300).

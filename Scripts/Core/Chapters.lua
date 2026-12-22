@@ -409,7 +409,8 @@ function Chapters:Quests(player, gameState)
     local open, done, failed = {}, {}, {}
     for _, id in ipairs(ids) do
         for _, q in ipairs(self.list[id].quests or {}) do
-            if flags[q.start] then
+            -- Also shown once done, even if nobody gave it (objective met before asking)
+            if flags[q.start] or flags[q.done] then
                 local entry = {name = q.name, reward = self:QuestReward(id, q)}
                 if flags[q.done] then
                     entry.state, entry.done = "done", true
@@ -760,7 +761,7 @@ function Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)
     return {type = "branch"}
 end
 
--- Rest: 50% of health, full mana, +40 sleep, -10 hunger
+-- Rest: 50% of health, full mana, +40 sleep, -10 food (player.hunger is a food meter: 100 = full)
 function Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)
     player:plusHealth(math.floor(player.maxHealth * 0.5))
     player.mana = player.maxMana
@@ -768,7 +769,7 @@ function Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)
     player.hunger = math.max(0, player.hunger - 10)
 
     Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
-    Utils:AddLogEntry(log, logIcons, 3, 0, "HP and MP restored. +40 sleep, -10 hunger.")
+    Utils:AddLogEntry(log, logIcons, 3, 0, "HP and MP restored. +40 sleep, -10 food.")
     Sound:Jingle("rest")
 
     gameState.waitingForInput = true

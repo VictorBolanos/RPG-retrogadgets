@@ -264,7 +264,7 @@ local console = {
         ["Dex"] = "Des",
         ["Int"] = "Int",
         ["Vit"] = "Vit",
-        ["HP and MP restored. +40 sleep, -10 hunger."] = "HP y MP restaurados. +40 sueño, -10 hambre.",
+        ["HP and MP restored. +40 sleep, -10 food."] = "HP y MP restaurados. +40 sueño, -10 comida.",
         ["End of Chapter %s"] = "Fin del capitulo %s",
         ["CHAPTER %s"] = "CAPITULO %s",
         ["PROLOGUE"] = "PROLOGO",
@@ -427,12 +427,16 @@ local console = {
         ["%s is broke. %s sits down."] = "%s se queda sin oro. Se sienta %s.",
         ["%s: %s"] = "%s: %s",
         ["FARKLE"] = "FARKLE",
-        ["First to 1000. 1=100, 5=50, three alike=face x100, three 1s=1000, straight=500. No points: turn lost."] = "Meta 1000. 1=100, 5=50, trio=cara x100, tres 1=1000, escalera=500. Sin puntos: pierdes turno.",
+        ["To 1000. 1=100, 5=50, trio=face x100, three 1s=1000, straight=500. Keep scoring dice, roll the rest. No points: turn lost."] = "Meta 1000. 1=100, 5=50, trio=cara x100, tres 1=1000, escalera=500. Guarda dados que puntuen y tira el resto. Sin puntos: pierdes turno.",
+        ["Keep %s. Up: roll %s."] = "Guardas %s. Arriba: tira %s.",
+        ["Keep only scoring dice."] = "Guarda solo dados que puntuen.",
+        ["Pick, Down: keep"] = "Elige, abajo: guardar",
+        ["Up: roll %s"] = "Arriba: tira %s",
+        ["Z: bank %s"] = "Z: apuntar %s",
         ["Your turn. Z: roll."] = "Tu turno. Z: tirar.",
         ["%s rolls..."] = "%s tira...",
         ["You reach %s! +%s"] = "Llegas a %s! +%s",
         ["%s reaches %s."] = "%s llega a %s.",
-        ["Turn: %s. Up: roll %s."] = "Turno: %s. Arriba: tira %s.",
         ["Farkle! Turn lost."] = "Farkle! Pierdes el turno.",
         ["You bank %s."] = "Te apuntas %s.",
         ["%s banks %s."] = "%s se apunta %s.",
@@ -441,8 +445,6 @@ local console = {
         ["Goal %s"] = "Meta %s",
         ["Turn %s"] = "Turno %s",
         ["Roll the dice"] = "Tirar los dados",
-        ["Up: roll again"] = "Arriba: tirar otra",
-        ["Bank %s"] = "Apuntar %s",
         ["DARTS"] = "DARDOS",
         ["Z stops the line, then Z throws. DEX steadies you."] = "Z para la linea y Z lanza. La DES te da pulso.",
         ["Bet: %s"] = "Apuesta: %s",
@@ -511,10 +513,14 @@ local console = {
     }
 }
 
--- effectTag words ("2 STR", "CLEANSE poison"...): translated one by one
+-- effectTag words ("2 STR", "CLEANSE poison"...): translated one by one. HUNG fills the food
+-- meter (100 = full), so it reads as food in both languages
 local tagWords = {
+    en = {
+        HUNG = "FOOD"
+    },
     es = {
-        DMG = "DAÑO", STR = "FUE", DEX = "DES", HUNG = "HAMB", SLEEP = "SUEÑO",
+        DMG = "DAÑO", STR = "FUE", DEX = "DES", HUNG = "COMIDA", SLEEP = "SUEÑO",
         Ranged = "Distancia", CLEANSE = "CURA", ALL = "TODO", poison = "veneno", freeze = "hielo",
         Unequip = "Quitar", ATK = "ATQ",
         WARM = "ABRIGO", COOL = "FRESCO", LIGHT = "LUZ", FILTER = "FILTRO",
@@ -553,7 +559,6 @@ end
 
 -- Joins the effectTags with ", " translating each word
 function Lang:Tags(list)
-    if self.code == "en" then return table.concat(list, ", ") end
     local words = tagWords[self.code] or {}
     local out = {}
     for i, tag in ipairs(list) do

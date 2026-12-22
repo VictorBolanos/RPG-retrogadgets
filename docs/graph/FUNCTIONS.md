@@ -172,27 +172,27 @@
 - `Chapters:CheckCondition(cond, player, gameState)` :362  <- Chapters:HandleBranch, Chapters:HandleDecision, Chapters:PickWeighted, Chapters:Quests
 - `Chapters:QuestReward(chapterId, quest)` :387  <- Chapters:Quests
 - `Chapters:Quests(player, gameState)` :404  -> Chapters:CheckCondition, Chapters:QuestReward  <- HandleMapScreen, MoveJournal
-- `Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)` :443  -> Chapters:CheckCondition, Chapters:GetEvent, Chapters:GetPlace, Chapters:HubOf, Chapters:IsClosed, Chapters:LandingsOf, Chapters:Neighbours, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)` :501  -> Enemy:new, Lang:F, Lang:T, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
-- `Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)` :540  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Player:minusHealth, Player:plusHealth, Player:removeItemFromInventory, Sound:Jingle, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
-- `Chapters:PickWeighted(list, player, gameState)` :608  -> Chapters:CheckCondition  <- Chapters:HandleExplore
-- `Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)` :633  -> Chapters:HandleCombat, Chapters:HandleReward, Chapters:PickWeighted, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:GetHazard(player, eventId)` :682  -> Chapters:GetChapter, Chapters:GetCurrentPhase, Chapters:GetPlace, Player:HasTag  <- Chapters:ApplyHazard, Chapters:HazardPenalty, update
-- `Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)` :696  -> Chapters:GetHazard, Lang:F, Player:minusHealth, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HazardPenalty(player, gameState)` :717  -> Chapters:GetHazard  <- Chapters:HandleCheck
-- `Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)` :724  -> Chapters:HazardPenalty, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)` :752  -> Chapters:CheckCondition, Chapters:ExecuteEvent, Chapters:GetEvent  <- Chapters:ExecuteEvent
-- `Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)` :764  -> Player:plusHealth, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)` :782  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleStash(event, player, gameState, log, logIcons, Utils)` :816  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)` :850  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:ForgeMax(event)` :887  <- Chapters:Forge, Chapters:HandleForge
-- `Chapters:ForgeCost(itemName, level)` :893  <- Chapters:Forge
-- `Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)` :901  -> Chapters:ForgeMax, Lang:F, Player:CanForge, Player:ForgeLevel, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
-- `Chapters:Forge(option, player, gameState, log, logIcons, Utils)` :952  -> Chapters:ForgeCost, Chapters:ForgeMax, Lang:F, Lang:T, Player:ForgeLevel, Player:SetForgeLevel, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
-- `Chapters:HandleSocket(event, player, gameState, log, logIcons, Utils, again, pickedItem)` :979  -> Lang:F, Lang:T, Lang:Tags, Player:CanForge, Player:GemEffect, Player:GemOf, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
-- `Chapters:Socket(option, player, gameState, log, logIcons, Utils)` :1044  -> Lang:F, Lang:T, Lang:Tags, Player:GemEffect, Player:SetGem, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
-- `Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)` :1061  -> Chapters:ExecuteEvent, Chapters:GetEvent, Lang:F, Sound:Jingle, Sound:Play, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)` :444  -> Chapters:CheckCondition, Chapters:GetEvent, Chapters:GetPlace, Chapters:HubOf, Chapters:IsClosed, Chapters:LandingsOf, Chapters:Neighbours, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)` :502  -> Enemy:new, Lang:F, Lang:T, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
+- `Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)` :541  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Player:minusHealth, Player:plusHealth, Player:removeItemFromInventory, Sound:Jingle, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
+- `Chapters:PickWeighted(list, player, gameState)` :609  -> Chapters:CheckCondition  <- Chapters:HandleExplore
+- `Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)` :634  -> Chapters:HandleCombat, Chapters:HandleReward, Chapters:PickWeighted, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:GetHazard(player, eventId)` :683  -> Chapters:GetChapter, Chapters:GetCurrentPhase, Chapters:GetPlace, Player:HasTag  <- Chapters:ApplyHazard, Chapters:HazardPenalty, update
+- `Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)` :697  -> Chapters:GetHazard, Lang:F, Player:minusHealth, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HazardPenalty(player, gameState)` :718  -> Chapters:GetHazard  <- Chapters:HandleCheck
+- `Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)` :725  -> Chapters:HazardPenalty, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)` :753  -> Chapters:CheckCondition, Chapters:ExecuteEvent, Chapters:GetEvent  <- Chapters:ExecuteEvent
+- `Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)` :765  -> Player:plusHealth, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)` :783  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleStash(event, player, gameState, log, logIcons, Utils)` :817  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)` :851  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:ForgeMax(event)` :888  <- Chapters:Forge, Chapters:HandleForge
+- `Chapters:ForgeCost(itemName, level)` :894  <- Chapters:Forge
+- `Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)` :902  -> Chapters:ForgeMax, Lang:F, Player:CanForge, Player:ForgeLevel, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
+- `Chapters:Forge(option, player, gameState, log, logIcons, Utils)` :953  -> Chapters:ForgeCost, Chapters:ForgeMax, Lang:F, Lang:T, Player:ForgeLevel, Player:SetForgeLevel, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
+- `Chapters:HandleSocket(event, player, gameState, log, logIcons, Utils, again, pickedItem)` :980  -> Lang:F, Lang:T, Lang:Tags, Player:CanForge, Player:GemEffect, Player:GemOf, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
+- `Chapters:Socket(option, player, gameState, log, logIcons, Utils)` :1045  -> Lang:F, Lang:T, Lang:Tags, Player:GemEffect, Player:SetGem, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
+- `Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)` :1062  -> Chapters:ExecuteEvent, Chapters:GetEvent, Lang:F, Sound:Jingle, Sound:Play, Utils:AddLogEntry  <- Chapters:ExecuteEvent
 
 ## Scripts/Core/CombatSystem.lua
 - `local tableContains(tbl, value)` :12
@@ -259,14 +259,14 @@
 ## Scripts/Core/Lang.lua
 - `Lang:Glyphs(s)` :27  <- PrepareDict, Utils:Tprint
 - `local PrepareDict(dict)` :32  -> Lang:Glyphs
-- `Lang:SetCart(dict)` :530  <- Cartridge:Load
-- `Lang:T(s)` :539  <- Bounty:Update, BuildRoll, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat ...
-- `Lang:F(fmt, ...)` :550  -> Lang:T  <- Bounty:Update, BuildCombatOptions, BuildRoll, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent ...
-- `Lang:Tags(list)` :555  <- Chapters:HandleSocket, Chapters:Socket, Player:RefreshSets, Utils:ItemEffects
-- `Lang:Set(code)` :565  <- ChangeLanguage, Lang:Load
-- `Lang:Next()` :572  <- ChangeSetting, UpdateLanguage
-- `Lang:Load(mem)` :582  -> Lang:Set  <- UpdateLanguage
-- `Lang:Save(mem)` :592  <- ChangeLanguage, SaveConsoleSettings
+- `Lang:SetCart(dict)` :536  <- Cartridge:Load
+- `Lang:T(s)` :545  <- Bounty:Update, BuildRoll, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat ...
+- `Lang:F(fmt, ...)` :556  -> Lang:T  <- Bounty:Update, BuildCombatOptions, BuildRoll, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent ...
+- `Lang:Tags(list)` :561  <- Chapters:HandleSocket, Chapters:Socket, Player:RefreshSets, Utils:ItemEffects
+- `Lang:Set(code)` :570  <- ChangeLanguage, Lang:Load
+- `Lang:Next()` :577  <- ChangeSetting, UpdateLanguage
+- `Lang:Load(mem)` :587  -> Lang:Set  <- UpdateLanguage
+- `Lang:Save(mem)` :597  <- ChangeLanguage, SaveConsoleSettings
 
 ## Scripts/Core/Loot.lua
 - `local DexOf(ctx)` :27
@@ -429,20 +429,26 @@
 - `TavernGames:DartPoints(dx, dy)` :229  <- Throw
 - `local RivalScore()` :239
 - `local StartDarts(s, ctx)` :251  -> Lang:F, Sound:Play
-- `local SweepSpeed(ctx)` :264
-- `local Throw(s, ctx)` :268  -> Sound:Play, TavernGames:DartPoints
-- `local UpdateDarts(s, ctx)` :288  -> Lang:F, Sound:Play
-- `TavernGames:ScoreDice(roll)` :334  <- LandDice
-- `local RollDice(s, n)` :370  -> Sound:Play
-- `local StartTurn(s, who)` :379  -> Lang:F
-- `local StartDice(s, ctx)` :394  -> Sound:Play
-- `local EndDiceMatch(s, ctx)` :401  -> Lang:F
-- `local LandDice(s)` :410  -> Sound:Play, TavernGames:ScoreDice
-- `local PatronBanks(s)` :429
-- `local UpdateDice(s, ctx)` :438  -> Lang:F, Sound:Play
-- `TavernGames:Update(s, ctx)` :517
-- `TavernGames:DPad(s, event)` :523
-- `TavernGames:WantsZ(s)` :529
+- `local SweepSpeed(ctx)` :266
+- `local Throw(s, ctx)` :270  -> Sound:Play, TavernGames:DartPoints
+- `local UpdateDarts(s, ctx)` :290  -> Lang:F, Sound:Play
+- `TavernGames:ScoreDice(roll)` :336  <- LandDice, PatronKeep, TavernGames:KeptPoints
+- `local RollDice(s, n)` :372  -> Sound:Play
+- `local StartTurn(s, who)` :381  -> Lang:F
+- `local StartDice(s, ctx)` :396  -> Sound:Play
+- `local EndDiceMatch(s, ctx)` :403  -> Lang:F
+- `local LandDice(s)` :413  -> Sound:Play, TavernGames:ScoreDice
+- `TavernGames:KeptPoints(s)` :433  -> TavernGames:ScoreDice  <- ChooseMessage, DrawDice, HintDice, TakeKept, TavernGames:DiceAfterKeep, UpdateDice
+- `TavernGames:DiceAfterKeep(s)` :448  -> TavernGames:KeptPoints  <- ChooseMessage, HintDice, TakeKept
+- `local TakeKept(s)` :455  -> TavernGames:DiceAfterKeep, TavernGames:KeptPoints
+- `local PatronBanks(s)` :464
+- `local PatronKeep(s)` :475  -> TavernGames:ScoreDice
+- `local ChooseMessage(s)` :498  -> Lang:F, TavernGames:DiceAfterKeep, TavernGames:KeptPoints
+- `local UpdateDice(s, ctx)` :508  -> Lang:F, Sound:Play, TavernGames:KeptPoints
+- `local DiceDir(event)` :607
+- `TavernGames:Update(s, ctx)` :618
+- `TavernGames:DPad(s, event)` :624
+- `TavernGames:WantsZ(s)` :632
 
 ## Scripts/Core/Trader.lua
 - `local FindItem(name)` :32
@@ -564,9 +570,9 @@
 - `local HintDarts(s, Utils)` :136
 - `TavernUI:DrawDie(x, y, face, look)` :166  <- DrawDiceRow
 - `local DrawDiceRow(s)` :179  -> TavernUI:DrawDie
-- `local DrawDice(s, Utils, player)` :199  -> Lang:F, TavernGames.HouseName, TavernUI:Purses, Utils:Tprint
-- `local HintDice(s, Utils)` :226  -> Lang:F
-- `TavernUI:Draw(s, Utils, player)` :241  <- MinigameUI:Draw
+- `local DrawDice(s, Utils, player)` :209  -> Lang:F, TavernGames.HouseName, TavernGames:KeptPoints, TavernUI:Purses, Utils:Tprint
+- `local HintDice(s, Utils)` :239  -> Lang:F, TavernGames:DiceAfterKeep, TavernGames:KeptPoints
+- `TavernUI:Draw(s, Utils, player)` :259  <- MinigameUI:Draw
 
 ## Scripts/UI/Utils.lua
 - `Utils:new()` :17

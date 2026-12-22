@@ -92,10 +92,10 @@ local function DrawBoard(s)
     end
     -- Sight: sweeping line (vertical when aiming on X; horizontal plus a dot when aiming on Y)
     if s.phase == "aimX" then
-        local x = math.floor(s.aimX + 0.5)
+        local x = math.floor((s.aimX or cx) + 0.5)
         video1:DrawLine(vec2(x, cy - 28), vec2(x, cy + 28), C.cream)
     elseif s.phase == "aimY" then
-        local x, y = math.floor(s.aimX + 0.5), math.floor(s.aimY + 0.5)
+        local x, y = math.floor((s.aimX or cx) + 0.5), math.floor((s.aimY or cy) + 0.5)
         video1:DrawLine(vec2(x - 28 < 64 and 64 or x - 28, y), vec2(x + 28 > 127 and 127 or x + 28, y), C.cream)
         video1:DrawLine(vec2(x, cy - 28), vec2(x, cy + 28), C.gray)
         video1:FillRect(vec2(x - 1, y - 1), vec2(x + 1, y + 1), C.cream)
@@ -162,7 +162,7 @@ local PIPS = {
     {{2, 2}, {8, 2}, {2, 5}, {8, 5}, {2, 8}, {8, 8}},
 }
 
--- One die: white face; scoring dice yellow, dead ones grey
+-- One die: kept dice cream with a yellow frame, scoring but dropped ones white, dead ones grey
 function TavernUI:DrawDie(x, y, face, look)
     local faceCol = look == "score" and C.cream or look == "dead" and C.lightGray or C.white
     local pipCol = look == "dead" and C.ink or C.midRed
@@ -189,9 +189,19 @@ local function DrawDiceRow(s)
             local f = (t + i * 3) % 6 + 1
             TavernUI:DrawDie(x, DIE_Y - (t + i) % 2, f, nil)
         else
-            local look = nil
-            if s.scoring then look = s.scoring[i] and "score" or "dead" end
-            TavernUI:DrawDie(x, DIE_Y, face, look)
+            local look, y = nil, DIE_Y
+            if s.scoring then
+                if s.keep and s.keep[i] then
+                    look, y = "score", DIE_Y - 2   -- kept: lifted a little
+                elseif not s.scoring[i] then
+                    look = "dead"
+                end
+            end
+            TavernUI:DrawDie(x, y, face, look)
+            -- Your cursor while you choose which dice to keep
+            if s.phase == "choose" and s.cursor == i and D.Blink(4) then
+                video1:FillRect(vec2(x + 2, DIE_Y + DIE + 1), vec2(x + DIE - 3, DIE_Y + DIE + 2), C.yellow)
+            end
         end
     end
 end
@@ -201,7 +211,7 @@ local function DrawDice(s, Utils, player)
     D.Centered(Utils, video1, 1, fontYellow, "FARKLE")
     if s.phase == "rules" then
         Utils:Tprint(video1, vec2(3, 10), gameFont, nil, nil, nil,
-            "First to 1000. 1=100, 5=50, three alike=face x100, three 1s=1000, straight=500. No points: turn lost.", nil, 30)
+            "To 1000. 1=100, 5=50, trio=face x100, three 1s=1000, straight=500. Keep scoring dice, roll the rest. No points: turn lost.", nil, 30)
         Utils:Tprint(video1, vec2(3, 46), fontYellow, nil, nil, nil,
             Lang:F("Bet: %s gold. Win pays x2.", tostring(s.bet)), nil, 30)
         TavernUI:Purses(Utils, s, player, 55)
@@ -218,7 +228,10 @@ local function DrawDice(s, Utils, player)
     DrawDiceRow(s)
     D.Centered(Utils, video1, 40, MessageFont(s), s.message or "")
     if s.phase ~= "over" then
-        D.Centered(Utils, video1, 47, fontYellow, Lang:F("Turn %s", tostring(s.turn or 0)))
+        -- While you choose, the turn already counts the dice you keep
+        local turn = s.turn or 0
+        if s.phase == "choose" then turn = turn + (TavernGames:KeptPoints(s) or 0) end
+        D.Centered(Utils, video1, 47, fontYellow, Lang:F("Turn %s", tostring(turn)))
     end
     TavernUI:Purses(Utils, s, player, 56)
 end
@@ -230,8 +243,13 @@ local function HintDice(s, Utils)
     elseif s.phase == "start" then
         D.HintRow(Utils, 1, 4, "Roll the dice", fontYellow)
     elseif s.phase == "choose" then
-        D.HintRow(Utils, 1, 6, "Up: roll again")
-        D.HintRow(Utils, 15, 4, Lang:F("Bank %s", tostring(s.turn or 0)), fontYellow)
+        -- Left/right picks a die, down keeps or drops it, up rolls the rest, Z banks
+        local kept = TavernGames:KeptPoints(s)
+        D.HintRow(Utils, 1, 0, "Pick, Down: keep")
+        D.HintRow(Utils, 15, 6, Lang:F("Up: roll %s", tostring(TavernGames:DiceAfterKeep(s))),
+            kept and gameFont or fontRed)
+        D.Footer(Utils, Lang:F("Z: bank %s", tostring((s.turn or 0) + (kept or 0))), kept and fontYellow or fontRed)
+        return
     else
         D.HintRow(Utils, 1, nil, "...")
     end

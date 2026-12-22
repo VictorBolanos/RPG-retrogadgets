@@ -256,6 +256,8 @@ local function StartDarts(s, ctx)
     s.left = TavernGames.DARTS
     s.phase = "aimX"
     s.sweep = math.random() * 6.28
+    -- The UI draws the sight in this same tick: give it a position before the first sweep
+    s.aimX, s.aimY = TavernGames.DART_CX + math.sin(s.sweep) * (TavernGames.DART_R + 2), TavernGames.DART_CY
     s.message, s.good = Lang:F("Beat %s points!", tostring(s.rival)), nil
     Sound:Play("map")
 end
@@ -370,7 +372,7 @@ end
 local function RollDice(s, n)
     s.roll = {}
     for i = 1, n do s.roll[i] = math.random(1, 6) end
-    s.scoring = nil
+    s.scoring, s.keep = nil, nil
     s.timer = ROLL_TIME
     s.rolling = true
     Sound:Play("door")
@@ -380,7 +382,7 @@ local function StartTurn(s, who)
     s.turnOf = who
     s.turn = 0
     s.left = TavernGames.DICE
-    s.roll, s.scoring = nil, nil
+    s.roll, s.scoring, s.keep = nil, nil, nil
     if who == "you" then
         s.phase = "start"
         s.message, s.good = "Your turn. Z: roll.", nil
@@ -406,7 +408,8 @@ local function EndDiceMatch(s, ctx)
     end
 end
 
--- The dice landed: score them. Returns false on a farkle (the turn is lost)
+-- The dice landed: score them. Every scoring die starts kept (s.keep); the player may drop
+-- some before rolling again. Returns false on a farkle (the turn is lost)
 local function LandDice(s)
     s.rolling = false
     local points, scoring = TavernGames:ScoreDice(s.roll)
@@ -416,12 +419,44 @@ local function LandDice(s)
         Sound:Play("error")
         return false
     end
-    local kept = 0
-    for _, v in ipairs(scoring) do if v then kept = kept + 1 end end
-    s.turn = s.turn + points
-    s.left = s.left - kept
-    if s.left <= 0 then s.left = TavernGames.DICE end   -- hot dice: all five again
+    s.keep, s.cursor = {}, nil
+    for i, v in ipairs(scoring) do
+        s.keep[i] = v
+        if v and not s.cursor then s.cursor = i end
+    end
     Sound:Play(points >= 300 and "upgrade" or "hit")
+    return true
+end
+
+-- Points of the kept dice: nil if the set is not valid (nothing kept, or a kept die that
+-- scores nothing on its own), plus how many dice are kept
+function TavernGames:KeptPoints(s)
+    local faces = {}
+    for i, f in ipairs(s.roll or {}) do
+        if s.keep and s.keep[i] then table.insert(faces, f) end
+    end
+    if #faces == 0 then return nil, 0 end
+    local points, scoring = TavernGames:ScoreDice(faces)
+    for _, v in ipairs(scoring) do
+        if not v then return nil, #faces end
+    end
+    if points <= 0 then return nil, #faces end
+    return points, #faces
+end
+
+-- Dice left for the next roll if the kept ones are set aside (hot dice: all five again)
+function TavernGames:DiceAfterKeep(s)
+    local _, kept = TavernGames:KeptPoints(s)
+    local left = (s.left or TavernGames.DICE) - kept
+    return left <= 0 and TavernGames.DICE or left
+end
+
+-- Set the kept dice aside: their points go to the turn. Returns false if the set is not valid
+local function TakeKept(s)
+    local points = TavernGames:KeptPoints(s)
+    if not points then return false end
+    s.left = TavernGames:DiceAfterKeep(s)
+    s.turn = s.turn + points
     return true
 end
 
@@ -433,6 +468,41 @@ local function PatronBanks(s)
     if s.left <= 2 then need = need - 100 end
     if s.left == TavernGames.DICE then need = need + 150 end
     return s.turn >= need
+end
+
+-- What the patron keeps: every scoring die, unless the roll only has loose 1s and 5s and it
+-- will not bank anyway. Then it keeps a single die (a 1 if there is one) and rolls more dice
+local function PatronKeep(s)
+    local count, n = {0, 0, 0, 0, 0, 0}, 0
+    for i, f in ipairs(s.roll) do
+        count[f] = count[f] + 1
+        if s.keep[i] then n = n + 1 end
+    end
+    local points = TavernGames:ScoreDice(s.roll)
+    local singles = count[1] * 100 + count[5] * 50
+    if points ~= singles or n <= 1 or n == #s.roll then return end
+    local turn, left = s.turn, s.left
+    TakeKept(s)
+    local banks = PatronBanks(s)
+    s.turn, s.left = turn, left
+    if banks then return end
+    local best
+    for i, f in ipairs(s.roll) do if f == 1 then best = i break end end
+    if not best then
+        for i, f in ipairs(s.roll) do if f == 5 then best = i break end end
+    end
+    for i = 1, #s.roll do s.keep[i] = (i == best) end
+end
+
+-- Line under the dice while you choose: what the kept dice give, or why you cannot go on
+local function ChooseMessage(s)
+    local points = TavernGames:KeptPoints(s)
+    if points then
+        s.message, s.good = Lang:F("Keep %s. Up: roll %s.", tostring(points),
+            tostring(TavernGames:DiceAfterKeep(s))), true
+    else
+        s.message, s.good = "Keep only scoring dice.", false
+    end
 end
 
 local function UpdateDice(s, ctx)
@@ -456,7 +526,7 @@ local function UpdateDice(s, ctx)
         if s.timer <= 0 then
             if LandDice(s) then
                 s.phase = "choose"
-                s.message, s.good = Lang:F("Turn: %s. Up: roll %s.", tostring(s.turn), tostring(s.left)), true
+                ChooseMessage(s)
             else
                 s.message, s.good = "Farkle! Turn lost.", false
                 s.phase = "pass"
@@ -464,7 +534,26 @@ local function UpdateDice(s, ctx)
             end
         end
     elseif s.phase == "choose" then
-        if ctx.zDown then
+        local n = #s.roll
+        if dir == 2 or dir == 4 then
+            -- Left / right: move between the dice
+            s.cursor = ((s.cursor or 1) - 1 + (dir == 4 and 1 or -1)) % n + 1
+            Sound:Play("map")
+        elseif dir == 3 then
+            -- Down: keep or drop the die under the cursor
+            local i = s.cursor or 1
+            if s.scoring[i] then
+                s.keep[i] = not s.keep[i]
+                Sound:Play("equip")
+            else
+                Sound:Play("error")
+            end
+            ChooseMessage(s)
+        elseif (ctx.zDown or dir == 1) and not TavernGames:KeptPoints(s) then
+            Sound:Play("error")
+            ChooseMessage(s)
+        elseif ctx.zDown then
+            TakeKept(s)
             s.mine = s.mine + s.turn
             Sound:Play("coin")
             if s.mine >= TavernGames.DICE_TARGET then
@@ -475,6 +564,7 @@ local function UpdateDice(s, ctx)
                 s.timer = 1.2
             end
         elseif dir == 1 then
+            TakeKept(s)
             RollDice(s, s.left)
             s.phase = "rolling"
         end
@@ -484,6 +574,8 @@ local function UpdateDice(s, ctx)
         if s.timer <= 0 then
             if s.rolling then
                 if LandDice(s) then
+                    PatronKeep(s)
+                    TakeKept(s)
                     if PatronBanks(s) then
                         s.theirs = s.theirs + s.turn
                         Sound:Play("coin")
@@ -511,6 +603,15 @@ local function UpdateDice(s, ctx)
     return false
 end
 
+-- Farkle D-pad: 1 = up, 2 = left, 3 = down, 4 = right (one press per tick)
+local function DiceDir(event)
+    if event.Y > 0 then return 1 end
+    if event.Y < 0 then return 3 end
+    if event.X < 0 then return 2 end
+    if event.X > 0 then return 4 end
+    return nil
+end
+
 ---------------------------------------------------------------------------
 -- Entry (Minigame dispatches here)
 
@@ -521,7 +622,9 @@ function TavernGames:Update(s, ctx)
 end
 
 function TavernGames:DPad(s, event)
-    if (s.game == "twentyone" and s.phase == "play" or s.game == "dice") and event.Y > 0 then
+    if s.game == "dice" then
+        s.pendingDir = DiceDir(event) or s.pendingDir
+    elseif s.game == "twentyone" and s.phase == "play" and event.Y > 0 then
         s.pendingDir = 1
     end
 end

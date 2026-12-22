@@ -977,9 +977,18 @@ function Player:ApplyHungerSleepDecay(log, logIcons, Utils)
         if self.decayTick == 1 then return end
     end
 
+    -- hunger is a food meter: 100 = full, 0 = starving. The hungerDecay and sleepDecay
+    -- sub-stats are the % chance (up to 60) that the meter does not drop this round
+    local s = self.subStats or {}
+    local function Skips(value)
+        return math.random(1, 100) <= math.min(60, math.floor((value or 0) * 4))
+    end
+
     -- Hunger decay
-    self.hunger = math.max(0, self.hunger - 1)
-    
+    if not Skips(s.hungerDecay) then
+        self.hunger = math.max(0, self.hunger - 1)
+    end
+
     if self.hunger == 0 then
         self:minusHealth(3)
         Utils:AddLogEntry(log, logIcons, 0, 0, "Starving! -3 HP")
@@ -989,7 +998,9 @@ function Player:ApplyHungerSleepDecay(log, logIcons, Utils)
     end
     
     -- Sleep decay
-    self.sleepyness = math.max(0, self.sleepyness - 1)
+    if not Skips(s.sleepDecay) then
+        self.sleepyness = math.max(0, self.sleepyness - 1)
+    end
     
     if self.sleepyness == 0 then
         -- Faint

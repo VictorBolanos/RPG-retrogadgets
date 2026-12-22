@@ -240,7 +240,7 @@ C1Chapters.CHAPTER_0 = {
             type = "reward",
             items = {"Glass jar", "Red herb", "Bread"},
             hunger = 20,
-            text = "You eat something and pack some supplies. +20 hunger.",
+            text = "You eat something and pack some supplies. +20 food.",
             nextEvent = 12
         },
 
@@ -374,7 +374,7 @@ C1Chapters.CHAPTER_1 = {
             events = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
                       20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
                       40, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 65, 66, 67, 68, 69, 84, 87, 88, 99,
-                      100, 101, 106}
+                      100, 101, 106, 280, 281, 282, 283, 284, 285}
         },
         [2] = {
             name = "Catacombs",
@@ -389,7 +389,8 @@ C1Chapters.CHAPTER_1 = {
     places = {
         plaza = {0, 1, 2, 3, 66, 67, 68, 69, 84, 87, 88},
         market = {10, 11, 12, 13, 14, 15, 16, 17},
-        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210, 212, 213, 214, 240},
+        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210, 212, 213, 214, 240,
+                  280, 281, 282, 283, 284, 285},
         alleys = {7, 8, 9, 19, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 100, 101},
         churchyard = {41, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 99, 106},
         tunnel = {60, 61, 62, 63, 64, 65, 102},
@@ -411,6 +412,41 @@ C1Chapters.CHAPTER_1 = {
     hubs = {
         plaza = 3, market = 10, tavern = 20, alleys = 30, churchyard = 50,
         tunnel = 60, catacombs = 70, galleries = 80, tomb = 90,
+    },
+
+    -- Journal (A on the map, Chapters:Quests): the state comes from the flags. Hints <= 2 lines of 31.
+    -- A quest also shows once its done flag is set, even if nobody gave it to you.
+    quests = {
+        {
+            name = "Aldric's rest",
+            start = "know_seal",
+            done = "aldric_rest",
+            hints = {
+                { ifFlag = "has_seal", text = "Take the seal down to Aldric's tomb.", place = "tomb" },
+                { text = "Ask the fence in the back alleys about the seal.", place = "alleys" }
+            },
+            doneText = "Sir Aldric sleeps at last."
+        },
+        {
+            name = "The reeve's bounty",
+            start = "bounty",
+            done = "bounty_paid",
+            hints = {
+                { ifFlag = "aldric_rest", text = "The dead rest. Ask the reeve for your pay.", place = "tavern" },
+                { text = "Put the dead under the churchyard to rest.", place = "catacombs" }
+            },
+            doneText = "The reeve paid the bounty."
+        },
+        {
+            name = "The tinker's ore",
+            start = "tinker_job",
+            done = "tinker_done",
+            hints = {
+                { ifItem = "Iron ore", ifCount = 2, text = "You have the ore. Take it to the tinker.", place = "market" },
+                { text = "Bring the tinker 2 iron ore.", place = "market" }
+            },
+            doneText = "The town clock has new teeth."
+        },
     },
 
     -- ==================== EVENTS ====================
@@ -606,10 +642,55 @@ C1Chapters.CHAPTER_1 = {
             type = "decision",
             question = "Who do you approach?",
             options = {
-                {text = "The reeve", nextEvent = 24},
-                {text = "Hooded stranger", nextEvent = 27},
+                {text = "The reeve", nextEvent = 280},
+                {text = "Hooded stranger", nextEvent = 283},
                 {text = "Never mind", nextEvent = 21}
             }
+        },
+
+        -- Aldric already laid to rest (flag aldric_rest, set at 99): the reeve pays the bounty
+        -- even if you never asked him for the job, and the stranger thanks you
+        [280] = {
+            type = "branch",
+            ifFlag = "aldric_rest",
+            onTrue = 281,
+            onFalse = 24
+        },
+
+        [281] = {
+            type = "branch",
+            ifNotFlag = "bounty_paid",
+            onTrue = 282,
+            onFalse = 284
+        },
+
+        [282] = {
+            type = "reward",
+            setFlag = "bounty_paid",
+            questDone = "The reeve's bounty",
+            gold = 50,
+            text = "The reeve gapes. \"Aldric rests? Then the town keeps its word.\" +50 gold.",
+            nextEvent = 23
+        },
+
+        [284] = {
+            type = "dialogue",
+            text = "The reeve raises his mug to you. \"Cogwick owes you, friend.\"",
+            nextEvent = 23
+        },
+
+        [283] = {
+            type = "branch",
+            ifFlag = "aldric_rest",
+            onTrue = 285,
+            onFalse = 27
+        },
+
+        [285] = {
+            type = "dialogue",
+            setFlag = "know_seal",
+            text = "The hooded woman bows her head. \"Aldric sleeps at last. Thank you.\"",
+            nextEvent = 23
         },
 
         [24] = {
@@ -1215,6 +1296,7 @@ C1Chapters.CHAPTER_1 = {
         -- ===== ENDING (back in the city) =====
         [99] = {
             type = "dialogue",
+            setFlag = "aldric_rest",
             text = "You climb out through the churchyard. Dawn breaks over the rooftops.",
             nextEvent = 87
         },
@@ -1222,12 +1304,15 @@ C1Chapters.CHAPTER_1 = {
         [87] = {
             type = "branch",
             ifFlag = "bounty",
+            ifNotFlag = "bounty_paid",
             onTrue = 88,
             onFalse = 66
         },
 
         [88] = {
             type = "reward",
+            setFlag = "bounty_paid",
+            questDone = "The reeve's bounty",
             gold = 50,
             text = "The reeve keeps his word and pays the bounty. +50 gold.",
             nextEvent = 66
@@ -1376,7 +1461,7 @@ C1Chapters.CHAPTER_2 = {
                       40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
                       60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
                       80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
-                      100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110}
+                      100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 286}
         }
     },
 
@@ -1385,7 +1470,7 @@ C1Chapters.CHAPTER_2 = {
         woodedge = {0, 1, 2, 3, 4, 5, 107},
         woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 110, 210, 211, 212, 214, 215, 240},
         bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101, 108, 213},
-        hermit = {34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 98, 99},
+        hermit = {34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 98, 99, 286},
         mire = {55, 56, 57, 58, 59, 60, 61, 62, 63, 102, 109},
         maskcamp = {24, 46, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 103, 104},
         heartwood = {76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 105, 106},
@@ -1621,11 +1706,13 @@ C1Chapters.CHAPTER_2 = {
             text = "'Wolves made of fog, since the bells went quiet. Old Briar hung them, past the grove.'",
             nextEvent = 13
         },
+        -- No quest if you already have it or already found Odo
         [13] = {
             type = "branch",
-            ifNotFlag = "odo_quest",
-            onTrue = 19,
-            onFalse = 11
+            ifFlags = {"odo_quest", "odo_found"},
+            atLeast = 1,
+            onTrue = 11,
+            onFalse = 19
         },
         [19] = {
             type = "dialogue",
@@ -1893,7 +1980,16 @@ C1Chapters.CHAPTER_2 = {
             setFlag = "moss_quest",
             questStart = "Moonmoss",
             text = "'My knees won't take the mire now. Bring me three moonmoss? It glows in the dark.'",
-            nextEvent = 39
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Moonmoss",
+            ifCount = 3,
+            onTrue = 51,
+            onFalse = 39
         },
         [41] = {
             type = "dialogue",
@@ -2394,7 +2490,7 @@ C1Chapters.CHAPTER_3 = {
     -- Places of the "mines" map (C1Map) -> events
     places = {
         gate = {0, 1, 2, 3, 4, 5},
-        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190, 210, 211, 240},
+        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190, 210, 211, 240, 286},
         gasgallery = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 180, 181, 182},
         shaft = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 183, 184, 212, 213},
         smelter = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 185},
@@ -2639,11 +2735,13 @@ C1Chapters.CHAPTER_3 = {
             text = "'Grist, the foreman. He keeps the smelter barred and the lamps cut. No light, no escape.'",
             nextEvent = 11
         },
+        -- No quest if you already have it or already freed the miners
         [18] = {
             type = "branch",
-            ifNotFlag = "maud_quest",
-            onTrue = 27,
-            onFalse = 28
+            ifFlags = {"maud_quest", "miners_freed"},
+            atLeast = 1,
+            onTrue = 28,
+            onFalse = 27
         },
         [27] = {
             type = "dialogue",
@@ -2731,7 +2829,16 @@ C1Chapters.CHAPTER_3 = {
             setFlag = "dunstan_quest",
             questStart = "Dunstan's pick",
             text = "'My pick broke on blackiron. Bring me four ore from the old shaft and I'll make you a better one.'",
-            nextEvent = 19
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Blackiron ore",
+            ifCount = 4,
+            onTrue = 25,
+            onFalse = 19
         },
         [24] = {
             type = "branch",
@@ -3324,7 +3431,7 @@ C1Chapters.CHAPTER_4 = {
     places = {
         ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162, 210},
         kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216, 217, 240},
-        forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179, 211},
+        forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179, 211, 286},
         clocktower = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 151},
         sluice = {40, 41, 42, 43, 44, 45, 46, 47, 48, 101, 152, 153, 154, 155, 156, 157, 180},
         slagpits = {50, 51, 52, 53, 54, 55, 56, 57, 102, 103, 181},
@@ -3823,7 +3930,16 @@ C1Chapters.CHAPTER_4 = {
             setFlag = "slag_quest",
             questStart = "Slag coal",
             text = "'The Guild took my coal. Bring me 3 slag coal from the pits and I'll make it worth it.'",
-            nextEvent = 22
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Slag coal",
+            ifCount = 3,
+            onTrue = 177,
+            onFalse = 22
         },
         [28] = {
             type = "branch",
@@ -4523,7 +4639,7 @@ C1Chapters.CHAPTER_5 = {
     places = {
         saltgate = {0, 1, 2, 3, 5, 6, 7, 210},
         anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216, 240},
-        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198, 211, 213},
+        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198, 211, 213, 286},
         tideclock = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 104, 120},
         saltflats = {40, 41, 42, 43, 44, 45, 101, 180},
         lighthouse = {50, 51, 52, 53, 55, 56, 57, 58, 59, 105, 121, 122, 123, 124},
@@ -5013,7 +5129,16 @@ C1Chapters.CHAPTER_5 = {
             npc = "brann",
             setFlag = "crab_quest",
             text = "'Salt crab shell is harder than steel. Bring me three and I'll make you mail.'",
-            nextEvent = 27
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Crab shell",
+            ifCount = 3,
+            onTrue = 147,
+            onFalse = 27
         },
         [145] = {
             type = "branch",
@@ -5823,8 +5948,8 @@ C1Chapters.CHAPTER_6 = {
     places = {
         gallows = {0, 1, 2, 3, 5, 6, 7, 210},
         lantern = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 200, 212, 215, 216, 217, 240},
-        thornby = {20, 21, 22, 23, 26, 27, 28, 29, 40, 41, 42, 43, 44, 45, 46, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 161, 163, 164, 211},
-        chapel = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 153, 154, 155, 156, 157, 158},
+        thornby = {20, 21, 22, 23, 26, 27, 28, 29, 40, 41, 42, 43, 44, 45, 46, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 161, 163, 164, 211, 287},
+        chapel = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 153, 154, 155, 156, 157, 158, 286},
         fields = {50, 51, 52, 53, 54, 104, 180, 214},
         peatbog = {60, 61, 62, 63, 64, 65, 66, 105, 181},
         digsite = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 106, 107, 120, 121, 122, 123, 213},
@@ -6311,7 +6436,16 @@ C1Chapters.CHAPTER_6 = {
             npc = "hale",
             setFlag = "iron_quest",
             text = "'Bog iron from the peat bites wights. Bring me three lumps and I'll forge you a blade.'",
-            nextEvent = 27
+            nextEvent = 287
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [287] = {
+            type = "branch",
+            ifItem = "Bog iron",
+            ifCount = 3,
+            onTrue = 149,
+            onFalse = 27
         },
         [149] = {
             type = "reward",
@@ -6453,7 +6587,16 @@ C1Chapters.CHAPTER_6 = {
             npc = "marten",
             setFlag = "names_quest",
             text = "'The wights wear bronze plates with their names. Bring me three, so I can lay them down.'",
-            nextEvent = 32
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Bronze plate",
+            ifCount = 3,
+            onTrue = 157,
+            onFalse = 32
         },
         [157] = {
             type = "reward",
@@ -7010,7 +7153,7 @@ C1Chapters.CHAPTER_7 = {
         hollin = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217, 240},
         bailey = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 100, 120, 121, 122, 123, 180, 213},
         barracks = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 151, 152, 153, 154, 155},
-        armory = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 156, 157, 158, 159, 161, 162, 163, 164, 175, 211},
+        armory = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 156, 157, 158, 159, 161, 162, 163, 164, 175, 211, 286},
         ramparts = {50, 51, 52, 53, 54, 55, 56, 57, 105, 181, 214},
         cistern = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 106, 107, 182},
         captainhall = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 130, 131, 132},
@@ -7756,7 +7899,16 @@ C1Chapters.CHAPTER_7 = {
             npc = "gage",
             setFlag = "forge_quest",
             text = "'Forge went cold with the clock. Two steel ingots and I can light it with ghost fire.'",
-            nextEvent = 42
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Steel ingot",
+            ifCount = 2,
+            onTrue = 150,
+            onFalse = 42
         },
         [161] = {
             type = "shop",
@@ -8298,12 +8450,12 @@ C1Chapters.CHAPTER_8 = {
     -- Places of the "spire" map (C1Map) -> events
     places = {
         frostroad = {0, 1, 2, 3, 5, 6, 7, 210, 183},
-        tickhollow = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217, 240},
-        oswinshop = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 161, 163, 164, 176, 177, 178, 179, 211},
+        tickhollow = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217, 240, 286},
+        oswinshop = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 161, 163, 164, 176, 177, 178, 179, 211, 287},
         pendulum = {50, 51, 52, 53, 54, 55, 56, 57, 105, 181, 214, 190, 191, 192, 193},
         spiregate = {20, 21, 22, 23, 24, 25, 29, 100, 184},
         gearworks = {30, 31, 32, 33, 34, 35, 36, 39, 120, 121, 122, 180, 194, 195, 196, 197},
-        archive = {60, 61, 62, 63, 64, 65, 66, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149},
+        archive = {60, 61, 62, 63, 64, 65, 66, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 288},
         bellchamber = {70, 71, 72, 73, 74, 75, 76, 106, 107, 182, 213, 186, 187, 188, 189},
         clockface = {80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 109, 110, 130, 131, 132, 99},
     },
@@ -8591,7 +8743,16 @@ C1Chapters.CHAPTER_8 = {
             npc = "mirren",
             setFlag = "pilgrims_quest",
             text = "'Each one carried a brass token. Bring three back, so I can send them home to their families.'",
-            nextEvent = 13
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Pilgrim token",
+            ifCount = 3,
+            onTrue = 172,
+            onFalse = 13
         },
         [171] = {
             type = "branch",
@@ -8789,7 +8950,16 @@ C1Chapters.CHAPTER_8 = {
             npc = "oswin",
             setFlag = "cog_quest",
             text = "'My tools are spire-made, and they're worn out. Bring me three spire cogs. The living gears carry them.'",
-            nextEvent = 150
+            nextEvent = 287
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [287] = {
+            type = "branch",
+            ifItem = "Spire cog",
+            ifCount = 3,
+            onTrue = 158,
+            onFalse = 150
         },
         [158] = {
             type = "reward",
@@ -9242,7 +9412,16 @@ C1Chapters.CHAPTER_8 = {
             npc = "quill",
             setFlag = "box_quest",
             text = "'It was lost in the bell chamber, the night the spire stopped. Bring it, please. I must finish my list.'",
-            nextEvent = 62
+            nextEvent = 288
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [288] = {
+            type = "branch",
+            ifItem = "Music box",
+            ifCount = 1,
+            onTrue = 145,
+            onFalse = 62
         },
         [145] = {
             type = "dialogue",
@@ -9662,10 +9841,10 @@ C1Chapters.CHAPTER_9 = {
 
     -- Places of the "north" map (C1Map) -> events
     places = {
-        frostpass = {0, 1, 2, 3, 4, 6, 10, 11, 12, 13, 14, 19, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 180, 430},
+        frostpass = {0, 1, 2, 3, 4, 6, 10, 11, 12, 13, 14, 19, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 180, 430, 286},
         rimecaves = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 100, 115, 181, 213, 260, 261, 262, 263},
-        mirrorlake = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 101, 113, 114, 117, 118, 119, 182, 220},
-        steamvents = {40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 185, 186, 187, 188, 189, 190, 191, 192, 200, 210, 212, 215, 216, 217, 264, 265, 266, 267, 431},
+        mirrorlake = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 101, 113, 114, 117, 118, 119, 182, 220, 287},
+        steamvents = {40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 185, 186, 187, 188, 189, 190, 191, 192, 200, 210, 212, 215, 216, 217, 264, 265, 266, 267, 431, 288},
         obsidian = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 104, 105, 121, 183, 214},
         emberfields = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 106, 108, 110, 111, 112, 184, 268, 269, 270, 271},
         cinder = {81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 102, 103, 107, 109, 120, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 230, 231, 232, 233, 234, 240, 241, 242, 243, 244, 245, 246, 250, 251, 252, 253, 254, 255, 256, 300, 303, 304, 305, 306, 307, 308, 309, 310, 312, 313, 314, 315, 316, 317, 318, 319, 321, 322, 323, 324, 325, 327, 328, 329, 330, 331, 332, 333, 334, 336, 337, 338, 339, 342, 343, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420},
@@ -9878,7 +10057,16 @@ C1Chapters.CHAPTER_9 = {
             npc = "hesk",
             setFlag = "wolf_quest",
             text = "'White wolves took my dogs. Three good dogs. Bring me three pelts and I'll make you something warm.'",
-            nextEvent = 13
+            nextEvent = 286
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [286] = {
+            type = "branch",
+            ifItem = "Frost pelt",
+            ifCount = 3,
+            onTrue = 158,
+            onFalse = 13
         },
         [155] = {
             type = "dialogue",
@@ -10157,7 +10345,16 @@ C1Chapters.CHAPTER_9 = {
             type = "dialogue",
             setFlag = "march_quest",
             text = "'The others are lost in the cold. Bring me three of our badges. Then we march, one last time.'",
-            nextEvent = 32
+            nextEvent = 287
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [287] = {
+            type = "branch",
+            ifItem = "Order badge",
+            ifCount = 3,
+            onTrue = 119,
+            onFalse = 32
         },
         [119] = {
             type = "reward",
@@ -10494,7 +10691,16 @@ C1Chapters.CHAPTER_9 = {
             npc = "brask",
             setFlag = "hammer_quest",
             text = "'Bring the hammer home and I'll forge you the best blade of my life. With one hand.'",
-            nextEvent = 175
+            nextEvent = 288
+        },
+
+        -- Already carrying what was asked for: hand it in right away
+        [288] = {
+            type = "branch",
+            ifItem = "Brask's hammer",
+            ifCount = 1,
+            onTrue = 189,
+            onFalse = 175
         },
         [189] = {
             type = "reward",
