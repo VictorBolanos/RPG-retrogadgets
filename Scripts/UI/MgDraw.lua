@@ -81,7 +81,8 @@ D.DIGITS = {
     [9] = {"###", "#.#", "###", "..#", "##."},
 }
 
-function D.DrawDigit(n, x, y, scale, col)
+function D.DrawDigit(n, x, y, scale, col, chip)
+    chip = chip or video1
     local rows = D.DIGITS[n]
     if not rows then return end
     for r = 1, 5 do
@@ -89,7 +90,7 @@ function D.DrawDigit(n, x, y, scale, col)
         for c = 1, 3 do
             if string.sub(line, c, c) == "#" then
                 local px, py = x + (c - 1) * scale, y + (r - 1) * scale
-                video1:FillRect(vec2(px, py), vec2(px + scale - 1, py + scale - 1), col)
+                chip:FillRect(vec2(px, py), vec2(px + scale - 1, py + scale - 1), col)
             end
         end
     end

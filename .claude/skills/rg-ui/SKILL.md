@@ -152,7 +152,9 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 
 ### video4 (`VideoChip3`): skills equipadas
 - Iconos en (4,4) y (30,4). Cursor del modo equipar: `guiSelectors` (0,3) en (2,2) o (28,2).
-- Probablemente se ve a través de ScreenButton0/1 (pantallas de 16×16 por `Offset`). Comprueba los offsets en el gadget antes de mover nada.
+- Se ve a través de ScreenButton0/1: pantallas de 16×16 en x 0 y 26 (el cursor de 14×14 en 2 y 28 llega justo al borde).
+- Maná de las activas (`DrawSkillCost`): cifras de 3x5 (`MgDraw.DrawDigit` con `chip = video4`) alineadas a la derecha del botón (x+15) en y=11, sobre una caja negra desde y=10; azul `#4d9be6` si hay maná y rojo `#e83b3b` si no. No sale en el modo equipar.
+- En el menú de combate (video3), cada skill lleva `cost` y `costOk` (`BuildCombatOptions`) y `ShowOptions` pinta "N MP" a la derecha (amarillo, o rojo si no alcanza), sin pisar el nombre.
 
 ### Pantallas de la consola (GameController, sección CARTUCHOS)
 - **Sin cartucho** (`DrawCartMessage`): video1 en negro con marco gris oscuro `DrawRect((1,1),(126,62))`, el logo `ConsoleSticker` (102×12, celda 0,0) en (13,8), el aviso fijo en amarillo centrado en y=30 (`64 - len*2`) y la pista gris parpadeando en y=42. En video3, dos líneas amarillas en (2,4) y (2,12). video2 y video4, en negro. Textos: "Insert a cartridge" / "into any slot" / "No" "cartridge", o "No game on this cartridge" / "Try another one" / "Empty" "cartridge".

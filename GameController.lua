@@ -16,6 +16,7 @@ local Craft = require("/Scripts/Core/Craft.lua")
 local MinigameUI = require("/Scripts/UI/MinigameUI.lua")
 local FishLogUI = require("/Scripts/UI/FishLogUI.lua")
 local EndingUI = require("/Scripts/UI/EndingUI.lua")
+local MgDraw = require("/Scripts/UI/MgDraw.lua")
 
 -- Class instances
 Utils = Utils:new()
@@ -1444,7 +1445,9 @@ function BuildCombatOptions()
     for slot = 1, 2 do
         local skillData = player.selectedSkills[slot] and Skill:GetSkillData(player.selectedSkills[slot])
         if skillData and skillData.type == "active" then
-            table.insert(options, {text = skillData.name, action = "skill", skillId = skillData.id})
+            -- cost: mana on the right of the row (red when there is not enough)
+            table.insert(options, {text = skillData.name, action = "skill", skillId = skillData.id,
+                cost = skillData.manaCost, costOk = player.mana >= skillData.manaCost})
         end
     end
     table.insert(options, {text = "Defend", action = "defend"})
@@ -3027,6 +3030,22 @@ end
 --------------------------------------------------------------------------------------
 -- DRAW EQUIPPED SKILLS ON VIDEO4
 
+local COST_BLUE = Color(77, 155, 230)   -- Resurrect 64 #4d9be6: enough mana
+local COST_RED = Color(232, 59, 59)     -- Resurrect 64 #e83b3b: not enough
+
+-- 3x5 digits right-aligned to the button's right edge (buttonX + 15), on its last 5 rows,
+-- over a black box so they read on top of the icon corner
+function DrawSkillCost(buttonX, cost, ok)
+    local digits = tostring(cost or 0)
+    local right = buttonX + 15
+    local left = right - (#digits * 4 - 1) + 1
+    video4:FillRect(vec2(left - 1, 10), vec2(right, 15), color.black)
+    for i = 1, #digits do
+        local n = tonumber(string.sub(digits, i, i))
+        MgDraw.DrawDigit(n, left + (i - 1) * 4, 11, 1, ok and COST_BLUE or COST_RED, video4)
+    end
+end
+
 function DrawEquippedSkills()
     -- Always clear video4 first
     video4:Clear(color.black)
@@ -3057,6 +3076,12 @@ function DrawEquippedSkills()
                     skillData.spriteX, skillData.spriteY,
                     color.white, color.clear
                 )
+
+                -- Mana cost in the bottom right corner of the 16x16 button (not in equip
+                -- mode, where the selector uses that corner)
+                if skillData.type == "active" and not isEquipModeActive then
+                    DrawSkillCost(posX - 4, skillData.manaCost, player.mana >= skillData.manaCost)
+                end
             end
         end
     end

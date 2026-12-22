@@ -598,6 +598,14 @@ function Utils:ShowOptions(chip, options, selectedIndex)
         -- suffix (optional, untranslated): the forge "+2" after the translated name
         local text = option.suffix and (Lang:T(option.text)..option.suffix) or option.text
         self:Tprint(chip, vec2(2, 2 + (row - 1) * OPTION_ROW_H), gameFont, logIcons, iconX, 0, text)
+        -- cost (optional): skill mana on the right, yellow if it can be paid and red if not
+        if option.cost then
+            local t = option.cost .. " MP"
+            local nameEnd = 2 + 12 + #Lang:T(text) * 4   -- never on top of the name
+            local costX = math.max(chip.Width - 9 - #t * 4, nameEnd + 4)
+            self:Tprint(chip, vec2(costX, 2 + (row - 1) * OPTION_ROW_H),
+                        option.costOk == false and gameFontAlter2 or gameFontAlter1, nil, nil, nil, t)
+        end
     end
 
     -- Scroll arrows (5 px wide triangles on the right edge)
