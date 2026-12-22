@@ -120,16 +120,6 @@ function Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textC
     end
 end
 
-function Utils:ListSize(list)
-
-	local size = 0
-	for item in pairs(list) do
-  	size = size + 1
-	end
-	return size
-	
-end
-
 ---------------------------------------------------------------------------
 -- log
 	
@@ -373,12 +363,6 @@ function Utils:PrintSplitText(text, pos, width, maxLines, pos2, width2, font, co
         if #rest > width2 then rest = rest:sub(1, width2 - 3) .. "..." end
         self:Tprint(videoPrincipal, pos2, font, nil, nil, nil, rest, col, width2)
     end
-end
-
-function Utils:PrintInventoryItem(pos, itemData, quantity)
-    videoPrincipal:DrawSprite(pos, BD.sheets.items, itemData.spr[1], itemData.spr[2], color.white, color.clear)
-    local quantityPos = pos + vec2(quantity < 10 and 6 or 2, 4)
-    self:Tprint(videoPrincipal, quantityPos, gameFontAlter1, nil, nil, nil, tostring(quantity))
 end
 
 ---------------------------------------------------------------------------
@@ -1578,37 +1562,6 @@ function Utils:PrintQuestReward(quest)
     end
     if #order == 0 and reward.gold == 0 and reward.exp == 0 then
         self:Tprint(videoLogs, vec2(1, 10), gameFont, nil, nil, nil, "Nothing", QUEST_GREY)
-    end
-end
-
-function Utils:PrintSkillButtons(player, Skill, skillSpr)
-    local video4 = gdt.VideoChip3
-    video4:Clear(color.black)
-    
-    -- Slot 1 (0, 0)
-    if player.selectedSkills[1] then
-        local skillData = Skill:GetSkillData(player.selectedSkills[1])
-        if skillData then
-            video4:DrawSprite(
-                vec2(3, 3),
-                skillSpr,
-                skillData.spriteX, skillData.spriteY,
-                color.white, color.clear
-            )
-        end
-    end
-    
-    -- Slot 2 (27, 0)
-    if player.selectedSkills[2] then
-        local skillData = Skill:GetSkillData(player.selectedSkills[2])
-        if skillData then
-            video4:DrawSprite(
-                vec2(30, 3),
-                skillSpr,
-                skillData.spriteX, skillData.spriteY,
-                color.white, color.clear
-            )
-        end
     end
 end
 

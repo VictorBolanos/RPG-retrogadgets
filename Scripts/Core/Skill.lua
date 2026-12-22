@@ -162,11 +162,6 @@ function Skill:EquipSkill(player, skillId, slot)
     return true, "Skill equipped"
 end
 
-function Skill:UnequipSkill(player, slot)
-    player.selectedSkills[slot] = nil
-    return true, "Skill unequipped"
-end
-
 ---------------------------------------------------------------------------
 -- Skill execution in combat
 -- targets: list of targets (empty for target = "self").

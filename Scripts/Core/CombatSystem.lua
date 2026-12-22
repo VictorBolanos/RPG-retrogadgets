@@ -156,15 +156,6 @@ function CombatSystem:ApplyStatus(target, statusName, duration)
     return true
 end
 
-function CombatSystem:RemoveStatus(target, statusName)
-    if target.buffs and target.buffs[statusName] then
-        target.buffs[statusName] = nil
-    end
-    if target.debuffs and target.debuffs[statusName] then
-        target.debuffs[statusName] = nil
-    end
-end
-
 function CombatSystem:ClearAllDebuffs(target)
     target.debuffs = {}
 end

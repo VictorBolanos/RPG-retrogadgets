@@ -43,11 +43,6 @@ local MODULES = {
     craft = Craft,
 }
 
--- true if the game exists (Chapters:HandleMinigame does not open unknown ones)
-function Minigame:Knows(game)
-    return game == "fishing" or game == "cards" or MODULES[game] ~= nil
-end
-
 ---------------------------------------------------------------------------
 -- Fishing
 Minigame.BAR_H = 56        -- usable height of the fishing bar (px)

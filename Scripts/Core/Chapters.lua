@@ -590,7 +590,7 @@ end
 -- Explore (repeatable, from a hub's decision; sets no flags except those of its finds):
 --   text      (optional) what the player does when searching
 --   chance    % of encounter (50 by default); otherwise, a find
---   enemies = {{ids = {18, 18}, weight = 3, ifFlag...}, ...}   grupos posibles
+--   enemies = {{ids = {18, 18}, weight = 3, ifFlag...}, ...}   possible groups
 --   finds   = {{items = {...}, gold = N, health = N, text = "...", weight = 2, ifFlag...}, ...}
 --   hunger    (optional, -3 by default) what searching costs
 --   nextEvent the hub: you go back to it after the find, on winning or on fleeing

@@ -102,10 +102,6 @@ function EndingUI:Start(ending, info)
     video3:Clear(color.black)
 end
 
-function EndingUI:Active()
-    return state ~= nil
-end
-
 function EndingUI:Stop()
     state = nil
 end

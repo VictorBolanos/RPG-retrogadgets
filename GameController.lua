@@ -314,12 +314,6 @@ function TogglePlayerSheet()
 end
 
 
-function ShowRecipesMenu()
-    if isRecipesMenuOpen then
-        Utils:PrintRecipes(player, nil, selectedItemForRecipes)
-    end
-end
-
 ---------------------------------------------------------------------------------------
 -- **Get the confirmed item**
 
@@ -1922,6 +1916,8 @@ function StartChapter0()
     local startEvent = Cartridge.manifest.startEvent or 0
     gameState.currentEvent = startEvent
     Utils:AddLogEntry(log, logIcons, 0, 0, "Permadeath: death is final.")
+    Utils:AddLogEntry(log, logIcons, 1, 0, "Tip: A inventory, S stats, D skills, M map.")
+    Utils:AddLogEntry(log, logIcons, 1, 0, "A lit S or D button means points to spend.")
     StartChapterCard(player.chapter, function()
         Chapters:ExecuteEvent(startEvent, player, gameState, log, logIcons, Utils)
     end)

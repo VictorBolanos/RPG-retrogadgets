@@ -114,10 +114,6 @@ function Enemy:Heal(amount)
     return amount
 end
 
-function Enemy:IsAlive()
-    return self.health > 0
-end
-
 ---------------------------------------------------------------------------
 -- Calculate substats (same as Player but without equipment)
 

@@ -158,14 +158,6 @@ function Player:plusMaxHealth(health)
     end
 end
 
-function Player:minusMaxHealth(health)
-    if (self.maxHealth - health < 0) then
-        self.maxHealth = 0
-    else
-        self.maxHealth = self.maxHealth - health
-    end
-end
-
 ---------------------------------------------------------------------------
 -- mana (same pattern as health)
 
@@ -177,14 +169,6 @@ function Player:plusMana(mana)
     end
 end
 
-function Player:minusMana(mana)
-    if (self.mana - mana < 0) then
-        self.mana = 0
-    else
-        self.mana = self.mana - mana
-    end
-end
-
 function Player:plusMaxMana(mana)
     if (self.maxMana + mana > 100) then
         self.maxMana = 100
@@ -192,18 +176,6 @@ function Player:plusMaxMana(mana)
         self.maxMana = self.maxMana + mana
     end
     -- processEquipEffects calls it with a negative value when unequipping
-    if self.mana > self.maxMana then
-        self.mana = self.maxMana
-    end
-end
-
-function Player:minusMaxMana(mana)
-    if (self.maxMana - mana < 0) then
-        self.maxMana = 0
-    else
-        self.maxMana = self.maxMana - mana
-    end
-    -- Current mana cannot go over the new maximum
     if self.mana > self.maxMana then
         self.mana = self.maxMana
     end
@@ -264,12 +236,6 @@ end
 function Player:plusStat(stat, value)
     local old = self.baseStats[stat]
     self.baseStats[stat] = math.min(99, old + value)
-    self.stats[stat] = self.stats[stat] + (self.baseStats[stat] - old)
-end
-
-function Player:minusStat(stat, value)
-    local old = self.baseStats[stat]
-    self.baseStats[stat] = math.max(0, old - value)
     self.stats[stat] = self.stats[stat] + (self.baseStats[stat] - old)
 end
 
