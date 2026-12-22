@@ -1033,8 +1033,8 @@ C1Data.enemies = {
         expReward = 6,
         goldReward = 3,
         itemDrops = {
-            {name = "Red herb", chance = 25},
-            {name = "Leather", chance = 15}
+            {name = "Red herb", chance = 35},
+            {name = "Leather", chance = 25}
         },
         aiPattern = "basic_physical",
         attackName = "Bite"
@@ -1059,8 +1059,8 @@ C1Data.enemies = {
         expReward = 8,
         goldReward = 5,
         itemDrops = {
-            {name = "Red herb", chance = 30},
-            {name = "Leather", chance = 25}
+            {name = "Red herb", chance = 40},
+            {name = "Leather", chance = 35}
         },
         aiPattern = "balanced",
         attackName = "Bite"
@@ -1086,8 +1086,8 @@ C1Data.enemies = {
         expReward = 30,
         goldReward = 25,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
-            {name = "Leather", chance = 50}
+            {name = "Health Potion", chance = 60},
+            {name = "Leather", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Claw",
@@ -1115,7 +1115,7 @@ C1Data.enemies = {
         expReward = 7,
         goldReward = 4,
         itemDrops = {
-            {name = "Leather", chance = 20}
+            {name = "Leather", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Bite",
@@ -1141,8 +1141,8 @@ C1Data.enemies = {
         expReward = 10,
         goldReward = 6,
         itemDrops = {
-            {name = "Glass jar", chance = 40},
-            {name = "Green herb", chance = 30}
+            {name = "Glass jar", chance = 50},
+            {name = "Green herb", chance = 40}
         },
         aiPattern = "basic_physical",
         attackName = "Slam",
@@ -1169,8 +1169,8 @@ C1Data.enemies = {
         expReward = 12,
         goldReward = 8,
         itemDrops = {
-            {name = "Rock", chance = 40},
-            {name = "Iron ore", chance = 15}
+            {name = "Rock", chance = 50},
+            {name = "Iron ore", chance = 25}
         },
         aiPattern = "basic_physical",
         attackName = "Gnaw"
@@ -1196,8 +1196,8 @@ C1Data.enemies = {
         expReward = 9,
         goldReward = 5,
         itemDrops = {
-            {name = "Green herb", chance = 30},
-            {name = "Red herb", chance = 20}
+            {name = "Green herb", chance = 40},
+            {name = "Red herb", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Bite",
@@ -1224,8 +1224,8 @@ C1Data.enemies = {
         expReward = 9,
         goldReward = 4,
         itemDrops = {
-            {name = "Linen", chance = 35},
-            {name = "Green herb", chance = 20}
+            {name = "Linen", chance = 45},
+            {name = "Green herb", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Sticky bite",
@@ -1253,8 +1253,8 @@ C1Data.enemies = {
         expReward = 12,
         goldReward = 6,
         itemDrops = {
-            {name = "Leather", chance = 40},
-            {name = "Sausage", chance = 15}
+            {name = "Leather", chance = 50},
+            {name = "Sausage", chance = 25}
         },
         aiPattern = "balanced",
         attackName = "Bite",
@@ -1282,8 +1282,8 @@ C1Data.enemies = {
         expReward = 15,
         goldReward = 7,
         itemDrops = {
-            {name = "Leather", chance = 40},
-            {name = "Green herb", chance = 25}
+            {name = "Leather", chance = 50},
+            {name = "Green herb", chance = 35}
         },
         aiPattern = "smart_aggressive",
         attackName = "Frenzied bite",
@@ -1310,8 +1310,8 @@ C1Data.enemies = {
         expReward = 16,
         goldReward = 10,
         itemDrops = {
-            {name = "Iron ore", chance = 35},
-            {name = "Copper ore", chance = 25}
+            {name = "Iron ore", chance = 45},
+            {name = "Copper ore", chance = 35}
         },
         aiPattern = "basic_physical",
         attackName = "Rusty slash",
@@ -1338,8 +1338,8 @@ C1Data.enemies = {
         expReward = 40,
         goldReward = 35,
         itemDrops = {
-            {name = "Iron ingot", chance = 60},
-            {name = "Silver ore", chance = 40}
+            {name = "Iron ingot", chance = 70},
+            {name = "Silver ore", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Cleave",
@@ -1370,8 +1370,8 @@ C1Data.enemies = {
         expReward = 9,
         goldReward = 3,
         itemDrops = {
-            {name = "Leather", chance = 20},
-            {name = "Red herb", chance = 20}
+            {name = "Leather", chance = 30},
+            {name = "Red herb", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Filthy bite",
@@ -1399,7 +1399,7 @@ C1Data.enemies = {
         expReward = 11,
         goldReward = 5,
         itemDrops = {
-            {name = "Leather", chance = 25}
+            {name = "Leather", chance = 35}
         },
         aiPattern = "basic_physical",
         attackName = "Screech bite",
@@ -1427,8 +1427,8 @@ C1Data.enemies = {
         expReward = 13,
         goldReward = 6,
         itemDrops = {
-            {name = "Linen", chance = 35},
-            {name = "Green herb", chance = 20}
+            {name = "Linen", chance = 45},
+            {name = "Green herb", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Venom bite",
@@ -1456,8 +1456,8 @@ C1Data.enemies = {
         expReward = 22,
         goldReward = 14,
         itemDrops = {
-            {name = "Iron ore", chance = 40},
-            {name = "Copper ore", chance = 30}
+            {name = "Iron ore", chance = 50},
+            {name = "Copper ore", chance = 40}
         },
         aiPattern = "balanced",
         attackName = "Spear thrust",
@@ -1484,8 +1484,8 @@ C1Data.enemies = {
         expReward = 45,
         goldReward = 35,
         itemDrops = {
-            {name = "Iron ingot", chance = 60},
-            {name = "Silver ore", chance = 40}
+            {name = "Iron ingot", chance = 70},
+            {name = "Silver ore", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Cleave",
@@ -1542,7 +1542,7 @@ C1Data.enemies = {
         expReward = 16,
         goldReward = 0,
         itemDrops = {
-            {name = "Blue herb", chance = 30}
+            {name = "Blue herb", chance = 40}
         },
         aiPattern = "balanced",
         attackName = "Flicker",
@@ -1571,8 +1571,8 @@ C1Data.enemies = {
         expReward = 18,
         goldReward = 12,
         itemDrops = {
-            {name = "Health Potion", chance = 15},
-            {name = "Linen", chance = 30}
+            {name = "Health Potion", chance = 25},
+            {name = "Linen", chance = 40}
         },
         aiPattern = "basic_physical",
         attackName = "Dirty knife",
@@ -1600,8 +1600,8 @@ C1Data.enemies = {
         expReward = 18,
         goldReward = 8,
         itemDrops = {
-            {name = "Iron ore", chance = 35},
-            {name = "Stick", chance = 40}
+            {name = "Iron ore", chance = 45},
+            {name = "Stick", chance = 50}
         },
         aiPattern = "basic_physical",
         attackName = "Shovel swing",
@@ -1628,8 +1628,8 @@ C1Data.enemies = {
         expReward = 50,
         goldReward = 30,
         itemDrops = {
-            {name = "Emerald", chance = 40},
-            {name = "Health Potion", chance = 50}
+            {name = "Emerald", chance = 50},
+            {name = "Health Potion", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Twin knives",
@@ -1665,7 +1665,7 @@ C1Data.enemies = {
         goldReward = 0,
         itemDrops = {
             {name = "Wood", chance = 100},
-            {name = "Green herb", chance = 60}
+            {name = "Green herb", chance = 70}
         },
         aiPattern = "balanced",
         attackName = "Root lash",
@@ -1702,7 +1702,7 @@ C1Data.enemies = {
         goldReward = 0,
         itemDrops = {
             {name = "Wood", chance = 100},
-            {name = "Green herb", chance = 60}
+            {name = "Green herb", chance = 70}
         },
         aiPattern = "balanced",
         attackName = "Root lash",
@@ -1736,10 +1736,10 @@ C1Data.enemies = {
         expReward = 22,
         goldReward = 6,
         itemDrops = {
-            {name = "Blackiron ore", chance = 40},
-            {name = "Iron ore", chance = 35},
-            {name = "Gold ore", chance = 20},
-            {name = "Amethyst", chance = 12}
+            {name = "Blackiron ore", chance = 50},
+            {name = "Iron ore", chance = 45},
+            {name = "Gold ore", chance = 30},
+            {name = "Amethyst", chance = 22}
         },
         aiPattern = "basic_physical",
         attackName = "Rending claws",
@@ -1766,9 +1766,9 @@ C1Data.enemies = {
         expReward = 20,
         goldReward = 4,
         itemDrops = {
-            {name = "Green herb", chance = 35},
-            {name = "Iron ore", chance = 25},
-            {name = "Topaz", chance = 12}
+            {name = "Green herb", chance = 45},
+            {name = "Iron ore", chance = 35},
+            {name = "Topaz", chance = 22}
         },
         aiPattern = "basic_physical",
         attackName = "Spore sting",
@@ -1796,9 +1796,9 @@ C1Data.enemies = {
         expReward = 60,
         goldReward = 45,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
-            {name = "Iron ingot", chance = 60},
-            {name = "Gold ore", chance = 50}
+            {name = "Health Potion", chance = 60},
+            {name = "Iron ingot", chance = 70},
+            {name = "Gold ore", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Quota hammer",
@@ -1834,7 +1834,7 @@ C1Data.enemies = {
         goldReward = 0,
         itemDrops = {
             {name = "Blackiron ingot", chance = 100},
-            {name = "Health Potion", chance = 60},
+            {name = "Health Potion", chance = 70},
             {name = "Diamond", chance = 100}
         },
         aiPattern = "balanced",
@@ -1871,7 +1871,7 @@ C1Data.enemies = {
         goldReward = 0,
         itemDrops = {
             {name = "Blackiron ingot", chance = 100},
-            {name = "Health Potion", chance = 50}
+            {name = "Health Potion", chance = 60}
         },
         aiPattern = "balanced",
         attackName = "Roof-breaker",
@@ -1903,8 +1903,8 @@ C1Data.enemies = {
         expReward = 28,
         goldReward = 6,
         itemDrops = {
-            {name = "Brass gear", chance = 35},
-            {name = "Copper ore", chance = 20}
+            {name = "Brass gear", chance = 45},
+            {name = "Copper ore", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Brass bite",
@@ -1931,8 +1931,8 @@ C1Data.enemies = {
         expReward = 30,
         goldReward = 12,
         itemDrops = {
-            {name = "Health Potion", chance = 20},
-            {name = "Iron ingot", chance = 25}
+            {name = "Health Potion", chance = 30},
+            {name = "Iron ingot", chance = 35}
         },
         aiPattern = "basic_physical",
         attackName = "Halberd",
@@ -1961,8 +1961,8 @@ C1Data.enemies = {
         expReward = 38,
         goldReward = 18,
         itemDrops = {
-            {name = "Steel ingot", chance = 40},
-            {name = "Health Potion", chance = 25}
+            {name = "Steel ingot", chance = 50},
+            {name = "Health Potion", chance = 35}
         },
         aiPattern = "smart_aggressive",
         tint = {255, 190, 160},          -- Reddish coat: the sergeant stands out from the guard
@@ -1989,8 +1989,8 @@ C1Data.enemies = {
         expReward = 26,
         goldReward = 5,
         itemDrops = {
-            {name = "Slag coal", chance = 50},
-            {name = "Iron ore", chance = 20}
+            {name = "Slag coal", chance = 60},
+            {name = "Iron ore", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Molten bite",
@@ -2017,8 +2017,8 @@ C1Data.enemies = {
         expReward = 24,
         goldReward = 3,
         itemDrops = {
-            {name = "Red herb", chance = 30},
-            {name = "Fish", chance = 25}
+            {name = "Red herb", chance = 40},
+            {name = "Fish", chance = 35}
         },
         aiPattern = "basic_physical",
         attackName = "Leech bite",
@@ -2044,8 +2044,8 @@ C1Data.enemies = {
         expReward = 40,
         goldReward = 10,
         itemDrops = {
-            {name = "Brass gear", chance = 70},
-            {name = "Iron ingot", chance = 30}
+            {name = "Brass gear", chance = 80},
+            {name = "Iron ingot", chance = 40}
         },
         aiPattern = "basic_physical",
         attackName = "Iron fist",
@@ -2074,8 +2074,8 @@ C1Data.enemies = {
         expReward = 90,
         goldReward = 60,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
-            {name = "Steel ingot", chance = 50}
+            {name = "Health Potion", chance = 70},
+            {name = "Steel ingot", chance = 60}
         },
         aiPattern = "smart_aggressive",
         tint = {255, 225, 120},          -- Gold braid: the warden shares the guard's sprite
@@ -2106,7 +2106,7 @@ C1Data.enemies = {
         expReward = 150,
         goldReward = 0,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
+            {name = "Health Potion", chance = 70},
             {name = "Brass gear", chance = 100}
         },
         aiPattern = "balanced",
@@ -2139,7 +2139,7 @@ C1Data.enemies = {
         expReward = 120,
         goldReward = 0,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
+            {name = "Health Potion", chance = 60},
             {name = "Brass gear", chance = 100}
         },
         aiPattern = "balanced",
@@ -2174,8 +2174,8 @@ C1Data.enemies = {
         expReward = 30,
         goldReward = 4,
         itemDrops = {
-            {name = "Crab shell", chance = 60},
-            {name = "Fish", chance = 20}
+            {name = "Crab shell", chance = 70},
+            {name = "Fish", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Pincer",
@@ -2204,8 +2204,8 @@ C1Data.enemies = {
         expReward = 32,
         goldReward = 14,
         itemDrops = {
-            {name = "Health Potion", chance = 25},
-            {name = "Lamp oil", chance = 20}
+            {name = "Health Potion", chance = 35},
+            {name = "Lamp oil", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Cutlass slash",
@@ -2231,8 +2231,8 @@ C1Data.enemies = {
         expReward = 38,
         goldReward = 18,
         itemDrops = {
-            {name = "Green Potion", chance = 30},
-            {name = "Health Potion", chance = 25}
+            {name = "Green Potion", chance = 40},
+            {name = "Health Potion", chance = 35}
         },
         aiPattern = "smart_aggressive",
         attackName = "Poisoned dirk",
@@ -2259,8 +2259,8 @@ C1Data.enemies = {
         expReward = 36,
         goldReward = 6,
         itemDrops = {
-            {name = "Fish", chance = 30},
-            {name = "Silver ore", chance = 20}
+            {name = "Fish", chance = 40},
+            {name = "Silver ore", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Brine grip",
@@ -2287,8 +2287,8 @@ C1Data.enemies = {
         expReward = 100,
         goldReward = 70,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
-            {name = "Steel ingot", chance = 40}
+            {name = "Health Potion", chance = 70},
+            {name = "Steel ingot", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Boarding axe",
@@ -2319,8 +2319,8 @@ C1Data.enemies = {
         expReward = 34,
         goldReward = 0,
         itemDrops = {
-            {name = "Mana Potion", chance = 30},
-            {name = "Blue herb", chance = 30}
+            {name = "Mana Potion", chance = 40},
+            {name = "Blue herb", chance = 40}
         },
         aiPattern = "balanced",
         attackName = "Salt touch",
@@ -2349,8 +2349,8 @@ C1Data.enemies = {
         expReward = 220,
         goldReward = 120,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
-            {name = "Steel ingot", chance = 50}
+            {name = "Health Potion", chance = 70},
+            {name = "Steel ingot", chance = 60}
         },
         aiPattern = "balanced",
         attackName = "Drowned cutlass",
@@ -2384,8 +2384,8 @@ C1Data.enemies = {
         expReward = 170,
         goldReward = 90,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
-            {name = "Steel ingot", chance = 40}
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 50}
         },
         aiPattern = "balanced",
         attackName = "Drowned cutlass",
@@ -2418,8 +2418,8 @@ C1Data.enemies = {
         expReward = 40,
         goldReward = 8,
         itemDrops = {
-            {name = "Bronze plate", chance = 55},
-            {name = "Grave dust", chance = 25}
+            {name = "Bronze plate", chance = 65},
+            {name = "Grave dust", chance = 35}
         },
         aiPattern = "basic_physical",
         attackName = "Barrow chill",
@@ -2446,7 +2446,7 @@ C1Data.enemies = {
         expReward = 34,
         goldReward = 4,
         itemDrops = {
-            {name = "Grave dust", chance = 20}
+            {name = "Grave dust", chance = 30}
         },
         aiPattern = "smart_aggressive",
         attackName = "Peck",
@@ -2472,8 +2472,8 @@ C1Data.enemies = {
         expReward = 48,
         goldReward = 12,
         itemDrops = {
-            {name = "Bronze plate", chance = 35},
-            {name = "Steel ingot", chance = 15}
+            {name = "Bronze plate", chance = 45},
+            {name = "Steel ingot", chance = 25}
         },
         aiPattern = "balanced",
         attackName = "Bronze blade",
@@ -2502,8 +2502,8 @@ C1Data.enemies = {
         expReward = 38,
         goldReward = 6,
         itemDrops = {
-            {name = "Bog iron", chance = 45},
-            {name = "Green herb", chance = 20}
+            {name = "Bog iron", chance = 55},
+            {name = "Green herb", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Acid spit",
@@ -2531,8 +2531,8 @@ C1Data.enemies = {
         expReward = 36,
         goldReward = 5,
         itemDrops = {
-            {name = "Grave dust", chance = 40},
-            {name = "Mana Potion", chance = 15}
+            {name = "Grave dust", chance = 50},
+            {name = "Mana Potion", chance = 25}
         },
         aiPattern = "balanced",
         attackName = "Flicker",
@@ -2561,8 +2561,8 @@ C1Data.enemies = {
         expReward = 38,
         goldReward = 14,
         itemDrops = {
-            {name = "Health Potion", chance = 25},
-            {name = "Iron ingot", chance = 20}
+            {name = "Health Potion", chance = 35},
+            {name = "Iron ingot", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Blasting charge",
@@ -2589,8 +2589,8 @@ C1Data.enemies = {
         expReward = 160,
         goldReward = 80,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
-            {name = "Steel ingot", chance = 40}
+            {name = "Health Potion", chance = 70},
+            {name = "Steel ingot", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Gold spade",
@@ -2622,8 +2622,8 @@ C1Data.enemies = {
         expReward = 280,
         goldReward = 150,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
-            {name = "Steel ingot", chance = 50}
+            {name = "Health Potion", chance = 70},
+            {name = "Steel ingot", chance = 60}
         },
         aiPattern = "balanced",
         attackName = "Marshal's sword",
@@ -2657,8 +2657,8 @@ C1Data.enemies = {
         expReward = 220,
         goldReward = 120,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
-            {name = "Steel ingot", chance = 40}
+            {name = "Health Potion", chance = 60},
+            {name = "Steel ingot", chance = 50}
         },
         aiPattern = "balanced",
         attackName = "Marshal's sword",
@@ -2691,8 +2691,8 @@ C1Data.enemies = {
         expReward = 44,
         goldReward = 4,
         itemDrops = {
-            {name = "Mana Potion", chance = 15},
-            {name = "Spirit tonic", chance = 8}
+            {name = "Mana Potion", chance = 25},
+            {name = "Spirit tonic", chance = 18}
         },
         aiPattern = "balanced",
         attackName = "Pale blade",
@@ -2720,8 +2720,8 @@ C1Data.enemies = {
         expReward = 42,
         goldReward = 4,
         itemDrops = {
-            {name = "Health Potion", chance = 15},
-            {name = "Lockpick", chance = 15}
+            {name = "Health Potion", chance = 25},
+            {name = "Lockpick", chance = 25}
         },
         aiPattern = "basic_physical",
         attackName = "Pale arrow",
@@ -2750,8 +2750,8 @@ C1Data.enemies = {
         expReward = 50,
         goldReward = 8,
         itemDrops = {
-            {name = "Stone shard", chance = 50},
-            {name = "Health Potion", chance = 15}
+            {name = "Stone shard", chance = 60},
+            {name = "Health Potion", chance = 25}
         },
         aiPattern = "basic_physical",
         attackName = "Stone claws",
@@ -2781,8 +2781,8 @@ C1Data.enemies = {
         expReward = 42,
         goldReward = 16,
         itemDrops = {
-            {name = "Steel ingot", chance = 20},
-            {name = "Health Potion", chance = 20}
+            {name = "Steel ingot", chance = 30},
+            {name = "Health Potion", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Pick swing",
@@ -2808,8 +2808,8 @@ C1Data.enemies = {
         expReward = 42,
         goldReward = 14,
         itemDrops = {
-            {name = "Lockpick", chance = 20},
-            {name = "Health Potion", chance = 20}
+            {name = "Lockpick", chance = 30},
+            {name = "Health Potion", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Crossbow bolt",
@@ -2836,8 +2836,8 @@ C1Data.enemies = {
         expReward = 38,
         goldReward = 3,
         itemDrops = {
-            {name = "Green herb", chance = 25},
-            {name = "Blue herb", chance = 20}
+            {name = "Green herb", chance = 35},
+            {name = "Blue herb", chance = 30}
         },
         aiPattern = "basic_physical",
         attackName = "Leech bite",
@@ -2865,8 +2865,8 @@ C1Data.enemies = {
         expReward = 180,
         goldReward = 60,
         itemDrops = {
-            {name = "Steel ingot", chance = 60},
-            {name = "Health Potion", chance = 50}
+            {name = "Steel ingot", chance = 70},
+            {name = "Health Potion", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Breaker's maul",
@@ -2899,8 +2899,8 @@ C1Data.enemies = {
         expReward = 320,
         goldReward = 100,
         itemDrops = {
-            {name = "Brass gear", chance = 80},
-            {name = "Steel ingot", chance = 50}
+            {name = "Brass gear", chance = 90},
+            {name = "Steel ingot", chance = 60}
         },
         aiPattern = "balanced",
         attackName = "Bronze claws",
@@ -2934,8 +2934,8 @@ C1Data.enemies = {
         expReward = 260,
         goldReward = 80,
         itemDrops = {
-            {name = "Brass gear", chance = 70},
-            {name = "Steel ingot", chance = 40}
+            {name = "Brass gear", chance = 80},
+            {name = "Steel ingot", chance = 50}
         },
         aiPattern = "balanced",
         attackName = "Bronze claws",
@@ -2969,8 +2969,8 @@ C1Data.enemies = {
         expReward = 48,
         goldReward = 6,
         itemDrops = {
-            {name = "Spire cog", chance = 50},
-            {name = "Brass gear", chance = 30}
+            {name = "Spire cog", chance = 60},
+            {name = "Brass gear", chance = 40}
         },
         aiPattern = "basic_physical",
         attackName = "Gear teeth",
@@ -2997,8 +2997,8 @@ C1Data.enemies = {
         expReward = 58,
         goldReward = 12,
         itemDrops = {
-            {name = "Steel ingot", chance = 25},
-            {name = "Spire cog", chance = 25}
+            {name = "Steel ingot", chance = 35},
+            {name = "Spire cog", chance = 35}
         },
         aiPattern = "balanced",
         attackName = "Iron fist",
@@ -3029,8 +3029,8 @@ C1Data.enemies = {
         expReward = 46,
         goldReward = 5,
         itemDrops = {
-            {name = "Pilgrim token", chance = 12},
-            {name = "Health Potion", chance = 15}
+            {name = "Pilgrim token", chance = 22},
+            {name = "Health Potion", chance = 25}
         },
         aiPattern = "basic_physical",
         attackName = "Ice beak",
@@ -3058,8 +3058,8 @@ C1Data.enemies = {
         expReward = 52,
         goldReward = 18,
         itemDrops = {
-            {name = "Health Potion", chance = 20},
-            {name = "Lockpick", chance = 20}
+            {name = "Health Potion", chance = 30},
+            {name = "Lockpick", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Clock blade",
@@ -3086,8 +3086,8 @@ C1Data.enemies = {
         expReward = 52,
         goldReward = 16,
         itemDrops = {
-            {name = "Mana Potion", chance = 20},
-            {name = "Spire cog", chance = 20}
+            {name = "Mana Potion", chance = 30},
+            {name = "Spire cog", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Wrench",
@@ -3115,8 +3115,8 @@ C1Data.enemies = {
         expReward = 54,
         goldReward = 8,
         itemDrops = {
-            {name = "Mana Potion", chance = 20},
-            {name = "Spirit tonic", chance = 8}
+            {name = "Mana Potion", chance = 30},
+            {name = "Spirit tonic", chance = 18}
         },
         aiPattern = "balanced",
         attackName = "Cold toll",
@@ -3145,8 +3145,8 @@ C1Data.enemies = {
         expReward = 220,
         goldReward = 80,
         itemDrops = {
-            {name = "Steel ingot", chance = 60},
-            {name = "Spire cog", chance = 60}
+            {name = "Steel ingot", chance = 70},
+            {name = "Spire cog", chance = 70}
         },
         aiPattern = "smart_aggressive",
         attackName = "Governor's fist",
@@ -3180,8 +3180,8 @@ C1Data.enemies = {
         expReward = 360,
         goldReward = 120,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
-            {name = "Spire cog", chance = 50}
+            {name = "Health Potion", chance = 60},
+            {name = "Spire cog", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Clock hands",
@@ -3216,8 +3216,8 @@ C1Data.enemies = {
         expReward = 300,
         goldReward = 100,
         itemDrops = {
-            {name = "Health Potion", chance = 40},
-            {name = "Spire cog", chance = 40}
+            {name = "Health Potion", chance = 50},
+            {name = "Spire cog", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Clock hands",
@@ -3250,8 +3250,8 @@ C1Data.enemies = {
         expReward = 62,
         goldReward = 8,
         itemDrops = {
-            {name = "Frost pelt", chance = 40},
-            {name = "Health Potion", chance = 15}
+            {name = "Frost pelt", chance = 50},
+            {name = "Health Potion", chance = 25}
         },
         aiPattern = "basic_physical",
         attackName = "Frost fang",
@@ -3279,8 +3279,8 @@ C1Data.enemies = {
         expReward = 66,
         goldReward = 10,
         itemDrops = {
-            {name = "Order badge", chance = 40},
-            {name = "Steel ingot", chance = 15}
+            {name = "Order badge", chance = 50},
+            {name = "Steel ingot", chance = 25}
         },
         aiPattern = "balanced",
         attackName = "Frozen sword",
@@ -3312,8 +3312,8 @@ C1Data.enemies = {
         expReward = 200,
         goldReward = 70,
         itemDrops = {
-            {name = "Health Potion", chance = 40},
-            {name = "Diamond", chance = 15}
+            {name = "Health Potion", chance = 50},
+            {name = "Diamond", chance = 25}
         },
         aiPattern = "smart_aggressive",
         attackName = "Glacier fist",
@@ -3347,8 +3347,8 @@ C1Data.enemies = {
         expReward = 64,
         goldReward = 9,
         itemDrops = {
-            {name = "Salamander scale", chance = 45},
-            {name = "Ember salve", chance = 10}
+            {name = "Salamander scale", chance = 55},
+            {name = "Ember salve", chance = 20}
         },
         aiPattern = "balanced",
         attackName = "Searing bite",
@@ -3376,8 +3376,8 @@ C1Data.enemies = {
         expReward = 60,
         goldReward = 8,
         itemDrops = {
-            {name = "Mana Potion", chance = 20},
-            {name = "Spirit tonic", chance = 8}
+            {name = "Mana Potion", chance = 30},
+            {name = "Spirit tonic", chance = 18}
         },
         aiPattern = "balanced",
         attackName = "Cinder touch",
@@ -3406,8 +3406,8 @@ C1Data.enemies = {
         expReward = 66,
         goldReward = 20,
         itemDrops = {
-            {name = "Steel ingot", chance = 20},
-            {name = "Lockpick", chance = 20}
+            {name = "Steel ingot", chance = 30},
+            {name = "Lockpick", chance = 30}
         },
         aiPattern = "balanced",
         attackName = "Hot poker",
@@ -3435,8 +3435,8 @@ C1Data.enemies = {
         expReward = 300,
         goldReward = 110,
         itemDrops = {
-            {name = "Steel ingot", chance = 60},
-            {name = "Salamander scale", chance = 50}
+            {name = "Steel ingot", chance = 70},
+            {name = "Salamander scale", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Black hammer",
@@ -3470,8 +3470,8 @@ C1Data.enemies = {
         expReward = 500,
         goldReward = 200,
         itemDrops = {
-            {name = "Health Potion", chance = 60},
-            {name = "Diamond", chance = 40}
+            {name = "Health Potion", chance = 70},
+            {name = "Diamond", chance = 50}
         },
         aiPattern = "smart_aggressive",
         attackName = "Piston fist",
@@ -3507,8 +3507,8 @@ C1Data.enemies = {
         expReward = 420,
         goldReward = 170,
         itemDrops = {
-            {name = "Health Potion", chance = 50},
-            {name = "Diamond", chance = 30}
+            {name = "Health Potion", chance = 60},
+            {name = "Diamond", chance = 40}
         },
         aiPattern = "smart_aggressive",
         attackName = "Piston fist",
@@ -3542,7 +3542,7 @@ C1Data.enemies = {
         expReward = 300,
         goldReward = 0,
         itemDrops = {
-            {name = "Mana Potion", chance = 50}
+            {name = "Mana Potion", chance = 60}
         },
         aiPattern = "smart_aggressive",
         attackName = "Winding key",
@@ -3575,7 +3575,7 @@ C1Data.enemies = {
         expReward = 40,
         goldReward = 0,
         itemDrops = {
-            {name = "Steel ingot", chance = 10}
+            {name = "Steel ingot", chance = 20}
         },
         aiPattern = "basic_physical",
         attackName = "Hot jaws",
