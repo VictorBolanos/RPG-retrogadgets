@@ -1930,6 +1930,7 @@ end
 -- Leaves the chapter, combat, menu and log state as at boot
 function ResetState()
     chapterCard = nil
+    gameState.lastPlace = nil  -- no place card for the first event after loading
     -- Sound: no pending effects and every place's music from the start
     Sound:ClearQueue()
     Sound:ResetMusic()
@@ -2041,10 +2042,39 @@ function StartChapterCard(chapterId, onDone)
     chapterCard = {
         t = 0, onDone = onDone, label = label, name = Lang:T(data.name or ""),
         bg = phase and phase.background, typed = 0,
+        total = CARD_TOTAL, skip = CARD_SKIP, dim = 70,
     }
     Sound:Play("discover")
     video2:Clear(color.black)
     video3:Clear(color.black)
+end
+
+-- PLACE CARD: the same card, shorter, each time the player walks or travels into another
+-- place (Chapters.onPlaceChange). Label = the map (region) in gold, name = the place.
+-- The first visit lasts longer; Z cuts it short almost at once.
+local PLACE_CARD_NEW = 3.0
+local PLACE_CARD_SEEN = 1.8
+
+local function StartPlaceCard(place, eventId, onDone)
+    local node, mapId = WorldMap:FindNode(place)
+    if not node then return false end
+    local map = WorldMap:GetMap(mapId)
+    local seen = (gameState.flags or {})["map_" .. place]
+    chapterCard = {
+        t = 0, onDone = onDone,
+        label = string.upper(Lang:T(map and map.name or "")),
+        name = Lang:T(node.name or place),
+        bg = Chapters:GetBackground(player.chapter, eventId), typed = 0,
+        total = seen and PLACE_CARD_SEEN or PLACE_CARD_NEW, skip = 0.3, dim = 90,
+    }
+    Sound:Play("map")
+    video2:Clear(color.black)
+    video3:Clear(color.black)
+    return true
+end
+
+Chapters.onPlaceChange = function(place, eventId, resume)
+    return StartPlaceCard(place, eventId, resume)
 end
 
 local function CardCentered(y, text, col)
@@ -2056,11 +2086,13 @@ function UpdateChapterCard()
     local c = chapterCard
     if not c then return false end
     c.t = c.t + cpu.DeltaTime
-    local t = c.t
+    -- Every card plays on the same CARD_TOTAL timeline, scaled to its own length
+    local scale = CARD_TOTAL / (c.total or CARD_TOTAL)
+    local t = c.t * scale
 
-    if (t > CARD_SKIP and t < CARD_TOTAL - 0.5 and buttonZ.ButtonDown) then
-        c.t = CARD_TOTAL - 0.5
-        t = c.t
+    if (c.t > (c.skip or CARD_SKIP) and t < CARD_TOTAL - 0.5 and buttonZ.ButtonDown) then
+        c.t = (CARD_TOTAL - 0.5) / scale
+        t = CARD_TOTAL - 0.5
     end
     if t >= CARD_TOTAL then
         chapterCard = nil
@@ -2078,7 +2110,7 @@ function UpdateChapterCard()
     local bgs = BD.sheets.backgrounds
     local bg = bgs and (bgs[c.bg] or bgs[BD.sheets.defaultBackground])
     if bg then
-        local d = math.floor(70 * fade)
+        local d = math.floor((c.dim or 70) * fade)
         DrawBackgroundSprite(bg, Color(d, d, d + 8))
     end
 
@@ -3327,7 +3359,7 @@ function MapTravelTarget(flags, place)
     local node = map and map.nodes[view.cursor]
     if not node or node.zoom or node.id == place or not flags["map_" .. node.id] then return nil end
     local hub = Chapters:HubOf(player.chapter, node.id)
-    if not hub then return nil end
+    if not hub or Chapters:IsClosed(player.chapter, node.id, gameState) then return nil end
     return hub, node, Chapters:AtHub(player.chapter, gameState.currentEvent, gameState)
 end
 

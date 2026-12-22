@@ -89,6 +89,9 @@ Chapters.CHAPTER_0 = {
 
 ## Problemas conocidos
 - **Fin de capítulo.** `chapter_end` solo pasa al siguiente si `GetEvent(nextChapter, startEvent or 0)` existe; si no, escribe "To be continued..." y pone `chapterComplete = true`.
+- **No fuerces el fin de capítulo.** Tras la última escena, una decisión de partida (`setFlag = "leave_cN"`: "Set out" → `chapter_end`, "Not yet" → la posada) y en la posada una opción de camino con `ifFlag = "leave_cN"`. Cierra el lugar del jefe final con `closed = {lugar = "leave_cN"}` en el capítulo (`Chapters:IsClosed`: sin viaje por mapa ni opciones que entren desde otro lugar) y pon `ifNotFlag` a las entradas que no sean opciones directas (recompensas o pruebas que llevan dentro).
+- **Camino entre capítulos:** `chapter_end` con `travel = true` cambia de capítulo en silencio (sin tarjeta de título) y entra en `startEvent`; úsalo para volver a un capítulo ya jugado.
+- **Tarjeta de lugar:** cada cambio de lugar entre eventos (`GetPlace`) pinta una tarjeta corta antes del evento (`Chapters.onPlaceChange`). Pon cada evento en su lugar (`places`) para que no salgan tarjetas de más.
   - **`startEvent`** (opcional, 0 por defecto): evento del capítulo nuevo por el que se entra, para que cada final llegue a un sitio distinto. Z ejecuta ese evento, y `currentEvent` pasa a él al instante para que el fondo ya sea el de la fase nueva mientras se espera Z.
 - **Indicador de continuar.** Mientras `waitingForInput` sea true (fuera de combate y sin decisión), video3 muestra el botón Z parpadeando y "Continue" (`Utils:PrintContinueHint`).
 - **Texto de una tirada.** Cada `dialogue` es una sola entrada de log. Un texto largo hace scroll en un log de 32 px (unas 4 líneas).

@@ -113,6 +113,16 @@ function Chapters:AtHub(chapter, eventId, gameState)
     return self:HubOf(chapter, self:GetPlace(chapter, eventId)) ~= nil
 end
 
+-- Places closed once the chapter's story is done: closed = {place = flag} of the chapter.
+-- With the flag set you cannot travel there from the map, and decision options that lead
+-- into the place (from another place) are hidden, so a beaten boss cannot be re-entered
+-- while you finish your business before leaving.
+function Chapters:IsClosed(chapter, place, gameState)
+    local data = self:GetChapter(chapter)
+    local flag = data and data.closed and place and data.closed[place]
+    return (flag and (gameState.flags or {})[flag]) and true or false
+end
+
 ---------------------------------------------------------------------------
 -- Free exploration: resume each place and travel between them from the map
 --
@@ -158,7 +168,7 @@ end
 -- Event reached when travelling to a place (see above). nil if the place has no hub.
 function Chapters:TravelTarget(chapter, place, gameState)
     local hub = self:HubOf(chapter, place)
-    if not hub then return nil end
+    if not hub or self:IsClosed(chapter, place, gameState) then return nil end
     local last = (gameState.resume or {})[place]
     local ev = last and self:GetEvent(chapter, last)
     if ev and ev.type == "decision" and self:GetPlace(chapter, last) == place
@@ -178,7 +188,8 @@ function Chapters:Neighbours(chapter, place, gameState)
     local flags = gameState.flags or {}
     for _, link in ipairs(map.links or {}) do
         local other = (link[1] == place and link[2]) or (link[2] == place and link[1]) or nil
-        if other and flags["map_" .. other] and self:HubOf(chapter, other) then
+        if other and flags["map_" .. other] and self:HubOf(chapter, other)
+            and not self:IsClosed(chapter, other, gameState) then
             local n = WorldMap:FindNode(other)
             if n then table.insert(out, n) end
         end
@@ -216,6 +227,23 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
     local event = self:GetEvent(player.chapter, eventId)
     if not event then
         return
+    end
+
+    -- Place card: walking or travelling into another place first shows its card
+    -- (GameController sets onPlaceChange); the event runs when the card ends. Not after
+    -- loading (lastPlace is nil), nor in combat, nor for a chapter end.
+    local place = self:GetPlace(player.chapter, eventId)
+    if place and event.type ~= "chapter_end" then
+        local last = gameState.lastPlace
+        gameState.lastPlace = place
+        if last and last ~= place and not gameState.inCombat and self.onPlaceChange then
+            local resume = function()
+                self:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
+            end
+            if self.onPlaceChange(place, eventId, resume) then
+                return {type = "place_card"}
+            end
+        end
     end
 
     -- Current event (used by the phase/background and the save)
@@ -421,17 +449,22 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
 
     -- Only the options whose conditions hold (each decision must have
     -- at least one option without conditions, like "Go back")
+    -- (and not those that lead into a closed place, see IsClosed)
+    local eventId = gameState.currentEvent
+    local place = self:GetPlace(player.chapter, eventId)
     local options = {}
     for _, option in ipairs(event.options or {}) do
-        if self:CheckCondition(option, player, gameState) then
+        local to = option.nextEvent and self:GetPlace(player.chapter, option.nextEvent)
+        local target = option.nextEvent and self:GetEvent(player.chapter, option.nextEvent)
+        if self:CheckCondition(option, player, gameState)
+            and (to == place or (target and target.type == "chapter_end")
+                or not self:IsClosed(player.chapter, to, gameState)) then
             table.insert(options, option)
         end
     end
 
     -- Free exploration: the decision is remembered in its place. Travelling is done from the map;
     -- the first time a landing decision has a visited neighbour, the log says how (once per game)
-    local eventId = gameState.currentEvent
-    local place = self:GetPlace(player.chapter, eventId)
     if place and self:HubOf(player.chapter, place) then
         gameState.resume = gameState.resume or {}
         gameState.resume[place] = eventId
@@ -1040,12 +1073,22 @@ function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Util
         return {type = "chapter_end"}
     end
 
-    Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("End of Chapter %s", player.chapter))
-    Sound:Jingle("chapter")
-
     -- Only move to the next chapter if its entry event exists (startEvent, or 0).
     -- Otherwise, a clean ending.
     local startEvent = event.startEvent or 0
+
+    -- travel = true: a road between chapters already played (going back, or forth again).
+    -- No "End of Chapter", no jingle and no title card: the place card of the arrival plays.
+    if event.travel and event.nextChapter and self:GetEvent(event.nextChapter, startEvent) then
+        gameState.resume = {}
+        player.chapter = event.nextChapter
+        Sound:Play("door")
+        return self:ExecuteEvent(startEvent, player, gameState, log, logIcons, Utils)
+    end
+
+    Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("End of Chapter %s", player.chapter))
+    Sound:Jingle("chapter")
+    gameState.lastPlace = nil  -- the chapter title card plays instead of a place card
     if event.nextChapter and self:GetEvent(event.nextChapter, startEvent) then
         -- While waiting for Z the background of the ending chapter stays: the new one only shows
         -- on its title card (DrawBackground reads heldBackground)

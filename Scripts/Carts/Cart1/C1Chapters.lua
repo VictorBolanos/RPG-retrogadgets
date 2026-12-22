@@ -404,6 +404,9 @@ C1Chapters.CHAPTER_1 = {
         tavern = "cogBG",
     },
 
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {tomb = "leave_c1"},
+
     -- Fast travel from the map (M key): place -> entry event
     hubs = {
         plaza = 3, market = 10, tavern = 20, alleys = 30, churchyard = 50,
@@ -485,7 +488,8 @@ C1Chapters.CHAPTER_1 = {
                 {text = "Market", nextEvent = 10},
                 {text = "Rusty Cog tavern", nextEvent = 20},
                 {text = "Back alleys", nextEvent = 30},
-                {text = "Churchyard", nextEvent = 50}
+                {text = "Churchyard", nextEvent = 50},
+                {text = "Head for the woods", nextEvent = 251, ifFlag = "leave_c1"}
             }
         },
 
@@ -1258,7 +1262,33 @@ C1Chapters.CHAPTER_1 = {
         },
 
         -- End of act 1: the tracks lead to the forest (chapter 2)
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the plaza hub and its "Head for the woods" option leaves later (closed places stay shut)
         [69] = {
+            type = "decision",
+            setFlag = "leave_c1",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 251 },
+                { text = "Not yet", nextEvent = 3 }
+            }
+        },
+        -- Leaving Cogwick: the first time the chapter ends; if the forest was already
+        -- reached (you came back from chapter 2), it is just the road back to its edge
+        [251] = {
+            type = "branch",
+            ifFlag = "map_woodedge",
+            onTrue = 252,
+            onFalse = 250
+        },
+        [252] = {
+            type = "chapter_end",
+            travel = true,
+            text = "You take the west road back to Whisperwood.",
+            nextChapter = 2,
+            startEvent = 3
+        },
+        [250] = {
             type = "chapter_end",
             text = "The dead sleep again. But who stole the seal, and why?",
             nextChapter = 2,
@@ -1360,6 +1390,9 @@ C1Chapters.CHAPTER_2 = {
         maskcamp = {24, 46, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 103, 104},
         heartwood = {76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 105, 106},
     },
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {heartwood = "leave_c2"},
 
     -- Fast travel from the map: place -> entry event (the heart of the forest has none)
     hubs = {
@@ -1481,7 +1514,8 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Woodcutter's hut", nextEvent = 6 },
                 { text = "Follow the prints", nextEvent = 20 },
                 { text = "Listen to the trees", nextEvent = 4, ifNotFlag = "edge_listen" },
-                { text = "Explore", nextEvent = 107 }
+                { text = "Explore", nextEvent = 107 },
+                { text = "Back to Cogwick", nextEvent = 251 }
             }
         },
         [4] = {
@@ -1544,6 +1578,7 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Rest (5 gold)", nextEvent = 16, ifGold = 5 },
                 { text = "Odo's anvil", nextEvent = 110, ifFlag = "odo_done" },
                 { text = "Fish the brook", nextEvent = 210 },
+                { text = "Road to Ironhollow", nextEvent = 250, ifFlag = "leave_c2" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Leave", nextEvent = 3 }
             }
@@ -2267,7 +2302,27 @@ C1Chapters.CHAPTER_2 = {
             text = "Back at the hollow, every bell is ringing. 'Whoever you were, child, you are welcome.'",
             nextEvent = 99
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road to Ironhollow" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c2",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 9 }
+            }
+        },
+        -- Road back to Cogwick (chapter 1 is over: its tomb stays shut, leave_c1)
+        [251] = {
+            type = "chapter_end",
+            travel = true,
+            setFlag = "leave_c1",
+            text = "You take the east road back to Cogwick.",
+            nextChapter = 1,
+            startEvent = 3
+        },
+        [250] = {
             type = "chapter_end",
             text = "The wood sleeps. The trail of seals leads north, to the iron mines.",
             nextChapter = 3,
@@ -2346,6 +2401,9 @@ C1Chapters.CHAPTER_3 = {
         rubble = {90, 91, 92, 93, 94, 95, 96, 186},
         lair = {110, 111, 112, 113, 114, 115, 116, 117, 118, 120, 122, 123, 130, 140, 141, 142, 143, 144, 99},
     },
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {lair = "leave_c3"},
 
     -- Fast travel from the map: place -> entry event (the lair has none)
     hubs = {
@@ -2527,6 +2585,7 @@ C1Chapters.CHAPTER_3 = {
                 { text = "Talk", nextEvent = 11 },
                 { text = "Rest (5 gold)", nextEvent = 170, ifGold = 5 },
                 { text = "Darts (8g)", ifGold = 8, nextEvent = 210 },
+                { text = "Road to Gearford", nextEvent = 250, ifFlag = "leave_c3" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 9 }
             }
@@ -3166,7 +3225,18 @@ C1Chapters.CHAPTER_3 = {
             text = "Up in the camp the hammering has stopped. For the first time in months, miners see daylight.",
             nextEvent = 99
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road to Gearford" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c3",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 13 }
+            }
+        },
+        [250] = {
             type = "chapter_end",
             text = "Ironhollow is quiet. The trail of seals runs east, to the barrow fields.",
             nextChapter = 4,
@@ -3271,6 +3341,9 @@ C1Chapters.CHAPTER_4 = {
     eventBackgrounds = {
         guildBG = {65, 66, 67, 68, 69, 70, 71, 72, 105, 214},
     },
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {workshop = "leave_c4"},
 
     -- Fast travel from the map: place -> entry event (the workshop has none)
     hubs = {
@@ -3509,6 +3582,7 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Tavern games", nextEvent = 215 },
+                { text = "Road to Saltmere", nextEvent = 250, ifFlag = "leave_c4" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
@@ -4342,7 +4416,18 @@ C1Chapters.CHAPTER_4 = {
             text = "Up in the town, the clocks stay silent. The barge vanishes into the river mist.",
             nextEvent = 99
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road to Saltmere" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c4",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 12 }
+            }
+        },
+        [250] = {
             type = "chapter_end",
             text = "Gearford's secret is out. The seals sail south, toward Saltmere.",
             nextChapter = 5,
@@ -4458,6 +4543,9 @@ C1Chapters.CHAPTER_5 = {
         lighthouseBG = {55, 56, 57, 59, 105, 121, 122},
         shipBG = {67},
     },
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {ship = "leave_c5"},
 
     -- Fast travel from the map: place -> entry event (the ship has none)
     hubs = {
@@ -4652,6 +4740,7 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Tavern games", nextEvent = 215 },
+                { text = "Road to the barrows", nextEvent = 250, ifFlag = "leave_c5" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
@@ -4976,7 +5065,7 @@ C1Chapters.CHAPTER_5 = {
             npc = "hobb",
             question = "'What do you want?'",
             options = {
-                { ifFlag = "lighthouse_lit", text = "Row me out", nextEvent = 152 },
+                { ifFlag = "lighthouse_lit", text = "Row me out", nextEvent = 152, ifNotFlag = "leave_c5" },
                 { ifNotFlag = "lighthouse_lit", text = "The lighthouse", nextEvent = 153 },
                 { text = "The Grey Gull", nextEvent = 154 },
                 { ifNotFlag = "knows_marrow", text = "Captain Marrow", nextEvent = 155 },
@@ -5084,7 +5173,7 @@ C1Chapters.CHAPTER_5 = {
             type = "decision",
             question = "Krell's longboat. No way back.",
             options = {
-                { text = "Row out", nextEvent = 195 },
+                { text = "Row out", nextEvent = 195, ifNotFlag = "leave_c5" },
                 { text = "Back", nextEvent = 22 }
             }
         },
@@ -5355,7 +5444,7 @@ C1Chapters.CHAPTER_5 = {
             question = "The Sea Caves. Water drips.",
             options = {
                 { ifNotFlag = "tam_saved", text = "Go deeper", nextEvent = 63 },
-                { ifFlag = "chain_found", text = "Climb the chain", nextEvent = 66 },
+                { ifFlag = "chain_found", text = "Climb the chain", nextEvent = 66, ifNotFlag = "leave_c5" },
                 { text = "Explore", nextEvent = 181 },
                 { text = "Smugglers' chest", ifNotFlag = "chest_c5", nextEvent = 214 },
                 { text = "Back", nextEvent = 20 }
@@ -5630,7 +5719,18 @@ C1Chapters.CHAPTER_5 = {
             text = "You sail the Gull back to the docks yourself, badly. Nobody laughs.",
             nextEvent = 99
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road to the barrows" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c5",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 12 }
+            }
+        },
+        [250] = {
             type = "chapter_end",
             text = "Two seals are safe. Five sail north with Vell. The barrow fields wait.",
             nextChapter = 6,
@@ -5734,6 +5834,9 @@ C1Chapters.CHAPTER_6 = {
 
     -- Interiors: their own background (Chapters:GetBackground)
     backgrounds = {lantern = "lanternBG", chapel = "chapelBG", kingsbarrow = "barrowInBG", lastbarrow = "barrowInBG"},
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {kingsbarrow = "leave_c6"},
 
     -- Fast travel from the map: place -> entry event (the burial hall and the last barrow have none)
     hubs = {
@@ -5890,6 +5993,7 @@ C1Chapters.CHAPTER_6 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Tavern games", nextEvent = 215 },
+                { text = "Road to Lionsgate", nextEvent = 250, ifFlag = "leave_c6" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 22 }
             }
@@ -6801,7 +6905,18 @@ C1Chapters.CHAPTER_6 = {
             text = "Above you, Isolde's knights lie down in their graves, one by one. The moor goes quiet.",
             nextEvent = 99
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road to Lionsgate" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c6",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 12 }
+            }
+        },
+        [250] = {
             type = "chapter_end",
             text = "Your own grave is empty. Lionsgate waits on the northern ridge.",
             nextChapter = 7,
@@ -6904,6 +7019,9 @@ C1Chapters.CHAPTER_7 = {
 
     -- Interiors: their own background (Chapters:GetBackground)
     backgrounds = {hollin = "lanternBG", barracks = "cryptBG", armory = "workshopBG", cistern = "caveBG", captainhall = "hallBG"},
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {liongate = "leave_c7"},
 
     -- Fast travel from the map: place -> entry event (the Lion Gate has none)
     hubs = {
@@ -7066,6 +7184,7 @@ C1Chapters.CHAPTER_7 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Fireside games", nextEvent = 215 },
+                { text = "Road to the spire", nextEvent = 250, ifFlag = "leave_c7" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
@@ -8074,7 +8193,18 @@ C1Chapters.CHAPTER_7 = {
             onVictory = 89,
             onDefeat = "game_over"
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road to the spire" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c7",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 12 }
+            }
+        },
+        [250] = {
             type = "chapter_end",
             text = "The Lion key is yours. The Clockspire waits in the snow.",
             nextChapter = 8,
@@ -8180,6 +8310,9 @@ C1Chapters.CHAPTER_8 = {
 
     -- Interiors: their own background (Chapters:GetBackground)
     backgrounds = {tickhollow = "lanternBG", oswinshop = "workshopBG", archive = "guildBG", gearworks = "gearsBG", bellchamber = "gearsBG"},
+
+    -- Shut once you choose to leave (Chapters:IsClosed): no going back to the final boss
+    closed = {clockface = "leave_c8"},
 
     -- Fast travel from the map: place -> entry event (the clockface has none)
     hubs = {
@@ -8354,6 +8487,7 @@ C1Chapters.CHAPTER_8 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Inn games", nextEvent = 215 },
+                { text = "Road north", nextEvent = 250, ifFlag = "leave_c8" },
                 { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
@@ -9405,7 +9539,18 @@ C1Chapters.CHAPTER_8 = {
             text = "'So we'll be the first,' you say. He laughs, and points out the old pass through the ice.",
             nextEvent = 99
         },
+        -- Departure: the chapter only ends when you choose to leave; "Not yet" goes back
+        -- to the inn hub and its "Road north" option leaves later (closed places stay shut)
         [99] = {
+            type = "decision",
+            setFlag = "leave_c8",
+            question = "The road ahead is open. Set out now, or finish your business here first?",
+            options = {
+                { text = "Set out", nextEvent = 250 },
+                { text = "Not yet", nextEvent = 12 }
+            }
+        },
+        [250] = {
             type = "chapter_end",
             text = "The spire ticks again. Vell flees north to Mount Cinder with the seals.",
             nextChapter = 9,
