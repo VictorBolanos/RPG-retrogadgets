@@ -327,7 +327,7 @@
 - `Player:ForgeBonus(itemData)` :560  -> Player:CanForge, Player:ForgeLevel  <- Player:processEquipEffects, Utils:ItemEffects
 - `Player:SetForgeLevel(itemName, level)` :568  -> Player:applyEquipEffects, Player:removeEquipEffects, Utils:GetItemData  <- Chapters:Forge
 - `Player:GemEffect(gemName)` :588  <- Chapters:HandleSocket, Chapters:Socket, LoadGame, Player:GemTag
-- `Player:GemOf(itemName)` :592  <- Chapters:HandleSocket, Player:GemTag
+- `Player:GemOf(itemName)` :592  <- Chapters:HandleSocket, Player:GemTag, Utils:DrawGemStar
 - `Player:GemTag(itemData)` :597  -> Player:CanForge, Player:GemEffect, Player:GemOf  <- Player:processEquipEffects, Utils:ItemEffects
 - `Player:SetGem(itemName, gemName)` :604  -> Player:applyEquipEffects, Player:removeEquipEffects, Utils:GetItemData  <- Chapters:Socket
 - `Player:addItemToInventory(itemName, quantity)` :626  -> Player:countInventoryItems, Player:discoverRecipes  <- C1Main:NewPlayer, C1Main:Testing, Chapters:HandleReward, CombatSystem:HandleVictory, Land, LoadGame ...
@@ -466,7 +466,7 @@
 
 ## Scripts/UI/BountyUI.lua
 - `local DrawNotice(Utils, gameState, player, b, y, selected)` :23  -> Bounty:Enemy, Bounty:State, Lang:F, Utils:GetItemData, Utils:Tprint
-- `BountyUI:Draw(s, Utils, player)` :57  -> Bounty:Board, Bounty:State  <- MinigameUI:Draw
+- `BountyUI:Draw(s, Utils, player)` :58  -> Bounty:Board, Bounty:State  <- MinigameUI:Draw
 
 ## Scripts/UI/CraftUI.lua
 - `local ResultName(s)` :34
@@ -505,34 +505,34 @@
 - `local DrawLock(s, Utils, player)` :48  -> Lang:F, Loot:Picks, Utils:Tprint
 - `local HintLock(s, Utils, player)` :67  -> Loot:Picks
 - `local DrawChest(x, y)` :88
-- `local DrawLoot(s, Utils)` :98  -> Lang:F, Lang:T, Utils:GetItemData, Utils:Tprint
-- `local HintLoot(s, Utils)` :126  -> Lang:F
-- `LootUI:Draw(s, Utils, player)` :134  <- MinigameUI:Draw
+- `local DrawLoot(s, Utils)` :98  -> Lang:F, Lang:T, Utils:GetItemData, Utils:Tprint, Utils:WrapText
+- `local HintLoot(s, Utils)` :134  -> Lang:F
+- `LootUI:Draw(s, Utils, player)` :142  <- MinigameUI:Draw
 
 ## Scripts/UI/MgDraw.lua
-- `D.Centered(Utils, chip, y, font, txt)` :44  -> Lang:T, Utils:Tprint
-- `D.Blink(rate)` :49
-- `D.HintRow(Utils, y, button, txt, font)` :54  -> Utils:Tprint
-- `D.Footer(Utils, txt, font)` :62  -> Utils:Tprint
-- `D.DrawDigit(n, x, y, scale, col)` :80
-- `D.DrawCard(x, y, n, w, h, scale)` :95
-- `D.Table()` :121
-- `D.Panel(x1, y1, x2, y2, inner)` :127
-- `D.Right(Utils, chip, x, y, font, txt)` :135  -> Lang:T, Utils:Tprint
+- `D.Centered(Utils, chip, y, font, txt)` :45  -> Lang:T, Utils:Tprint, Utils:WrapText
+- `D.Blink(rate)` :53
+- `D.HintRow(Utils, y, button, txt, font)` :58  -> Utils:Tprint
+- `D.Footer(Utils, txt, font)` :66  -> Utils:Tprint
+- `D.DrawDigit(n, x, y, scale, col)` :84
+- `D.DrawCard(x, y, n, w, h, scale)` :99
+- `D.Table()` :125
+- `D.Panel(x1, y1, x2, y2, inner)` :131
+- `D.Right(Utils, chip, x, y, font, txt)` :139  -> Lang:T, Utils:Tprint
 
 ## Scripts/UI/MinigameUI.lua
 - `local DrawFishBar(s, Utils)` :29  -> Blink, Utils:GetItemData
 - `local DrawFishRules(Utils)` :72  -> Utils:Tprint
 - `local DrawFishStatus(s, Utils)` :83  -> Blink, Lang:F, Utils:GetItemData, Utils:Tprint
-- `local DrawFishHint(s, Utils)` :121  -> Lang:F, Utils:Tprint
-- `MinigameUI:DrawFishing(s, Utils)` :148  <- MinigameUI:Draw
-- `local DrawCard(x, y, n)` :163
-- `local DrawArrow(cx, cy, dir)` :168
-- `local DrawCardRules(s, Utils, player)` :178  -> Lang:F, TavernUI:Purses, Utils:Tprint
-- `local DrawCardGame(s, Utils, player)` :188  -> Blink, Lang:F, TavernGames.HouseName, TavernGames:Bank, Utils:Tprint
-- `local DrawCardHint(s, Utils)` :225  -> Lang:F, Utils:Tprint
-- `MinigameUI:DrawCards(s, Utils, player)` :246  <- MinigameUI:Draw
-- `MinigameUI:Draw(s, Utils, player)` :257  -> BountyUI:Draw, CraftUI:Draw, LootUI:Draw, MinigameUI:DrawCards, MinigameUI:DrawFishing, TavernUI:Draw  <- HandleMinigame
+- `local DrawFishHint(s, Utils)` :124  -> Lang:F, Utils:Tprint
+- `MinigameUI:DrawFishing(s, Utils)` :151  <- MinigameUI:Draw
+- `local DrawCard(x, y, n)` :166
+- `local DrawArrow(cx, cy, dir)` :171
+- `local DrawCardRules(s, Utils, player)` :181  -> Lang:F, TavernUI:Purses, Utils:Tprint
+- `local DrawCardGame(s, Utils, player)` :191  -> Blink, Lang:F, TavernGames.HouseName, TavernGames:Bank, Utils:Tprint
+- `local DrawCardHint(s, Utils)` :228  -> Lang:F, Utils:Tprint
+- `MinigameUI:DrawCards(s, Utils, player)` :249  <- MinigameUI:Draw
+- `MinigameUI:Draw(s, Utils, player)` :260  -> BountyUI:Draw, CraftUI:Draw, LootUI:Draw, MinigameUI:DrawCards, MinigameUI:DrawFishing, TavernUI:Draw  <- HandleMinigame
 
 ## Scripts/UI/TavernUI.lua
 - `local MessageFont(s)` :14
@@ -542,62 +542,65 @@
 - `local HintTwentyOne(s, Utils)` :64  -> Lang:F, TavernGames.HouseName
 - `local DrawBoard(s)` :81
 - `local DrawDarts(s, Utils, player)` :105  -> Lang:F, TavernGames.HouseName, Utils:Tprint
-- `local HintDarts(s, Utils)` :135
-- `TavernUI:DrawDie(x, y, face, look)` :165  <- DrawDiceRow
-- `local DrawDiceRow(s)` :178  -> TavernUI:DrawDie
-- `local DrawDice(s, Utils, player)` :198  -> Lang:F, TavernGames.HouseName, TavernUI:Purses, Utils:Tprint
-- `local HintDice(s, Utils)` :225  -> Lang:F
-- `TavernUI:Draw(s, Utils, player)` :240  <- MinigameUI:Draw
+- `local HintDarts(s, Utils)` :136
+- `TavernUI:DrawDie(x, y, face, look)` :166  <- DrawDiceRow
+- `local DrawDiceRow(s)` :179  -> TavernUI:DrawDie
+- `local DrawDice(s, Utils, player)` :199  -> Lang:F, TavernGames.HouseName, TavernUI:Purses, Utils:Tprint
+- `local HintDice(s, Utils)` :226  -> Lang:F
+- `TavernUI:Draw(s, Utils, player)` :241  <- MinigameUI:Draw
 
 ## Scripts/UI/Utils.lua
 - `Utils:new()` :17
-- `Utils:WrapText(text, maxCharsPerLine)` :40  <- Utils:GetLogEntryHeight, Utils:PrintSplitText, Utils:Tprint, WrappedLines
-- `Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textColor, maxWidth)` :85  -> Lang:Glyphs, Lang:T, Utils:WrapText  <- BuildRoll, CardCentered, Centered, D.Centered, D.Footer, D.HintRow ...
-- `Utils:AddLogEntry(log, spriteSheet, spriteX, spriteY, text)` :126  <- Bounty:Update, CashOut, ChangeLanguage, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge ...
-- `Utils:GetLogEntryHeight(entry)` :137  -> Lang:T, Utils:WrapText  <- Utils:CalculateTotalLogHeight, Utils:PrintLogEntries
-- `Utils:PrintLogEntries(log, chip, pos, font, scrollOffset)` :147  -> Utils:GetLogEntryHeight, Utils:Tprint  <- LogController
-- `Utils:CalculateTotalLogHeight(log)` :168  -> Utils:GetLogEntryHeight  <- LogController
-- `Utils:GetItemData(itemName)` :179  <- Chapters:HandleForge, Chapters:HandleSocket, CombatSystem:WeaponOnHit, CraftUI:BonusText, DrawFishBar, DrawFishStatus ...
-- `Utils:PrintPlayerConstants(player, hazard)` :192  -> Utils:DrawPlayerStatusBar, Utils:Tprint  <- update
-- `Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, confirmedIndex, isFiltered, equipSlot)` :224  -> Lang:T, Utils:GetItemData, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintPrice, Utils:PrintSplitText, Utils:Tprint  <- HandleButtonX, HandleButtonZ, ResetSelection, ToggleInventory, update
-- `Utils:PrintPrice(amount, x, y)` :346  -> Utils:Tprint  <- Utils:PrintInventory
-- `Utils:PrintSplitText(text, pos, width, maxLines, pos2, width2, font, col)` :353  -> Lang:T, Utils:Tprint, Utils:WrapText  <- Utils:PrintInventory, Utils:PrintPlayerSheet
-- `Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, showSubStats)` :371  -> Utils:GetItemData, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintSplitText, Utils:Tprint  <- update
-- `Utils:PrintSubStats(player)` :484  -> Utils:Tprint  <- update
-- `Utils:ItemLabel(player, name)` :513  -> Lang:T, Player:ForgeLevel  <- Utils:PrintInventory, Utils:PrintPlayerSheet, Utils:PrintTraderScreen
-- `Utils:ItemEffects(player, data)` :522  -> Lang:T, Lang:Tags, Player:ForgeBonus, Player:GemTag, Player:SetOf  <- Utils:PrintInventory, Utils:PrintPlayerSheet, Utils:PrintRecipes, Utils:PrintTraderScreen
-- `Utils:ShowOptions(chip, options, selectedIndex)` :539  -> Lang:T, Utils:Tprint  <- HandleButtonZ, Utils:PrintDecisionOptions, eventChannel1
-- `Utils:GetItemOptions(itemData)` :568  <- HandleButtonZ
-- `Utils:ParseIngredients(ingredients)` :590  <- Utils:FilterRecipes, Utils:RecipeSlots
-- `Utils:FilterRecipes(player, selectedItem)` :607  -> Utils:ParseIngredients  <- HandleButtonZ, Utils:PrintRecipes, eventChannel1
-- `Utils:RecipeSlots(recipe)` :622  -> Utils:ParseIngredients  <- Utils:PrintRecipes, eventChannel1
-- `Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex, scrollOffset, itemIndex)` :643  -> Lang:T, Utils:FilterRecipes, Utils:GetItemData, Utils:ItemEffects, Utils:RecipeSlots, Utils:Tprint  <- eventChannel1, update
-- `Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)` :750  -> Utils:DrawSkillIcon, Utils:DrawSkillInfo  <- update
-- `Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)` :791  -> Skill:CanLearnSkill, Skill:IsLearned  <- Utils:PrintSkillTree
-- `Utils:DrawSkillInfo(skillData, player)` :849  -> Lang:F, Utils:Tprint  <- Utils:PrintSkillTree
-- `Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)` :893  -> Lang:T, Utils:DrawEnemyStatusRow, Utils:EnemySlotX, Utils:Tprint  <- update
-- `Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)` :951  -> Utils:Tprint  <- Utils:PrintCombatScreen
-- `Utils:EnemySlotX(i, n)` :981  <- Utils:PrintCombatScreen, Utils:SpawnHitVfx, Utils:SpawnSkillVfx
-- `local VfxTint(skillData)` :1016
-- `local VfxName(skillData)` :1023
-- `Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)` :1034  -> Sound:Seq, Utils:EnemySlotX  <- CombatSystem:ExecutePlayerAction
-- `Utils:SpawnHitVfx(name, enemies, target, delay, tint)` :1056  -> Utils:EnemySlotX  <- CombatSystem:WeaponOnHit
-- `Utils:ClearVfx()` :1067  <- ResetState
-- `Utils:UpdateVfx(dt)` :1073  <- update
-- `Utils:DrawVfx()` :1086  -> Lang:T, Utils:Tprint  <- update
-- `Utils:PrintTargetSelection(enemy)` :1125  -> Lang:T, Utils:Tprint  <- update
-- `local WrappedLines(self, text, maxChars, maxLines)` :1147  -> Utils:WrapText
-- `Utils:PrintNpcScene(npc, npcGold, playerGold, frame)` :1161  -> Lang:T, Utils:Tprint  <- DrawNpcScene
-- `Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)` :1180  -> Lang:T, Utils:ItemEffects, Utils:ItemLabel, Utils:Tprint  <- DrawTraderScreen
-- `Utils:PrintTraderHint(state)` :1287  -> Utils:Tprint  <- DrawTraderScreen
-- `Utils:PrintContinueHint()` :1296  -> Utils:Tprint  <- update
-- `local MapLabel(self, x, y, txt)` :1313  -> Utils:Tprint
-- `local MapIconRow(icon)` :1322
-- `Utils:PrintMap(WorldMap, flags, place)` :1326  -> Lang:T, WorldMap:FogClear, WorldMap:GetMap, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
-- `Utils:PrintMapHint(WorldMap, flags, place, travel)` :1414  -> Lang:T, Utils:Tprint, WorldMap:GetMap, WorldMap:IsVisited, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
-- `Utils:PrintQuests(quests, index, scroll)` :1457  -> Lang:T, Utils:Tprint  <- HandleMapScreen
-- `Utils:PrintQuestsHint(quest, openCount, doneCount, aLabel)` :1499  -> Lang:F, Utils:Tprint  <- HandleMapScreen
-- `Utils:PrintQuestReward(quest)` :1516  -> Lang:F, Lang:T, Utils:GetItemData, Utils:Tprint  <- HandleMapScreen
-- `Utils:PrintDecisionOptions(options, selectedIndex)` :1568  -> Utils:ShowOptions  <- HandleLanguageScreen, HandleTitleScreen, update
-- `Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons, cost)` :1574  -> Lang:F, Lang:T, Utils:Tprint  <- update
-- `Utils:DrawPlayerStatusBar(player, statusIconsSprite)` :1614  -> Utils:Tprint  <- Utils:PrintPlayerConstants
+- `Utils:WrapText(text, maxCharsPerLine)` :40  <- D.Centered, DrawLoot, Utils:GetLogEntryHeight, Utils:PrintSplitText, Utils:Tprint, WrappedLines
+- `Utils:Marquee(slot, text, n)` :91  <- Utils:PrintMarquee
+- `Utils:PrintMarquee(chip, pos, font, slot, text, n, textColor)` :106  -> Utils:Marquee, Utils:Tprint  <- Utils:PrintPlayerSheet, Utils:PrintTraderScreen
+- `Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textColor, maxWidth)` :112  -> Lang:Glyphs, Lang:T, Utils:WrapText  <- BuildRoll, CardCentered, Centered, D.Centered, D.Footer, D.HintRow ...
+- `Utils:AddLogEntry(log, spriteSheet, spriteX, spriteY, text)` :153  <- Bounty:Update, CashOut, ChangeLanguage, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge ...
+- `Utils:GetLogEntryHeight(entry)` :164  -> Lang:T, Utils:WrapText  <- Utils:CalculateTotalLogHeight, Utils:PrintLogEntries
+- `Utils:PrintLogEntries(log, chip, pos, font, scrollOffset)` :174  -> Utils:GetLogEntryHeight, Utils:Tprint  <- LogController
+- `Utils:CalculateTotalLogHeight(log)` :195  -> Utils:GetLogEntryHeight  <- LogController
+- `Utils:GetItemData(itemName)` :206  <- Chapters:HandleForge, Chapters:HandleSocket, CombatSystem:WeaponOnHit, CraftUI:BonusText, DrawFishBar, DrawFishStatus ...
+- `Utils:PrintPlayerConstants(player, hazard)` :219  -> Utils:DrawPlayerStatusBar, Utils:Tprint  <- update
+- `Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, confirmedIndex, isFiltered, equipSlot)` :251  -> Lang:T, Utils:DrawGemStar, Utils:GetItemData, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintPrice, Utils:PrintSplitText, Utils:Tprint  <- HandleButtonX, HandleButtonZ, ResetSelection, ToggleInventory, update
+- `Utils:DrawGemStar(chip, pos, player, itemName)` :376  -> Player:GemOf  <- Utils:PrintInventory, Utils:PrintPlayerSheet, Utils:PrintTraderScreen
+- `Utils:PrintPrice(amount, x, y)` :391  -> Utils:Tprint  <- Utils:PrintInventory
+- `Utils:PrintSplitText(text, pos, width, maxLines, pos2, width2, font, col)` :398  -> Lang:T, Utils:Tprint, Utils:WrapText  <- Utils:PrintInventory, Utils:PrintPlayerSheet
+- `Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, showSubStats)` :416  -> Utils:DrawGemStar, Utils:GetItemData, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintMarquee, Utils:PrintSplitText, Utils:Tprint  <- update
+- `Utils:PrintSubStats(player)` :530  -> Utils:Tprint  <- update
+- `Utils:ItemLabel(player, name)` :559  -> Lang:T, Player:ForgeLevel  <- Utils:PrintInventory, Utils:PrintPlayerSheet, Utils:PrintTraderScreen
+- `Utils:ItemEffects(player, data)` :568  -> Lang:T, Lang:Tags, Player:ForgeBonus, Player:GemTag, Player:SetOf  <- Utils:PrintInventory, Utils:PrintPlayerSheet, Utils:PrintRecipes, Utils:PrintTraderScreen
+- `Utils:ShowOptions(chip, options, selectedIndex)` :585  -> Lang:T, Utils:Tprint  <- HandleButtonZ, Utils:PrintDecisionOptions, eventChannel1
+- `Utils:GetItemOptions(itemData)` :614  <- HandleButtonZ
+- `Utils:ParseIngredients(ingredients)` :636  <- Utils:FilterRecipes, Utils:RecipeSlots
+- `Utils:FilterRecipes(player, selectedItem)` :653  -> Utils:ParseIngredients  <- HandleButtonZ, Utils:PrintRecipes, eventChannel1
+- `Utils:RecipeSlots(recipe)` :668  -> Utils:ParseIngredients  <- Utils:PrintRecipes, eventChannel1
+- `Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex, scrollOffset, itemIndex)` :689  -> Lang:T, Utils:FilterRecipes, Utils:GetItemData, Utils:ItemEffects, Utils:RecipeSlots, Utils:Tprint  <- eventChannel1, update
+- `Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)` :796  -> Utils:DrawSkillIcon, Utils:DrawSkillInfo  <- update
+- `Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)` :837  -> Skill:CanLearnSkill, Skill:IsLearned  <- Utils:PrintSkillTree
+- `Utils:DrawSkillInfo(skillData, player)` :895  -> Lang:F, Utils:Tprint  <- Utils:PrintSkillTree
+- `Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)` :939  -> Lang:T, Utils:DrawEnemyStatusRow, Utils:EnemySlotX, Utils:Tprint  <- update
+- `Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)` :997  -> Utils:Tprint  <- Utils:PrintCombatScreen
+- `Utils:EnemySlotX(i, n)` :1027  <- Utils:PrintCombatScreen, Utils:SpawnHitVfx, Utils:SpawnSkillVfx
+- `local VfxTint(skillData)` :1062
+- `local VfxName(skillData)` :1069
+- `Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)` :1080  -> Sound:Seq, Utils:EnemySlotX  <- CombatSystem:ExecutePlayerAction
+- `Utils:SpawnHitVfx(name, enemies, target, delay, tint)` :1102  -> Utils:EnemySlotX  <- CombatSystem:WeaponOnHit
+- `Utils:ClearVfx()` :1113  <- ResetState
+- `Utils:UpdateVfx(dt)` :1119  <- update
+- `Utils:DrawVfx()` :1132  -> Lang:T, Utils:Tprint  <- update
+- `Utils:PrintTargetSelection(enemy)` :1171  -> Lang:T, Utils:Tprint  <- update
+- `local WrappedLines(self, text, maxChars, maxLines)` :1197  -> Utils:WrapText
+- `Utils:PrintNpcScene(npc, npcGold, playerGold, frame)` :1211  -> Lang:T, Utils:Tprint  <- DrawNpcScene
+- `Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)` :1230  -> Lang:T, Utils:DrawGemStar, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintMarquee, Utils:Tprint  <- DrawTraderScreen
+- `Utils:PrintTraderHint(state)` :1353  -> Utils:Tprint  <- DrawTraderScreen
+- `Utils:PrintContinueHint()` :1362  -> Utils:Tprint  <- update
+- `local MapLabel(self, x, y, txt)` :1379  -> Utils:Tprint
+- `local MapIconRow(icon)` :1388
+- `Utils:PrintMap(WorldMap, flags, place)` :1392  -> Lang:T, WorldMap:FogClear, WorldMap:GetMap, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
+- `Utils:PrintMapHint(WorldMap, flags, place, travel)` :1480  -> Lang:T, Utils:Tprint, WorldMap:GetMap, WorldMap:IsVisited, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
+- `Utils:PrintQuests(quests, index, scroll)` :1523  -> Lang:T, Utils:Tprint  <- HandleMapScreen
+- `Utils:PrintQuestsHint(quest, openCount, doneCount, aLabel)` :1565  -> Lang:F, Utils:Tprint  <- HandleMapScreen
+- `Utils:PrintQuestReward(quest)` :1582  -> Lang:F, Lang:T, Utils:GetItemData, Utils:Tprint  <- HandleMapScreen
+- `Utils:PrintDecisionOptions(options, selectedIndex)` :1634  -> Utils:ShowOptions  <- HandleLanguageScreen, HandleTitleScreen, update
+- `Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons, cost)` :1640  -> Lang:F, Lang:T, Utils:Tprint  <- update
+- `Utils:DrawPlayerStatusBar(player, statusIconsSprite)` :1680  -> Utils:Tprint  <- Utils:PrintPlayerConstants

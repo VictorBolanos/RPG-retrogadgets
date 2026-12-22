@@ -40,10 +40,14 @@ D.C = {
     cream = Color(251, 255, 134),   -- #fbff86
 }
 
--- Text centred in 128 px (already translated or an English key)
+-- Text centred in 128 px (already translated or an English key). If it does not fit in one
+-- line of 32 it wraps, and each line is centred on its own, 7 px below the previous one.
 function D.Centered(Utils, chip, y, font, txt)
-    local t = Lang:T(txt)
-    Utils:Tprint(chip, vec2(math.max(0, 64 - #t * 2), y), font, nil, nil, nil, t, nil, 32)
+    local n = 0
+    for line in Utils:WrapText(Lang:T(txt), 32):gmatch("[^\n]+") do
+        Utils:Tprint(chip, vec2(math.max(0, 64 - #line * 2), y + n * 7), font, nil, nil, nil, line, nil, 32)
+        n = n + 1
+    end
 end
 
 function D.Blink(rate)

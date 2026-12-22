@@ -1045,12 +1045,12 @@ C1Data.enemies = {
         name = "Rat",
         spriteRow = 0,
         level = 2,
-        health = 18,
-        maxHealth = 18,
+        health = 16,
+        maxHealth = 16,
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 5,
+            strength = 4,
             agility = 4,
             dexterity = 3,
             intelligence = 0,
@@ -1072,12 +1072,12 @@ C1Data.enemies = {
         spriteRow = 0,
         tint = {255, 170, 150},          -- Reddish fur: the boss stands out from the normal rats
         level = 4,
-        health = 40,
-        maxHealth = 40,
+        health = 36,
+        maxHealth = 36,
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 4,
+            strength = 3,
             agility = 5,
             dexterity = 4,
             intelligence = 0,
@@ -4127,6 +4127,17 @@ C1Data.gems = {
     ["Topaz"] = "2 VIT",
     ["Sea pearl"] = "2 MDEF",
     ["Diamond"] = "2 DMG",
+}
+
+-- Colour of each gem's star on socketed items (Utils:DrawGemStar), {r, g, b} from Resurrect 64
+C1Data.gemColors = {
+    ["Ruby"] = {232, 59, 59},
+    ["Emerald"] = {30, 188, 115},
+    ["Sapphire"] = {77, 155, 230},
+    ["Amethyst"] = {168, 132, 243},
+    ["Topaz"] = {249, 194, 43},
+    ["Sea pearl"] = {199, 220, 208},
+    ["Diamond"] = {143, 211, 255},
 }
 
 -- FISHING (Minigame.lua): three spots, each with its species and junk.

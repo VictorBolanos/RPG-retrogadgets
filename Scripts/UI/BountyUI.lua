@@ -39,7 +39,8 @@ local function DrawNotice(Utils, gameState, player, b, y, selected)
             video1:DrawSprite(vec2(5, y), sheet, e.spriteCol or 0, e.spriteRow or 0, color.white, color.clear)
         end
     end
-    Utils:Tprint(video1, vec2(23, y + 2), state == "done" and fontYellow or gameFont, nil, nil, nil, b.item or b.enemy, nil, 15)
+    -- Name: one line of 20 (it ends at x=102; the reward is right-aligned from x=106)
+    Utils:Tprint(video1, vec2(23, y + 2), state == "done" and fontYellow or gameFont, nil, nil, nil, b.item or b.enemy, nil, 20)
     local progress = Lang:F("%s/%s", tostring(n), tostring(b.count))
     local label
     if state == "new" then

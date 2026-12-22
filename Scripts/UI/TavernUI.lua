@@ -126,7 +126,8 @@ local function DrawDarts(s, Utils, player)
         video1:SetPixel(vec2(x, 43), C.red)
     end
     if s.phase == "over" or s.phase == "done" then
-        Utils:Tprint(video1, vec2(2, 52), MessageFont(s), s.message or "", nil, 15)
+        -- Up to 2 lines of 15 (y=50 and 57), under the darts left
+        Utils:Tprint(video1, vec2(2, 50), MessageFont(s), nil, nil, nil, s.message or "", nil, 15)
     elseif s.last then
         Utils:Tprint(video1, vec2(2, 55), gameFont, nil, nil, nil, Lang:F("Last: %s", tostring(s.last)), nil, 15)
     end

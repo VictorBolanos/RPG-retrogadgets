@@ -82,6 +82,33 @@ function Utils:WrapText(text, maxCharsPerLine)
     return table.concat(lines, "\n")
 end
 
+-- Marquee for one-line boxes: if the (already translated) text is longer than n characters,
+-- it returns the n-character window that slides along it: it waits MARQUEE_PAUSE at each
+-- end and moves one character every MARQUEE_STEP. slot names the box, so each one restarts
+-- from the beginning when its text changes. Shorter texts come back as they are.
+local MARQUEE_PAUSE, MARQUEE_STEP = 1.2, 0.25
+local marquees = {}
+function Utils:Marquee(slot, text, n)
+    if #text <= n then return text end
+    local m = marquees[slot]
+    if not m or m.text ~= text then
+        m = {text = text, start = gdt.CPU0.Time}
+        marquees[slot] = m
+    end
+    local steps = #text - n
+    local t = (gdt.CPU0.Time - m.start) % (MARQUEE_PAUSE * 2 + steps * MARQUEE_STEP)
+    local offset = math.min(steps, math.max(0, math.floor((t - MARQUEE_PAUSE) / MARQUEE_STEP)))
+    return text:sub(offset + 1, offset + n)
+end
+
+-- Draws text in a one-line box of n characters at pos, sliding it with Marquee if it is longer.
+-- Tprint drops leading spaces, so a window that starts with one is moved right instead.
+function Utils:PrintMarquee(chip, pos, font, slot, text, n, textColor)
+    local window = self:Marquee(slot, text, n)
+    local spaces = #window:match("^ *")
+    self:Tprint(chip, pos + vec2(spaces * 4, 0), font, nil, nil, nil, window:sub(spaces + 1), textColor, n)
+end
+
 function Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textColor, maxWidth)
     textColor = textColor or color.white
     maxWidth = maxWidth or 28  -- Default 28 characters for full screen
@@ -294,6 +321,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
                 if item.data.type ~= "unequip" then
                     self:Tprint(videoPrincipal, pos + vec2(item.quantity < 10 and 6 or 2, 4),
                               gameFontAlter1, nil, nil, nil, tostring(item.quantity))
+                    self:DrawGemStar(videoPrincipal, pos, player, item.name)
                 end
             end
 
@@ -340,6 +368,23 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
             self:PrintPrice(activeItem.price or 0, 2, 54)
         end
     end
+end
+
+-- Gem star: a 5-pixel cross in the top-right corner of an 8x8 item cell (pos = its top-left),
+-- in the colour of the gem socketed in that item (BD.gemColors; white if the gem has none).
+-- The centre is lighter so it glints. Nothing if the item has no gem.
+function Utils:DrawGemStar(chip, pos, player, itemName)
+    local gem = player and player.GemOf and player:GemOf(itemName)
+    if not gem then return end
+    local rgb = BD.gemColors and BD.gemColors[gem] or {255, 255, 255}
+    local arm = Color(rgb[1], rgb[2], rgb[3])
+    local core = Color(math.floor((rgb[1] + 255) / 2), math.floor((rgb[2] + 255) / 2), math.floor((rgb[3] + 255) / 2))
+    local x, y = pos.X + 6, pos.Y + 1
+    chip:SetPixel(vec2(x, y - 1), arm)
+    chip:SetPixel(vec2(x - 1, y), arm)
+    chip:SetPixel(vec2(x + 1, y), arm)
+    chip:SetPixel(vec2(x, y + 1), arm)
+    chip:SetPixel(vec2(x, y), core)
 end
 
 -- Coin (guiIcons 2,2) and the amount to its right, at (x, y)
@@ -391,6 +436,7 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
             local itemData = self:GetItemData(itemName)
             if itemData and itemData.spr then
                 videoPrincipal:DrawSprite(slot.pos, BD.sheets.items, itemData.spr[1], itemData.spr[2], color.white, color.clear)
+                self:DrawGemStar(videoPrincipal, slot.pos, player, itemName)
             else
                 videoPrincipal:DrawSprite(slot.pos, guiIcons, slot.defaultSpr[1], slot.defaultSpr[2], color.white, color.clear)
             end
@@ -437,7 +483,7 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
             if data then
                 -- Name (1,39) and effects: one line of 15 in the panel (y=46) and the rest in
                 -- the bottom strip, full width (y=55, 31 characters)
-                self:Tprint(videoPrincipal, vec2(1,39), gameFont, nil,nil,nil, self:ItemLabel(player, data.name), nil, 15)
+                self:PrintMarquee(videoPrincipal, vec2(1, 39), gameFont, "sheetGear", self:ItemLabel(player, data.name), 15)
                 local effects = self:ItemEffects(player, data) or "No special effects"
                 self:PrintSplitText(effects, vec2(1, 46), 15, 1, vec2(1, 55), 31, gameFontAlter1)
             end
@@ -1144,6 +1190,10 @@ local SOLD_OUT = Color(60, 60, 60)        -- sold out item in the buy grid
 local SOLD_OUT_X = Color(232, 59, 59)     -- red cross over the sold out one (#e83b3b)
 
 -- First maxLines lines of a text split at maxChars characters
+-- Shop description scroll: which selection it belongs to and when it was first shown
+local SHOP_DESC_STEP = 2.5
+local shopDescKey, shopDescStart = nil, 0
+
 local function WrappedLines(self, text, maxChars, maxLines)
     local lines = {}
     for line in self:WrapText(text or "", maxChars):gmatch("[^\n]+") do
@@ -1174,8 +1224,8 @@ end
 --   When buying, the cells show the units left (left; not the fixed ones) and the
 --   sold out ones show dark with a red cross; in the panel, "Sold out" instead of the price.
 --   5x3 grid of 13 px cells: item at (2+col*13, 14+row*13), selector at (col*13, 12+row*13).
---   Right panel: portrait (70,8), name (89,8), NPC gold (97,17), item (70,29),
---   description (70,36) in 2 lines of 14, price (78,54) and the "xN" you have (edge x=126).
+--   Right panel: portrait (70,8), name (89,8, 9 characters; longer ones slide), NPC gold (97,17), item (70,29, 14),
+--   description (70,36) in 2 lines of 14 (longer ones scroll), price (78,54) and the "xN" you have (edge x=126).
 --   Footer: "You" (3,55), your gold (25,55), +N/-N (43,55) and scroll arrows (x 60..64).
 function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     videoPrincipal:Clear(color.black)
@@ -1220,6 +1270,9 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
                     self:Tprint(videoPrincipal, pos + vec2(count < 10 and 6 or 2, 4),
                         gameFontAlter1Shadow, nil, nil, nil, tostring(count))
                 end
+                if selling then
+                    self:DrawGemStar(videoPrincipal, pos, player, entry.name)
+                end
             end
         end
     end
@@ -1245,16 +1298,29 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
 
     -- Trader panel
     videoPrincipal:DrawSprite(vec2(70, 8), BD.sheets.npcs, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
-    self:Tprint(videoPrincipal, vec2(89, 8), gameFontAlter1, nil, nil, nil, npc.name)
+    self:PrintMarquee(videoPrincipal, vec2(89, 8), gameFontAlter1, "shopNpc", Lang:T(npc.name), 9)
     self:Tprint(videoPrincipal, vec2(97, 17), gameFontAlter1, nil, nil, nil, tostring(npcGold))
 
     -- Selected item
     if selected then
         local data = selected.data
         local desc = self:ItemEffects(player, data) or Lang:T(data.description)
-        self:Tprint(videoPrincipal, vec2(70, 29), gameFontAlter1, nil, nil, nil, self:ItemLabel(player, selected.name):sub(1, 14))
-        for n, line in ipairs(WrappedLines(self, desc, 14, 2)) do
-            self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, line)
+        self:PrintMarquee(videoPrincipal, vec2(70, 29), gameFontAlter1, "shopItem", self:ItemLabel(player, selected.name), 14)
+        -- Only 2 lines fit: a longer description scrolls up one line every SHOP_DESC_STEP
+        -- seconds, starting over from the top each time the selection changes
+        local lines = WrappedLines(self, desc, 14, 20)
+        local key = state.tab..":"..state.index
+        if key ~= shopDescKey then
+            shopDescKey, shopDescStart = key, gdt.CPU0.Time
+        end
+        local first = 0
+        if #lines > 2 then
+            first = math.floor((gdt.CPU0.Time - shopDescStart) / SHOP_DESC_STEP) % (#lines - 1)
+        end
+        for n = 1, 2 do
+            if lines[first + n] then
+                self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, lines[first + n])
+            end
         end
 
         -- Price (red if whoever pays cannot afford it) and how many you have

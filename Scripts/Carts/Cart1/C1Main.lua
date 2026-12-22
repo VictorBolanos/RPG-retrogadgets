@@ -213,9 +213,9 @@ local C1Main = {
 -- Starting player of a new game
 function C1Main:NewPlayer(Player)
     --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
-    -- stats: {str, agi, dex, int, vit}. 20 gold, 3 stat points, 2 skill points, 40 HP and 15 MP
+    -- stats: {str, agi, dex, int, vit}, all 5. 20 gold, 3 stat points, 2 skill points, 45 HP and 15 MP
     -- (2 points: one or two first skills; the rest is earned one per level)
-    local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, nil, 3, 2, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
+    local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, nil, 3, 2, 50, 50, 45, 45, 15, 15, {5,5,5,5,5}, {}, {}, {}, {})
 
     -- Starting gear and supplies
     player:addItemToInventory("Knife", 1)

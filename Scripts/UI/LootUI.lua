@@ -107,19 +107,27 @@ local function DrawLoot(s, Utils)
     if #items == 0 and (s.gold or 0) == 0 then
         Utils:Tprint(video1, vec2(28, 11), gameFont, nil, nil, nil, "It's empty.", nil, 24)
     end
-    -- Two columns of 3 rows (8x8 icon and a 10 character name with the amount)
+    -- Two columns of 3 rows of 14 px: 8x8 icon with the amount over its corner (as in the
+    -- inventory) and the name in up to 2 lines of 12, centred on the icon
     for i = 1, math.min(#items, Loot.MAX_ROWS) do
         local it = items[i]
         local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
-        local x, y = 5 + col * 61, 22 + row * 13
+        local x, y = 5 + col * 61, 19 + row * 14
         local data = Utils:GetItemData(it.item)
         if data and BD.sheets.items then
-            video1:DrawSprite(vec2(x, y), BD.sheets.items, data.spr[1], data.spr[2], color.white, color.clear)
+            video1:DrawSprite(vec2(x, y + 3), BD.sheets.items, data.spr[1], data.spr[2], color.white, color.clear)
         end
-        local label = Lang:T(it.item)
-        if #label > 9 then label = string.sub(label, 1, 9) end
-        if it.qty > 1 then label = label .. " " .. it.qty end
-        Utils:Tprint(video1, vec2(x + 10, y + 1), gameFont, nil, nil, nil, label, nil, 13)
+        if it.qty > 1 then
+            Utils:Tprint(video1, vec2(x + (it.qty < 10 and 6 or 2), y + 7), fontYellow, nil, nil, nil, tostring(it.qty))
+        end
+        local lines = {}
+        for line in Utils:WrapText(Lang:T(it.item), 12):gmatch("[^\n]+") do
+            if #lines < 2 then table.insert(lines, line) end
+        end
+        local top = #lines == 1 and y + 4 or y
+        for n, line in ipairs(lines) do
+            Utils:Tprint(video1, vec2(x + 10, top + (n - 1) * 7), gameFont, nil, nil, nil, line, nil, 12)
+        end
     end
 end
 

@@ -106,11 +106,14 @@ local function DrawFishStatus(s, Utils)
             end
             Utils:Tprint(video1, vec2(x, 22), s.result == "full" and fontRed or fontGreen, nil, nil, nil,
                 s.result == "full" and "Bag full!" or "Caught!", nil, 10)
+            -- The name takes up to 2 lines of 10 (y=29 and 36); below, the size, which
+            -- alternates with "Record!" when it beats the journal
             Utils:Tprint(video1, vec2(x, 29), gameFont, nil, nil, nil, s.resultItem, nil, 10)
             if s.resultSize then
-                Utils:Tprint(video1, vec2(x, 39), fontYellow, nil, nil, nil, tostring(s.resultSize) .. " cm", nil, 10)
-                if s.record and Blink(3) then
-                    Utils:Tprint(video1, vec2(x, 46), fontGreen, nil, nil, nil, "Record!", nil, 10)
+                if s.record and Blink(1) then
+                    Utils:Tprint(video1, vec2(x, 44), fontGreen, nil, nil, nil, "Record!", nil, 10)
+                else
+                    Utils:Tprint(video1, vec2(x, 44), fontYellow, nil, nil, nil, tostring(s.resultSize) .. " cm", nil, 10)
                 end
             end
         end
