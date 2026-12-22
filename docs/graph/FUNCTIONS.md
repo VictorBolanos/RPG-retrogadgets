@@ -82,53 +82,54 @@
 - `local RenamedItem(name)` :2262  -> ItemRenames
 - `local RenamedRecipe(name)` :2266  -> ItemRenames
 - `LoadGame()` :2275  -> Player:GemEffect, Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats, ReadSaveData, RenamedItem, RenamedRecipe, Skill:ApplyPassiveBonus, Skill:GetCost, Skill:GetMissingPrerequisite, Skill:GetSkillData ...
-- `ContinueGame()` :2422  -> Chapters:ExecuteEvent, Chapters:RestoreMap, LoadGame, ResetGame, ResetState, SaveGame, Utils:AddLogEntry
-- `OpenNewGame()` :2448  -> ResetGame
-- `HandleKitScreen()` :2464  -> DrawBackground, Init, Lang:T, ResetGame, Utils:PrintDecisionOptions, Utils:Tprint
-- `HandleTitleScreen()` :2493  -> ContinueGame, DrawBackground, HandleKitScreen, HandleSettingsScreen, Lang:T, OpenNewGame, OpenSettings, Utils:PrintDecisionOptions, Utils:Tprint
-- `local Blink()` :2536
-- `local GameLedsOff()` :2541
-- `local CenterX(text)` :2558
-- `local ShortLines(key)` :2563  -> Lang:T
-- `local DrawCartMessage(text, hint, short, settings)` :2569  -> Blink, CenterX, Lang:T, ShortLines, Utils:Tprint
-- `local MigrateLegacySave()` :2595  -> Cartridge:LegacyFlash, ReadSaveData
-- `StartCartridge(slot)` :2610  -> Cartridge:Flash, Cartridge:Load, CreatePlayer, MigrateLegacySave, ResetState, Testing
-- `local AnyKeyHeld()` :2629
-- `HandleCartTitle()` :2636  -> AnyKeyHeld, Blink, Init, ShortLines, Sound:Play, Utils:Tprint
-- `UpdateCartridge()` :2660  -> Cartridge:Detect, Cartridge:Eject, Cartridge:UpdateLeds, CloseSettings, DrawCartMessage, GameLedsOff, HandleCartTitle, HandleSettingsScreen, OpenSettings, Sound:Play, StartCartridge
-- `ChangeLanguage(code)` :2717  -> BuildCombatOptions, Lang:Save, Lang:Set, Utils:AddLogEntry
-- `HandleLanguageScreen()` :2730  -> Blink, CenterX, ChangeLanguage, GameLedsOff, Utils:PrintDecisionOptions, Utils:Tprint
-- `local LoadConsoleSettings()` :2765
-- `local SaveConsoleSettings()` :2772  -> Lang:Save, Sound:Save
-- `OpenSettings(from)` :2782
-- `CloseSettings()` :2788  -> SaveConsoleSettings
-- `ChangeSetting(dir)` :2796  -> ChangeLanguage, Lang:Next, Sound:SetLevel, Sound:SetMusicLevel
-- `MoveSettings(event)` :2810  -> ChangeSetting
-- `local DrawSettingBar(y, level)` :2820  -> Utils:Tprint
-- `HandleSettingsScreen()` :2828  -> CenterX, ChangeSetting, CloseSettings, DrawSettingBar, GameLedsOff, Lang:T, Utils:Tprint
-- `local DrawLogoPart(x, y, px, w, tint)` :2888
-- `local Fade(v)` :2902
-- `local HandleIntro()` :2906  -> AnyKeyHeld, DrawLogoPart, Fade, GameLedsOff, Sound:Play
-- `UpdateIntro()` :3008  -> HandleIntro
-- `UpdateLanguage()` :3016  -> ChangeLanguage, HandleLanguageScreen, Lang:Load, Lang:Next, LoadConsoleSettings, Sound:Load, UpdateIntro
-- `SelectMusic()` :3045  -> Chapters:GetBackground, Chapters:GetPlace, Sound:Track, Sound:ZoneTrack
-- `local SliderTop(val)` :3068
-- `UpdateSound()` :3082  -> Lang:F, SelectMusic, SliderTop, Sound:CycleVolume, Sound:Save, Sound:SetLevel, Sound:SetMuted, Sound:Update, Utils:AddLogEntry
-- `DrawSkillCost(buttonX, cost, ok)` :3141  -> MgDraw.DrawDigit
-- `DrawEquippedSkills()` :3152  -> DrawSkillCost
-- `UpdateLeds(waitingZ)` :3216  -> Skill:GetSkillData
-- `ToggleMap()` :3251  -> Chapters:GetPlace, IsAnyMenuOpen, WorldMap:Open
-- `CloseMap()` :3260  -> WorldMap:Close
-- `HandleMapScreen()` :3268  -> Chapters:GetPlace, Chapters:Quests, CloseMap, FishLogUI:Draw, FishLogUI:Pages, MapTravelTarget, Sound:Play, TravelTo, Utils:PrintMap, Utils:PrintMapHint, Utils:PrintQuestReward, Utils:PrintQuests ...
-- `MoveJournal(dy)` :3338  -> Chapters:Quests
-- `MapTravelTarget(flags, place)` :3356  -> Chapters:AtHub, Chapters:HubOf, Chapters:IsClosed, WorldMap:GetMap
-- `TravelTo(hub, node)` :3367  -> Chapters:TravelTo, CloseMap
-- `IsFullScreenMenuOpen()` :3376
-- `update()` :3382  -> Chapters:GetHazard, DrawBackground, DrawEquippedSkills, DrawNpcScene, DrawTraderScreen, HandleButtonX, HandleButtonZ, HandleChapterProgression, HandleCombatInput, HandleEnding, HandleEquipModeInput, HandleGameOver ...
+- `ContinueGame()` :2426  -> Chapters:ExecuteEvent, Chapters:RestoreMap, LoadGame, ResetGame, ResetState, SaveGame, Utils:AddLogEntry
+- `OpenNewGame()` :2452  -> ResetGame
+- `HandleKitScreen()` :2468  -> DrawBackground, Init, Lang:T, ResetGame, Utils:PrintDecisionOptions, Utils:Tprint
+- `HandleTitleScreen()` :2497  -> ContinueGame, DrawBackground, HandleKitScreen, HandleSettingsScreen, Lang:T, OpenNewGame, OpenSettings, Utils:PrintDecisionOptions, Utils:Tprint
+- `local Blink()` :2540
+- `local GameLedsOff()` :2545
+- `local CenterX(text)` :2562
+- `local ShortLines(key)` :2567  -> Lang:T
+- `local DrawCartMessage(text, hint, short, settings)` :2573  -> Blink, CenterX, Lang:T, ShortLines, Utils:Tprint
+- `local MigrateLegacySave()` :2599  -> Cartridge:LegacyFlash, ReadSaveData
+- `StartCartridge(slot)` :2614  -> Cartridge:Flash, Cartridge:Load, CreatePlayer, MigrateLegacySave, ResetState, Testing
+- `local AnyKeyHeld()` :2633
+- `HandleCartTitle()` :2640  -> AnyKeyHeld, Blink, Init, ShortLines, Sound:Play, Utils:Tprint
+- `UpdateCartridge()` :2664  -> Cartridge:Detect, Cartridge:Eject, Cartridge:UpdateLeds, CloseSettings, DrawCartMessage, GameLedsOff, HandleCartTitle, HandleSettingsScreen, OpenSettings, Sound:Play, StartCartridge
+- `ChangeLanguage(code)` :2721  -> BuildCombatOptions, Lang:Save, Lang:Set, Utils:AddLogEntry
+- `HandleLanguageScreen()` :2734  -> Blink, CenterX, ChangeLanguage, GameLedsOff, Utils:PrintDecisionOptions, Utils:Tprint
+- `local LoadConsoleSettings()` :2769
+- `local SaveConsoleSettings()` :2776  -> Lang:Save, Sound:Save
+- `OpenSettings(from)` :2786
+- `CloseSettings()` :2792  -> SaveConsoleSettings
+- `ChangeSetting(dir)` :2800  -> ChangeLanguage, Lang:Next, Sound:SetLevel, Sound:SetMusicLevel
+- `MoveSettings(event)` :2814  -> ChangeSetting
+- `local DrawSettingBar(y, level)` :2824  -> Utils:Tprint
+- `HandleSettingsScreen()` :2832  -> CenterX, ChangeSetting, CloseSettings, DrawSettingBar, GameLedsOff, Lang:T, Utils:Tprint
+- `local DrawLogoPart(x, y, px, w, tint)` :2892
+- `local Fade(v)` :2906
+- `local HandleIntro()` :2910  -> AnyKeyHeld, DrawLogoPart, Fade, GameLedsOff, Sound:Play
+- `UpdateIntro()` :3012  -> HandleIntro
+- `UpdateLanguage()` :3020  -> ChangeLanguage, HandleLanguageScreen, Lang:Load, Lang:Next, LoadConsoleSettings, Sound:Load, UpdateIntro
+- `SelectMusic()` :3049  -> Chapters:GetBackground, Chapters:GetPlace, Sound:Track, Sound:ZoneTrack
+- `local SliderTop(val)` :3072
+- `UpdateSound()` :3086  -> Lang:F, SelectMusic, SliderTop, Sound:CycleVolume, Sound:Save, Sound:SetLevel, Sound:SetMuted, Sound:Update, Utils:AddLogEntry
+- `DrawSkillCost(buttonX, cost, ok)` :3145  -> MgDraw.DrawDigit
+- `DrawEquippedSkills()` :3156  -> DrawSkillCost
+- `UpdateLeds(waitingZ)` :3220  -> Skill:GetSkillData
+- `ToggleMap()` :3255  -> Chapters:GetPlace, IsAnyMenuOpen, WorldMap:Open
+- `CloseMap()` :3264  -> WorldMap:Close
+- `HandleMapScreen()` :3272  -> Chapters:GetPlace, Chapters:Quests, CloseMap, FishLogUI:Draw, FishLogUI:Pages, MapTravelTarget, Sound:Play, TravelTo, Utils:PrintMap, Utils:PrintMapHint, Utils:PrintQuestReward, Utils:PrintQuests ...
+- `MoveJournal(dy)` :3342  -> Chapters:Quests
+- `MapTravelTarget(flags, place)` :3360  -> Chapters:AtHub, Chapters:HubOf, Chapters:IsClosed, WorldMap:GetMap
+- `TravelTo(hub, node)` :3371  -> Chapters:TravelTo, CloseMap
+- `IsFullScreenMenuOpen()` :3380
+- `update()` :3386  -> Chapters:GetHazard, DrawBackground, DrawEquippedSkills, DrawNpcScene, DrawTraderScreen, HandleButtonX, HandleButtonZ, HandleChapterProgression, HandleCombatInput, HandleEnding, HandleEquipModeInput, HandleGameOver ...
 
 ## Scripts/Carts/Cart1/C1Main.lua
 - `C1Main:NewPlayer(Player, kit)` :234  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats
-- `C1Main:Testing(player)` :255  -> Player:addExp, Player:addItemToInventory, Player:equipItem, Player:plusPoints
+- `C1Main:FixFlags(flags, player)` :258
+- `C1Main:Testing(player)` :270  -> Player:addExp, Player:addItemToInventory, Player:equipItem, Player:plusPoints
 
 ## Scripts/Core/Bounty.lua
 - `Bounty:Board(s)` :18  <- Bounty:Update, BountyUI:Draw

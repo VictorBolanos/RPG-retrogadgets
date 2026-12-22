@@ -8,11 +8,11 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 
 | Archivo | Lineas | Funciones | require |
 |---|---|---|---|
-| `GameController.lua` | 3584 | 122 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Stash.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua, MgDraw.lua |
+| `GameController.lua` | 3588 | 122 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Stash.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua, MgDraw.lua |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | 11914 | 0 |  |
 | `Scripts/Carts/Cart1/C1Data.lua` | 4240 | 0 |  |
 | `Scripts/Carts/Cart1/C1Lang.lua` | 2503 | 0 |  |
-| `Scripts/Carts/Cart1/C1Main.lua` | 317 | 2 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
+| `Scripts/Carts/Cart1/C1Main.lua` | 332 | 3 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
 | `Scripts/Carts/Cart1/C1Map.lua` | 299 | 0 |  |
 | `Scripts/Core/Bounty.lua` | 106 | 7 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Cartridge.lua` | 153 | 11 | BD.lua, Chapters.lua, Lang.lua, WorldMap.lua, Sound.lua, C1Main.lua |

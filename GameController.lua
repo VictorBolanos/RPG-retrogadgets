@@ -2386,6 +2386,10 @@ function LoadGame()
     for name, on in pairs(data.flags or {}) do
         if on then gameState.flags[name] = true end
     end
+    -- The cartridge can fix flags of older saves
+    if Cartridge.manifest and Cartridge.manifest.FixFlags then
+        Cartridge.manifest:FixFlags(gameState.flags, player)
+    end
 
     -- Kills per enemy (bounty board), accepted bounties (Bounty) and
     -- fishing journal (record size per species). Saves without them start empty

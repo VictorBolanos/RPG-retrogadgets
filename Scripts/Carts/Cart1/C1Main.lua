@@ -251,6 +251,21 @@ function C1Main:NewPlayer(Player, kit)
     return player
 end
 
+-- Fixes the story flags of an older save (GameController LoadGame, after reading them).
+-- Saves from before the chapter 1 journal: beating Sir Aldric left no flag, so the quests
+-- stayed open and the reeve and the stranger did not react. Any sign of having left the
+-- crypt behind (the courier's reveals, the chapter 1 exit, or a later chapter) means he rests.
+function C1Main:FixFlags(flags, player)
+    local beaten = flags.leave_c1 or flags.known_whisperwood or flags.known_gearford
+        or (player.chapter or 0) >= 2
+    if beaten and not flags.aldric_rest then
+        flags.aldric_rest = true
+        -- Past chapter 1 the old reeve paid on the way out: don't show it as lost.
+        -- Still in chapter 1, the reeve pays when you talk to him
+        if flags.bounty and (player.chapter or 0) >= 2 then flags.bounty_paid = true end
+    end
+end
+
 -- DEBUG only (GameController): test gear and items on the player already created
 function C1Main:Testing(player)
     player:addItemToInventory("Knife", 1)
