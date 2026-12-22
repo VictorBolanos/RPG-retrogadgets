@@ -17,14 +17,14 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/Core/Bounty.lua` | 106 | 7 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Cartridge.lua` | 153 | 11 | BD.lua, Chapters.lua, Lang.lua, WorldMap.lua, Sound.lua, C1Main.lua |
 | `Scripts/Core/Chapters.lua` | 1052 | 38 | Enemy.lua, BD.lua, Lang.lua, WorldMap.lua, Sound.lua |
-| `Scripts/Core/CombatSystem.lua` | 560 | 16 | Lang.lua, Sound.lua, Skill.lua |
+| `Scripts/Core/CombatSystem.lua` | 600 | 18 | Lang.lua, Sound.lua, Skill.lua |
 | `Scripts/Core/Craft.lua` | 267 | 17 | Lang.lua, Sound.lua |
-| `Scripts/Core/Enemy.lua` | 592 | 21 | BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
-| `Scripts/Core/Lang.lua` | 589 | 10 |  |
+| `Scripts/Core/Enemy.lua` | 601 | 21 | BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
+| `Scripts/Core/Lang.lua` | 590 | 10 |  |
 | `Scripts/Core/Loot.lua` | 227 | 16 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Minigame.lua` | 461 | 23 | BD.lua, Lang.lua, Sound.lua, Trader.lua, TavernGames.lua, Loot.lua, Bounty.lua, Craft.lua |
-| `Scripts/Core/Player.lua` | 998 | 46 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
-| `Scripts/Core/Skill.lua` | 346 | 15 | BD.lua, Lang.lua, CombatSystem.lua |
+| `Scripts/Core/Player.lua` | 1005 | 46 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
+| `Scripts/Core/Skill.lua` | 349 | 15 | BD.lua, Lang.lua, CombatSystem.lua |
 | `Scripts/Core/Sound.lua` | 379 | 23 |  |
 | `Scripts/Core/TavernGames.lua` | 535 | 32 | BD.lua, Lang.lua, Sound.lua, Trader.lua |
 | `Scripts/Core/Trader.lua` | 226 | 15 | BD.lua, Lang.lua |

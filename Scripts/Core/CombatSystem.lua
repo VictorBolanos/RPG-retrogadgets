@@ -125,15 +125,44 @@ CombatSystem.StatusEffects = {
 ---------------------------------------------------------------------------
 -- STATUS EFFECTS FUNCTIONS
 
+-- Statuses that cost turns count down when their target takes its turn (CanAct), not at the
+-- end of the round: one inflicted after the target has acted still costs it its next turn.
+-- Damage statuses (bleeding, poison, burn) and buffs tick at the end of the round.
+CombatSystem.TURN_STATUSES = {freeze = true, paralyze = true, confusion = true}
+local PERMANENT = 999
+
+-- Spends one turn of a turn status (permanent ones do not run out)
+function CombatSystem:ConsumeTurn(target, statusName)
+    local turns = target.debuffs and target.debuffs[statusName]
+    if turns and turns > 0 and turns < PERMANENT then
+        target.debuffs[statusName] = turns - 1
+    end
+end
+
+-- Turn statuses do not outlive the fight (damage statuses do: poison keeps biting)
+function CombatSystem:ClearTurnStatuses(target)
+    if not target then return end
+    for name in pairs(self.TURN_STATUSES) do
+        if target.debuffs then target.debuffs[name] = nil end
+    end
+    target.thawed = nil
+end
+
+-- Returns true, or false and a reason: nil (immune), "resist" (gear) or "thaw" (it has just
+-- lost a turn to freeze and cannot be frozen again this round, so no one gets locked)
 function CombatSystem:ApplyStatus(target, statusName, duration)
     if not target then return false end
-    
+
     local statusData = self.StatusEffects[statusName]
     if not statusData then return false end
-    
+
     -- Check immunity
     if target.immunity and type(target.immunity) == "table" and tableContains(target.immunity, statusName) then
         return false
+    end
+
+    if statusName == "freeze" and target.thawed then
+        return false, "thaw"
     end
 
     -- Gear resistances (Player:StatusResist: RESIST halves the chance, IMMUNE blocks it)
@@ -144,10 +173,13 @@ function CombatSystem:ApplyStatus(target, statusName, duration)
         end
     end
     
-    -- Apply status (stacking adds turns)
+    -- Apply status (stacking adds turns; freeze does not stack, it keeps the longest)
     if statusData.type == "buff" then
         target.buffs = target.buffs or {}
         target.buffs[statusName] = (target.buffs[statusName] or 0) + duration
+    elseif statusName == "freeze" then
+        target.debuffs = target.debuffs or {}
+        target.debuffs.freeze = math.max(target.debuffs.freeze or 0, duration)
     else  -- debuff
         target.debuffs = target.debuffs or {}
         target.debuffs[statusName] = (target.debuffs[statusName] or 0) + duration
@@ -291,8 +323,13 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
         if actor.isPlayer then
             if not playerCanAct then
                 Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You are %s and can't act!", Lang:T(playerReason)))
-            elseif action.type ~= "defend" and action.type ~= "flee" then
-                self:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils)
+            else
+                -- Confusion spends a turn whenever the player acts (defending and fleeing too)
+                local confused = player.debuffs and (player.debuffs.confusion or 0) > 0
+                self:ConsumeTurn(player, "confusion")
+                if action.type ~= "defend" and action.type ~= "flee" then
+                    self:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils, confused)
+                end
             end
         elseif actor.enemy.health > 0 then
             local enemy = actor.enemy
@@ -356,6 +393,7 @@ end
 -- Successful flight: end of combat without rewards; Z goes on to onFlee
 function CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)
     player.defending = false
+    self:ClearTurnStatuses(player)
     gameState.inCombat = false
     gameState.enemies = {}
     gameState.targetIndex = 1
@@ -371,9 +409,10 @@ end
 ---------------------------------------------------------------------------
 -- Player Action Execution
 
-function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils)
+-- confused: the player started this turn confused (ExecuteTurn has already spent the turn)
+function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils, confused)
     -- Check Confusion FIRST (before any action)
-    if player.debuffs and player.debuffs.confusion and player.debuffs.confusion > 0 then
+    if confused then
         if math.random(100) <= 40 then
             -- Hit yourself instead
             local selfDamage = math.max(1, math.floor(player.subStats.attack * 0.5))
@@ -482,6 +521,7 @@ end
 -- Combat Victory: rewards of every enemy in the group
 
 function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, Utils)
+    self:ClearTurnStatuses(player)
     local totalExp, totalGold = 0, 0
     local drops = {}
     -- Kills by enemy name (counted by the bounty board, Scripts/Core/Bounty.lua)

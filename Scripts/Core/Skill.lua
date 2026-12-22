@@ -328,12 +328,15 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
     if skillData.applyDebuff and math.random(1, 100) <= (skillData.debuffChance or 100) then
         local duration = skillData.debuffDuration or DEBUFF_DURATIONS[skillData.applyDebuff] or 3
 
-        if CombatSystem:ApplyStatus(target, skillData.applyDebuff, duration) then
+        local applied, why = CombatSystem:ApplyStatus(target, skillData.applyDebuff, duration)
+        if applied then
             local statusData = CombatSystem.StatusEffects[skillData.applyDebuff]
             if statusData then
                 Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is %s!", Lang:T(target.name), Lang:T(statusData.name)))
             end
             target:updateSubStats()
+        elseif why == "thaw" then
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s is still thawing", Lang:T(target.name)))
         else
             Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is immune!", Lang:T(target.name)))
         end

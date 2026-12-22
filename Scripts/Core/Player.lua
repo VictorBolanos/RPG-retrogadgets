@@ -857,7 +857,7 @@ end
 ---------------------------------------------------------------------------
 -- STATUS EFFECTS UPDATE
 
--- Turnos >= 999 = estado permanente (no caduca)
+-- Turns >= 999 = permanent status (never runs out)
 local PERMANENT = 999
 
 function Player:UpdateBuffs(log, logIcons, Utils)
@@ -894,24 +894,31 @@ function Player:UpdateDebuffs(log, logIcons, Utils)
         end
     end
 
-    -- Every debuff counts down a turn (freeze/paralyze in CanAct, confusion on acting)
+    -- Every debuff counts down a turn (freeze/paralyze in CanAct, confusion on acting:
+    -- CombatSystem.TURN_STATUSES)
     for name, turnsLeft in pairs(self.debuffs) do
-        if turnsLeft > 0 and turnsLeft < PERMANENT then
+        if turnsLeft > 0 and turnsLeft < PERMANENT and not CombatSystem.TURN_STATUSES[name] then
             self.debuffs[name] = turnsLeft - 1
         end
     end
+    self.thawed = nil
 
     self:updateSubStats()
 end
 
+-- Called once per round, at its start: spends a turn of freeze or paralyze
 function Player:CanAct()
-    -- Freeze blocks action completely
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    -- Freeze blocks action completely (and it cannot be frozen again this round)
     if self.debuffs and self.debuffs.freeze and self.debuffs.freeze > 0 then
+        CombatSystem:ConsumeTurn(self, "freeze")
+        self.thawed = true
         return false, "frozen"
     end
     
     -- Paralyze has 50% chance to block
     if self.debuffs and self.debuffs.paralyze and self.debuffs.paralyze > 0 then
+        CombatSystem:ConsumeTurn(self, "paralyze")
         if math.random(100) <= 50 then
             return false, "paralyzed"
         end

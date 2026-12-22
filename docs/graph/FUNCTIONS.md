@@ -190,21 +190,23 @@
 
 ## Scripts/Core/CombatSystem.lua
 - `local tableContains(tbl, value)` :12
-- `CombatSystem:ApplyStatus(target, statusName, duration)` :128  <- CombatSystem:WeaponOnHit, Enemy:Attack, Skill:ApplyRiders, Skill:UseSkill
-- `CombatSystem:ClearAllDebuffs(target)` :159  <- Skill:UseSkill
-- `CombatSystem:ClearAllBuffs(target)` :163  <- Skill:ApplyRiders
-- `CombatSystem:DotDamage(target, statusName)` :169  <- Enemy:UpdateBuffs, Enemy:UpdateDebuffs, Player:UpdateBuffs, Player:UpdateDebuffs
-- `CombatSystem:GetAliveEnemies(enemies)` :187  <- CombatSystem:ExecutePlayerAction, CombatSystem:ExecuteTurn, CombatSystem:FleeChance, RequestTarget
-- `CombatSystem:ResolveTarget(enemies, targetIndex)` :196  <- CombatSystem:ExecutePlayerAction
-- `CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)` :206  -> Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
-- `CombatSystem:Mitigate(attack, defense)` :221  <- CombatSystem:ExecutePlayerAction, Enemy:Attack, Skill:ApplySkillHit
-- `CombatSystem:FleeChance(player, enemies)` :234  -> CombatSystem:GetAliveEnemies  <- BuildCombatOptions, CombatSystem:ExecuteTurn
-- `CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIcons, Utils)` :246  -> CombatSystem:CheckDeaths, CombatSystem:ExecutePlayerAction, CombatSystem:FleeChance, CombatSystem:GetAliveEnemies, CombatSystem:HandleDefeat, CombatSystem:HandleFlee, CombatSystem:HandleVictory, Lang:F, Lang:T, Player:ApplyHungerSleepDecay, Player:CanAct, Player:UpdateBuffs ...  <- HandleOptionSelection, RunCombatAction, useCombatItem
-- `CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)` :357  <- CombatSystem:ExecuteTurn
-- `CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils)` :374  -> CombatSystem:GetAliveEnemies, CombatSystem:Mitigate, CombatSystem:ResolveTarget, CombatSystem:WeaponOnHit, Lang:F, Lang:T, Player:minusHealth, Skill:GetSkillData, Skill:UseSkill, Sound:Seq, Utils:AddLogEntry, Utils:SpawnSkillVfx  <- CombatSystem:ExecuteTurn
-- `CombatSystem:WeaponOnHit(player, enemies, enemy, log, logIcons, Utils)` :455  -> CombatSystem:ApplyStatus, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry, Utils:GetItemData, Utils:SpawnHitVfx  <- CombatSystem:ExecutePlayerAction
-- `CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, Utils)` :484  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Sound:Jingle, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
-- `CombatSystem:HandleDefeat(player, gameState, log, logIcons, Utils)` :542  -> Sound:Jingle, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
+- `CombatSystem:ConsumeTurn(target, statusName)` :135  <- CombatSystem:ExecuteTurn, Enemy:CanAct, Player:CanAct
+- `CombatSystem:ClearTurnStatuses(target)` :143  <- CombatSystem:HandleFlee, CombatSystem:HandleVictory
+- `CombatSystem:ApplyStatus(target, statusName, duration)` :153  <- CombatSystem:WeaponOnHit, Enemy:Attack, Skill:ApplyRiders, Skill:UseSkill
+- `CombatSystem:ClearAllDebuffs(target)` :191  <- Skill:UseSkill
+- `CombatSystem:ClearAllBuffs(target)` :195  <- Skill:ApplyRiders
+- `CombatSystem:DotDamage(target, statusName)` :201  <- Enemy:UpdateBuffs, Enemy:UpdateDebuffs, Player:UpdateBuffs, Player:UpdateDebuffs
+- `CombatSystem:GetAliveEnemies(enemies)` :219  <- CombatSystem:ExecutePlayerAction, CombatSystem:ExecuteTurn, CombatSystem:FleeChance, RequestTarget
+- `CombatSystem:ResolveTarget(enemies, targetIndex)` :228  <- CombatSystem:ExecutePlayerAction
+- `CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)` :238  -> Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
+- `CombatSystem:Mitigate(attack, defense)` :253  <- CombatSystem:ExecutePlayerAction, Enemy:Attack, Skill:ApplySkillHit
+- `CombatSystem:FleeChance(player, enemies)` :266  -> CombatSystem:GetAliveEnemies  <- BuildCombatOptions, CombatSystem:ExecuteTurn
+- `CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIcons, Utils)` :278  -> CombatSystem:CheckDeaths, CombatSystem:ConsumeTurn, CombatSystem:ExecutePlayerAction, CombatSystem:FleeChance, CombatSystem:GetAliveEnemies, CombatSystem:HandleDefeat, CombatSystem:HandleFlee, CombatSystem:HandleVictory, Lang:F, Lang:T, Player:ApplyHungerSleepDecay, Player:CanAct ...  <- HandleOptionSelection, RunCombatAction, useCombatItem
+- `CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)` :394  -> CombatSystem:ClearTurnStatuses  <- CombatSystem:ExecuteTurn
+- `CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons, Utils, confused)` :413  -> CombatSystem:GetAliveEnemies, CombatSystem:Mitigate, CombatSystem:ResolveTarget, CombatSystem:WeaponOnHit, Lang:F, Lang:T, Player:minusHealth, Skill:GetSkillData, Skill:UseSkill, Sound:Seq, Utils:AddLogEntry, Utils:SpawnSkillVfx  <- CombatSystem:ExecuteTurn
+- `CombatSystem:WeaponOnHit(player, enemies, enemy, log, logIcons, Utils)` :494  -> CombatSystem:ApplyStatus, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry, Utils:GetItemData, Utils:SpawnHitVfx  <- CombatSystem:ExecutePlayerAction
+- `CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, Utils)` :523  -> CombatSystem:ClearTurnStatuses, Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Sound:Jingle, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
+- `CombatSystem:HandleDefeat(player, gameState, log, logIcons, Utils)` :582  -> Sound:Jingle, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
 
 ## Scripts/Core/Craft.lua
 - `Craft:KindOf(recipe)` :34  <- Craft:Update, CraftUI:Draw, HandleButtonZ
@@ -242,23 +244,23 @@
 - `Enemy:Summon(id, text, log, logIcons, Utils, enemies)` :347  -> Enemy:new, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Enemy:EnterPhase2, Enemy:ExecuteAbility
 - `Enemy:ExecuteAbility(action, player, log, logIcons, Utils, enemies)` :361  -> Enemy:Attack, Enemy:Heal, Enemy:Summon, Enemy:updateSubStats, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Enemy:ExecuteAction
 - `Enemy:ExecuteAction(action, player, log, logIcons, Utils, enemies)` :403  -> Enemy:Attack, Enemy:ExecuteAbility, Enemy:TakeDamage, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry
-- `Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils, nameOverride)` :427  -> CombatSystem:ApplyStatus, CombatSystem:Mitigate, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Enemy:ExecuteAbility, Enemy:ExecuteAction
-- `Enemy:UpdateDebuffs(log, logIcons, Utils)` :516  -> CombatSystem:DotDamage, Enemy:TakeDamage, Enemy:updateSubStats, Lang:F, Lang:T, Utils:AddLogEntry
-- `Enemy:UpdateBuffs(log, logIcons, Utils)` :538  -> CombatSystem:DotDamage, Enemy:Heal, Enemy:updateSubStats, Lang:F, Lang:T, Utils:AddLogEntry
-- `Enemy:CanAct()` :558
-- `Enemy:GetDrops()` :577
+- `Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils, nameOverride)` :429  -> CombatSystem:ApplyStatus, CombatSystem:Mitigate, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Enemy:ExecuteAbility, Enemy:ExecuteAction
+- `Enemy:UpdateDebuffs(log, logIcons, Utils)` :518  -> CombatSystem:DotDamage, Enemy:TakeDamage, Enemy:updateSubStats, Lang:F, Lang:T, Utils:AddLogEntry
+- `Enemy:UpdateBuffs(log, logIcons, Utils)` :542  -> CombatSystem:DotDamage, Enemy:Heal, Enemy:updateSubStats, Lang:F, Lang:T, Utils:AddLogEntry
+- `Enemy:CanAct()` :563  -> CombatSystem:ConsumeTurn
+- `Enemy:GetDrops()` :586
 
 ## Scripts/Core/Lang.lua
 - `Lang:Glyphs(s)` :27  <- PrepareDict, Utils:Tprint
 - `local PrepareDict(dict)` :32  -> Lang:Glyphs
-- `Lang:SetCart(dict)` :517  <- Cartridge:Load
-- `Lang:T(s)` :526  <- Bounty:Update, BuildRoll, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat ...
-- `Lang:F(fmt, ...)` :537  -> Lang:T  <- Bounty:Update, BuildCombatOptions, BuildRoll, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent ...
-- `Lang:Tags(list)` :542  <- Chapters:HandleSocket, Chapters:Socket, Player:RefreshSets, Utils:ItemEffects
-- `Lang:Set(code)` :552  <- ChangeLanguage, Lang:Load
-- `Lang:Next()` :559  <- ChangeSetting, UpdateLanguage
-- `Lang:Load(mem)` :569  -> Lang:Set  <- UpdateLanguage
-- `Lang:Save(mem)` :579  <- ChangeLanguage, SaveConsoleSettings
+- `Lang:SetCart(dict)` :518  <- Cartridge:Load
+- `Lang:T(s)` :527  <- Bounty:Update, BuildRoll, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat ...
+- `Lang:F(fmt, ...)` :538  -> Lang:T  <- Bounty:Update, BuildCombatOptions, BuildRoll, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent ...
+- `Lang:Tags(list)` :543  <- Chapters:HandleSocket, Chapters:Socket, Player:RefreshSets, Utils:ItemEffects
+- `Lang:Set(code)` :553  <- ChangeLanguage, Lang:Load
+- `Lang:Next()` :560  <- ChangeSetting, UpdateLanguage
+- `Lang:Load(mem)` :570  -> Lang:Set  <- UpdateLanguage
+- `Lang:Save(mem)` :580  <- ChangeLanguage, SaveConsoleSettings
 
 ## Scripts/Core/Loot.lua
 - `local DexOf(ctx)` :27
@@ -345,11 +347,11 @@
 - `Player:executeRecipe(recipe, extra)` :832  -> Player.RecipeResult, Player:CanCraft, Player:addItemToInventory, Player:hasRoomFor, Player:removeItemFromInventory  <- HandleButtonZ
 - `Player:UpdateBuffs(log, logIcons, Utils)` :863  -> CombatSystem:DotDamage, Lang:F, Player:plusHealth, Player:updateSubStats, Utils:AddLogEntry  <- Chapters:ExecuteEvent, CombatSystem:ExecuteTurn
 - `Player:UpdateDebuffs(log, logIcons, Utils)` :884  -> CombatSystem:DotDamage, Lang:F, Lang:T, Player:minusHealth, Player:updateSubStats, Utils:AddLogEntry  <- Chapters:ExecuteEvent, CombatSystem:ExecuteTurn
-- `Player:CanAct()` :907  <- CombatSystem:ExecuteTurn
-- `Player:HasTag(tag)` :927  -> Utils:GetItemData  <- Chapters:GetHazard
-- `Player:PassivePercent()` :942  <- Player:updateSubStats
-- `Player:HasPerk(perk)` :957  <- Player:ApplyHungerSleepDecay, Player:useItem
-- `Player:ApplyHungerSleepDecay(log, logIcons, Utils)` :966  -> Lang:F, Player:HasPerk, Player:minusHealth, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
+- `Player:CanAct()` :910  -> CombatSystem:ConsumeTurn  <- CombatSystem:ExecuteTurn
+- `Player:HasTag(tag)` :934  -> Utils:GetItemData  <- Chapters:GetHazard
+- `Player:PassivePercent()` :949  <- Player:updateSubStats
+- `Player:HasPerk(perk)` :964  <- Player:ApplyHungerSleepDecay, Player:useItem
+- `Player:ApplyHungerSleepDecay(log, logIcons, Utils)` :973  -> Lang:F, Player:HasPerk, Player:minusHealth, Utils:AddLogEntry  <- CombatSystem:ExecuteTurn
 
 ## Scripts/Core/Skill.lua
 - `Skill:GetSkillData(skillId)` :20  <- BuildCombatOptions, CombatSystem:ExecutePlayerAction, HandleSkillTreeInput, LoadGame, Skill:CanEquipSkill, Skill:CanLearnSkill ...

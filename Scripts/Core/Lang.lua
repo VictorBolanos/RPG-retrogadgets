@@ -179,6 +179,7 @@ local console = {
         ["%s loses all buffs!"] = "%s pierde todas sus mejoras!",
         ["%s has no buffs"] = "%s no tiene mejoras",
         ["%s is %s!"] = "%s sufre %s!",
+        ["%s is still thawing"] = "%s aun se descongela",
         ["%s is immune!"] = "%s es inmune!",
 
         -- Combat

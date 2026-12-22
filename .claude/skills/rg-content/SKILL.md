@@ -139,6 +139,9 @@ Cada estado es `{ type = "buff"|"debuff", sprite = {col, fila}, name, descriptio
 - `Player:updateSubStats` / `Enemy:updateSubStats`: los modificadores de stats.
 - `Update(De)Buffs`: el daño por turno.
 - `CanAct`: los turnos perdidos.
+- **Duración:** los estados de daño (bleeding, poison, burn) y los buffs bajan un turno al final de cada ronda. Los que quitan turnos (`CombatSystem.TURN_STATUSES`: freeze, paralyze y confusion) bajan cuando el afectado va a actuar: freeze y paralyze en `CanAct`, y confusion al actuar (`ConsumeTurn`). Así, un freeze de 1 turno siempre cuesta un turno, aunque el afectado ya hubiera actuado en esa ronda.
+- **Freeze** no se acumula (se queda el más largo). Quien acaba de perder un turno por freeze no puede volver a congelarse en esa misma ronda (`thawed`, que se borra al final de la ronda; el log dice "%s is still thawing"). Así nadie queda bloqueado en cadena.
+- Al ganar o huir, el jugador pierde freeze, paralyze y confusion (`ClearTurnStatuses`). Los estados de daño siguen.
 - `ExecutePlayerAction` y `Enemy:Attack`: los multiplicadores de daño.
 
 | Buff | Efecto | Debuff | Efecto |

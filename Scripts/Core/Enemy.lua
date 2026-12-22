@@ -5,7 +5,7 @@ local Sound = require("/Scripts/Core/Sound.lua")
 
 local Enemy = {}
 
--- Turnos >= PERMANENT = estado permanente (no caduca)
+-- Turns >= PERMANENT = permanent status (never runs out)
 local PERMANENT = 999
 
 ---------------------------------------------------------------------------
@@ -405,8 +405,10 @@ function Enemy:ExecuteAction(action, player, log, logIcons, Utils, enemies)
         return
     end
 
-    -- Check Confusion FIRST
-    if self.debuffs and self.debuffs.confusion and self.debuffs.confusion > 0 then
+    -- Check Confusion FIRST (it spends a turn whenever the enemy acts)
+    local confused = self.debuffs and (self.debuffs.confusion or 0) > 0
+    if confused then
+        require("/Scripts/Core/CombatSystem.lua"):ConsumeTurn(self, "confusion")
         if math.random(100) <= 40 then
             -- Hit self instead
             local selfDamage = self:TakeDamage(math.max(1, self.subStats.attack * 0.5))
@@ -525,12 +527,14 @@ function Enemy:UpdateDebuffs(log, logIcons, Utils)
         end
     end
 
-    -- Every debuff counts down a turn (permanent ones do not)
+    -- Every debuff counts down a turn (permanent ones do not; freeze, paralyze and
+    -- confusion count down on the enemy's own turns, see CombatSystem.TURN_STATUSES)
     for name, turnsLeft in pairs(self.debuffs) do
-        if turnsLeft > 0 and turnsLeft < PERMANENT then
+        if turnsLeft > 0 and turnsLeft < PERMANENT and not CombatSystem.TURN_STATUSES[name] then
             self.debuffs[name] = turnsLeft - 1
         end
     end
+    self.thawed = nil
 
     self:updateSubStats()
 end
@@ -555,14 +559,19 @@ function Enemy:UpdateBuffs(log, logIcons, Utils)
     self:updateSubStats()
 end
 
+-- Called once per turn of the enemy: spends a turn of freeze or paralyze
 function Enemy:CanAct()
-    -- Freeze blocks action
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    -- Freeze blocks action (and it cannot be frozen again this round)
     if self.debuffs and self.debuffs.freeze and self.debuffs.freeze > 0 then
+        CombatSystem:ConsumeTurn(self, "freeze")
+        self.thawed = true
         return false, "frozen"
     end
 
     -- Paralyze has 50% chance to block
     if self.debuffs and self.debuffs.paralyze and self.debuffs.paralyze > 0 then
+        CombatSystem:ConsumeTurn(self, "paralyze")
         if math.random(100) <= 50 then
             return false, "paralyzed"
         end
