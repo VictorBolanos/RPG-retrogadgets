@@ -62,7 +62,7 @@ Sound.sfx = {
     chapter = {"SfxChapter.ogg", 50},
     start = {"SfxStart.ogg", 45},
     boot = {"SfxBoot.ogg", 100},
-    -- Skills: "skill_" .. efecto visual (Utils:SpawnSkillVfx)
+    -- Skills: "skill_" .. visual effect (Utils:SpawnSkillVfx)
     skill_slash = {"SfxSlash.ogg", 45},
     skill_stab = {"SfxStab.ogg", 45},
     skill_smash = {"SfxSmash.ogg", 45},
