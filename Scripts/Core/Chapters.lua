@@ -383,18 +383,28 @@ end
 -- meets its condition (the last one, without a condition, is the default).
 -- Returns {name, done, hint}: open ones first and then the done ones, from the newest chapter to the oldest.
 -- Reward of a quest: the one of the chapter event with questDone = its name
--- (items, gold and exp). Worked out once and kept in the quest itself.
-function Chapters:QuestReward(chapterId, quest)
-    if quest.reward == nil then
-        quest.reward = false
-        for _, ev in pairs(self.list[chapterId].events or {}) do
-            if ev.questDone == quest.name then
-                quest.reward = {items = ev.items or {}, gold = ev.gold or 0, exp = ev.exp or 0}
-                break
-            end
+-- (items, gold and exp). A quest can end in several ways, each with its own reward
+-- event: the one whose setFlag is set wins (the one the player went through); if none
+-- is, the lowest event id. The candidates are worked out once and kept in the quest.
+function Chapters:QuestReward(chapterId, quest, flags)
+    if quest.rewards == nil then
+        local ids = {}
+        for id, ev in pairs(self.list[chapterId].events or {}) do
+            if ev.questDone == quest.name then table.insert(ids, id) end
+        end
+        table.sort(ids)
+        quest.rewards = {}
+        for _, id in ipairs(ids) do
+            local ev = self.list[chapterId].events[id]
+            table.insert(quest.rewards, {flag = ev.setFlag,
+                items = ev.items or {}, gold = ev.gold or 0, exp = ev.exp or 0})
         end
     end
-    return quest.reward or nil
+    flags = flags or {}
+    for _, r in ipairs(quest.rewards) do
+        if r.flag and flags[r.flag] then return r end
+    end
+    return quest.rewards[1]
 end
 
 -- Started quests, in order: open, completed and failed.
@@ -411,7 +421,7 @@ function Chapters:Quests(player, gameState)
         for _, q in ipairs(self.list[id].quests or {}) do
             -- Also shown once done, even if nobody gave it (objective met before asking)
             if flags[q.start] or flags[q.done] then
-                local entry = {name = q.name, reward = self:QuestReward(id, q)}
+                local entry = {name = q.name, reward = self:QuestReward(id, q, flags)}
                 if flags[q.done] then
                     entry.state, entry.done = "done", true
                     entry.hint = q.doneText or "Quest done."

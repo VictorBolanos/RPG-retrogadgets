@@ -129,7 +129,7 @@
 ## Scripts/Carts/Cart1/C1Main.lua
 - `C1Main:NewPlayer(Player, kit)` :234  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats
 - `C1Main:FixFlags(flags, player)` :258
-- `C1Main:Testing(player)` :270  -> Player:addExp, Player:addItemToInventory, Player:equipItem, Player:plusPoints
+- `C1Main:Testing(player)` :279  -> Player:addExp, Player:addItemToInventory, Player:equipItem, Player:plusPoints
 
 ## Scripts/Core/Bounty.lua
 - `Bounty:Board(s)` :18  <- Bounty:Update, BountyUI:Draw
@@ -171,29 +171,29 @@
 - `Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)` :226  -> Chapters.onPlaceChange, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:GetEvent, Chapters:GetPlace, Chapters:HandleBranch, Chapters:HandleChapterEnd, Chapters:HandleCheck, Chapters:HandleCombat, Chapters:HandleDecision, Chapters:HandleDialogue, Chapters:HandleExplore ...  <- Chapters:HandleBranch, Chapters:HandleChapterEnd, Chapters:TravelTo, CloseTrader, ContinueGame, HandleChapterProgression ...
 - `Chapters:HandleDialogue(event, player, gameState, log, logIcons, Utils)` :347  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
 - `Chapters:CheckCondition(cond, player, gameState)` :362  <- Chapters:HandleBranch, Chapters:HandleDecision, Chapters:PickWeighted, Chapters:Quests
-- `Chapters:QuestReward(chapterId, quest)` :387  <- Chapters:Quests
-- `Chapters:Quests(player, gameState)` :404  -> Chapters:CheckCondition, Chapters:QuestReward  <- HandleMapScreen, MoveJournal
-- `Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)` :444  -> Chapters:CheckCondition, Chapters:GetEvent, Chapters:GetPlace, Chapters:HubOf, Chapters:IsClosed, Chapters:LandingsOf, Chapters:Neighbours, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)` :502  -> Enemy:new, Lang:F, Lang:T, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
-- `Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)` :541  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Player:minusHealth, Player:plusHealth, Player:removeItemFromInventory, Sound:Jingle, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
-- `Chapters:PickWeighted(list, player, gameState)` :609  -> Chapters:CheckCondition  <- Chapters:HandleExplore
-- `Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)` :634  -> Chapters:HandleCombat, Chapters:HandleReward, Chapters:PickWeighted, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:GetHazard(player, eventId)` :683  -> Chapters:GetChapter, Chapters:GetCurrentPhase, Chapters:GetPlace, Player:HasTag  <- Chapters:ApplyHazard, Chapters:HazardPenalty, update
-- `Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)` :697  -> Chapters:GetHazard, Lang:F, Player:minusHealth, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HazardPenalty(player, gameState)` :718  -> Chapters:GetHazard  <- Chapters:HandleCheck
-- `Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)` :725  -> Chapters:HazardPenalty, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)` :753  -> Chapters:CheckCondition, Chapters:ExecuteEvent, Chapters:GetEvent  <- Chapters:ExecuteEvent
-- `Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)` :765  -> Player:plusHealth, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)` :783  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleStash(event, player, gameState, log, logIcons, Utils)` :817  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)` :851  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:ForgeMax(event)` :888  <- Chapters:Forge, Chapters:HandleForge
-- `Chapters:ForgeCost(itemName, level)` :894  <- Chapters:Forge
-- `Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)` :902  -> Chapters:ForgeMax, Lang:F, Player:CanForge, Player:ForgeLevel, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
-- `Chapters:Forge(option, player, gameState, log, logIcons, Utils)` :953  -> Chapters:ForgeCost, Chapters:ForgeMax, Lang:F, Lang:T, Player:ForgeLevel, Player:SetForgeLevel, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
-- `Chapters:HandleSocket(event, player, gameState, log, logIcons, Utils, again, pickedItem)` :980  -> Lang:F, Lang:T, Lang:Tags, Player:CanForge, Player:GemEffect, Player:GemOf, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
-- `Chapters:Socket(option, player, gameState, log, logIcons, Utils)` :1045  -> Lang:F, Lang:T, Lang:Tags, Player:GemEffect, Player:SetGem, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
-- `Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)` :1062  -> Chapters:ExecuteEvent, Chapters:GetEvent, Lang:F, Sound:Jingle, Sound:Play, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:QuestReward(chapterId, quest, flags)` :389  <- Chapters:Quests
+- `Chapters:Quests(player, gameState)` :414  -> Chapters:CheckCondition, Chapters:QuestReward  <- HandleMapScreen, MoveJournal
+- `Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)` :454  -> Chapters:CheckCondition, Chapters:GetEvent, Chapters:GetPlace, Chapters:HubOf, Chapters:IsClosed, Chapters:LandingsOf, Chapters:Neighbours, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)` :512  -> Enemy:new, Lang:F, Lang:T, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
+- `Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)` :551  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Player:minusHealth, Player:plusHealth, Player:removeItemFromInventory, Sound:Jingle, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
+- `Chapters:PickWeighted(list, player, gameState)` :619  -> Chapters:CheckCondition  <- Chapters:HandleExplore
+- `Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)` :644  -> Chapters:HandleCombat, Chapters:HandleReward, Chapters:PickWeighted, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:GetHazard(player, eventId)` :693  -> Chapters:GetChapter, Chapters:GetCurrentPhase, Chapters:GetPlace, Player:HasTag  <- Chapters:ApplyHazard, Chapters:HazardPenalty, update
+- `Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)` :707  -> Chapters:GetHazard, Lang:F, Player:minusHealth, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HazardPenalty(player, gameState)` :728  -> Chapters:GetHazard  <- Chapters:HandleCheck
+- `Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)` :735  -> Chapters:HazardPenalty, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)` :763  -> Chapters:CheckCondition, Chapters:ExecuteEvent, Chapters:GetEvent  <- Chapters:ExecuteEvent
+- `Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)` :775  -> Player:plusHealth, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)` :793  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleStash(event, player, gameState, log, logIcons, Utils)` :827  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)` :861  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:ForgeMax(event)` :898  <- Chapters:Forge, Chapters:HandleForge
+- `Chapters:ForgeCost(itemName, level)` :904  <- Chapters:Forge
+- `Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)` :912  -> Chapters:ForgeMax, Lang:F, Player:CanForge, Player:ForgeLevel, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
+- `Chapters:Forge(option, player, gameState, log, logIcons, Utils)` :963  -> Chapters:ForgeCost, Chapters:ForgeMax, Lang:F, Lang:T, Player:ForgeLevel, Player:SetForgeLevel, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
+- `Chapters:HandleSocket(event, player, gameState, log, logIcons, Utils, again, pickedItem)` :990  -> Lang:F, Lang:T, Lang:Tags, Player:CanForge, Player:GemEffect, Player:GemOf, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
+- `Chapters:Socket(option, player, gameState, log, logIcons, Utils)` :1055  -> Lang:F, Lang:T, Lang:Tags, Player:GemEffect, Player:SetGem, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
+- `Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)` :1072  -> Chapters:ExecuteEvent, Chapters:GetEvent, Lang:F, Sound:Jingle, Sound:Play, Utils:AddLogEntry  <- Chapters:ExecuteEvent
 
 ## Scripts/Core/CombatSystem.lua
 - `local tableContains(tbl, value)` :12

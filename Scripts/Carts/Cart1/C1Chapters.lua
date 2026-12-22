@@ -584,6 +584,7 @@ C1Chapters.CHAPTER_1 = {
             type = "reward",
             npc = "tinker",
             setFlag = "tinker_done",
+            questDone = "The tinker's ore",
             removeItems = {{"Iron ore", 2}},
             gold = 30,
             items = {"Mana Potion"},
@@ -1272,6 +1273,8 @@ C1Chapters.CHAPTER_1 = {
 
         [97] = {
             type = "reward",
+            setFlag = "aldric_fought",
+            questDone = "Aldric's rest",
             gold = 40,
             items = {"Iron ingot"},
             text = "Sir Aldric crumbles to dust. The catacombs fall silent. +40 gold.",
@@ -1287,6 +1290,8 @@ C1Chapters.CHAPTER_1 = {
 
         [89] = {
             type = "reward",
+            setFlag = "aldric_blessed",
+            questDone = "Aldric's rest",
             gold = 30,
             items = {"Silver ingot", "Health Potion"},
             text = "\"At last...\" he sighs, and lies down. In his tomb: 30 gold and a silver ingot.",

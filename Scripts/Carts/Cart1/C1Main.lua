@@ -264,6 +264,15 @@ function C1Main:FixFlags(flags, player)
         -- Still in chapter 1, the reeve pays when you talk to him
         if flags.bounty and (player.chapter or 0) >= 2 then flags.bounty_paid = true end
     end
+    -- Which way he went to rest (the journal shows that reward): older saves don't say.
+    -- The blessing and the seal open the peaceful ending, so they most likely took it
+    if flags.aldric_rest and not flags.aldric_blessed and not flags.aldric_fought then
+        if flags.blessed and flags.has_seal then
+            flags.aldric_blessed = true
+        else
+            flags.aldric_fought = true
+        end
+    end
 end
 
 -- DEBUG only (GameController): test gear and items on the player already created
