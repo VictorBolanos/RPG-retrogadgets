@@ -134,6 +134,12 @@ local journalIndex, journalScroll = 1, 0
 
 -- Title screen
 local isTitleOpen = false
+-- Save slots: the slot screen (Load game / New game) on the title
+local isSlotScreenOpen = false
+local slotMode = "load"          -- "load" or "new"
+local selectedSlotIndex = 1
+local slotConfirm = false        -- new game over a used slot: asks before overwriting
+local slotSummaries = {}         -- {chapter, event, level} of each slot (or false)
 local titleOptions = {}   -- Continue (if there is a save) / New game / Settings (built by Init)
 local selectedTitleIndex = 1
 -- Starting kit screen (after New game, if the cartridge has kits): Easy / Normal / Hard
@@ -234,12 +240,30 @@ function Init()
     -- Title screen: Continue (with a saved game), New game and Settings (console settings)
     titleOptions = {}
     titleSave = nil
-    local save = ReadSaveData()
-    if save then
+    isSlotScreenOpen = false
+    -- Continue = the last slot played or, if it is empty (death), the first one with a game
+    local last = LastSaveSlot()
+    local slots = {last}
+    for i = 1, SAVE_SLOTS do
+        if i ~= last then table.insert(slots, i) end
+    end
+    local anySave = false
+    for _, i in ipairs(slots) do
+        local summary = SlotSummary(i)
+        if summary then
+            anySave = true
+            if not titleSave then
+                saveSlot = i
+                -- Where the saved game stopped: its background and a short summary on the title
+                titleSave = summary
+            end
+        end
+    end
+    if titleSave then
         table.insert(titleOptions, {text = "Continue", action = "continue"})
-        -- Where the saved game stopped: its background and a short summary on the title
-        titleSave = {chapter = tonumber(save.chapter) or 0, event = tonumber(save.event) or 0,
-            level = tonumber(save.level) or 1}
+    end
+    if anySave then
+        table.insert(titleOptions, {text = "Load game", action = "load"})
     end
     table.insert(titleOptions, {text = "New game", action = "new"})
     table.insert(titleOptions, {text = "Settings", action = "settings"})
@@ -708,6 +732,16 @@ function eventChannel1(sender, event)
             selectedKitIndex = math.min(selectedKitIndex + 1, #kits)
         elseif event.Y > 0 then
             selectedKitIndex = math.max(selectedKitIndex - 1, 1)
+        end
+        return
+    end
+
+    -- Slot screen: up/down between the save slots
+    if isTitleOpen and isSlotScreenOpen then
+        if event.Y < 0 then
+            MoveSlotCursor(1)
+        elseif event.Y > 0 then
+            MoveSlotCursor(-1)
         end
         return
     end
@@ -1857,8 +1891,8 @@ end
 function SealDeath()
     gameState.deathSealed = true
     if flashMemory then
-        -- A table without "version" is not a valid save (ReadSaveData rejects it)
-        pcall(function() return flashMemory:Save({ dead = 1 }) end)
+        -- Only the slot in play is wiped (the other slots keep their games)
+        ClearSaveSlot(saveSlot)
     end
 end
 
@@ -2175,6 +2209,56 @@ end
 local SAVE_VERSION = 1
 local SKILL_SLOT_EMPTY = 0   -- FlashMemory does not keep nil holes in a list
 
+-- SAVE SLOTS: the cartridge's FlashMemory holds {last = n, slots = {s1 = save, s2, s3}}
+-- (string keys: FlashMemory does not keep nil holes in a list). A memory written before
+-- the slots (one save at the top, with "version") reads as slot 1 and becomes a container
+-- the next time it is written. saveSlot is the slot in play.
+SAVE_SLOTS = 3
+saveSlot = 1
+
+function ReadSaveContainer()
+    local ok, data = pcall(function() return flashMemory and flashMemory:Load() end)
+    if not ok or type(data) ~= "table" then return {last = 1, slots = {}} end
+    if type(data.slots) == "table" then
+        return {last = tonumber(data.last) or 1, slots = data.slots}
+    end
+    if data.version == SAVE_VERSION then
+        return {last = 1, slots = {s1 = data}}
+    end
+    return {last = 1, slots = {}}
+end
+
+local function WriteSaveContainer(container)
+    if not flashMemory then return false end
+    local ok, saved = pcall(function()
+        return flashMemory:Save({last = container.last, slots = container.slots})
+    end)
+    return ok and saved ~= false
+end
+
+-- Slot played last (the one Continue offers)
+function LastSaveSlot()
+    local last = math.floor(ReadSaveContainer().last or 1)
+    return math.max(1, math.min(SAVE_SLOTS, last))
+end
+
+-- Wipes a slot (permadeath); the others stay
+function ClearSaveSlot(slot)
+    local container = ReadSaveContainer()
+    container.slots["s" .. slot] = nil
+    -- An empty container still marks the memory as used (MigrateLegacySave does not refill it)
+    container.slots.dead = 1
+    return WriteSaveContainer(container)
+end
+
+-- Short summary of a slot for the title: {chapter, event, level}, or nil if it is empty
+function SlotSummary(slot)
+    local save = ReadSaveData(slot)
+    if not save then return nil end
+    return {chapter = tonumber(save.chapter) or 0, event = tonumber(save.event) or 0,
+        level = tonumber(save.level) or 1}
+end
+
 function SaveGame()
     local p = player
     local recipeNames = {}
@@ -2240,21 +2324,28 @@ function SaveGame()
         if on then data.flags[name] = 1 end
     end
 
-    local ok, saved = pcall(function() return flashMemory:Save(data) end)
-    return ok and saved ~= false
+    local container = ReadSaveContainer()
+    container.slots["s" .. saveSlot] = data
+    container.slots.dead = nil
+    container.last = saveSlot
+    return WriteSaveContainer(container)
 end
 
--- Returns the saved table if it is valid, or nil
-function ReadSaveData()
-    local ok, data = pcall(function() return flashMemory:Load() end)
-    if not ok or type(data) ~= "table" or data.version ~= SAVE_VERSION then
+-- Returns the save of a slot (the one in play by default) if it is valid, or nil
+function ReadSaveData(slot)
+    local data = ReadSaveContainer().slots["s" .. (slot or saveSlot)]
+    if type(data) ~= "table" or data.version ~= SAVE_VERSION then
         return nil
     end
     return data
 end
 
+-- Whether any slot has a game
 function HasSaveGame()
-    return ReadSaveData() ~= nil
+    for i = 1, SAVE_SLOTS do
+        if ReadSaveData(i) then return true end
+    end
+    return false
 end
 
 -- Rebuilds the player from the save. Returns the event where it was saved, or nil.
@@ -2503,28 +2594,132 @@ end
 -- has already been there; with no save, the opening one), dimmed, the cartridge logo
 -- floating over it and, with a save, its chapter and level
 local TITLE_DIM = Color(120, 120, 140)
-function DrawTitleScreen()
+
+-- Dimmed background of a save summary (nil: the opening one)
+local function DrawTitleBackground(summary)
     video1:Clear(color.black)
     local key
-    if titleSave then
-        key = Chapters:GetBackground(titleSave.chapter, titleSave.event)
+    if summary then
+        key = Chapters:GetBackground(summary.chapter, summary.event)
     else
         key = Chapters:GetBackground(0, Cartridge.manifest.startEvent or 1)
     end
     local bgs = BD.sheets.backgrounds or {}
     local bg = (key and bgs[key]) or bgs[BD.sheets.defaultBackground]
     if bg then DrawBackgroundSprite(bg, TITLE_DIM) end
+end
+
+-- "PROLOGUE  Level 3" / "CHAPTER 4  Level 12"
+local function SummaryText(summary)
+    local where = (summary.chapter == 0) and Lang:T("PROLOGUE") or Lang:F("CHAPTER %s", summary.chapter)
+    return where .. "  " .. Lang:F("Level %s", summary.level)
+end
+
+function DrawTitleScreen()
+    DrawTitleBackground(titleSave)
 
     if BD.sheets.title then
         local bob = math.floor(math.sin(cpu.Time * 2) * 1.5 + 0.5)
         video1:DrawSprite(vec2(29, 5 + bob), BD.sheets.title, 0, 0, color.white, color.clear)
     end
     if titleSave then
-        local found = Lang:T("Saved game found")
+        local found = Lang:F("Saved game (slot %s)", saveSlot)
         Utils:OutlinedText(video1, vec2(64 - #found * 2, 39), gameFont, found)
-        local where = (titleSave.chapter == 0) and Lang:T("PROLOGUE") or Lang:F("CHAPTER %s", titleSave.chapter)
-        local info = where .. "  " .. Lang:F("Level %s", titleSave.level)
+        local info = SummaryText(titleSave)
         Utils:OutlinedText(video1, vec2(64 - #info * 2, 48), gameFontAlter1, info)
+    end
+end
+
+-- SLOT SCREEN: Load game (only slots with a game) or New game (any slot; a used one asks
+-- before it is overwritten, and the old game stays until the new one first saves).
+-- video1: the selected slot's background and the 3 slots; video3: the buttons.
+local SLOT_FRAME = Color(62, 53, 70)
+local SLOT_GREY = Color(155, 171, 178)
+local SLOT_WARN = Color(249, 194, 43)
+
+local function OpenSlotScreen(mode)
+    isSlotScreenOpen = true
+    slotMode = mode
+    slotConfirm = false
+    slotSummaries = {}
+    for i = 1, SAVE_SLOTS do slotSummaries[i] = SlotSummary(i) or false end
+    selectedSlotIndex = saveSlot
+    if mode == "new" then
+        -- New game: the first empty slot, if any
+        for i = SAVE_SLOTS, 1, -1 do
+            if not slotSummaries[i] then selectedSlotIndex = i end
+        end
+    elseif not slotSummaries[selectedSlotIndex] then
+        for i = SAVE_SLOTS, 1, -1 do
+            if slotSummaries[i] then selectedSlotIndex = i end
+        end
+    end
+end
+
+function MoveSlotCursor(dir)
+    selectedSlotIndex = math.max(1, math.min(SAVE_SLOTS, selectedSlotIndex + dir))
+    slotConfirm = false
+end
+
+local function DrawSlotScreen()
+    DrawTitleBackground(slotSummaries[selectedSlotIndex] or nil)
+    local head = Lang:T(slotMode == "load" and "LOAD GAME" or "NEW GAME")
+    Utils:OutlinedText(video1, vec2(64 - #head * 2, 3), gameFontAlter1, head)
+    for i = 1, SAVE_SLOTS do
+        local y = 12 + (i - 1) * 17
+        local selected = (i == selectedSlotIndex)
+        video1:FillRect(vec2(4, y), vec2(123, y + 15), color.black)
+        video1:DrawRect(vec2(4, y), vec2(123, y + 15), selected and color.white or SLOT_FRAME)
+        local summary = slotSummaries[i]
+        local name = Lang:F("Slot %s", i)
+        Utils:Tprint(video1, vec2(8, y + 2), selected and gameFontAlter1 or gameFont, nil, nil, nil, name)
+        local info = summary and SummaryText(summary) or Lang:T("Empty")
+        Utils:Tprint(video1, vec2(8, y + 9), gameFont, nil, nil, nil, info, summary and nil or SLOT_GREY)
+    end
+
+    video3:Clear(color.black)
+    local line1, zText
+    if slotConfirm then
+        line1, zText = Lang:F("Overwrite slot %s?", selectedSlotIndex), "Yes"
+    elseif slotMode == "load" then
+        line1, zText = Lang:T("Choose a game"), "Load"
+    else
+        line1, zText = Lang:T("Choose a slot"), "Start"
+    end
+    Utils:Tprint(video3, vec2(2, 3), gameFont, nil, nil, nil, line1, slotConfirm and SLOT_WARN or nil)
+    video3:DrawSprite(vec2(2, 13), guiButtons, 4, 0, color.white, color.clear)
+    Utils:Tprint(video3, vec2(16, 16), gameFont, nil, nil, nil, zText)
+    video3:DrawSprite(vec2(2, 27), guiButtons, 5, 0, color.white, color.clear)
+    Utils:Tprint(video3, vec2(16, 30), gameFont, nil, nil, nil, slotConfirm and "No" or "Back")
+end
+
+local function HandleSlotScreen()
+    DrawSlotScreen()
+    local summary = slotSummaries[selectedSlotIndex]
+    if buttonZ.ButtonDown then
+        if slotMode == "load" then
+            if not summary then
+                Sound:Play("error")
+                return
+            end
+            saveSlot = selectedSlotIndex
+            isSlotScreenOpen = false
+            isTitleOpen = false
+            video3:Clear(color.black)
+            ContinueGame()
+        elseif summary and not slotConfirm then
+            slotConfirm = true
+        else
+            saveSlot = selectedSlotIndex
+            isSlotScreenOpen = false
+            OpenNewGame()
+        end
+    elseif buttonX.ButtonDown then
+        if slotConfirm then
+            slotConfirm = false
+        else
+            isSlotScreenOpen = false
+        end
     end
 end
 
@@ -2535,6 +2730,10 @@ function HandleTitleScreen()
     end
     if isKitScreenOpen then
         HandleKitScreen()
+        return
+    end
+    if isSlotScreenOpen then
+        HandleSlotScreen()
         return
     end
     DrawTitleScreen()
@@ -2550,8 +2749,10 @@ function HandleTitleScreen()
             isTitleOpen = false
             video3:Clear(color.black)
             ContinueGame()
+        elseif action == "load" then
+            OpenSlotScreen("load")
         else
-            OpenNewGame()
+            OpenSlotScreen("new")
         end
     end
 end
@@ -2626,7 +2827,7 @@ end
 -- If the cartridge's FlashMemory has no game, copy the one that was in the console
 -- (before cartridges the game went in FlashMemory0)
 local function MigrateLegacySave()
-    if ReadSaveData() then return end
+    if HasSaveGame() then return end
     -- A memory with something written (e.g. the permadeath mark) is not overwritten with
     -- the old game: it only migrates if the cartridge is really empty
     local okCur, current = pcall(function() return flashMemory and flashMemory:Load() end)

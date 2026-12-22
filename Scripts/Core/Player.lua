@@ -760,7 +760,7 @@ function Player:discoverRecipes()
                 local quantity, itemName = ingredient:match("(%d+) (.+)")
                 quantity = tonumber(quantity)
                 
-                if self.inventory[itemName] and self.inventory[itemName] >= 1 then
+                if self:CountIngredient(itemName) >= 1 then
                     hasAnyIngredient = true
                     break
                 end
@@ -773,12 +773,65 @@ function Player:discoverRecipes()
     end
 end
 
+-- Ingredient groups (BD.ingredientGroups): "Any fish" takes any fish. Returns the group or nil.
+function Player.IngredientGroup(name)
+    return BD.ingredientGroups and BD.ingredientGroups[name] or nil
+end
+
+-- Units of an ingredient in the bag (for a group, all its items added up)
+function Player:CountIngredient(name)
+    local group = Player.IngredientGroup(name)
+    if not group then return self.inventory[name] or 0 end
+    local n = 0
+    for _, itemName in ipairs(group.items) do n = n + (self.inventory[itemName] or 0) end
+    return n
+end
+
+-- Whether itemName counts as the ingredient `name` (itself or a member of its group)
+function Player.IngredientMatches(name, itemName)
+    if name == itemName then return true end
+    local group = Player.IngredientGroup(name)
+    if not group then return false end
+    for _, member in ipairs(group.items) do
+        if member == itemName then return true end
+    end
+    return false
+end
+
+-- Spends `quantity` of an ingredient (a group spends its cheapest items first).
+-- Returns the list of {name, qty} actually removed, to give them back if needed.
+function Player:SpendIngredient(name, quantity)
+    local group = Player.IngredientGroup(name)
+    if not group then
+        self:removeItemFromInventory(name, quantity)
+        return {{name, quantity}}
+    end
+    local members = {}
+    for _, itemName in ipairs(group.items) do
+        if (self.inventory[itemName] or 0) > 0 then table.insert(members, itemName) end
+    end
+    local function price(itemName)
+        local data = Utils:GetItemData(itemName)
+        return data and data.price or 0
+    end
+    table.sort(members, function(a, b) return price(a) < price(b) end)
+    local spent = {}
+    for _, itemName in ipairs(members) do
+        if quantity <= 0 then break end
+        local take = math.min(quantity, self.inventory[itemName])
+        self:removeItemFromInventory(itemName, take)
+        table.insert(spent, {itemName, take})
+        quantity = quantity - take
+    end
+    return spent
+end
+
 -- Method to check ingredients
 function Player:hasIngredients(recipe)
     for _, ingredient in ipairs(recipe.ingredients) do
         local quantity, itemName = ingredient:match("(%d+) (.+)")
         quantity = tonumber(quantity)
-        if not self.inventory[itemName] or self.inventory[itemName] < quantity then
+        if self:CountIngredient(itemName) < quantity then
             return false
         end
     end
@@ -804,7 +857,16 @@ function Player:hasRoomFor(recipe, amount)
     if self:countInventoryItems() < Player.MAX_SLOTS then return true end
     for _, ingredient in ipairs(recipe.ingredients) do
         local quantity, itemName = ingredient:match("(%d+) (.+)")
-        if (self.inventory[itemName] or 0) == tonumber(quantity) then return true end
+        if Player.IngredientGroup(itemName) then
+            -- A group frees a slot if one of its items is used up entirely
+            local group = Player.IngredientGroup(itemName)
+            for _, member in ipairs(group.items) do
+                local have = self.inventory[member] or 0
+                if have > 0 and have <= tonumber(quantity) then return true end
+            end
+        elseif (self.inventory[itemName] or 0) == tonumber(quantity) then
+            return true
+        end
     end
     return false
 end
@@ -838,16 +900,18 @@ function Player:executeRecipe(recipe, extra)
         amount = recipe.yield or 1
     end
 
+    local spent = {}
     for _, ingredient in ipairs(recipe.ingredients) do
         local quantity, itemName = ingredient:match("(%d+) (.+)")
-        self:removeItemFromInventory(itemName, tonumber(quantity))
+        for _, s in ipairs(self:SpendIngredient(itemName, tonumber(quantity))) do
+            table.insert(spent, s)
+        end
     end
 
     if not self:addItemToInventory(Player.RecipeResult(recipe), amount) then
         -- Should not happen (hasRoomFor said yes): give the ingredients back
-        for _, ingredient in ipairs(recipe.ingredients) do
-            local quantity, itemName = ingredient:match("(%d+) (.+)")
-            self:addItemToInventory(itemName, tonumber(quantity))
+        for _, s in ipairs(spent) do
+            self:addItemToInventory(s[1], s[2])
         end
         return false, "Not enough inventory space"
     end

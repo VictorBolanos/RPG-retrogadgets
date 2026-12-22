@@ -693,6 +693,10 @@ function Utils:FilterRecipes(player, selectedItem)
         local uses = recipe.tool == selectedItem
         for _, ing in ipairs(self:ParseIngredients(recipe.ingredients)) do
             if ing.itemName == selectedItem then uses = true end
+            local group = BD.ingredientGroups and BD.ingredientGroups[ing.itemName]
+            for _, member in ipairs(group and group.items or {}) do
+                if member == selectedItem then uses = true end
+            end
         end
         if uses then table.insert(list, recipe) end
     end
@@ -743,7 +747,8 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
     local maxScrollOffset = math.max(0, (#filteredRecipes - VISIBLE) * RECIPE_HEIGHT)
     scrollOffset = math.min(maxScrollOffset, math.max(0, scrollOffset or 0))
 
-    local function have(name) return player.inventory[name] or 0 end
+    -- An ingredient group ("Any fish") counts all its items
+    local function have(name) return player:CountIngredient(name) end
     local function mark(x, y, ok)
         videoChip:DrawSprite(vec2(x + 4, y + 6), guiIcons, ok and 0 or 1, 2, color.white, color.clear)
     end
@@ -757,6 +762,8 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
             local slots = self:RecipeSlots(recipe)
             for k, slot in ipairs(slots) do
                 local data = self:GetItemData(slot.name)
+                local group = BD.ingredientGroups and BD.ingredientGroups[slot.name]
+                if not data and group then data = self:GetItemData(group.icon) end
                 if slot.kind == "ingredient" then
                     -- "+" between ingredients and "=" before the result (each one apart:
                     -- WrapText joins the spaces)

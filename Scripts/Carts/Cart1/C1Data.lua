@@ -195,7 +195,7 @@ C1Data.consumables = {
     {name = "Blind gar", type = "consumable", subType = "food", effectTags = {"18 HP", "35 HUNG"}, price = 30, description = "Long, eyeless, ancient.", spr = {25, 6}},
     {name = "Herring", type = "consumable", subType = "food", effectTags = {"6 HP", "16 HUNG"}, price = 8, description = "Silver and plentiful.", spr = {26, 6}},
     {name = "Sturgeon", type = "consumable", subType = "food", effectTags = {"25 HP", "45 HUNG"}, price = 45, description = "A river giant. Rare.", spr = {27, 6}},
-    {name = "Fish stew", type = "consumable", subType = "food", effectTags = {"30 HP", "70 HUNG"}, price = 20, description = "Trout and carrot, slow cooked.", spr = {28, 6}},
+    {name = "Fish stew", type = "consumable", subType = "food", effectTags = {"30 HP", "70 HUNG"}, price = 20, description = "Fish and carrot, slow cooked.", spr = {28, 6}},
     {name = "Smoked eel", type = "consumable", subType = "food", effectTags = {"22 HP", "40 HUNG"}, price = 16, description = "Smoked over slag coal.", spr = {29, 6}},
     {name = "Fish bun", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 12, description = "Bread with a slab of fish.", spr = {31, 6}},
 }
@@ -307,10 +307,10 @@ C1Data.cons_recipes = {
     -- Meat soup recipe
     {name = "Meat soup Recipe", ingredients = {"1 Glass jar", "1 Carrot", "1 Turkey"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a meat soup."},
     -- fish dishes and the glowfin tonic
-    {name = "Fish stew Recipe", ingredients = {"1 Glass jar", "1 Trout", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a fish stew."},
+    {name = "Fish stew Recipe", ingredients = {"1 Glass jar", "1 Any fish", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a fish stew."},
     {name = "Smoked eel Recipe", ingredients = {"1 Eel", "1 Slag coal"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a smoked eel."},
     {name = "Salted fish Recipe", ingredients = {"1 Herring"}, type = "potion", description = "Recipe to create a salted fish."},
-    {name = "Fish bun Recipe", ingredients = {"1 Bread", "1 Fish"}, type = "potion", description = "Recipe to create a fish bun."},
+    {name = "Fish bun Recipe", ingredients = {"1 Bread", "1 Any fish"}, type = "potion", description = "Recipe to create a fish bun."},
     {name = "Glow tonic Recipe", ingredients = {"1 Glass jar", "1 Glowfin", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a glow tonic."},
     -- Chapter 6
     {name = "Lion's draught Recipe", ingredients = {"1 Glass jar", "1 Grave dust", "1 Yellow herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a lion's draught."},
@@ -460,6 +460,14 @@ C1Data.misc_recipes = {
 --   Sewing kit (leather and cloth) and Jeweler's kit (pendants and necklaces). Without tool, by hand.
 
 -- All the recipe lists (walked by Player:discoverRecipes and LoadGame)
+-- INGREDIENT GROUPS: a recipe ingredient named like a key here ("1 Any fish") takes any
+-- of its items (Player:CountIngredient); the cheapest ones are spent first.
+--   icon: item whose sprite stands for the group in the recipe menu.
+C1Data.ingredientGroups = {
+    ["Any fish"] = {icon = "Fish", items = {"Fish", "Herring", "Perch", "Cave fish", "Trout", "Eel",
+        "Glowfin", "Glass perch", "Pike", "Blind gar", "Ice char", "Sturgeon", "Lake king"}},
+}
+
 C1Data.recipeLists = {C1Data.cons_recipes, C1Data.weapon_recipes, C1Data.armor_recipes, C1Data.misc_recipes}
 
 ---------------------------------------------------------------------------
