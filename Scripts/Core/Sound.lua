@@ -1,39 +1,39 @@
--- Sound.lua - Controlador de sonido de la consola (comun a todos los cartuchos)
+-- Sound.lua - The console's sound controller (common to all cartridges)
 --
--- Canales del AudioChip0:
---   0      musica (PlayLoop), con fundidos al cambiar de pista y la posicion de cada pista
---          guardada: al volver de un combate, la musica del lugar sigue donde iba.
---   1..N   efectos, repartidos entre los canales libres (si no hay ninguno, el mas antiguo).
+-- AudioChip0 channels:
+--   0      music (PlayLoop), with fades on changing track and each track's position
+--          kept: on returning from a fight, the place's music goes on where it was.
+--   1..N   effects, spread over the free channels (if none is free, the oldest).
 --
--- Efectos:
---   Sound:Play("hit")   suena ya.
---   Sound:Seq("hit")    a la cola: suenan uno detras de otro (SEQ_GAP s). Para el combate,
---                       donde un turno resuelve varias acciones en el mismo tick.
---   Sound:Jingle("x")   a la cola, y baja la musica mientras suena (victoria, subida de nivel...).
--- Musica: Sound:Update(dt, pista) en cada tick, con el nombre del sample que toca (o nil = silencio).
---   La pista la elige GameController (SelectMusic) con Sound:Track / Sound:ZoneTrack, que leen
---   la tabla "sound" del manifiesto del cartucho (Sound:SetCart).
+-- Effects:
+--   Sound:Play("hit")   plays now.
+--   Sound:Seq("hit")    to the queue: they play one after another (SEQ_GAP s). For combat,
+--                       where a turn resolves several actions in the same tick.
+--   Sound:Jingle("x")   to the queue, and lowers the music while it plays (victory, level up...).
+-- Music: Sound:Update(dt, track) each tick, with the name of the sample due (or nil = silence).
+--   GameController picks the track (SelectMusic) with Sound:Track / Sound:ZoneTrack, which read
+--   the "sound" table of the cartridge manifest (Sound:SetCart).
 --
--- Los samples se importan a mano en el juego (tools/build_audio.py los prepara en la carpeta
--- Import). Si falta un sample, o el AudioChip, no suena y ya: nunca da error.
--- Volumen general: Sound:CycleVolume() (Start) entre VOLUME_STEPS; se guarda en FlashMemory0.
+-- The samples are imported by hand in the game (tools/build_audio.py prepares them in the
+-- Import folder). If a sample, or the AudioChip, is missing, it just does not play: it never errors.
+-- Master volume: Sound:CycleVolume() (Start) through VOLUME_STEPS; saved in FlashMemory0.
 
 local Sound = {}
 
 local MUSIC_CH = 0
-local SEQ_GAP = 0.22        -- segundos entre efectos de la cola
-local FADE_OUT = 0.6        -- segundos de fundido al cambiar de pista
+local SEQ_GAP = 0.22        -- seconds between queued effects
+local FADE_OUT = 0.6        -- fade seconds on changing track
 local FADE_IN = 0.8
-local MUSIC_VOL = 55        -- volumen base de la musica (0-100), por debajo de los efectos
-local DUCK_VOL = 0.3        -- la musica baja a este factor mientras suena un jingle
+local MUSIC_VOL = 55        -- base music volume (0-100), below the effects
+local DUCK_VOL = 0.3        -- the music drops to this factor while a jingle plays
 local VOLUME_STEPS = {100, 70, 40, 0}
 
--- Carpetas donde puede estar un sample en el gadget (el juego importa en la raiz;
--- si el usuario los mueve a una carpeta, tambien se encuentran)
+-- Folders where a sample can be in the gadget (the game imports into the root;
+-- if the user moves them into a folder, they are found too)
 local FOLDERS = {"", "Audio/", "Audio/Sfx/", "Audio/Music/", "Sound/", "Sounds/", "Music/"}
 
--- Efectos de la consola: nombre logico -> sample y volumen (0-100). Bajos a proposito:
--- son simples (tools/make_simple_sfx.py) y no deben tapar la musica.
+-- Console effects: logical name -> sample and volume (0-100). Low on purpose:
+-- they are simple (tools/make_simple_sfx.py) and must not drown the music.
 Sound.sfx = {
     error = {"SfxError.ogg", 30},
     hit = {"SfxHit.ogg", 45},
@@ -74,36 +74,36 @@ Sound.sfx = {
     skill_heal = {"SfxHeal.ogg", 40}
 }
 
-local chip = nil            -- AudioChip0 (nil: sin audio)
+local chip = nil            -- AudioChip0 (nil: no audio)
 local channels = 0
-local samples = {}          -- cache nombre -> sample (false = no esta)
-local sfxStarted = {}       -- canal -> instante en que empezo su efecto (para robar el mas antiguo)
-local lastPlay = {}         -- nombre logico -> instante de la ultima vez (no repetir en el mismo tick)
-local queue = {}            -- cola de Seq/Jingle: {name, duck}
+local samples = {}          -- cache name -> sample (false = missing)
+local sfxStarted = {}       -- channel -> moment its effect started (to steal the oldest)
+local lastPlay = {}         -- logical name -> moment of the last time (do not repeat in the same tick)
+local queue = {}            -- Seq/Jingle queue: {name, duck}
 local queueTimer = 0
 local clock = 0
-local duckTimer = 0         -- > 0: musica bajada (jingle)
+local duckTimer = 0         -- > 0: music ducked (jingle)
 
 local music = {
-    current = nil,          -- sample que suena en el canal de musica
-    target = nil,           -- el que deberia sonar
-    level = 0,              -- 0-1, fundido actual
-    positions = {},         -- sample -> segundo por donde iba (para retomarlo)
+    current = nil,          -- sample playing on the music channel
+    target = nil,           -- the one that should be playing
+    level = 0,              -- 0-1, current fade
+    positions = {},         -- sample -> second it was at (to resume it)
     lastVol = -1
 }
 
-Sound.level = 100           -- volumen general (VOLUME_STEPS)
-Sound.musicLevel = 100      -- volumen de la musica, 0-100 (ajustes de la consola), sobre el general
-Sound.muted = false         -- silencio (Switch0); no cambia el volumen guardado
+Sound.level = 100           -- master volume (VOLUME_STEPS)
+Sound.musicLevel = 100      -- music volume, 0-100 (console settings), on top of the master
+Sound.muted = false         -- silence (Switch0); does not change the saved volume
 
-local Call   -- declarada aqui y definida mas abajo (SetMuted y CycleVolume la usan)
+local Call   -- declared here and defined further down (SetMuted and CycleVolume use it)
 
--- Volumen efectivo (0-100): 0 si esta muteado
+-- Effective volume (0-100): 0 if muted
 function Sound:Volume()
     return self.muted and 0 or self.level
 end
 
--- Volumen general libre (Slider0), 0-100
+-- Free master volume (Slider0), 0-100
 function Sound:SetLevel(n)
     n = math.max(0, math.min(100, math.floor(n + 0.5)))
     if n == self.level then return false end
@@ -112,7 +112,7 @@ function Sound:SetLevel(n)
     return true
 end
 
--- Volumen de la musica (ajustes de la consola), 0-100
+-- Music volume (console settings), 0-100
 function Sound:SetMusicLevel(n)
     self.musicLevel = math.max(0, math.min(100, math.floor(n + 0.5)))
     music.lastVol = -1
@@ -126,7 +126,7 @@ function Sound:SetMuted(m)
         for ch = 1, channels - 1 do Call("Stop", ch) end
     end
 end
-Sound.cart = nil            -- tabla "sound" del manifiesto del cartucho
+Sound.cart = nil            -- "sound" table of the cartridge manifest
 
 local function Chip()
     if chip == nil then
@@ -140,7 +140,7 @@ local function Chip()
     return chip or nil
 end
 
--- Sample del ROM por su nombre (en la raiz o en una de FOLDERS); nil si no esta
+-- ROM sample by its name (in the root or in one of FOLDERS); nil if missing
 function Sound:Sample(name)
     if not name then return nil end
     local s = samples[name]
@@ -148,7 +148,7 @@ function Sound:Sample(name)
     s = false
     local ok, list = pcall(function() return gdt.ROM.User.AudioSamples end)
     if ok and list then
-        -- Con extension ("SfxHit.ogg") y, por si acaso, sin ella ("SfxHit")
+        -- With extension ("SfxHit.ogg") and, just in case, without it ("SfxHit")
         local bare = name:gsub("%.%w+$", "")
         for _, folder in ipairs(FOLDERS) do
             for _, key in ipairs({folder .. name, folder .. bare}) do
@@ -171,7 +171,7 @@ Call = function(method, ...)
     return nil
 end
 
--- Canal de efectos: uno libre o, si no, el que lleva mas tiempo sonando
+-- Effects channel: a free one or, otherwise, the one that has been playing longest
 local function FreeChannel()
     local best, bestTime = nil, math.huge
     for ch = 1, channels - 1 do
@@ -182,7 +182,7 @@ local function FreeChannel()
     return best
 end
 
--- Suena un efecto ya. Devuelve la duracion del sample (o 0)
+-- Plays an effect now. Returns the sample's duration (or 0)
 function Sound:Play(name)
     local entry = self.sfx[name]
     if not entry or self:Volume() <= 0 or not Chip() or channels < 2 then return 0 end
@@ -199,39 +199,39 @@ function Sound:Play(name)
     return (okL and type(len) == "number") and len or 0
 end
 
--- A la cola: suena cuando acaben de sonar los de delante (SEQ_GAP entre uno y otro)
+-- To the queue: plays when the ones ahead have finished (SEQ_GAP between them)
 function Sound:Seq(name)
     table.insert(queue, {name = name})
 end
 
--- A la cola, bajando la musica mientras suena
+-- To the queue, lowering the music while it plays
 function Sound:Jingle(name)
     table.insert(queue, {name = name, duck = true})
 end
 
--- Vacia la cola (al cambiar de cartucho o reiniciar)
+-- Empties the queue (on changing cartridge or restarting)
 function Sound:ClearQueue()
     queue = {}
     queueTimer = 0
 end
 
 ---------------------------------------------------------------------------
--- MUSICA
+-- MUSIC
 
--- Tabla "sound" del manifiesto del cartucho (o nil): {music = {title=, battle=, ...,
--- places = {lugar = sample}, backgrounds = {fondo = sample}, default = sample}}
+-- "sound" table of the cartridge manifest (or nil): {music = {title=, battle=, ...,
+-- places = {place = sample}, backgrounds = {background = sample}, default = sample}}
 function Sound:SetCart(cartSound)
     self.cart = cartSound
     self:ClearQueue()
 end
 
--- Pista de una situacion (title, battle, boss, shop, gameover...) del cartucho
+-- Track of a situation (title, battle, boss, shop, gameover...) of the cartridge
 function Sound:Track(key)
     local m = self.cart and self.cart.music
     return m and m[key] or nil
 end
 
--- Pista de un lugar del mapa o, si no tiene, la del fondo de su fase; si no, la de por defecto
+-- Track of a map place or, if it has none, the one of its phase background; otherwise, the default
 function Sound:ZoneTrack(place, background)
     local m = self.cart and self.cart.music
     if not m then return nil end
@@ -248,7 +248,7 @@ local function SetMusicVolume(v)
     end
 end
 
--- Pistas que siempre empiezan desde el principio (las demas siguen por donde iban)
+-- Tracks that always start from the beginning (the others go on where they were)
 local RESTART = {"title", "battle", "boss", "gameover"}
 
 local function StopMusic()
@@ -281,12 +281,12 @@ local function StartMusic(name)
 end
 
 local function UpdateMusic(dt, target)
-    -- Un sample que no esta cuenta como silencio
+    -- A missing sample counts as silence
     if target and not Sound:Sample(target) then target = nil end
     music.target = target
 
     if music.current ~= target then
-        -- Fundido de salida de la que suena y, al acabar, la nueva
+        -- Fade out of the one playing and, when done, the new one
         if music.current and music.level > 0 then
             music.level = math.max(0, music.level - dt / FADE_OUT)
         else
@@ -303,14 +303,14 @@ local function UpdateMusic(dt, target)
     end
 end
 
--- Olvida por donde iba cada pista (partida nueva, otro cartucho)
+-- Forgets where each track was (new game, another cartridge)
 function Sound:ResetMusic()
     music.positions = {}
 end
 
 ---------------------------------------------------------------------------
 
--- Cada tick: cola de efectos, bajada por jingle y musica (target: sample o nil)
+-- Each tick: effect queue, jingle ducking and music (target: sample or nil)
 function Sound:Update(dt, target)
     dt = dt or 0
     clock = clock + dt
@@ -323,7 +323,7 @@ function Sound:Update(dt, target)
         local len = self:Play(item.name)
         if item.duck and len > 0 then
             duckTimer = math.max(duckTimer, len)
-            queueTimer = len   -- lo siguiente de la cola, cuando acabe el jingle
+            queueTimer = len   -- the next in the queue, when the jingle ends
         elseif len > 0 then
             queueTimer = SEQ_GAP
         end
@@ -332,7 +332,7 @@ function Sound:Update(dt, target)
     UpdateMusic(dt, target)
 end
 
--- Volumen general: siguiente paso de VOLUME_STEPS. Devuelve el nuevo (0-100)
+-- Master volume: next step of VOLUME_STEPS. Returns the new one (0-100)
 function Sound:CycleVolume()
     local nextLevel = VOLUME_STEPS[1]
     for i, v in ipairs(VOLUME_STEPS) do
@@ -349,14 +349,14 @@ function Sound:CycleVolume()
     return nextLevel
 end
 
--- Volumen guardado en la memoria de la consola (junto al idioma)
+-- Volume saved in the console's memory (next to the language)
 function Sound:Load(mem)
     if not mem then return end
     local ok, data = pcall(function() return mem:Load() end)
     if ok and type(data) == "table" and type(data.volume) == "number" then
         local v = math.max(0, math.min(100, math.floor(data.volume + 0.5)))
-        -- Casi en silencio (un slider mal leido o Start en 0): al encender vuelve a 100.
-        -- Para callar la consola esta el interruptor de mute.
+        -- Almost silent (a misread slider or Start at 0): at power on it goes back to 100.
+        -- To silence the console there is the mute switch.
         if v < 10 then v = 100 end
         self.level = v
     end

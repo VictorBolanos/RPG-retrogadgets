@@ -130,3 +130,13 @@ Para cada tipo nuevo hace falta un handler en `ExecuteEvent` y documentarlo aqu�
 - **4 "Gearford"** (`foundryBG`, mapa zoom `city`). Siete lugares con hub (el taller no tiene: sin vuelta atrás). Cuatro misiones en el diario (el aprendiz, el carbón, el reloj y el secreto del gremio), tres entradas al gremio y tres salidas con la jefa. El grafo y los flags están en la cabecera de `CHAPTER_4` (con spoilers). Acaba en 99 sin capítulo 5 ("To be continued...").
 - Un `branch` puede llevar `ifFlag` e `ifNotFlag` a la vez (regalo de una sola vez según un flag heredado: eventos 2 y 42).
 - Pagar con `ifGold` en la opción y `gold = -N` en el `reward` (peaje y cama).
+
+## Añadidos de los minijuegos (2026-12-22)
+
+Todos son `type = "minigame"` con `nextEvent` (una decision) y los despacha `Minigame.lua` por `game`:
+
+- `fishing` (`spot`, `casts`), `cards` y `twentyone` (`npc` = banca, `bet`), `darts` (`npc`, `bet`).
+- `lockpick` (`level` 1-3, `flag`, `loot`, `title`, `okEvent` al abrir) y `loot` (`loot`, `flag`, `title`): un cofre con `flag` ya puesto no se repite; condiciona su opcion con `[no flag]`.
+- `bounty` (`board`): tablon de recompensas.
+- `craft` no sale en capitulos: lo abre el menu de recetas.
+- Evento `socket` (`text`, `question`, `gold`, `nextEvent`): decision en dos pasos (pieza y gema) que genera `Chapters`.

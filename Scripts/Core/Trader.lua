@@ -1,24 +1,24 @@
--- Trader.lua - Compra y venta con los NPCs comerciantes (BD.npcs)
--- Solo lógica: el pintado está en Utils:PrintTraderScreen y la entrada en GameController.
--- El oro de cada comerciante vive en gameState.npcGold[id] (se guarda con la partida);
--- si no hay valor, vale el gold inicial de BD.npcs.
+-- Trader.lua - Buying and selling with the trader NPCs (BD.npcs)
+-- Logic only: drawing is in Utils:PrintTraderScreen and input in GameController.
+-- Each trader's gold lives in gameState.npcGold[id] (saved with the game);
+-- if there is no value, the starting gold from BD.npcs applies.
 --
--- Existencias: el stock de cada NPC es su catálogo (pool). Cada entrada:
+-- Stock: each NPC's stock is its catalogue (pool). Each entry:
 --   {item, price, fixed = true, weight = 10, qty = N}
---   fixed  siempre a la venta y sin límite (equipo de protección, herramientas)
---   weight peso para salir en el escaparate (10 por defecto)
---   qty    unidades por reposición (por defecto: 1 armas y armaduras, 3 consumibles, 4 resto)
--- npc.slots = cuántas entradas no fijas salen a la vez (todas si falta).
--- El escaparate vive en gameState.shops[id] = {at, ch, items = {nombre = unidades}} y se
--- repone al abrir la tienda si cambió el capítulo o el reloj (gameState.clock: +1 por
--- decisión, +REST_TICKS al descansar) avanzó RESTOCK_TICKS. Al reponer, el NPC recupera
--- la mitad de su oro inicial (sin pasarse de él). Todo se guarda con la partida.
+--   fixed  always on sale and unlimited (protective gear, tools)
+--   weight weight to show in the window (10 by default)
+--   qty    units per restock (by default: 1 weapons and armour, 3 consumables, 4 the rest)
+-- npc.slots = how many non-fixed entries show at once (all if missing).
+-- The window lives in gameState.shops[id] = {at, ch, items = {name = units}} and
+-- restocks on opening the shop if the chapter changed or the clock (gameState.clock: +1 per
+-- decision, +REST_TICKS when resting) moved RESTOCK_TICKS. On restocking, the NPC recovers
+-- half its starting gold (without going over it). Everything is saved with the game.
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 
 local Trader = {}
 
--- Rejilla de la tienda: 5 columnas por 3 filas visibles
+-- Shop grid: 5 columns by 3 visible rows
 Trader.COLS = 5
 Trader.VISIBLE_ROWS = 3
 
@@ -34,7 +34,7 @@ local function FindItem(name)
     return nil
 end
 
--- Mismo orden que el inventario (32 = ancho de itemSprites en celdas)
+-- Same order as the inventory (32 = width of itemSprites in cells)
 local function SortKey(entry)
     return entry.data.spr[2] * 32 + entry.data.spr[1]
 end
@@ -60,7 +60,7 @@ function Trader:SetGold(gameState, npcId, gold)
     gameState.npcGold[npcId] = math.max(0, math.floor(gold))
 end
 
--- Precio al que el comerciante vende un ítem de su stock (nil si no lo vende)
+-- Price the trader sells an item of its stock at (nil if it does not sell it)
 function Trader:GetStockPrice(npc, itemName)
     for _, entry in ipairs(npc.stock or {}) do
         if entry.item == itemName then return entry.price end
@@ -68,8 +68,8 @@ function Trader:GetStockPrice(npc, itemName)
     return nil
 end
 
--- Lo que paga el comerciante por una unidad: sellRate del price de BD (mínimo 1).
--- Nunca paga lo mismo o más de lo que él cobra por ese ítem. 0 = no lo compra.
+-- What the trader pays for one unit: sellRate of the BD price (minimum 1).
+-- It never pays the same or more than it charges for that item. 0 = it does not buy it.
 function Trader:GetSellPrice(npc, itemData)
     if not itemData or not itemData.price or itemData.price <= 0 then return 0 end
     local price = math.max(1, math.floor(itemData.price * (npc.sellRate or 0.25)))
@@ -80,7 +80,7 @@ function Trader:GetSellPrice(npc, itemData)
     return math.max(0, price)
 end
 
--- Unidades que trae cada reposición de una entrada del catálogo
+-- Units each restock brings of a catalogue entry
 local function DefaultQty(entry, data)
     if entry.qty then return entry.qty end
     if data.type == "weapon" or data.type == "armor" then return 1 end
@@ -88,7 +88,7 @@ local function DefaultQty(entry, data)
     return 4
 end
 
--- Elige el escaparate: las fijas no cuentan; de las demás, npc.slots al azar por peso
+-- Picks the window: fixed ones do not count; of the others, npc.slots at random by weight
 local function RollShop(npc)
     local items, pool = {}, {}
     for _, entry in ipairs(npc.stock or {}) do
@@ -114,7 +114,7 @@ local function RollShop(npc)
     return items
 end
 
--- Escaparate actual del NPC; lo repone si toca (ver cabecera)
+-- The NPC's current window; restocks it if due (see header)
 function Trader:GetShop(gameState, npcId, chapter)
     local npc = self:GetNpc(npcId)
     if not npc then return nil end
@@ -135,8 +135,8 @@ function Trader:GetShop(gameState, npcId, chapter)
     return shop
 end
 
--- Lista de compra: {name, price, data, owned, left}, en el orden del catálogo.
--- left = unidades que quedan (nil = fija, sin límite; 0 = agotada, sigue en la lista).
+-- Buy list: {name, price, data, owned, left}, in catalogue order.
+-- left = units left (nil = fixed, unlimited; 0 = sold out, stays in the list).
 function Trader:GetBuyList(player, npcId, gameState)
     local npc = self:GetNpc(npcId)
     local list = {}
@@ -154,8 +154,8 @@ function Trader:GetBuyList(player, npcId, gameState)
     return list
 end
 
--- Lista de venta: el inventario (lo equipado no está en él) con los ítems que el
--- comerciante compra, ordenada como el inventario. {name, price, data, owned}
+-- Sell list: the inventory (equipped gear is not in it) with the items the
+-- trader buys, sorted like the inventory. {name, price, data, owned}
 function Trader:GetSellList(player, npcId)
     local npc = self:GetNpc(npcId)
     local list = {}
@@ -180,7 +180,7 @@ function Trader:GetList(player, npcId, tab, gameState)
     return self:GetBuyList(player, npcId, gameState)
 end
 
--- Compra una unidad. Devuelve ok y el mensaje para el log.
+-- Buys one unit. Returns ok and the message for the log.
 function Trader:Buy(player, gameState, npcId, entry)
     if not entry then return false, nil end
     if entry.left and entry.left <= 0 then
@@ -201,7 +201,7 @@ function Trader:Buy(player, gameState, npcId, entry)
     return true, Lang:F("Bought %s for %s gold.", Lang:T(entry.name), entry.price)
 end
 
--- Vende una unidad. El comerciante solo paga si le llega su oro.
+-- Sells one unit. The trader only pays if its gold covers it.
 function Trader:Sell(player, gameState, npcId, entry)
     if not entry then return false, nil end
     local npc = self:GetNpc(npcId)

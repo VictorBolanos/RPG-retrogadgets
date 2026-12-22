@@ -25,7 +25,7 @@ CombatSystem.StatusEffects = {
     regen = {
         type = "buff",
         sprite = {0, 0},
-        activeColor = {100, 255, 100},  -- Verde claro
+        activeColor = {100, 255, 100},  -- Light green
         grayColor = {60, 60, 60},
         name = "Regen",
         description = "Recovers 10% max HP per turn"
@@ -33,7 +33,7 @@ CombatSystem.StatusEffects = {
     shield = {
         type = "buff",
         sprite = {1, 0},
-        activeColor = {100, 200, 255},  -- Azul claro
+        activeColor = {100, 200, 255},  -- Light blue
         grayColor = {60, 60, 60},
         name = "Shield",
         description = "Reduces damage taken by 40%"
@@ -41,7 +41,7 @@ CombatSystem.StatusEffects = {
     strength = {
         type = "buff",
         sprite = {2, 0},
-        activeColor = {255, 100, 100},  -- Rojo claro
+        activeColor = {255, 100, 100},  -- Light red
         grayColor = {60, 60, 60},
         name = "Strength",
         description = "Increases ATK by 40%"
@@ -49,7 +49,7 @@ CombatSystem.StatusEffects = {
     haste = {
         type = "buff",
         sprite = {3, 0},
-        activeColor = {255, 255, 100},  -- Amarillo
+        activeColor = {255, 255, 100},  -- Yellow
         grayColor = {60, 60, 60},
         name = "Haste",
         description = "Increases Dodge by 30% and Crit by 15%"
@@ -57,7 +57,7 @@ CombatSystem.StatusEffects = {
     focus = {
         type = "buff",
         sprite = {4, 0},
-        activeColor = {150, 220, 255},  -- Azul brillante
+        activeColor = {150, 220, 255},  -- Bright blue
         grayColor = {60, 60, 60},
         name = "Focus",
         description = "+50% accuracy and +30% Magic ATK"
@@ -65,7 +65,7 @@ CombatSystem.StatusEffects = {
     berserk = {
         type = "buff",
         sprite = {5, 0},
-        activeColor = {255, 50, 50},  -- Rojo intenso
+        activeColor = {255, 50, 50},  -- Deep red
         grayColor = {60, 60, 60},
         name = "Berserk",
         description = "ATK +60%, DEF -40%"
@@ -75,7 +75,7 @@ CombatSystem.StatusEffects = {
     bleeding = {
         type = "debuff",
         sprite = {0, 1},
-        activeColor = {255, 0, 0},  -- Rojo
+        activeColor = {255, 0, 0},  -- Red
         grayColor = {60, 60, 60},
         name = "Bleeding",
         description = "Loses 6% max HP per turn"
@@ -83,7 +83,7 @@ CombatSystem.StatusEffects = {
     poison = {
         type = "debuff",
         sprite = {1, 1},
-        activeColor = {100, 255, 100},  -- Verde
+        activeColor = {100, 255, 100},  -- Green
         grayColor = {60, 60, 60},
         name = "Poison",
         description = "Loses 8% max HP per turn"
@@ -91,7 +91,7 @@ CombatSystem.StatusEffects = {
     burn = {
         type = "debuff",
         sprite = {2, 1},
-        activeColor = {255, 165, 0},  -- Naranja
+        activeColor = {255, 165, 0},  -- Orange
         grayColor = {60, 60, 60},
         name = "Burn",
         description = "Loses 10% max HP per turn, -30% DEF"
@@ -107,7 +107,7 @@ CombatSystem.StatusEffects = {
     paralyze = {
         type = "debuff",
         sprite = {4, 1},
-        activeColor = {255, 255, 0},  -- Amarillo
+        activeColor = {255, 255, 0},  -- Yellow
         grayColor = {60, 60, 60},
         name = "Paralyze",
         description = "50% chance to skip turn"
@@ -115,7 +115,7 @@ CombatSystem.StatusEffects = {
     confusion = {
         type = "debuff",
         sprite = {5, 1},
-        activeColor = {200, 100, 255},  -- Púrpura
+        activeColor = {200, 100, 255},  -- Purple
         grayColor = {60, 60, 60},
         name = "Confusion",
         description = "40% chance to hit self"
@@ -165,8 +165,8 @@ function CombatSystem:ClearAllBuffs(target)
     target.buffs = {}
 end
 
--- Daño (o curación, para regen) por turno de un estado, escalado con la vida máxima
--- para que valga igual contra una rata de 12 HP que contra el jugador o un jefe.
+-- Damage (or healing, for regen) per turn of a status, scaled with max health
+-- so it is worth the same against a 12 HP rat as against the player or a boss.
 function CombatSystem:DotDamage(target, statusName)
     local maxHP = target.maxHealth or 1
     if statusName == "bleeding" then
@@ -182,9 +182,9 @@ function CombatSystem:DotDamage(target, statusName)
 end
 
 ---------------------------------------------------------------------------
--- Helpers de grupo de enemigos
+-- Enemy group helpers
 
--- Lista de enemigos vivos (en el orden de la pantalla)
+-- List of living enemies (in screen order)
 function CombatSystem:GetAliveEnemies(enemies)
     local alive = {}
     for _, e in ipairs(enemies or {}) do
@@ -193,7 +193,7 @@ function CombatSystem:GetAliveEnemies(enemies)
     return alive
 end
 
--- Objetivo de una acción: el índice elegido si sigue vivo; si no, el primer vivo
+-- Target of an action: the chosen index if still alive; otherwise, the first living one
 function CombatSystem:ResolveTarget(enemies, targetIndex)
     local e = enemies[targetIndex or 1]
     if e and e.health > 0 then return e end
@@ -203,7 +203,7 @@ function CombatSystem:ResolveTarget(enemies, targetIndex)
     return nil
 end
 
--- Anuncia en el log las muertes nuevas (una sola vez por enemigo)
+-- Announces new deaths in the log (only once per enemy)
 function CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)
     for _, e in ipairs(enemies) do
         if e.health <= 0 and not e.dead then
@@ -216,10 +216,10 @@ end
 
 ---------------------------------------------------------------------------
 -- Combat Turn Logic
--- enemies: lista de Enemy (gameState.enemies). action.targetIndex elige objetivo.
+-- enemies: list of Enemy (gameState.enemies). action.targetIndex picks the target.
 
--- Probabilidad de huir (%): 50 + 5 por cada punto de velocidad sobre la media de los
--- enemigos vivos, limitada a 10-90. La usa también el menú para mostrarla.
+-- Flee chance (%): 50 + 5 per point of speed over the average of the living
+-- enemies, clamped to 10-90. The menu also uses it to show it.
 function CombatSystem:FleeChance(player, enemies)
     local alive = self:GetAliveEnemies(enemies)
     if #alive == 0 then return 90 end
@@ -229,17 +229,17 @@ function CombatSystem:FleeChance(player, enemies)
     return math.max(10, math.min(90, chance))
 end
 
--- Acción "defend": se activa al empezar la ronda (player.defending), Enemy:Attack hace la
--- mitad de daño y el jugador recupera el 10% de su maná máximo (mín. 2). Dura hasta fin de ronda.
--- Acción "flee": tirada de FleeChance al empezar la ronda; si sale, HandleFlee (sin premios).
+-- "defend" action: kicks in at the start of the round (player.defending), Enemy:Attack does half
+-- damage and the player recovers 10% of their max mana (min. 2). Lasts until the end of the round.
+-- "flee" action: FleeChance roll at the start of the round; on success, HandleFlee (no rewards).
 function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIcons, Utils)
     if not gameState.inCombat then return end
 
-    -- ¿Puede actuar el jugador esta ronda? (una sola tirada: paralyze es aleatorio)
+    -- Can the player act this round? (a single roll: paralyze is random)
     local playerCanAct, playerReason = player:CanAct()
     player.defending = false
 
-    -- Defender y huir se resuelven al empezar la ronda, antes que nadie
+    -- Defending and fleeing resolve at the start of the round, before anyone
     if playerCanAct and action.type == "defend" then
         player.defending = true
         local manaGain = (player.maxMana > 0) and math.max(2, math.floor(player.maxMana * 0.1)) or 0
@@ -262,7 +262,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
         Sound:Seq("error")
     end
 
-    -- Iniciativa: speed + 1d10 para cada actor vivo; el jugador gana los empates
+    -- Initiative: speed + 1d10 for each living actor; the player wins ties
     local actors = {{isPlayer = true, init = player.subStats.speed + math.random(0, 10)}}
     for _, e in ipairs(enemies) do
         if e.health > 0 then
@@ -289,7 +289,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
             if not canAct then
                 Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s is %s and can't act!", Lang:T(enemy.name), Lang:T(reason)))
             else
-                -- enemies: para los refuerzos (un refuerzo nuevo actua desde la ronda siguiente)
+                -- enemies: for reinforcements (a new reinforcement acts from the next round)
                 local enemyAction = enemy:DecideAction(player, log, logIcons, Utils, enemies)
                 enemy:ExecuteAction(enemyAction, player, log, logIcons, Utils, enemies)
             end
@@ -306,7 +306,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
         end
     end
 
-    -- Fin de ronda: estados de todos
+    -- End of round: everyone's statuses
     player:UpdateBuffs(log, logIcons, Utils)
     player:UpdateDebuffs(log, logIcons, Utils)
     for _, e in ipairs(enemies) do
@@ -322,7 +322,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
         return
     end
 
-    -- Regeneración de maná por ronda (sub-stat manaRegen = 0.5*INT, la mitad por ronda)
+    -- Mana regeneration per round (sub-stat manaRegen = 0.5*INT, half per round)
     if player.maxMana > 0 and player.mana < player.maxMana then
         player:plusMana(math.max(1, math.floor((player.subStats.manaRegen or 0) / 2)))
     end
@@ -330,7 +330,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
     -- Apply hunger/sleep decay
     player:ApplyHungerSleepDecay(log, logIcons, Utils)
 
-    -- La guardia dura solo esta ronda
+    -- The guard only lasts this round
     player.defending = false
 
     if player.health <= 0 then
@@ -342,7 +342,7 @@ function CombatSystem:ExecuteTurn(player, enemies, action, gameState, log, logIc
     gameState.playerTurn = true
 end
 
--- Huida con éxito: fin del combate sin recompensas; Z sigue a onFlee
+-- Successful flight: end of combat without rewards; Z goes on to onFlee
 function CombatSystem:HandleFlee(player, gameState, log, logIcons, Utils)
     player.defending = false
     gameState.inCombat = false
@@ -384,7 +384,7 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
             if t then targets = {t} end
         end
         local ok, _, healed = Skill:UseSkill(player, targets, action.skillId, log, logIcons, Utils)
-        -- Efecto en pantalla: sobre cada objetivo o, si es propia, encima del HUD
+        -- On-screen effect: over each target or, if on self, over the HUD
         if ok then
             Utils:SpawnSkillVfx(skillData, enemies, targets, healed)
         else
@@ -394,7 +394,7 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
         local enemy = self:ResolveTarget(enemies, action.targetIndex)
         if not enemy then return end
 
-        -- Basic physical attack (siempre acierta)
+        -- Basic physical attack (always hits)
         local damage = math.max(1, player.subStats.attack - enemy.subStats.defense)
 
         -- Critical (x2)
@@ -427,11 +427,16 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
 end
 
 ---------------------------------------------------------------------------
--- Combat Victory: premios de todos los enemigos del grupo
+-- Combat Victory: rewards of every enemy in the group
 
 function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, Utils)
     local totalExp, totalGold = 0, 0
     local drops = {}
+    -- Kills by enemy name (counted by the bounty board, Scripts/Core/Bounty.lua)
+    gameState.kills = gameState.kills or {}
+    for _, e in ipairs(enemies) do
+        if e.name then gameState.kills[e.name] = (gameState.kills[e.name] or 0) + 1 end
+    end
     for _, e in ipairs(enemies) do
         totalExp = totalExp + (e.expReward or 0)
         totalGold = totalGold + (e.goldReward or 0)
@@ -451,7 +456,7 @@ function CombatSystem:HandleVictory(player, enemies, gameState, log, logIcons, U
     if levels and levels > 0 then
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Level up! You are now level %s!", player.level))
         Sound:Jingle("levelUp")
-        -- Cuánto se ganó y dónde gastarlo (S ficha, D skill tree); los LEDs de S y D se encienden
+        -- How much was gained and where to spend it (S sheet, D skill tree); the S and D LEDs light up
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("+%s stat pts (S), +%s skill pts (D). HP and MP restored.",
             player.points - pointsBefore, player.skillPoints - skillPointsBefore))
     end

@@ -1,5 +1,5 @@
--- Chapters.lua - Motor de capitulos y eventos (comun a todos los cartuchos).
--- Los datos de cada historia estan en Scripts/Carts/CartN/CNChapters.lua.
+-- Chapters.lua - Chapter and event engine (common to all cartridges).
+-- Each story's data is in Scripts/Carts/CartN/CNChapters.lua.
 local Enemy = require("/Scripts/Core/Enemy.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
@@ -11,9 +11,9 @@ local Chapters = {}
 ---------------------------------------------------------------------------
 -- Event Data Retrieval
 
--- Capítulos por número del cartucho activo: Cartridge:Load pone aquí la lista del cartucho
--- (por ejemplo C1Chapters.list). chapter_end solo pasa al siguiente si existe su evento
--- startEvent (0 si no lo lleva).
+-- Chapters by number of the active cartridge: Cartridge:Load puts the cartridge's list here
+-- (for example C1Chapters.list). chapter_end only moves to the next one if its
+-- startEvent exists (0 if it has none).
 Chapters.list = {}
 
 function Chapters:GetChapter(chapter)
@@ -28,7 +28,7 @@ function Chapters:GetEvent(chapter, eventId)
     return nil
 end
 
--- Fase (y con ella el fondo) que contiene el evento; si no está en ninguna, la fase 1
+-- Phase (and with it the background) that holds the event; if it is in none, phase 1
 function Chapters:GetCurrentPhase(chapter, eventId)
     local data = self:GetChapter(chapter)
     if not data then return nil end
@@ -42,9 +42,9 @@ function Chapters:GetCurrentPhase(chapter, eventId)
     return data.phases[1]
 end
 
--- Lugar del mapa (WorldMap) donde ocurre el evento: el de chapter.places (id -> lista de eventos)
--- o, si no esta en ninguno, el place de su fase. nil si el capitulo no dice nada.
-local placeIndex = setmetatable({}, {__mode = "k"})  -- cache por capitulo: eventId -> lugar
+-- Map place (WorldMap) where the event happens: the one in chapter.places (id -> list of events)
+-- or, if it is in none, its phase's place. nil if the chapter says nothing.
+local placeIndex = setmetatable({}, {__mode = "k"})  -- cache per chapter: eventId -> place
 
 function Chapters:GetPlace(chapter, eventId)
     local data = self:GetChapter(chapter)
@@ -62,7 +62,7 @@ function Chapters:GetPlace(chapter, eventId)
     return phase and phase.place or nil
 end
 
--- Todos los lugares de un capitulo (los de places y los de sus fases)
+-- All the places of a chapter (those in places and those of its phases)
 function Chapters:PlacesOf(chapter)
     local data = self:GetChapter(chapter)
     local out = {}
@@ -74,9 +74,9 @@ function Chapters:PlacesOf(chapter)
     return out
 end
 
--- Viaje desde el mapa: hubs = {lugar = evento} del capitulo (la entrada del lugar: su decision
--- principal o un branch que lleva a ella). Solo se viaja esperando una decision en un lugar que
--- tiene hub: los lugares sin hub (el del jefe, la escena final) no dejan salir a mitad de escena.
+-- Travel from the map: hubs = {place = event} of the chapter (the place's entry: its main
+-- decision or a branch that leads to it). You only travel while waiting on a decision in a place that
+-- has a hub: places without a hub (the boss's, the final scene) do not let you leave mid scene.
 function Chapters:HubOf(chapter, place)
     local data = self:GetChapter(chapter)
     return data and data.hubs and place and data.hubs[place] or nil
@@ -88,20 +88,20 @@ function Chapters:AtHub(chapter, eventId, gameState)
 end
 
 ---------------------------------------------------------------------------
--- Exploracion libre: retomar cada lugar y viajar a los contiguos
+-- Free exploration: resume each place and travel to the neighbouring ones
 --
--- * gameState.resume[lugar] = la ultima decision a la que llegaste en ese lugar (se guarda con
---   la partida y se borra al cambiar de capitulo).
--- * Al volver a un lugar (mapa u opcion "Travel"), Chapters:TravelTarget elige el evento: si la
---   decision guardada es una "de llegada" (la que alcanza el hub sin pasar por otra decision),
---   se entra por el hub, para que salten sus escenas pendientes (recompensas de mision, primeras
---   visitas...); si es una decision interior (hablar con alguien, un rincon del lugar), se vuelve
---   justo ahi.
--- * Las decisiones de llegada de un lugar con hub reciben al final la opcion "Travel", que lista
---   los lugares unidos por camino en el mapa, ya visitados y con hub en este capitulo.
+-- * gameState.resume[place] = the last decision you reached in that place (saved with
+--   the game and cleared on changing chapter).
+-- * On returning to a place (map or "Travel" option), Chapters:TravelTarget picks the event: if the
+--   saved decision is a "landing" one (the one that reaches the hub without going through another decision),
+--   you enter through the hub, so its pending scenes fire (quest rewards, first
+--   visits...); if it is an inner decision (talking to someone, a corner of the place), you go back
+--   right there.
+-- * The landing decisions of a place with a hub get the "Travel" option at the end, which lists
+--   the places joined by a path on the map, already visited and with a hub in this chapter.
 
--- Decisiones de llegada de un lugar: las que se alcanzan desde su hub siguiendo dialogos,
--- recompensas y branches (las dos ramas), sin pasar por otra decision. Se cachean por capitulo.
+-- Landing decisions of a place: the ones reached from its hub following dialogues,
+-- rewards and branches (both arms), without going through another decision. Cached per chapter.
 function Chapters:LandingsOf(chapter, place)
     local data = self:GetChapter(chapter)
     local hub = self:HubOf(chapter, place)
@@ -128,7 +128,7 @@ function Chapters:LandingsOf(chapter, place)
     return out
 end
 
--- Evento al que se llega viajando a un lugar (ver arriba). nil si el lugar no tiene hub.
+-- Event reached when travelling to a place (see above). nil if the place has no hub.
 function Chapters:TravelTarget(chapter, place, gameState)
     local hub = self:HubOf(chapter, place)
     if not hub then return nil end
@@ -141,8 +141,8 @@ function Chapters:TravelTarget(chapter, place, gameState)
     return hub
 end
 
--- Lugares contiguos (camino en el mapa) al lugar dado, visitados y con hub en el capitulo:
--- lista de nodos del mapa, en el orden de sus caminos
+-- Places next to the given one (path on the map), visited and with a hub in the chapter:
+-- list of map nodes, in the order of their paths
 function Chapters:Neighbours(chapter, place, gameState)
     local out = {}
     local node, mapId = WorldMap:FindNode(place)
@@ -159,7 +159,7 @@ function Chapters:Neighbours(chapter, place, gameState)
     return out
 end
 
--- Menu "Travel": una opcion por lugar contiguo y "Stay" (vuelve a la decision de la que sale)
+-- "Travel" menu: one option per neighbouring place and "Stay" (back to the decision it came from)
 function Chapters:HandleTravelMenu(fromEvent, player, gameState, log, logIcons, Utils)
     local place = self:GetPlace(player.chapter, fromEvent)
     local options = {}
@@ -174,7 +174,7 @@ function Chapters:HandleTravelMenu(fromEvent, player, gameState, log, logIcons, 
     gameState.waitingForDecision = true
 end
 
--- Viaja a un lugar del capitulo actual: log, sonido y su evento (TravelTarget)
+-- Travels to a place of the current chapter: log, sound and its event (TravelTarget)
 function Chapters:TravelTo(place, player, gameState, log, logIcons, Utils)
     local target = self:TravelTarget(player.chapter, place, gameState)
     if not target then return false end
@@ -185,8 +185,8 @@ function Chapters:TravelTo(place, player, gameState, log, logIcons, Utils)
     return true
 end
 
--- Al cargar partida: marca sin avisar los lugares de los capitulos anteriores y el actual
--- (las partidas de antes del mapa no los tienen)
+-- On loading a game: silently marks the places of the previous chapters and the current one
+-- (games from before the map do not have them)
 function Chapters:RestoreMap(gameState, chapter, eventId)
     for c = 0, (chapter or 0) - 1 do
         for _, place in ipairs(self:PlacesOf(c)) do
@@ -206,22 +206,22 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         return
     end
 
-    -- Evento actual (lo usan la fase/fondo y el guardado)
+    -- Current event (used by the phase/background and the save)
     gameState.currentEvent = eventId
 
-    -- setFlag (opcional, cualquier tipo): marca un flag de historia en cuanto se entra al evento
+    -- setFlag (optional, any type): sets a story flag as soon as the event is entered
     if event.setFlag then
         gameState.flags = gameState.flags or {}
         gameState.flags[event.setFlag] = true
     end
 
-    -- sound (opcional, cualquier tipo): efecto al entrar al evento (nombre de Sound.sfx)
+    -- sound (optional, any type): effect on entering the event (name in Sound.sfx)
     if event.sound then
         Sound:Seq(event.sound)
     end
 
-    -- Mapa: el lugar del evento queda visitado (la primera vez, aviso en el log);
-    -- reveal (opcional) descubre lugares en el mapa sin visitarlos
+    -- Map: the event's place becomes visited (the first time, a note in the log);
+    -- reveal (optional) uncovers places on the map without visiting them
     local newPlace = WorldMap:Visit(gameState, self:GetPlace(player.chapter, eventId))
     if newPlace then
         Utils:AddLogEntry(log, logIcons, 6, 0, Lang:F("New place: %s", Lang:T(newPlace.name)))
@@ -233,7 +233,7 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         Utils:AddLogEntry(log, logIcons, 6, 0, "Your map has new places.")
     end
 
-    -- Misiones secundarias (opcional, cualquier tipo): solo avisan en el log; su estado son flags
+    -- Side quests (optional, any type): they only note it in the log; their state is flags
     if event.questStart then
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("New quest: %s", Lang:T(event.questStart)))
         Sound:Seq("discover")
@@ -243,7 +243,7 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         Sound:Seq("upgrade")
     end
 
-    -- Bifurcación instantánea: no cuenta como turno (sin buffs ni regeneración)
+    -- Instant branch: does not count as a turn (no buffs nor regeneration)
     if event.type == "branch" then
         return self:HandleBranch(event, player, gameState, log, logIcons, Utils)
     end
@@ -253,13 +253,13 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
         player:UpdateBuffs(log, logIcons, Utils)
         player:UpdateDebuffs(log, logIcons, Utils)
 
-        -- Regeneración natural (sub-stat healthRegen = 0.5*VIT, la mitad por evento):
-        -- solo con el estómago lleno (hambre >= 25) y sin matar ni curar a un muerto
+        -- Natural regeneration (sub-stat healthRegen = 0.5*VIT, half per event):
+        -- only on a full stomach (hunger >= 25) and without killing nor healing a dead player
         if player.health > 0 and player.health < player.maxHealth and player.hunger >= 25 then
             player:plusHealth(math.max(1, math.floor((player.subStats.healthRegen or 0) / 2)))
         end
 
-        -- Peligro de la zona (frio, calor, oscuridad, gas): aviso al entrar y daño cada pocos eventos
+        -- Zone hazard (cold, heat, darkness, gas): notice on entering and damage every few events
         self:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)
     end
 
@@ -295,6 +295,9 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
 
     elseif event.type == "minigame" then
         return self:HandleMinigame(event, player, gameState, log, logIcons, Utils)
+
+    elseif event.type == "socket" then
+        return self:HandleSocket(event, player, gameState, log, logIcons, Utils)
     end
 end
 
@@ -307,11 +310,11 @@ function Chapters:HandleDialogue(event, player, gameState, log, logIcons, Utils)
     return {type = "dialogue", waitInput = true}
 end
 
--- Condiciones (todas opcionales; si hay varias, se tienen que cumplir todas):
---   ifFlag / ifNotFlag = "nombre"      flag de historia puesto (o no) con setFlag
---   ifItem = "Ítem", ifCount = N       llevar al menos N (1 por defecto) en el inventario
---   ifGold = N                         llevar al menos N de oro
--- Las usan las opciones de las decisiones y los eventos "branch".
+-- Conditions (all optional; if there are several, all must hold):
+--   ifFlag / ifNotFlag = "name"        story flag set (or not) with setFlag
+--   ifItem = "item", ifCount = N       carry at least N (1 by default) in the inventory
+--   ifGold = N                         carry at least N gold
+-- Used by decision options and "branch" events.
 function Chapters:CheckCondition(cond, player, gameState)
     local flags = gameState.flags or {}
     if cond.ifFlag and not flags[cond.ifFlag] then return false end
@@ -321,15 +324,15 @@ function Chapters:CheckCondition(cond, player, gameState)
     return true
 end
 
--- Diario de misiones. Cada capitulo puede declarar
+-- Quest journal. Each chapter may declare
 --   quests = {{name = "...", start = flag, done = flag, doneText = "...",
 --              hints = {{ifFlag/ifNotFlag/ifItem/ifCount/ifGold..., text = "..."}, ..., {text = "..."}}}}
--- El estado sale de los flags (no se guarda nada aparte): una mision esta abierta si su flag
--- start esta puesto y cerrada si tambien lo esta done. La pista es la primera de hints que
--- cumple su condicion (la ultima, sin condicion, es la de por defecto).
--- Devuelve {name, done, hint}: primero las abiertas y luego las hechas, del capitulo mas nuevo al mas viejo.
--- Recompensa de una mision: la del evento del capitulo con questDone = su nombre
--- (items, gold y exp). Se calcula una vez y se guarda en la propia mision.
+-- The state comes from the flags (nothing else is saved): a quest is open if its start
+-- flag is set and closed if its done flag is set too. The hint is the first of hints that
+-- meets its condition (the last one, without a condition, is the default).
+-- Returns {name, done, hint}: open ones first and then the done ones, from the newest chapter to the oldest.
+-- Reward of a quest: the one of the chapter event with questDone = its name
+-- (items, gold and exp). Worked out once and kept in the quest itself.
 function Chapters:QuestReward(chapterId, quest)
     if quest.reward == nil then
         quest.reward = false
@@ -343,10 +346,10 @@ function Chapters:QuestReward(chapterId, quest)
     return quest.reward or nil
 end
 
--- Misiones empezadas, en orden: abiertas, completadas y fallidas.
--- Fallida: su flag `fail` esta puesto, o su capitulo ya acabo sin completarla.
--- Cada entrada: name, state ("open" | "done" | "failed"), hint, place (lugar del mapa
--- de la pista activa o de la mision) y reward. Devuelve la lista y los recuentos.
+-- Started quests, in order: open, completed and failed.
+-- Failed: its `fail` flag is set, or its chapter already ended without completing it.
+-- Each entry: name, state ("open" | "done" | "failed"), hint, place (map place
+-- of the active hint or of the quest) and reward. Returns the list and the counts.
 function Chapters:Quests(player, gameState)
     local flags = gameState.flags or {}
     local ids = {}
@@ -388,14 +391,14 @@ end
 
 function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 3, 0, event.question)
-    gameState.clock = (gameState.clock or 0) + 1  -- reloj de reposicion de los comerciantes (Trader)
+    gameState.clock = (gameState.clock or 0) + 1  -- traders' restock clock (Trader)
 
     -- Clear any previous state
     gameState.waitingForInput = false
     gameState.nextEvent = nil
 
-    -- Solo las opciones cuyas condiciones se cumplen (cada decisión debe tener
-    -- al menos una opción sin condiciones, como "Go back")
+    -- Only the options whose conditions hold (each decision must have
+    -- at least one option without conditions, like "Go back")
     local options = {}
     for _, option in ipairs(event.options or {}) do
         if self:CheckCondition(option, player, gameState) then
@@ -403,8 +406,8 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
         end
     end
 
-    -- Exploracion libre: se recuerda la decision en su lugar y, si es la de llegada de un lugar
-    -- con hub y hay lugares contiguos visitados, se ofrece "Travel" al final
+    -- Free exploration: the decision is remembered in its place and, if it is the landing one of a place
+    -- with a hub and there are visited neighbouring places, "Travel" is offered at the end
     local eventId = gameState.currentEvent
     local place = self:GetPlace(player.chapter, eventId)
     if place and self:HubOf(player.chapter, place) then
@@ -416,8 +419,8 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
         end
     end
 
-    -- Salvaguarda: si las condiciones esconden todas las opciones (p. ej. al retomar una decision
-    -- ya agotada), se vuelve al hub del lugar en vez de dejar la partida sin salida
+    -- Safeguard: if the conditions hide every option (e.g. when resuming an already
+    -- exhausted decision), go back to the place's hub instead of leaving the game stuck
     if #options == 0 then
         local hub = place and self:HubOf(player.chapter, place)
         if hub and hub ~= eventId then
@@ -429,7 +432,7 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
     gameState.currentDecision = {question = event.question, options = options}
     gameState.waitingForDecision = true
 
-    -- Autoguardado en cada decisión (punto estable: nada a medias)
+    -- Autosave at each decision (stable point: nothing half done)
     if gameState.onDecisionReached then
         gameState.onDecisionReached()
     end
@@ -437,7 +440,7 @@ function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
     return {type = "decision", options = options}
 end
 
--- Combate contra uno o varios enemigos: enemyIds = {...} (o enemyId, formato antiguo)
+-- Combat against one or several enemies: enemyIds = {...} (or enemyId, old format)
 function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     local ids = event.enemyIds or {event.enemyId}
     local enemies = {}
@@ -449,7 +452,7 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     end
 
     if #enemies == 0 then
-        -- Datos rotos: no bloquear la partida
+        -- Broken data: do not block the game
         gameState.waitingForInput = true
         gameState.nextEvent = event.onVictory
         return {type = "combat_skip"}
@@ -470,15 +473,15 @@ function Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)
     gameState.pendingAction = nil
     gameState.combatVictoryEvent = event.onVictory
     gameState.combatDefeatEvent = event.onDefeat
-    gameState.combatFleeEvent = event.onFlee      -- nil = no se puede huir
-    gameState.combatBoss = event.boss or false     -- musica de jefe (Sound)
+    gameState.combatFleeEvent = event.onFlee      -- nil = no fleeing
+    gameState.combatBoss = event.boss or false     -- boss music (Sound)
     gameState.playerTurn = true
 
     return {type = "combat_start", enemies = enemies}
 end
 
 function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
-    -- Quitar ítems (entregas): removeItems = {{"Ítem", N}, ...}
+    -- Remove items (hand-ins): removeItems = {{"item", N}, ...}
     for _, entry in ipairs(event.removeItems or {}) do
         if player:removeItemFromInventory(entry[1], entry[2] or 1) then
             Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You give: %sx %s", entry[2] or 1, Lang:T(entry[1])))
@@ -501,7 +504,7 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
         if event.gold > 0 then Sound:Seq("coin") end
     end
 
-    -- Health (negativo = daño; fuera de combate nunca mata)
+    -- Health (negative = damage; outside combat it never kills)
     if event.health then
         if event.health >= 0 then
             player:plusHealth(event.health)
@@ -512,7 +515,7 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
         end
     end
 
-    -- EXP (misiones): sube de nivel igual que en combate
+    -- EXP (quests): levels up the same as in combat
     if event.exp then
         Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("You gained %s EXP", event.exp))
         local pointsBefore, skillPointsBefore = player.points, player.skillPoints
@@ -543,8 +546,8 @@ function Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)
     return {type = "reward"}
 end
 
--- Elige una entrada de la lista segun su weight (1 por defecto), solo entre las que cumplen
--- sus condiciones (ifFlag, ifNotFlag, ifItem...). nil si no queda ninguna.
+-- Picks an entry of the list by its weight (1 by default), only among those that meet
+-- their conditions (ifFlag, ifNotFlag, ifItem...). nil if none is left.
 function Chapters:PickWeighted(list, player, gameState)
     local pool, total = {}, 0
     for _, entry in ipairs(list or {}) do
@@ -562,14 +565,14 @@ function Chapters:PickWeighted(list, player, gameState)
     return pool[#pool]
 end
 
--- Explorar (repetible, desde la decision de un hub; no pone flags salvo los de sus hallazgos):
---   text      (opcional) lo que hace el jugador al buscar
---   chance    % de encuentro (50 por defecto); si no, un hallazgo
+-- Explore (repeatable, from a hub's decision; sets no flags except those of its finds):
+--   text      (optional) what the player does when searching
+--   chance    % of encounter (50 by default); otherwise, a find
 --   enemies = {{ids = {18, 18}, weight = 3, ifFlag...}, ...}   grupos posibles
 --   finds   = {{items = {...}, gold = N, health = N, text = "...", weight = 2, ifFlag...}, ...}
---   hunger    (opcional, -3 por defecto) lo que cuesta buscar
---   nextEvent el hub: se vuelve a el tras el hallazgo, al ganar o al huir
--- Por dentro reutiliza HandleCombat y HandleReward con un evento hecho al vuelo.
+--   hunger    (optional, -3 by default) what searching costs
+--   nextEvent the hub: you go back to it after the find, on winning or on fleeing
+-- Inside it reuses HandleCombat and HandleReward with an event made on the fly.
 function Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 6, 0, event.text or "You search the area...")
     player.hunger = math.max(0, player.hunger + (event.hunger or -3))
@@ -598,14 +601,14 @@ function Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)
 end
 
 ---------------------------------------------------------------------------
--- Peligros de zona. El capitulo los declara por lugar (hazards = {lugar = "cold"}) o por
--- fase (phase.hazard = "dark"); el lugar manda. Un effectTag del equipo puesto lo anula
--- (tag; ver Player:HasTag). Solo fuera de combate:
---   damage  quita esa vida cada HAZARD_EVERY eventos (nunca mata: deja 1 HP)
---   penalty resta a las tiradas (check)
---   icon    columna del icono en la fila 2 de statusIcons (la barra de estados lo pinta en x=60)
--- El aviso sale al entrar en la zona (o al cambiar de peligro). gameState.hazard no se guarda:
--- al cargar partida se vuelve a avisar.
+-- Zone hazards. The chapter declares them by place (hazards = {place = "cold"}) or by
+-- phase (phase.hazard = "dark"); the place wins. An effectTag on the worn gear cancels it
+-- (tag; see Player:HasTag). Only outside combat:
+--   damage  takes that much health every HAZARD_EVERY events (never kills: leaves 1 HP)
+--   penalty taken off rolls (check)
+--   icon    icon column in row 2 of statusIcons (the status bar draws it at x=60)
+-- The notice shows on entering the zone (or when the hazard changes). gameState.hazard is not saved:
+-- on loading a game the notice shows again.
 Chapters.HAZARD_EVERY = 3
 Chapters.HAZARDS = {
     cold = {tag = "WARM", damage = 3, icon = 0,
@@ -618,7 +621,7 @@ Chapters.HAZARDS = {
         enter = "Foul gas here. A FILTER mask would help.", hurt = "The gas chokes you: -%s HP"},
 }
 
--- Nombre del peligro del evento (o nil), su definicion y si el equipo protege de el
+-- Name of the event's hazard (or nil), its definition and whether the gear protects from it
 function Chapters:GetHazard(player, eventId)
     local data = self:GetChapter(player.chapter)
     if not data then return nil end
@@ -653,14 +656,14 @@ function Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)
     end
 end
 
--- Lo que el peligro de la zona resta a las tiradas (0 si no hay o el equipo protege)
+-- What the zone hazard takes off rolls (0 if there is none or the gear protects)
 function Chapters:HazardPenalty(player, gameState)
     local _, def, protected = self:GetHazard(player, gameState.currentEvent)
     if not def or protected then return 0 end
     return def.penalty or 0
 end
 
--- Tirada de stat: stat + 1d10 >= dc (menos la penalizacion del peligro de la zona)
+-- Stat roll: stat + 1d10 >= dc (minus the zone hazard penalty)
 function Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)
     local statValue = math.floor(player.stats[event.stat] or 0)
     local roll = math.random(1, 10)
@@ -668,7 +671,7 @@ function Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)
     local total = statValue + roll - penalty
     local passed = total >= event.dc
 
-    -- text (opcional): qué se intenta, antes del resultado
+    -- text (optional): what is attempted, before the result
     if event.text then
         Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
     end
@@ -687,26 +690,26 @@ function Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)
     return {type = "check", passed = passed}
 end
 
--- Bifurcación: salta al instante a onTrue si se cumplen sus condiciones (ver CheckCondition)
--- y si no a onFalse. No escribe nada ni espera a Z.
+-- Branch: jumps at once to onTrue if its conditions hold (see CheckCondition)
+-- and otherwise to onFalse. Writes nothing and does not wait for Z.
 function Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)
     local target = self:CheckCondition(event, player, gameState) and event.onTrue or event.onFalse
     if target and self:GetEvent(player.chapter, target) then
         return self:ExecuteEvent(target, player, gameState, log, logIcons, Utils)
     end
-    -- Datos rotos: no bloquear la partida
+    -- Broken data: do not block the game
     gameState.waitingForInput = true
     gameState.nextEvent = nil
     return {type = "branch"}
 end
 
--- Descanso: 50% de la vida, maná lleno, +40 sueño, -10 hambre
+-- Rest: 50% of health, full mana, +40 sleep, -10 hunger
 function Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)
     player:plusHealth(math.floor(player.maxHealth * 0.5))
     player.mana = player.maxMana
     player.sleepyness = math.min(100, player.sleepyness + 40)
     player.hunger = math.max(0, player.hunger - 10)
-    gameState.clock = (gameState.clock or 0) + 15  -- los comerciantes reponen (Trader.REST_TICKS)
+    gameState.clock = (gameState.clock or 0) + 15  -- the traders restock (Trader.REST_TICKS)
 
     Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
     Utils:AddLogEntry(log, logIcons, 3, 0, "HP and MP restored. +40 sleep, -10 hunger.")
@@ -718,8 +721,8 @@ function Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)
     return {type = "rest"}
 end
 
--- Tienda: abre la pantalla de compra y venta del comerciante (event.trader, de BD.npcs).
--- La maneja GameController mientras gameState.trader exista; al salir con X sigue a nextEvent.
+-- Shop: opens the trader's buy and sell screen (event.trader, from BD.npcs).
+-- GameController handles it while gameState.trader exists; on leaving with X it goes on to nextEvent.
 function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
     if event.text then
         Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
@@ -728,7 +731,7 @@ function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
     gameState.waitingForDecision = false
     gameState.currentDecision = nil
 
-    -- Sin comerciante válido no hay tienda: se sigue la historia con Z
+    -- Without a valid trader there is no shop: the story goes on with Z
     if not (event.trader and BD.npcs[event.trader]) then
         gameState.waitingForInput = true
         gameState.nextEvent = event.nextEvent
@@ -741,20 +744,28 @@ function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
     gameState.trader = {
         npc = event.trader,
         nextEvent = event.nextEvent,
-        tab = "buy",       -- "buy" o "sell"
-        index = 1,         -- ítem seleccionado en la lista de la pestaña (desde 1)
-        onTabs = false,    -- true: el cursor está en las pestañas BUY / SELL
-        scroll = 0,        -- filas de la rejilla desplazadas
-        popup = nil,       -- {amount, timer}: +N / -N de oro en el pie
+        tab = "buy",       -- "buy" or "sell"
+        index = 1,         -- selected item in the tab's list (from 1)
+        onTabs = false,    -- true: the cursor is on the BUY / SELL tabs
+        scroll = 0,        -- grid rows scrolled
+        popup = nil,       -- {amount, timer}: +N / -N gold in the footer
     }
     return {type = "shop"}
 end
 
--- Minijuego: pesca o cartas (Scripts/Core/Minigame.lua). Igual que la tienda: lo maneja
--- GameController mientras gameState.minigame exista y, al acabar, sigue a nextEvent.
---   {type = "minigame", game = "fishing", casts = 3, text = "...", nextEvent = N}
---   {type = "minigame", game = "cards", npc = "pell", bet = 5, text = "...", nextEvent = N}
--- npc (cartas) es el id de BD.npcs que hace de banca: paga con su oro (Trader:GetGold).
+-- Minigame (Scripts/Core/Minigame.lua and the modules it dispatches). Like the shop:
+-- GameController handles it while gameState.minigame exists and, when it ends, goes on to nextEvent
+-- (or to okEvent if the game asks for it: an opened lock).
+--   {type = "minigame", game = "fishing", spot = "docks", casts = 3, text = "...", nextEvent = N}
+--   {type = "minigame", game = "cards" | "twentyone" | "darts", npc = "pell", bet = 5, nextEvent = N}
+--   {type = "minigame", game = "lockpick", level = 2, flag = "...", loot = "...", okEvent = M, nextEvent = N}
+--   {type = "minigame", game = "loot", loot = "...", flag = "...", title = "...", nextEvent = N}
+--   {type = "minigame", game = "bounty", board = "gearford", nextEvent = N}
+-- npc (betting games) is the BD.npcs id acting as the bank: pays with its gold (Trader:GetGold).
+local MINIGAMES = {fishing = true, lockpick = true, loot = true, bounty = true,
+    cards = "npc", twentyone = "npc", darts = "npc"}
+local MINIGAME_FIELDS = {"game", "npc", "bet", "casts", "spot", "level", "flag", "loot", "title", "okEvent", "board", "nextEvent"}
+
 function Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)
     if event.text then
         Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
@@ -763,8 +774,9 @@ function Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)
     gameState.waitingForDecision = false
     gameState.currentDecision = nil
 
-    -- Juego desconocido (o cartas sin banca): se sigue la historia con Z
-    local ok = event.game == "fishing" or (event.game == "cards" and event.npc and BD.npcs[event.npc])
+    -- Unknown game (or cards without a bank): the story goes on with Z
+    local kind = MINIGAMES[event.game]
+    local ok = kind == true or (kind == "npc" and event.npc and BD.npcs[event.npc])
     if not ok then
         gameState.waitingForInput = true
         gameState.nextEvent = event.nextEvent
@@ -773,26 +785,22 @@ function Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)
 
     gameState.waitingForInput = false
     gameState.nextEvent = nil
-    gameState.minigame = {
-        game = event.game,
-        npc = event.npc,
-        bet = event.bet,
-        casts = event.casts,
-        nextEvent = event.nextEvent,
-    }
+    local state = {}
+    for _, key in ipairs(MINIGAME_FIELDS) do state[key] = event[key] end
+    gameState.minigame = state
     return {type = "minigame"}
 end
 
--- Forja: el herrero sube +1 un arma o una armadura (no accesorios) que lleves, equipada o
--- en el inventario. El nivel va aparte (player.forge[nombre], se guarda) y se ve como "Sword +2".
+-- Forge: the smith raises +1 a weapon or an armour piece (not accessories) you carry, equipped or
+-- in the inventory. The level is kept apart (player.forge[name], saved) and shows as "Sword +2".
 --   {type = "forge", text = "...", question = "...", maxLevel = 2, nextEvent = N}
--- Coste en BD.forge: levels = {{count = 1, gold = 20}, ...} (unidades del material y oro por
--- nivel), materials = {iron = "Iron ingot", ...} (item de cada material) e items = {Sword = "iron",
--- ...} (material de cada pieza; si no sale, `default`). El nivel maximo es el menor de maxLevel y
--- #levels. Es una decision con opciones generadas: una por
--- item mejorable ("Sword +1") y "Leave" (a nextEvent). Al elegir un item, GameController llama a
--- Chapters:Forge y vuelve a abrir la forja con again = true (sin pasar el tick de evento: ni
--- regeneracion, ni hambre, ni peligro de zona).
+-- Cost in BD.forge: levels = {{count = 1, gold = 20}, ...} (material units and gold per
+-- level), materials = {iron = "Iron ingot", ...} (item of each material) and items = {Sword = "iron",
+-- ...} (material of each piece; if missing, `default`). The maximum level is the smaller of maxLevel and
+-- #levels. It is a decision with generated options: one per
+-- upgradable item ("Sword +1") and "Leave" (to nextEvent). On picking an item, GameController calls
+-- Chapters:Forge and reopens the forge with again = true (without the event tick: no
+-- regeneration, no hunger, no zone hazard).
 local FORGE_SLOTS = {"rHand", "lHand", "head", "body", "feet"}
 
 function Chapters:ForgeMax(event)
@@ -800,7 +808,7 @@ function Chapters:ForgeMax(event)
     return math.min(event.maxLevel or #levels, #levels)
 end
 
--- Coste de subir esa pieza a ese nivel: {item, count, gold} (nil si no hay ese nivel)
+-- Cost of raising that piece to that level: {item, count, gold} (nil if there is no such level)
 function Chapters:ForgeCost(itemName, level)
     local forge = BD.forge or {}
     local lv = (forge.levels or {})[level]
@@ -817,7 +825,7 @@ function Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, ag
         if event.text then
             Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
         end
-        -- Precio de cada nivel (en unidades del material de la pieza) y que material usa cada una
+        -- Price of each level (in units of the piece's material) and which material each one uses
         Utils:AddLogEntry(log, logIcons, 1, 0, "Each piece is forged with its material: iron, steel, leather, linen or wood.")
         for level = 1, maxLevel do
             local lv = levels[level]
@@ -826,7 +834,7 @@ function Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, ag
         Utils:AddLogEntry(log, logIcons, 3, 0, event.question or "What should I forge?")
     end
 
-    -- Opciones: lo equipado primero (por hueco) y luego el inventario (por nombre)
+    -- Options: the equipped gear first (by slot) and then the inventory (by name)
     local options, seen = {}, {}
     local function add(name)
         if not name or seen[name] then return end
@@ -852,14 +860,14 @@ function Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, ag
     gameState.currentDecision = {question = event.question or "What should I forge?", options = options}
     gameState.waitingForDecision = true
 
-    -- Autoguardado (como en las decisiones): al cargar se vuelve a abrir la forja
+    -- Autosave (as in decisions): on loading, the forge opens again
     if gameState.onDecisionReached then
         gameState.onDecisionReached()
     end
     return {type = "decision", options = options}
 end
 
--- Mejora el item un nivel si llevas el material y el oro. Devuelve true si lo ha forjado.
+-- Upgrades the item one level if you carry the material and the gold. Returns true if it forged it.
 function Chapters:Forge(option, player, gameState, log, logIcons, Utils)
     local name = option.forge
     local level = player:ForgeLevel(name) + 1
@@ -880,28 +888,117 @@ function Chapters:Forge(option, player, gameState, log, logIcons, Utils)
     return true
 end
 
+-- Sockets: the jeweller (or the smith) sets a gem in a weapon or an armour piece (not accessories).
+-- One socket per piece, apart from the forge; setting another gem destroys the one that was there.
+--   {type = "socket", text = "...", question = "...", gold = 15, nextEvent = N}
+-- Effect of each gem in BD.gems = {Ruby = "2 STR", ...}. It is a decision with options
+-- generated in two steps: first the pieces ("Sword", with " *" if it already has a gem) and "Leave";
+-- on picking one, the gems you carry ("Ruby 2 STR") and "Back". GameController calls
+-- Chapters:Socket and reopens the list with again = true (without the event tick).
+function Chapters:HandleSocket(event, player, gameState, log, logIcons, Utils, again, pickedItem)
+    local cost = event.gold or 0
+    local options = {}
+    local question
+
+    if pickedItem then
+        -- Step 2: which gem
+        local current = player:GemOf(pickedItem)
+        if current then
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s holds a %s. A new gem breaks it.", Lang:T(pickedItem), Lang:T(current)))
+        end
+        local names = {}
+        for name, qty in pairs(player.inventory or {}) do
+            if qty > 0 and player:GemEffect(name) then table.insert(names, name) end
+        end
+        table.sort(names)
+        for _, name in ipairs(names) do
+            table.insert(options, {text = name, suffix = " "..Lang:Tags({player:GemEffect(name)}),
+                socketItem = pickedItem, socketGem = name, socketEvent = event})
+        end
+        if #names == 0 then
+            Utils:AddLogEntry(log, logIcons, 1, 0, "You have no gems.")
+        end
+        table.insert(options, {text = "Back", socketBack = true, socketEvent = event})
+        question = "Which gem?"
+    else
+        -- Step 1: which piece (the equipped gear first and then the inventory)
+        if not again then
+            if event.text then
+                Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
+            end
+            Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("One gem per weapon or armor. %s gold each.", cost))
+        end
+        local seen = {}
+        local function add(name)
+            if not name or seen[name] then return end
+            seen[name] = true
+            if player:CanForge(Utils:GetItemData(name)) then
+                table.insert(options, {text = name, suffix = player:GemOf(name) and " *" or nil,
+                    socketItem = name, socketEvent = event})
+            end
+        end
+        for _, slot in ipairs(FORGE_SLOTS) do add(player.equipment[slot]) end
+        local names = {}
+        for name in pairs(player.inventory or {}) do table.insert(names, name) end
+        table.sort(names)
+        for _, name in ipairs(names) do add(name) end
+        table.insert(options, {text = "Leave", nextEvent = event.nextEvent})
+        question = event.question or "Set a gem in what?"
+    end
+    Utils:AddLogEntry(log, logIcons, 3, 0, question)
+
+    gameState.waitingForInput = false
+    gameState.nextEvent = nil
+    gameState.currentDecision = {question = question, options = options}
+    gameState.waitingForDecision = true
+
+    -- Autosave (like the forge): on loading, the list of pieces opens again
+    if gameState.onDecisionReached then
+        gameState.onDecisionReached()
+    end
+    return {type = "decision", options = options}
+end
+
+-- Sets the chosen gem if you have the gold. Returns true if it set it.
+function Chapters:Socket(option, player, gameState, log, logIcons, Utils)
+    local item, gem = option.socketItem, option.socketGem
+    local cost = (option.socketEvent and option.socketEvent.gold) or 0
+    if (player.inventory[gem] or 0) < 1 or not player:GemEffect(gem) then return false end
+    if player.gold < cost then
+        Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("You need %s gold.", cost))
+        Sound:Play("error")
+        return false
+    end
+    player:removeItemFromInventory(gem, 1)
+    player.gold = player.gold - cost
+    player:SetGem(item, gem)
+    Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s set in %s: %s", Lang:T(gem), Lang:T(item), Lang:Tags({player:GemEffect(gem)})))
+    Sound:Seq("upgrade")
+    return true
+end
+
 function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 3, 0, event.text)
     Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("End of Chapter %s", player.chapter))
     Sound:Jingle("chapter")
 
-    -- Solo se pasa al siguiente capítulo si existe su evento de entrada (startEvent, o 0).
-    -- Si no, final limpio.
+    -- Only move to the next chapter if its entry event exists (startEvent, or 0).
+    -- Otherwise, a clean ending.
     local startEvent = event.startEvent or 0
     if event.nextChapter and self:GetEvent(event.nextChapter, startEvent) then
-        -- Mientras se espera Z sigue el fondo del capitulo que acaba: el nuevo solo se ve
-        -- en su tarjeta de titulo (DrawBackground lee heldBackground)
+        -- While waiting for Z the background of the ending chapter stays: the new one only shows
+        -- on its title card (DrawBackground reads heldBackground)
         gameState.heldBackground = {chapter = player.chapter, event = gameState.currentEvent}
-        gameState.resume = {}  -- los lugares retomables son del capitulo que acaba
+        gameState.resume = {}  -- the resumable places belong to the ending chapter
         player.chapter = event.nextChapter
         player.subChapter = event.nextSubchapter
 
-        -- El fondo pasa ya a la fase del evento de entrada (si no, mientras se espera Z,
-        -- se buscaría el id del chapter_end en el capítulo nuevo)
+        -- The background moves now to the entry event's phase (otherwise, while waiting for Z,
+        -- the chapter_end id would be looked up in the new chapter)
         gameState.currentEvent = startEvent
-        gameState.chapterCardFor = event.nextChapter  -- tarjeta de titulo al pulsar Z
+        gameState.chapterCardFor = event.nextChapter  -- title card on pressing Z
 
-        -- Z arranca el capítulo nuevo desde su evento de entrada
+        -- Z starts the new chapter from its entry event
         gameState.waitingForInput = true
         gameState.nextEvent = startEvent
         return {type = "chapter_end"}

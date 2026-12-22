@@ -104,16 +104,20 @@ function Player:new(chapter, subChapter, gold, name, level, exp, expToNextLevel,
 
         recipes = {},
         
-        -- Mejoras de forja: forge[nombre del item] = nivel (1..3). Va por tipo de item
-        -- (todas las "Sword" comparten nivel) y se guarda con la partida (data.forge)
+        -- Forge upgrades: forge[item name] = level (1..3). Goes by item type
+        -- (all "Sword"s share a level) and is saved with the game (data.forge)
         forge = {},
+
+        -- Socketed gems: gems[item name] = gem name (BD.gems gives its effect).
+        -- Like the forge, goes by item type and is saved (data.gems)
+        gems = {},
 
         -- Status effects
         immunity = {},      -- Player never has immunities by default
         buffs = {},         -- Active buffs
         debuffs = {},       -- Active debuffs
 
-        hitTimer = 0        -- > 0: borde rojo en la pantalla principal al recibir daño
+        hitTimer = 0        -- > 0: red border on the main screen on taking damage
     }
     setmetatable(obj, self)
     self.__index = self
@@ -159,7 +163,7 @@ function Player:minusMaxHealth(health)
 end
 
 ---------------------------------------------------------------------------
--- mana (mismo patrón que health)
+-- mana (same pattern as health)
 
 function Player:plusMana(mana)
     if (self.mana + mana > self.maxMana) then
@@ -183,7 +187,7 @@ function Player:plusMaxMana(mana)
     else
         self.maxMana = self.maxMana + mana
     end
-    -- processEquipEffects la llama con valor negativo al desequipar
+    -- processEquipEffects calls it with a negative value when unequipping
     if self.mana > self.maxMana then
         self.mana = self.maxMana
     end
@@ -195,7 +199,7 @@ function Player:minusMaxMana(mana)
     else
         self.maxMana = self.maxMana - mana
     end
-    -- El mana actual no puede superar el nuevo máximo
+    -- Current mana cannot go over the new maximum
     if self.mana > self.maxMana then
         self.mana = self.maxMana
     end
@@ -204,36 +208,36 @@ end
 ---------------------------------------------------------------------------
 -- lvl up
 
--- Devuelve cuántos niveles se han subido (0 si ninguno)
+-- Returns how many levels were gained (0 if none)
 function Player:addExp(expGained)
     self.exp = self.exp + expGained
     local levelsGained = 0
 
-    -- Mientras tenga suficiente XP para subir de nivel
+    -- While there is enough XP to level up
     while self.exp >= self.expToNextLevel and self.level < 20 do
         self.exp = self.exp - self.expToNextLevel
         self.level = self.level + 1
         levelsGained = levelsGained + 1
 
-        -- Otorgar puntos de stats
+        -- Grant stat points
         self.points = self.points + 2
 
-        -- Otorgar puntos de skills
+        -- Grant skill points
         self.skillPoints = self.skillPoints + 1
 
-        -- Bonus cada 5 niveles
+        -- Bonus every 5 levels
         if self.level % 5 == 0 then
             self.points = self.points + 2
         end
 
-        -- Más vida y maná máximos
+        -- More max health and mana
         self:plusMaxHealth(5)
         self:plusMaxMana(3)
 
         self.expToNextLevel = CalculateExpToNextLevel(self.level)
     end
 
-    -- Subir de nivel cura del todo
+    -- Levelling up heals fully
     if levelsGained > 0 then
         self.health = self.maxHealth
         self.mana = self.maxMana
@@ -243,14 +247,14 @@ function Player:addExp(expGained)
 end
 
 function CalculateExpToNextLevel(currentLevel)
-    if currentLevel >= 20 then return 9999 end  -- Límite duro
+    if currentLevel >= 20 then return 9999 end  -- Hard limit
     return math.floor(10 * (1.425 ^ (currentLevel - 1)))
 end
 
 ---------------------------------------------------------------------------
 -- stats
 
--- stats = baseStats + bonus del equipo: se suma solo la diferencia para no perder el bonus
+-- stats = baseStats + gear bonus: only the difference is added so the bonus is not lost
 function Player:plusStat(stat, value)
     local old = self.baseStats[stat]
     self.baseStats[stat] = math.min(99, old + value)
@@ -280,7 +284,7 @@ function Player:minusPoints(points)
 end
 
 function Player:updateSubStats()
-    -- Referencia directa a los stats base para mejor legibilidad
+    -- Direct reference to the base stats for readability
     local str = self.stats.strength
     local agi = self.stats.agility
     local dex = self.stats.dexterity
@@ -331,7 +335,7 @@ function Player:updateSubStats()
         end
     end
 
-    -- Actualización completa de todos los subStats
+    -- Full update of every subStat
     self.subStats = {
         attack = baseAttack,
         mAttack = baseMAttack,
@@ -357,7 +361,7 @@ function Player:equipItem(itemName, slot)
         return
     end
 
-    -- Verificar slot válido
+    -- Check the slot is valid
     local validSlots = {
         ["lHand"] = "weapon",
         ["rHand"] = "weapon",
@@ -372,8 +376,8 @@ function Player:equipItem(itemName, slot)
         return
     end
 
-    -- Armas a dos manos: ocupan una mano y dejan la otra vacía.
-    -- Equipar algo en una mano cuando la otra lleva un arma a dos manos también la vacía.
+    -- Two handed weapons: take one hand and leave the other empty.
+    -- Equipping something in one hand while the other holds a two handed weapon also empties it.
     if slot == "lHand" or slot == "rHand" then
         local otherSlot = (slot == "lHand") and "rHand" or "lHand"
         local otherName = self.equipment[otherSlot]
@@ -383,7 +387,7 @@ function Player:equipItem(itemName, slot)
         end
     end
 
-    -- Desequipar item actual si hay uno
+    -- Unequip the current item if there is one
     if self.equipment[slot] then
         local oldItemData = Utils:GetItemData(self.equipment[slot])
         if oldItemData then
@@ -391,7 +395,7 @@ function Player:equipItem(itemName, slot)
         end
     end
 
-    -- Equipar nuevo item
+    -- Equip the new item
     self.equipment[slot] = itemName
     self:applyEquipEffects(itemData)
     self:removeItemFromInventory(itemName, 1)
@@ -428,7 +432,7 @@ end
 function Player:processEquipEffects(itemData, operation)
     if not itemData or not itemData.effectTags then return end
     
-    -- Mapeo de efectos a propiedades y operaciones
+    -- Mapping of effects to properties and operations
     local effectHandlers = {
         -- Stats base
         { pattern = "(%d+) STR",     field = "stats.strength" },
@@ -449,12 +453,18 @@ function Player:processEquipEffects(itemData, operation)
         { pattern = "(%d+) HEALTHR", field = "equipmentStatBonuss.healthRegen" },
         { pattern = "(%d+) MANAR",   field = "equipmentStatBonuss.manaRegen" },
         
-        -- Atributos especiales
+        -- Special attributes
         { pattern = "(%d+) MAXHEALTH", method = "plusMaxHealth" },
         { pattern = "(%d+) MAXMANA",   method = "plusMaxMana" }
     }
 
-    for _, effect in ipairs(itemData.effectTags) do
+    -- The item's tags and, if it has a socketed gem, the gem's
+    local tags = {}
+    for _, t in ipairs(itemData.effectTags) do table.insert(tags, t) end
+    local gemTag = self:GemTag(itemData)
+    if gemTag then table.insert(tags, gemTag) end
+
+    for _, effect in ipairs(tags) do
         for _, handler in ipairs(effectHandlers) do
             local value = effect:match(handler.pattern)
             if value then
@@ -474,7 +484,7 @@ function Player:processEquipEffects(itemData, operation)
         end
     end
     
-    -- Bonus de forja: +nivel DMG en armas, +nivel DEF en armaduras (no en accesorios)
+    -- Forge bonus: +level DMG on weapons, +level DEF on armour (not on accessories)
     local field, level = self:ForgeBonus(itemData)
     if field then
         self.equipmentStatBonuss[field] = self.equipmentStatBonuss[field] + operation(level)
@@ -484,9 +494,9 @@ function Player:processEquipEffects(itemData, operation)
 end
 
 ---------------------------------------------------------------------------
--- forja (evento "forge" de Chapters)
+-- forge ("forge" event in Chapters)
 
--- Se puede forjar: armas y armaduras de cabeza, cuerpo y pies (los accesorios no)
+-- Can be forged: weapons and head, body and feet armour (not accessories)
 function Player:CanForge(itemData)
     if not itemData then return false end
     return itemData.type == "weapon" or (itemData.type == "armor" and itemData.subType ~= "accesory")
@@ -496,15 +506,15 @@ function Player:ForgeLevel(itemName)
     return (self.forge or {})[itemName] or 0
 end
 
--- Sub-stat que sube la forja y cuanto (nil si el item no esta forjado)
+-- Sub-stat the forge raises and by how much (nil if the item is not forged)
 function Player:ForgeBonus(itemData)
     local level = itemData and self:ForgeLevel(itemData.name) or 0
     if level <= 0 or not self:CanForge(itemData) then return nil end
     return itemData.type == "weapon" and "attack" or "defense", level
 end
 
--- Pone el nivel de forja del item. Cada copia equipada (dos espadas, una en cada mano)
--- quita sus efectos con el nivel viejo y los vuelve a poner con el nuevo
+-- Sets the item's forge level. Each equipped copy (two swords, one in each hand)
+-- removes its effects with the old level and puts them back with the new one
 function Player:SetForgeLevel(itemName, level)
     self.forge = self.forge or {}
     local data = Utils:GetItemData(itemName)
@@ -522,9 +532,45 @@ function Player:SetForgeLevel(itemName, level)
 end
 
 ---------------------------------------------------------------------------
+-- gems ("socket" event in Chapters): one socket per weapon or armour piece (not accessories)
+
+-- Effect of a gem ("2 STR"), or nil if it is not a gem
+function Player:GemEffect(gemName)
+    return gemName and (BD.gems or {})[gemName] or nil
+end
+
+function Player:GemOf(itemName)
+    return (self.gems or {})[itemName]
+end
+
+-- Tag of the gem socketed in that item (nil if it has none or cannot be socketed)
+function Player:GemTag(itemData)
+    if not itemData or not self:CanForge(itemData) then return nil end
+    return self:GemEffect(self:GemOf(itemData.name))
+end
+
+-- Sets (or removes, with gemName = nil) the item's gem. Like SetForgeLevel: each equipped
+-- copy removes its effects with the old gem and puts them back with the new one
+function Player:SetGem(itemName, gemName)
+    self.gems = self.gems or {}
+    local data = Utils:GetItemData(itemName)
+    local copies = 0
+    for _, name in pairs(self.equipment) do
+        if name == itemName then copies = copies + 1 end
+    end
+    if data then
+        for _ = 1, copies do self:removeEquipEffects(data) end
+    end
+    self.gems[itemName] = gemName
+    if data then
+        for _ = 1, copies do self:applyEquipEffects(data) end
+    end
+end
+
+---------------------------------------------------------------------------
 -- inventory
 
--- Huecos del inventario (6 filas de 5 en la rejilla) y tope de cada pila
+-- Inventory slots (6 rows of 5 in the grid) and the cap of each stack
 Player.MAX_SLOTS = 30
 
 function Player:addItemToInventory(itemName, quantity)
@@ -572,12 +618,12 @@ function Player:useItem(itemName)
         return false 
     end
     
-    -- Procesar efectos
+    -- Process effects
     for _, effect in ipairs(itemData.effectTags) do
         -- HP
         local value = effect:match("(%d+) HP")
         if value then
-            -- Forager: la comida y las pociones curan un 50% mas
+            -- Forager: food and potions heal 50% more
             if self:HasPerk("forager") then
                 value = math.floor(tonumber(value) * 1.5)
             end
@@ -623,7 +669,7 @@ function Player:useItem(itemName)
         end
     end
     
-    -- Sonido: comer si quita hambre; si no, el de pocion
+    -- Sound: eating if it takes away hunger; otherwise, the potion one
     local isFood = false
     for _, effect in ipairs(itemData.effectTags) do
         if effect:match("HUNG") then isFood = true end
@@ -639,7 +685,7 @@ end
 
 function Player:discoverRecipes()
     local allRecipes = {}
-    -- Combinar todas las recetas de BD
+    -- Combine every recipe in BD
     for _, category in ipairs(BD.recipeLists) do
         for _, recipe in ipairs(category) do
             table.insert(allRecipes, recipe)
@@ -648,7 +694,7 @@ function Player:discoverRecipes()
 
     for _, recipe in ipairs(allRecipes) do
         local alreadyKnown = false
-        -- Verificar si ya la conocemos
+        -- Check whether we already know it
         for _, knownRecipe in ipairs(self.recipes) do
             if knownRecipe.name == recipe.name then
                 alreadyKnown = true
@@ -658,7 +704,7 @@ function Player:discoverRecipes()
 
         if not alreadyKnown then
             local hasAnyIngredient = false
-            -- Verificar si tenemos ALGUNO de los ingredientes
+            -- Check whether we have ANY of the ingredients
             for _, ingredient in ipairs(recipe.ingredients) do
                 local quantity, itemName = ingredient:match("(%d+) (.+)")
                 quantity = tonumber(quantity)
@@ -676,7 +722,7 @@ function Player:discoverRecipes()
     end
 end
 
--- Método para verificar ingredientes
+-- Method to check ingredients
 function Player:hasIngredients(recipe)
     for _, ingredient in ipairs(recipe.ingredients) do
         local quantity, itemName = ingredient:match("(%d+) (.+)")
@@ -688,106 +734,73 @@ function Player:hasIngredients(recipe)
     return true
 end
 
--- La herramienta de la receta (recipe.tool) en el inventario; sin tool, siempre true
+-- The recipe's tool (recipe.tool) in the inventory; without tool, always true
 function Player:hasTool(recipe)
     return not recipe.tool or (self.inventory[recipe.tool] or 0) > 0
 end
 
-function Player:executeRecipe(recipe)
-    -- Verificar que tenemos todos los ingredientes y la herramienta (que no se gasta)
+-- Item a recipe makes ("Sword Recipe" -> "Sword")
+function Player.RecipeResult(recipe)
+    return (recipe.name:gsub(" Recipe", ""))
+end
+
+-- Room in the bag for `amount` of the result once the ingredients are spent
+-- (an ingredient used up frees its slot)
+function Player:hasRoomFor(recipe, amount)
+    local result = Player.RecipeResult(recipe)
+    local current = self.inventory[result] or 0
+    if current > 0 then return current + amount <= 99 end
+    if self:countInventoryItems() < Player.MAX_SLOTS then return true end
+    for _, ingredient in ipairs(recipe.ingredients) do
+        local quantity, itemName = ingredient:match("(%d+) (.+)")
+        if (self.inventory[itemName] or 0) == tonumber(quantity) then return true end
+    end
+    return false
+end
+
+-- Checks a recipe without spending anything. Returns true, or false and the reason.
+function Player:CanCraft(recipe)
     if not self:hasIngredients(recipe) then
         return false, "Missing ingredients!"
     end
     if not self:hasTool(recipe) then
         return false, Lang:F("Tool needed: %s", Lang:T(recipe.tool))
     end
-    
-    -- Eliminar los ingredientes
-    for _, ingredient in ipairs(recipe.ingredients) do
-        local quantity, itemName = ingredient:match("(%d+) (.+)")
-        quantity = tonumber(quantity)
-        self:removeItemFromInventory(itemName, quantity)
-    end
-    
-    -- Añadir el item resultante
-    local resultItemName = recipe.name:gsub(" Recipe", "")
-    
-    -- Si el item ya existe en el inventario, solo incrementamos su cantidad
-    if self.inventory[resultItemName] then
-        local success = self:addItemToInventory(resultItemName, 1)
-        if not success then
-            -- Si falla al incrementar, devolvemos los ingredientes
-            for _, ingredient in ipairs(recipe.ingredients) do
-                local quantity, itemName = ingredient:match("(%d+) (.+)")
-                quantity = tonumber(quantity)
-                self:addItemToInventory(itemName, quantity)
-            end
-            return false, "Not enough inventory space"
-        end
-        return true, "Recipe completed!"
-    end
-    
-    -- Si es un item nuevo, verificamos si hay espacio en el inventario
-    if self:countInventoryItems() >= Player.MAX_SLOTS then
-        -- Si no hay espacio, devolvemos los ingredientes
-        for _, ingredient in ipairs(recipe.ingredients) do
-            local quantity, itemName = ingredient:match("(%d+) (.+)")
-            quantity = tonumber(quantity)
-            self:addItemToInventory(itemName, quantity)
-        end
-        return false, "Inventory full (30 slots max)"
-    end
-    
-    -- Si hay espacio, procedemos a añadir el item nuevo
-    local itemData = Utils:GetItemData(resultItemName)
-    if not itemData then
-        -- Si no encontramos el item, devolvemos los ingredientes
-        for _, ingredient in ipairs(recipe.ingredients) do
-            local quantity, itemName = ingredient:match("(%d+) (.+)")
-            quantity = tonumber(quantity)
-            self:addItemToInventory(itemName, quantity)
-        end
+    if not Utils:GetItemData(Player.RecipeResult(recipe)) then
         return false, "Error: Result item not found"
     end
-    
-    -- Encontrar el sprite más alto usado en el inventario
-    local maxSpriteY = 0
-    local maxSpriteX = 0
-    for name, _ in pairs(self.inventory) do
-        local data = Utils:GetItemData(name)
-        if data and data.spr then
-            if data.spr[2] > maxSpriteY then
-                maxSpriteY = data.spr[2]
-                maxSpriteX = data.spr[1]
-            elseif data.spr[2] == maxSpriteY and data.spr[1] > maxSpriteX then
-                maxSpriteX = data.spr[1]
-            end
-        end
+    if not self:hasRoomFor(recipe, recipe.yield or 1) then
+        return false, "Inventory full (30 slots max)"
     end
-    
-    -- Guardar temporalmente el sprite original
-    local originalSpr = itemData.spr
-    
-    -- Temporalmente modificar el sprite solo para este item
-    itemData.spr = {maxSpriteX + 1, maxSpriteY}
-    
-    -- Añadir el item
-    local success = self:addItemToInventory(resultItemName, 1)
-    
-    -- Restaurar el sprite original
-    itemData.spr = originalSpr
-    
-    if not success then
-        -- Si falla al añadir, devolvemos los ingredientes
+    return true
+end
+
+-- Crafts a recipe: spends the ingredients (the tool stays) and adds recipe.yield units
+-- of the result (1 by default) plus `extra` (crafting minigame bonus).
+-- Returns ok and a message. If the bonus does not fit, it crafts without it.
+function Player:executeRecipe(recipe, extra)
+    local ok, reason = self:CanCraft(recipe)
+    if not ok then return false, reason end
+
+    local amount = (recipe.yield or 1) + (extra or 0)
+    if extra and extra > 0 and not self:hasRoomFor(recipe, amount) then
+        amount = recipe.yield or 1
+    end
+
+    for _, ingredient in ipairs(recipe.ingredients) do
+        local quantity, itemName = ingredient:match("(%d+) (.+)")
+        self:removeItemFromInventory(itemName, tonumber(quantity))
+    end
+
+    if not self:addItemToInventory(Player.RecipeResult(recipe), amount) then
+        -- Should not happen (hasRoomFor said yes): give the ingredients back
         for _, ingredient in ipairs(recipe.ingredients) do
             local quantity, itemName = ingredient:match("(%d+) (.+)")
-            quantity = tonumber(quantity)
-            self:addItemToInventory(itemName, quantity)
+            self:addItemToInventory(itemName, tonumber(quantity))
         end
-        return false, "Error adding item"
+        return false, "Not enough inventory space"
     end
-    
-    return true, "Recipe completed!"
+    return true, "Recipe completed!", amount
 end
 
 ---------------------------------------------------------------------------
@@ -800,14 +813,14 @@ function Player:UpdateBuffs(log, logIcons, Utils)
     if not self.buffs then self.buffs = {} return end
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 
-    -- Regen (10% de la vida máxima, ver CombatSystem:DotDamage)
+    -- Regen (10% of max health, see CombatSystem:DotDamage)
     if self.buffs.regen and self.buffs.regen > 0 and self.health < self.maxHealth then
         local heal = CombatSystem:DotDamage(self, "regen")
         self:plusHealth(heal)
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Regen heals %s HP!", heal))
     end
 
-    -- Todos los buffs descuentan un turno (efectos en updateSubStats)
+    -- Every buff counts down a turn (effects in updateSubStats)
     for buffName, turnsLeft in pairs(self.buffs) do
         if turnsLeft > 0 and turnsLeft < PERMANENT then
             self.buffs[buffName] = turnsLeft - 1
@@ -821,7 +834,7 @@ function Player:UpdateDebuffs(log, logIcons, Utils)
     if not self.debuffs then self.debuffs = {} return end
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 
-    -- Daño por turno (bleeding, poison, burn), escalado con la vida máxima
+    -- Damage per turn (bleeding, poison, burn), scaled with max health
     for _, dot in ipairs({"bleeding", "poison", "burn"}) do
         if self.debuffs[dot] and self.debuffs[dot] > 0 then
             local dmg = CombatSystem:DotDamage(self, dot)
@@ -830,7 +843,7 @@ function Player:UpdateDebuffs(log, logIcons, Utils)
         end
     end
 
-    -- Todos los debuffs descuentan un turno (freeze/paralyze en CanAct, confusion al actuar)
+    -- Every debuff counts down a turn (freeze/paralyze in CanAct, confusion on acting)
     for name, turnsLeft in pairs(self.debuffs) do
         if turnsLeft > 0 and turnsLeft < PERMANENT then
             self.debuffs[name] = turnsLeft - 1
@@ -859,7 +872,7 @@ end
 ---------------------------------------------------------------------------
 -- Hunger and Sleep Decay System
 
--- true si algun ítem equipado lleva ese effectTag tal cual ("WARM", "LIGHT"...): peligros de zona
+-- true if some equipped item carries that effectTag as is ("WARM", "LIGHT"...): zone hazards
 function Player:HasTag(tag)
     if not tag then return false end
     for _, itemName in pairs(self.equipment or {}) do
@@ -871,7 +884,7 @@ function Player:HasTag(tag)
     return false
 end
 
--- ¿Tiene aprendida una pasiva con este perk? (BD.skills[].perk: "iron_gut", "forager")
+-- Has a passive with this perk been learned? (BD.skills[].perk: "iron_gut", "forager")
 function Player:HasPerk(perk)
     for _, id in ipairs(self.skills or {}) do
         for _, data in ipairs(BD.skills) do
@@ -882,7 +895,7 @@ function Player:HasPerk(perk)
 end
 
 function Player:ApplyHungerSleepDecay(log, logIcons, Utils)
-    -- Iron Gut: el hambre y el sueño solo bajan una ronda de cada dos
+    -- Iron Gut: hunger and sleep only drop one round out of two
     if self:HasPerk("iron_gut") then
         self.decayTick = ((self.decayTick or 0) + 1) % 2
         if self.decayTick == 1 then return end

@@ -1,24 +1,24 @@
--- C1Chapters.lua - Capitulos del cartucho 1. Cartridge:Load los pone en Chapters.list.
--- Los eventos usan las claves de BD (que rellena C1Data) y los fondos de C1Main (sheets.backgrounds).
+-- C1Chapters.lua - Chapters of cartridge 1. Cartridge:Load puts them in Chapters.list.
+-- Events use the BD keys (filled by C1Data) and the backgrounds of C1Main (sheets.backgrounds).
 local C1Chapters = {}
 
 ---------------------------------------------------------------------------
 -- CHAPTER 0: "Awakening in Darkness"
 --
--- Grafo de eventos (ids):
---   0 -> 1 {Look around: 2 -> combate 100 -> 3 | Go forward: 3 | Search for exit: 10}
+-- Event graph (ids):
+--   0 -> 1 {Look around: 2 -> combat 100 -> 3 | Go forward: 3 | Search for exit: 10}
 --   3 -> 4 {Go forward: 5 | Find exit: 10}
---   10 -> combate 104 (babosa) -> 11 (provisiones) -> 12 -> 5
---   5 -> combate 101 (rata + murcielago) -> 6 -> 7 tirada AGI {pasa: 8 -> 50 | falla: 9 -> 13 -> combate 105 (arana) -> 50}
---   50 -> 51 {Trade: 52 tienda -> 51 | Rest: 53 -> 56 {Trade: 57 -> 56 | Move on: 14} | Move on: 14}
---   14 -> combate 103 (cucaracha) -> 15 -> combate 102 (jefe: rata de la plaga + rata alfa)
---   -> 20 -> 21 {Climb stairs: 30 | Explore tunnel: 40}  (fin de capitulo)
+--   10 -> combat 104 (slug) -> 11 (supplies) -> 12 -> 5
+--   5 -> combat 101 (rat + bat) -> 6 -> 7 roll AGI {pass: 8 -> 50 | fail: 9 -> 13 -> combat 105 (spider) -> 50}
+--   50 -> 51 {Trade: 52 shop -> 51 | Rest: 53 -> 56 {Trade: 57 -> 56 | Move on: 14} | Move on: 14}
+--   14 -> combat 103 (cockroach) -> 15 -> combat 102 (boss: plague rat + alpha rat)
+--   -> 20 -> 21 {Climb stairs: 30 | Explore tunnel: 40}  (chapter end)
 --
--- onFlee: a donde va el jugador si huye (sin recompensas). Sin onFlee no se puede huir (jefes).
--- Huir de la babosa (104) salta el almacen: vuelve al camino (12) sin las provisiones.
+-- onFlee: where the player goes on fleeing (no rewards). Without onFlee there is no fleeing (bosses).
+-- Fleeing the slug (104) skips the storeroom: back to the path (12) without the supplies.
 
--- npc = "id": mientras dure el evento, video1 pinta ese NPC de BD.npcs (retrato, nombre y oro).
--- Los eventos "shop" llevan trader = "id": abren la tienda de ese NPC (su stock está en BD.npcs).
+-- npc = "id": while the event lasts, video1 draws that NPC from BD.npcs (portrait, name and gold).
+-- "shop" events carry trader = "id": they open that NPC's shop (its stock is in BD.npcs).
 
 C1Chapters.CHAPTER_0 = {
     id = 0,
@@ -34,7 +34,7 @@ C1Chapters.CHAPTER_0 = {
         }
     },
 
-    -- ==================== PLACES (mapa, tecla M: id del nodo de C1Map -> eventos) ====================
+    -- ==================== PLACES (map, M key: C1Map node id -> events) ====================
     places = {
         drain = {0, 1, 2, 3, 4, 100},
         storeroom = {10, 11, 12, 104},
@@ -111,7 +111,7 @@ C1Chapters.CHAPTER_0 = {
             onDefeat = "game_over"
         },
 
-        -- La grieta: tirada de agilidad
+        -- The crack: agility roll
         [6] = {
             type = "dialogue",
             text = "A wide crack splits the tunnel floor. You must jump.",
@@ -139,7 +139,7 @@ C1Chapters.CHAPTER_0 = {
             nextEvent = 13
         },
 
-        -- Al caer, la araña del nido de la grieta sale a por ti
+        -- On falling, the spider from the crack's nest comes for you
         [13] = {
             type = "dialogue",
             text = "Sticky threads cling to your hands... Something skitters down!",
@@ -154,7 +154,7 @@ C1Chapters.CHAPTER_0 = {
             onDefeat = "game_over"
         },
 
-        -- El chatarrero
+        -- The scrapper
         [50] = {
             type = "dialogue",
             npc = "scavenger",
@@ -188,7 +188,7 @@ C1Chapters.CHAPTER_0 = {
             nextEvent = 56
         },
 
-        -- Después de descansar ya no se puede volver a descansar
+        -- After resting you cannot rest again
         [56] = {
             type = "decision",
             npc = "scavenger",
@@ -259,8 +259,8 @@ C1Chapters.CHAPTER_0 = {
 
         [102] = {
             type = "combat",
-            boss = true,  -- musica de jefe
-            enemyIds = {7, 3}, -- Plague rat + Alpha Rat (jefe)
+            boss = true,  -- boss music
+            enemyIds = {7, 3}, -- Plague rat + Alpha Rat (boss)
             onVictory = 20,
             onDefeat = "game_over"
         },
@@ -281,7 +281,7 @@ C1Chapters.CHAPTER_0 = {
             }
         },
 
-        -- Ending A: City (el capítulo 1 empieza en la ciudad, evento 0)
+        -- Ending A: City (chapter 1 starts in the city, event 0)
         [30] = {
             type = "chapter_end",
             text = "You climb the stairs and reach a walled town.",
@@ -290,7 +290,7 @@ C1Chapters.CHAPTER_0 = {
             startEvent = 0
         },
 
-        -- Ending B: Dungeons (el capítulo 1 empieza en el túnel, evento 60)
+        -- Ending B: Dungeons (chapter 1 starts in the tunnel, event 60)
         [40] = {
             type = "chapter_end",
             text = "You delve into the dark tunnel...",
@@ -304,63 +304,63 @@ C1Chapters.CHAPTER_0 = {
 ---------------------------------------------------------------------------
 -- CHAPTER 1: "The Surface"
 --
--- Se entra por el chapter_end del capítulo 0: las escaleras (30) llevan a la ciudad
--- (startEvent 0) y el túnel (40) al túnel de las catacumbas (startEvent 60).
--- Ciudad medieval con toques steampunk: el gran reloj de latón se paró la noche en que
--- los muertos despertaron bajo el cementerio. Sir Aldric, el antiguo capitán de la guardia,
--- no descansa porque unos ladrones de tumbas le robaron su sello.
+-- Entered through chapter 0's chapter_end: the stairs (30) lead to the city
+-- (startEvent 0) and the tunnel (40) to the catacombs tunnel (startEvent 60).
+-- Medieval city with steampunk touches: the great brass clock stopped the night
+-- the dead woke under the graveyard. Sir Aldric, the old captain of the guard,
+-- cannot rest because some grave robbers stole his seal.
 --
--- Flags de historia (setFlag en el evento; las opciones y los "branch" los consultan):
---   seen_town    ha llegado a la plaza          bounty       aceptó la recompensa del alguacil
---   reeve_gift   ya recibió su poción
---   know_seal    sabe lo del sello robado       has_seal     tiene el sello de Aldric
---   blessed      el cura le bendijo             tinker_job / tinker_done   encargo del tinker
---   wrestled     ya echó el pulso               alleys_safe / roofs_done   callejones hechos
---   graves_done  registró las tumbas            gate_open    la reja de la cripta está abierta
+-- Story flags (setFlag in the event; options and "branch" events check them):
+--   seen_town    reached the square             bounty       took the reeve's bounty
+--   reeve_gift   already got his potion
+--   know_seal    knows about the stolen seal    has_seal     has Aldric's seal
+--   blessed      the priest blessed them        tinker_job / tinker_done   the tinker's job
+--   wrestled     already arm wrestled           alleys_safe / roofs_done   alleys done
+--   graves_done  searched the graves            gate_open    the crypt gate is open
 --   tunnel_bones / crypt_done / ossuary_done / flooded_done / armory_done / rested_tomb
 --
--- Grafo de eventos (ids). [cond] = la opción solo sale si se cumple.
--- PLAZA: 0 -> 1 -> 2 -> 3 {Market: 10 | Rusty Cog tavern: 20 | Back alleys: 30 | Churchyard: 50}
--- MERCADO: 10 -> 11 (tinker) {Trade: 12 tienda -> 11 | Ask about the town: 13 -> 14 -> 11
+-- Event graph (ids). [cond] = the option only shows if it holds.
+-- SQUARE: 0 -> 1 -> 2 -> 3 {Market: 10 | Rusty Cog tavern: 20 | Back alleys: 30 | Churchyard: 50}
+-- MARKET: 10 -> 11 (tinker) {Trade: 12 shop -> 11 | Ask about the town: 13 -> 14 -> 11
 --   | Offer help [no tinker_job]: 15 -> 11
---   | Give 2 Iron ore [tinker_job, no tinker_done, 2 Iron ore]: 16 recompensa -> 17 -> 11 | Leave: 3}
--- TABERNA: 20 -> 21 {Rent a room (5g) [5 oro]: 22 -> 28 descanso -> 21
---   | Talk to someone: 23 {The reeve: 24 -> 25 branch [no reeve_gift: 26 poción] -> 23
+--   | Give 2 Iron ore [tinker_job, no tinker_done, 2 Iron ore]: 16 reward -> 17 -> 11 | Leave: 3}
+-- TAVERN: 20 -> 21 {Rent a room (5g) [5 gold]: 22 -> 28 rest -> 21
+--   | Talk to someone: 23 {The reeve: 24 -> 25 branch [no reeve_gift: 26 potion] -> 23
 --                        | Hooded stranger: 27 -> 18 -> 23 | Never mind: 21}
---   | Arm wrestling (5g) [5 oro, no wrestled]: 4 tirada STR dc11 {pasa: 5 | falla: 6} -> 21
+--   | Arm wrestling (5g) [5 gold, no wrestled]: 4 roll STR dc11 {pass: 5 | fail: 6} -> 21
 --   | Leave: 3}
--- CALLEJONES: 30 branch [alleys_safe: 33 | si no: 31 -> combate 100 (perro; huir: 3) -> 32] -> 33
---   33 {Climb the roofs [no roofs_done]: 34 tirada AGI dc10 {pasa: 35 | falla: 36 -> combate 101
---        (perro rabioso + perro; huir: 33) -> 39} -> 33
---      | Visit the fence: 37 -> 38 (chatarrero) {Trade: 7 tienda -> 38
---        | Ask about the seal [know_seal, no has_seal]: 8 -> 9 {Pay 40 gold [40 oro]: 19 -> 38 | Too much: 38}
+-- ALLEYS: 30 branch [alleys_safe: 33 | else: 31 -> combat 100 (dog; flee: 3) -> 32] -> 33
+--   33 {Climb the roofs [no roofs_done]: 34 roll AGI dc10 {pass: 35 | fail: 36 -> combat 101
+--        (rabid dog + dog; flee: 33) -> 39} -> 33
+--      | Visit the fence: 37 -> 38 (chatarrero) {Trade: 7 shop -> 38
+--        | Ask about the seal [know_seal, no has_seal]: 8 -> 9 {Pay 40 gold [40 gold]: 19 -> 38 | Too much: 38}
 --        | Leave: 33}
 --      | Sewer grate: 40 -> 60 | Go back: 3}
--- CEMENTERIO: 50 -> 51 {Chapel: 52 -> 53 -> 54 branch [no blessed: 55 bendición] -> 51
---   | Search the graves [no graves_done]: 56 tirada DEX dc10 {pasa: 57 | falla: combate 106 (2 ratas; huir: 51) -> 58} -> 51
---   | Crypt gate [no gate_open]: 59 tirada STR dc9 {pasa: 70 | falla: 41 (-5 HP) -> 70}
+-- GRAVEYARD: 50 -> 51 {Chapel: 52 -> 53 -> 54 branch [no blessed: 55 blessing] -> 51
+--   | Search the graves [no graves_done]: 56 roll DEX dc10 {pass: 57 | fail: combat 106 (2 rats; flee: 51) -> 58} -> 51
+--   | Crypt gate [no gate_open]: 59 roll STR dc9 {pass: 70 | fail: 41 (-5 HP) -> 70}
 --   | Go down [gate_open]: 70 | Go back: 3}
--- TÚNEL: 60 -> 61 {Follow the bones [no tunnel_bones]: combate 102 (esqueleto; huir: 61) -> 62 -> 70
---   | Follow the water: 63 -> 64 descanso -> 70 | Ladder up: 65 branch [seen_town: 3 | si no: 0]}
--- CATACUMBAS: 70 -> 71 {Crypt [no crypt_done]: 72 -> combate 103 (2 esqueletos; huir: 71) -> 73 -> 71
---   | Ossuary [no ossuary_done]: 75 tirada INT dc10 {pasa: 77 branch [has_seal: 78 | si no: 76 sello]
---     | falla: combate 104
---     (araña + esqueleto; huir: 71) -> 74} -> 71
+-- TUNNEL: 60 -> 61 {Follow the bones [no tunnel_bones]: combat 102 (skeleton; flee: 61) -> 62 -> 70
+--   | Follow the water: 63 -> 64 rest -> 70 | Ladder up: 65 branch [seen_town: 3 | else: 0]}
+-- CATACOMBS: 70 -> 71 {Crypt [no crypt_done]: 72 -> combat 103 (2 skeletons; flee: 71) -> 73 -> 71
+--   | Ossuary [no ossuary_done]: 75 INT roll dc10 {pass: 77 branch [has_seal: 78 | else: 76 seal]
+--     | fail: combat 104
+--     (spider + skeleton; flee: 71) -> 74} -> 71
 --   | Go deeper: 80 | Climb to churchyard: 50}
--- GALERÍAS: 80 -> 81 {Flooded hall [no flooded_done]: 82 -> combate 107 (2 murciélagos; huir: 81) -> 83 -> 81
---   | Old armory [no armory_done]: 85 -> combate 108 (guardia esqueleto; huir: 81) -> 86 -> 81
+-- GALLERIES: 80 -> 81 {Flooded hall [no flooded_done]: 82 -> combat 107 (2 bats; flee: 81) -> 83 -> 81
+--   | Old armory [no armory_done]: 85 -> combat 108 (guard skeleton; flee: 81) -> 86 -> 81
 --   | Sealed door: 90 -> 91 | Go back: 71}
--- TUMBA: 91 {Rest first [no rested_tomb]: 92 descanso -> 91 | Open the door: 93 | Go back: 81}
---   93 -> 94 branch [has_seal: 95 | si no: combate 105]
---   95 {Lay him to rest [blessed]: 98 -> 89 | Show the seal: 96 -> combate 109 (jefe sin escudo) | Fight: combate 105}
---   combates 105 / 109 (jefe, sin huida) -> 97 -> 99
--- FINAL (ciudad): 99 -> 87 branch [bounty: 88 recompensa -> 66 | si no: 66]
---   66 branch [tinker_done: 84 (el reloj vuelve a sonar) -> 67 | si no: 67]
---   67 (revela Gearford y Saltmere) -> 68 (revela Whisperwood) -> 69 fin de capítulo (fin del acto 1)
---   (sigue en el capítulo 2, Whisperwood, por su evento 0)
+-- TOMB: 91 {Rest first [no rested_tomb]: 92 rest -> 91 | Open the door: 93 | Go back: 81}
+--   93 -> 94 branch [has_seal: 95 | else: combat 105]
+--   95 {Lay him to rest [blessed]: 98 -> 89 | Show the seal: 96 -> combat 109 (boss without shield) | Fight: combat 105}
+--   combats 105 / 109 (boss, no fleeing) -> 97 -> 99
+-- ENDING (city): 99 -> 87 branch [bounty: 88 reward -> 66 | else: 66]
+--   66 branch [tinker_done: 84 (the clock rings again) -> 67 | else: 67]
+--   67 (reveals Gearford and Saltmere) -> 68 (reveals Whisperwood) -> 69 chapter end (end of act 1)
+--   (continues in chapter 2, Whisperwood, through its event 0)
 --
--- Ninguna recompensa se repite: los sitios ya hechos se esconden con [no flag]. Se puede
--- volver de las catacumbas a la ciudad (cementerio o escalera del túnel) y regresar.
+-- No reward repeats: places already done are hidden with [no flag]. You can
+-- go back from the catacombs to the city (graveyard or tunnel ladder) and return.
 
 C1Chapters.CHAPTER_1 = {
     id = 1,
@@ -385,20 +385,20 @@ C1Chapters.CHAPTER_1 = {
         }
     },
 
-    -- ==================== PLACES (mapa, tecla M: id del nodo de C1Map -> eventos) ====================
+    -- ==================== PLACES (map, M key: C1Map node id -> events) ====================
     places = {
         plaza = {0, 1, 2, 3, 66, 67, 68, 69, 84, 87, 88},
         market = {10, 11, 12, 13, 14, 15, 16, 17},
-        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28},
+        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210},
         alleys = {7, 8, 9, 19, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 100, 101},
         churchyard = {41, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 99, 106},
         tunnel = {60, 61, 62, 63, 64, 65, 102},
         catacombs = {70, 71, 72, 73, 74, 75, 76, 77, 78, 103, 104},
-        galleries = {80, 81, 82, 83, 85, 86, 107, 108},
+        galleries = {80, 81, 82, 83, 85, 86, 107, 108, 211},
         tomb = {89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 105, 109},
     },
 
-    -- Viaje rápido desde el mapa (tecla M): lugar -> evento de entrada
+    -- Fast travel from the map (M key): place -> entry event
     hubs = {
         plaza = 3, market = 10, tavern = 20, alleys = 30, churchyard = 50,
         tunnel = 60, catacombs = 70, galleries = 80, tomb = 90,
@@ -406,7 +406,26 @@ C1Chapters.CHAPTER_1 = {
 
     -- ==================== EVENTS ====================
     events = {
-        -- ===== PLAZA =====
+        -- Darts with the scavenger (TavernGames.lua) and the lockpick chest of the galleries (Loot.lua)
+        [210] = {
+            type = "minigame",
+            game = "darts",
+            npc = "scavenger",
+            bet = 5,
+            text = "The scavenger pulls three darts from the wall. 'Five a round?'",
+            nextEvent = 21
+        },
+        [211] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 1,
+            flag = "chest_c1",
+            loot = "catacomb_chest",
+            title = "Rusted chest",
+            text = "A rusted chest under the arms racks. Its lock still holds.",
+            nextEvent = 81
+        },
+        -- ===== SQUARE =====
         [0] = {
             type = "dialogue",
             text = "You climb into daylight. A walled town of timber and smoking chimneys lies ahead.",
@@ -437,7 +456,7 @@ C1Chapters.CHAPTER_1 = {
             }
         },
 
-        -- ===== MERCADO =====
+        -- ===== MARKET =====
         [10] = {
             type = "dialogue",
             npc = "tinker",
@@ -506,7 +525,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 11
         },
 
-        -- ===== TABERNA "THE RUSTY COG" =====
+        -- ===== TAVERN "THE RUSTY COG" =====
         [20] = {
             type = "dialogue",
             text = "The Rusty Cog smells of ale and lamp oil. A brass fan creaks above the hearth.",
@@ -520,6 +539,7 @@ C1Chapters.CHAPTER_1 = {
                 {text = "Rent a room (5g)", nextEvent = 22, ifGold = 5},
                 {text = "Talk to someone", nextEvent = 23},
                 {text = "Arm wrestling (5g)", nextEvent = 4, ifGold = 5, ifNotFlag = "wrestled"},
+                {text = "Darts (5g)", ifGold = 5, nextEvent = 210},
                 {text = "Leave", nextEvent = 3}
             }
         },
@@ -555,7 +575,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 25
         },
 
-        -- La poción del alguacil, solo la primera vez
+        -- The reeve's potion, only the first time
         [25] = {
             type = "branch",
             ifNotFlag = "reeve_gift",
@@ -584,7 +604,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 23
         },
 
-        -- Pulso con el herrero: apuesta de 5 de oro, una sola vez
+        -- Arm wrestling with the smith: 5 gold bet, only once
         [4] = {
             type = "check",
             setFlag = "wrestled",
@@ -610,7 +630,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 21
         },
 
-        -- ===== CALLEJONES =====
+        -- ===== ALLEYS =====
         [30] = {
             type = "branch",
             ifFlag = "alleys_safe",
@@ -748,7 +768,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 60
         },
 
-        -- ===== CEMENTERIO =====
+        -- ===== GRAVEYARD =====
         [50] = {
             type = "dialogue",
             text = "Rusty iron gates guard the churchyard. Crows watch from leaning gravestones.",
@@ -779,7 +799,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 54
         },
 
-        -- La bendición, solo la primera vez
+        -- The blessing, only the first time
         [54] = {
             type = "branch",
             ifNotFlag = "blessed",
@@ -844,7 +864,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 70
         },
 
-        -- ===== TÚNEL (entrada desde el capítulo 0 o desde la reja de los callejones) =====
+        -- ===== TUNNEL (entry from chapter 0 or from the alleys' gate) =====
         [60] = {
             type = "dialogue",
             text = "The tunnel is dry and narrow. Old bones are scattered along the floor.",
@@ -890,7 +910,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 70
         },
 
-        -- La escalera sale a la plaza (si nunca la vio, por la llegada a la ciudad)
+        -- The ladder comes out in the square (if they never saw it, through the arrival in the city)
         [65] = {
             type = "branch",
             ifFlag = "seen_town",
@@ -898,7 +918,7 @@ C1Chapters.CHAPTER_1 = {
             onFalse = 0
         },
 
-        -- ===== CATACUMBAS =====
+        -- ===== CATACOMBS =====
         [70] = {
             type = "dialogue",
             setFlag = "gate_open",
@@ -958,7 +978,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 71
         },
 
-        -- Si ya compró el sello al chatarrero, aquí solo hay botín
+        -- If they already bought the seal from the scrapper, there is only loot here
         [77] = {
             type = "branch",
             ifFlag = "has_seal",
@@ -988,7 +1008,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 71
         },
 
-        -- ===== GALERÍAS =====
+        -- ===== GALLERIES =====
         [80] = {
             type = "dialogue",
             text = "The passage slopes down. You hear dripping water and the scrape of iron.",
@@ -1002,6 +1022,7 @@ C1Chapters.CHAPTER_1 = {
                 {text = "Flooded hall", nextEvent = 82, ifNotFlag = "flooded_done"},
                 {text = "Old armory", nextEvent = 85, ifNotFlag = "armory_done"},
                 {text = "Sealed door", nextEvent = 90},
+                {text = "Rusted chest", ifNotFlag = "chest_c1", nextEvent = 211},
                 {text = "Go back", nextEvent = 71}
             }
         },
@@ -1052,7 +1073,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 81
         },
 
-        -- ===== TUMBA DE SIR ALDRIC =====
+        -- ===== SIR ALDRIC'S TOMB =====
         [90] = {
             type = "dialogue",
             text = "A great door bears a lion and a gear. Behind it, something in armor waits.",
@@ -1082,7 +1103,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 94
         },
 
-        -- Con el sello hay más caminos; sin él, combate directo
+        -- With the seal there are more paths; without it, straight to combat
         [94] = {
             type = "branch",
             ifFlag = "has_seal",
@@ -1106,7 +1127,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 109
         },
 
-        -- Jefe: sin onFlee no se puede huir
+        -- Boss: without onFlee there is no fleeing
         [105] = {
             type = "combat",
             boss = true,
@@ -1115,7 +1136,7 @@ C1Chapters.CHAPTER_1 = {
             onDefeat = "game_over"
         },
 
-        -- Jefe debilitado por el sello (sin escudo ni congelación)
+        -- Boss weakened by the seal (no shield nor freeze)
         [109] = {
             type = "combat",
             boss = true,
@@ -1132,7 +1153,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 99
         },
 
-        -- Final pacífico: sello + bendición
+        -- Peaceful ending: seal + blessing
         [98] = {
             type = "dialogue",
             text = "You lay the seal on his chest and speak the priest's words. He lowers his sword.",
@@ -1147,7 +1168,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 99
         },
 
-        -- ===== FINAL (de vuelta en la ciudad) =====
+        -- ===== ENDING (back in the city) =====
         [99] = {
             type = "dialogue",
             text = "You climb out through the churchyard. Dawn breaks over the rooftops.",
@@ -1181,7 +1202,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 67
         },
 
-        -- Fin del acto 1: las noticias abren el valle en el mapa (reveal)
+        -- End of act 1: the news open the valley on the map (reveal)
         [67] = {
             type = "dialogue",
             reveal = {"gearford", "saltmere"},
@@ -1196,7 +1217,7 @@ C1Chapters.CHAPTER_1 = {
             nextEvent = 69
         },
 
-        -- Fin del acto 1: las huellas llevan al bosque (capítulo 2)
+        -- End of act 1: the tracks lead to the forest (chapter 2)
         [69] = {
             type = "chapter_end",
             text = "The dead sleep again. But who stole the seal, and why?",
@@ -1207,70 +1228,70 @@ C1Chapters.CHAPTER_1 = {
 }
 
 ---------------------------------------------------------------------------
--- CHAPTER 2: "Whisperwood"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+-- CHAPTER 2: "Whisperwood"  (CONTAINS SPOILERS: see also docs/WORLD.md)
 --
--- Se entra por el chapter_end del capitulo 1 (69 -> startEvent 0): las huellas de la mascara
--- de laton llevan al oeste, al bosque. Mapa zoom "wood" (C1Map), musica por lugar (C1Main).
--- Historia: el bosque crecio sobre los soldados rasos de la Orden, enterrados sin sello, y por
--- eso susurra. Briar, una ermitaña, cuelga campanas de laton que los acallan. Los Sin Cuerda
--- (los de las mascaras) han cortado las campanas y la niebla toma forma de lobo. Bajo el gran
--- roble del corazon del bosque duerme Dame Wren, caballera de la Orden; Sallow, el jefe del
--- campamento, le ha arrancado el sello y el roble se ha podrido.
--- Pistas sobre el jugador (no se dicen nunca claras): la cancion de marcha que conoce, la niebla
--- que se aparta, las manos "frias como piedra", "otro de los suyos" (Sallow) y "te esperabamos".
+-- Entered through chapter 1's chapter_end (69 -> startEvent 0): the tracks of the brass
+-- mask lead west, to the forest. Zoom map "wood" (C1Map), music per place (C1Main).
+-- Story: the forest grew over the Order's rank and file, buried without a seal, and that is
+-- why it whispers. Briar, a hermit, hangs brass bells that hush them. The Unstrung
+-- (the masked ones) have cut the bells and the mist takes the shape of wolves. Under the great
+-- oak at the heart of the forest sleeps Dame Wren, a knight of the Order; Sallow, the camp's
+-- leader, has torn her seal off and the oak has rotted.
+-- Hints about the player (never said plainly): the marching song they know, the mist
+-- that parts, the hands "cold as stone", "another of theirs" (Sallow) and "we were expecting you".
 --
--- Flags (setFlag en el evento; las opciones y los branch los consultan):
---   edge_listen  escucho a los arboles         met_hut / met_briar / met_mire / met_camp  primeras visitas
---   grove_clear  lobos de la arboleda vencidos bells_fixed  campanas colgadas    bell_gift  campana de Briar
---   briar_tea    tomo el te                    knows_seals  Briar le hablo de los sellos
---   wisp_done / read_note / herbs_done         cienaga hecha (nota del ahogado / musgo)
---   disguised    entro con la mascara          camp_done  vencio a Sallow    tent_done  registro su tienda
---   spared_sallow  salvo a Sallow (para mas adelante)   wren_seal  tiene el sello   wren_peace  final sin combate
--- Misiones secundarias (questStart / questDone, con flags):
--- Diario (quests, abajo): "The fallen bells" empieza con grove_clear y acaba con bell_gift.
---   "The lost woodcutter": odo_quest (el chatarrero) -> odo_found (arboleda) -> odo_done (cabaña: Axe)
---   "Moonmoss": moss_quest (Briar) -> 3 Moonmoss (2 recogiendo + 1 de los fuegos) -> moss_done (pociones)
---   Las campanas (bells_fixed -> bell_gift: Whisper bell) son la tercera; abren el final sin combate.
+-- Flags (setFlag in the event; options and branch events check them):
+--   edge_listen  listened to the trees         met_hut / met_briar / met_mire / met_camp  first visits
+--   grove_clear  grove wolves beaten           bells_fixed  bells hung          bell_gift  Briar's bell
+--   briar_tea    drank the tea                 knows_seals  Briar told them about the seals
+--   wisp_done / read_note / herbs_done         mire done (drowned man's note / moss)
+--   disguised    went in with the mask         camp_done  beat Sallow    tent_done  searched his tent
+--   spared_sallow  spared Sallow (for later)   wren_seal  has the seal   wren_peace  ending without combat
+-- Side quests (questStart / questDone, with flags):
+-- Journal (quests, below): "The fallen bells" starts with grove_clear and ends with bell_gift.
+--   "The lost woodcutter": odo_quest (the scrapper) -> odo_found (grove) -> odo_done (hut: Axe)
+--   "Moonmoss": moss_quest (Briar) -> 3 Moonmoss (2 gathered + 1 from the wisps) -> moss_done (potions)
+--   The bells (bells_fixed -> bell_gift: Whisper bell) are the third; they open the ending without combat.
 --
--- Viaje rapido (hubs): con el mapa (M), Z sobre un lugar visitado lleva a su entrada si esperas
--- una decision en un lugar con hub. El corazon del bosque no tiene hub: no hay vuelta atras.
+-- Fast travel (hubs): with the map (M), Z on a visited place takes you to its entry if you are waiting on
+-- a decision in a place with a hub. The heart of the forest has no hub: there is no way back.
 --
--- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
--- LINDE: 0 -> 1 -> 2 -> 3 {Woodcutter's hut: 6 | Follow the prints: 20 | Listen to the trees [no edge_listen]: 4 -> 5 -> 3
---   | Explore: 107 explorar -> 3}
--- Explorar (type "explore", repetible): encuentro o hallazgo al azar y vuelta al hub (al ganar o huir tambien).
--- CABAÑA: 6 branch [odo_found y no odo_done: 18 (recompensa) -> 9] -> 7 branch [met_hut: 9 | si no: 8 -> 9]
---   9 {Trade: 10 tienda -> 9 | Talk: 11 | Rest (5 gold) [5 oro]: 16 -> 17 descanso -> 9
---      | Odo's anvil [odo_done]: 110 forja (hasta +2) -> 9 | Leave: 3}
--- Forja (type "forge"): una opcion por arma o armadura mejorable; al forjar se queda en la forja.
--- Peligro de zona (hazards): la cienaga tiene gas (poison); la Reed mask de Briar lo filtra.
---   11 {The forest: 12 -> 13 branch [no odo_quest: 19 (mision) -> 11] | The masked men: 14 -> 11
+-- Event graph (ids). [cond] = the option only shows if it holds.
+-- EDGE: 0 -> 1 -> 2 -> 3 {Woodcutter's hut: 6 | Follow the prints: 20 | Listen to the trees [no edge_listen]: 4 -> 5 -> 3
+--   | Explore: 107 explore -> 3}
+-- Explore (type "explore", repeatable): random encounter or find and back to the hub (also on winning or fleeing).
+-- HUT: 6 branch [odo_found and no odo_done: 18 (reward) -> 9] -> 7 branch [met_hut: 9 | else: 8 -> 9]
+--   9 {Trade: 10 shop -> 9 | Talk: 11 | Rest (5 gold) [5 gold]: 16 -> 17 rest -> 9
+--      | Odo's anvil [odo_done]: 110 forge (up to +2) -> 9 | Leave: 3}
+-- Forge (type "forge"): one option per upgradable weapon or armour; after forging you stay at the forge.
+-- Zone hazard (hazards): the mire has gas (poison); Briar's Reed mask filters it.
+--   11 {The forest: 12 -> 13 branch [no odo_quest: 19 (quest) -> 11] | The masked men: 14 -> 11
 --       | That song you hum: 15 -> 11 | Never mind: 9}
--- ARBOLEDA: 20 branch [grove_clear: 25 | si no: 21 -> 22 -> combate 100 (2 lobos; huir: 3) -> 23] -> 25
+-- GROVE: 20 branch [grove_clear: 25 | else: 21 -> 22 -> combat 100 (2 wolves; flee: 3) -> 23] -> 25
 --   25 {Look around: 26 | Smoke to the north: 35 | Follow the prints: 55 | Explore: 108 -> 25 | Go back: 3}
---   26 {Rehang the bells [no bells_fixed]: 27 tirada DEX dc11 {pasa: 28 | falla: 29 -> combate 101
---        (1 lobo; huir: 25) -> 30 -> 28} -> 25
+--   26 {Rehang the bells [no bells_fixed]: 27 roll DEX dc11 {pass: 28 | fail: 29 -> combat 101
+--        (1 wolf; flee: 25) -> 30 -> 28} -> 25
 --      | Search the hollows [odo_quest, no odo_found]: 31 -> 32 -> 33 -> 25 | Never mind: 25}
--- ERMITA: 35 branch [bells_fixed y no bell_gift: 48 regalo] -> 34 branch [moss_quest, no moss_done,
---   3 Moonmoss: 51 entrega] -> 53 branch [met_briar: 38 | si no: 36 -> 37 -> 38]
---   38 {Talk: 39 | Trade: 44 tienda -> 38 | Share her tea [no briar_tea]: 45 -> 52 branch [blessed: 54] -> 38 | Leave: 25}
---   39 {The voices: 40 -> 47 -> 49 branch [no moss_quest: 50 (mision)] -> 39
+-- HERMITAGE: 35 branch [bells_fixed and no bell_gift: 48 gift] -> 34 branch [moss_quest, no moss_done,
+--   3 Moonmoss: 51 hand-in] -> 53 branch [met_briar: 38 | else: 36 -> 37 -> 38]
+--   38 {Talk: 39 | Trade: 44 shop -> 38 | Share her tea [no briar_tea]: 45 -> 52 branch [blessed: 54] -> 38 | Leave: 25}
+--   39 {The voices: 40 -> 47 -> 49 branch [no moss_quest: 50 (quest)] -> 39
 --       | The seals: 41 -> 42 -> 39 | The masks: 43 -> 39 | Never mind: 38}
--- CIENAGA: 55 branch [met_mire: 57 | si no: 56] -> 57
---   57 {Follow the lights [no wisp_done]: 58 tirada INT dc11 {pasa: 59 -> 60 | falla: 61 -> combate 102
---        (2 fuegos; huir: 57) -> 62} -> 57
+-- MIRE: 55 branch [met_mire: 57 | else: 56] -> 57
+--   57 {Follow the lights [no wisp_done]: 58 roll INT dc11 {pass: 59 -> 60 | fail: 61 -> combat 102
+--        (2 wisps; flee: 57) -> 62} -> 57
 --      | Gather moonmoss [no herbs_done]: 63 -> 57 | Follow the prints: 65 | Explore: 109 -> 57 | Go back: 25}
--- CAMPAMENTO: 65 branch [camp_done: 77 | si no: 66 branch [met_camp: 68 | si no: 67 -> 68]]
---   68 {Sneak in: 69 tirada AGI dc12 {pasa: 70 -> 73 | falla: 71 -> combate 103} | Wear the brass mask: 72 -> 73
---      | Charge!: combate 103 (ladron + cavador; huir: 57) -> 73 | Go back: 57}
---   73 -> 74 -> 75 {Who is she?: 78 | Give me that seal: 79 | Attack: combate 104} -> combate 104
---   (Sallow + ladron; huir: 57) -> 64 -> 77
+-- CAMP: 65 branch [camp_done: 77 | else: 66 branch [met_camp: 68 | else: 67 -> 68]]
+--   68 {Sneak in: 69 roll AGI dc12 {pass: 70 -> 73 | fail: 71 -> combat 103} | Wear the brass mask: 72 -> 73
+--      | Charge!: combat 103 (thief + digger; flee: 57) -> 73 | Go back: 57}
+--   73 -> 74 -> 75 {Who is she?: 78 | Give me that seal: 79 | Attack: combat 104} -> combat 104
+--   (Sallow + thief; flee: 57) -> 64 -> 77
 --   77 {Follow Sallow: 46 {Go in: 80 | Not yet: 77} | Search his tent [no tent_done]: 24 -> 77 | Go back: 57}
--- CORAZON: 80 -> 81 -> 82 {Cut him free: 83 tirada STR dc12 {pasa: 84 | falla: 85} | Take the seal: 86} -> 87
---   87 -> 88 -> 89 {Give back the seal: 90 branch [bell_gift: 91 -> 92 | si no: 93 -> combate 106 (jefe a medias)]
---      | Fight: combate 105 (jefe entero)}  combates -> 94 -> 95;  92 -> 95
---   95 -> 96 -> 97 branch [tent_done: 98 | si no: 76 (revela Ironhollow) -> 98] -> 98 (ermita) -> 99 fin
---   99 -> capitulo 3 (Ironhollow)
+-- HEART: 80 -> 81 -> 82 {Cut him free: 83 roll STR dc12 {pass: 84 | fail: 85} | Take the seal: 86} -> 87
+--   87 -> 88 -> 89 {Give back the seal: 90 branch [bell_gift: 91 -> 92 | else: 93 -> combat 106 (half boss)]
+--      | Fight: combat 105 (full boss)}  combats -> 94 -> 95;  92 -> 95
+--   95 -> 96 -> 97 branch [tent_done: 98 | else: 76 (reveals Ironhollow) -> 98] -> 98 (hermitage) -> 99 end
+--   99 -> chapter 3 (Ironhollow)
 
 C1Chapters.CHAPTER_2 = {
     id = 2,
@@ -1289,18 +1310,18 @@ C1Chapters.CHAPTER_2 = {
         }
     },
 
-    -- Lugares del mapa "wood" (C1Map) -> eventos
+    -- Places of the "wood" map (C1Map) -> events
     places = {
         woodedge = {0, 1, 2, 3, 4, 5, 107},
-        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 110},
-        bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101, 108},
+        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 110, 210, 211, 212, 214, 215},
+        bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101, 108, 213},
         hermit = {34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 98, 99},
         mire = {55, 56, 57, 58, 59, 60, 61, 62, 63, 102, 109},
         maskcamp = {24, 46, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 103, 104},
         heartwood = {76, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 105, 106},
     },
 
-    -- Viaje rapido desde el mapa: lugar -> evento de entrada (el corazon del bosque no tiene)
+    -- Fast travel from the map: place -> entry event (the heart of the forest has none)
     hubs = {
         woodedge = 3,
         woodhut = 6,
@@ -1310,13 +1331,13 @@ C1Chapters.CHAPTER_2 = {
         maskcamp = 65,
     },
 
-    -- Peligros de zona (Chapters.HAZARDS): el gas de la cienaga quita vida sin una mascara (FILTER;
-    -- Briar vende la Reed mask)
+    -- Zone hazards (Chapters.HAZARDS): the mire gas takes health without a mask (FILTER;
+    -- Briar sells the Reed mask)
     hazards = {
         mire = "poison",
     },
 
-    -- Diario (A en el mapa, Chapters:Quests): el estado sale de los flags. Pistas <= 2 lineas de 31.
+    -- Journal (A on the map, Chapters:Quests): the state comes from the flags. Hints <= 2 lines of 31.
     quests = {
         {
             name = "The lost woodcutter",
@@ -1352,7 +1373,52 @@ C1Chapters.CHAPTER_2 = {
     },
 
     events = {
-        -- ==================== LINDE DEL BOSQUE ====================
+        -- Fishing in the brook behind the hut: the scavenger gives an old rod once
+        [210] = {
+            type = "branch",
+            ifItem = "Fishing rod",
+            onTrue = 212,
+            onFalse = 214
+        },
+        [214] = {
+            type = "branch",
+            ifFlag = "free_rod",
+            onTrue = 215,
+            onFalse = 211
+        },
+        [211] = {
+            type = "reward",
+            npc = "scavenger",
+            setFlag = "free_rod",
+            items = {"Fishing rod"},
+            text = "'Fishing? Take my old rod. When one bites, hold Z and keep it in the box.'",
+            nextEvent = 212
+        },
+        [215] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'Lost the rod? Briar sells them. I only had the one.'",
+            nextEvent = 9
+        },
+        [212] = {
+            type = "minigame",
+            game = "fishing",
+            spot = "brook",
+            casts = 3,
+            text = "You cast into the cold brook behind the hut.",
+            nextEvent = 9
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 1,
+            flag = "chest_c2",
+            loot = "hollow_chest",
+            title = "Mossy chest",
+            text = "A chest sunk in moss between the roots. Someone hid it well.",
+            nextEvent = 26
+        },
+        -- ==================== FOREST EDGE ====================
         [0] = {
             type = "dialogue",
             text = "The road west ends at a wall of fog and black pines. The boot prints walk straight in.",
@@ -1390,7 +1456,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 3
         },
 
-        -- Explorar la linde (repetible): lobos sueltos o cosas del suelo del bosque
+        -- Explore the edge (repeatable): stray wolves or things on the forest floor
         [107] = {
             type = "explore",
             text = "You wander under the pines.",
@@ -1407,7 +1473,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 3
         },
 
-        -- ==================== CABAÑA DEL LEÑADOR (el chatarrero) ====================
+        -- ==================== WOODCUTTER'S HUT (the scrapper) ====================
         [6] = {
             type = "branch",
             ifFlag = "odo_found",
@@ -1437,10 +1503,11 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Talk", nextEvent = 11 },
                 { text = "Rest (5 gold)", nextEvent = 16, ifGold = 5 },
                 { text = "Odo's anvil", nextEvent = 110, ifFlag = "odo_done" },
+                { text = "Fish the brook", nextEvent = 210 },
                 { text = "Leave", nextEvent = 3 }
             }
         },
-        -- Forja (type "forge", costes en C1Data.forge): Odo mejora armas y armaduras hasta +2
+        -- Forge (type "forge", costs in C1Data.forge): Odo upgrades weapons and armour up to +2
         [110] = {
             type = "forge",
             text = "Odo drags a little anvil to the fire. 'Bring me iron, friend. I owe you.'",
@@ -1522,7 +1589,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 9
         },
 
-        -- ==================== ARBOLEDA DE LAS CAMPANAS ====================
+        -- ==================== GROVE OF THE BELLS ====================
         [20] = {
             type = "branch",
             ifFlag = "grove_clear",
@@ -1564,7 +1631,7 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Go back", nextEvent = 3 }
             }
         },
-        -- Explorar la arboleda: con las campanas colgadas ya no salen lobos en pareja
+        -- Explore the grove: with the bells hung, wolves no longer come in pairs
         [108] = {
             type = "explore",
             text = "You search between the old oaks.",
@@ -1587,6 +1654,7 @@ C1Chapters.CHAPTER_2 = {
             options = {
                 { text = "Rehang the bells", nextEvent = 27, ifNotFlag = "bells_fixed" },
                 { text = "Search the hollows", nextEvent = 31, ifFlag = "odo_quest", ifNotFlag = "odo_found" },
+                { text = "Mossy chest", ifNotFlag = "chest_c2", nextEvent = 213 },
                 { text = "Never mind", nextEvent = 25 }
             }
         },
@@ -1640,8 +1708,8 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 25
         },
 
-        -- ==================== ERMITA DE BRIAR ====================
-        -- Al llegar se entregan solas las misiones hechas (35 y 34), y luego la escena
+        -- ==================== BRIAR'S HERMITAGE ====================
+        -- On arrival the finished quests are handed in on their own (35 and 34), then the scene
         [35] = {
             type = "branch",
             ifFlag = "bells_fixed",
@@ -1793,7 +1861,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 38
         },
 
-        -- ==================== CIENAGA NEGRA ====================
+        -- ==================== BLACK MIRE ====================
         [55] = {
             type = "branch",
             ifFlag = "met_mire",
@@ -1866,7 +1934,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 57
         },
 
-        -- Explorar la cienaga: fuegos fatuos; el musgo solo sale con el encargo de Briar abierto
+        -- Explore the mire: wisps; the moss only shows with Briar's job open
         [109] = {
             type = "explore",
             text = "You wade into the black water.",
@@ -1884,7 +1952,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 57
         },
 
-        -- ==================== CAMPAMENTO DE LOS SIN CUERDA ====================
+        -- ==================== CAMP OF THE UNSTRUNG ====================
         [65] = {
             type = "branch",
             ifFlag = "camp_done",
@@ -2016,7 +2084,7 @@ C1Chapters.CHAPTER_2 = {
             }
         },
 
-        -- ==================== CORAZON DEL BOSQUE ====================
+        -- ==================== HEART OF THE FOREST ====================
         [80] = {
             type = "dialogue",
             text = "The heart of the wood. A vast oak, black with rot. Its roots have torn a grave open.",
@@ -2145,7 +2213,7 @@ C1Chapters.CHAPTER_2 = {
             nextEvent = 98
         },
 
-        -- ==================== FINAL (de vuelta en la ermita) ====================
+        -- ==================== ENDING (back at the hermitage) ====================
         [98] = {
             type = "dialogue",
             npc = "briar",
@@ -2163,51 +2231,51 @@ C1Chapters.CHAPTER_2 = {
 }
 
 ---------------------------------------------------------------------------
--- CHAPTER 3: "Ironhollow"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+-- CHAPTER 3: "Ironhollow"  (CONTAINS SPOILERS: see also docs/WORLD.md)
 --
--- Se entra por el chapter_end del capitulo 2 (99 -> startEvent 0): la carta de Sallow manda
--- "todos los sellos a Ironhollow". Mapa zoom "mines" (C1Map), fondo minesBG, musica por lugar
--- (gasgallery, smelter) y del jefe (music.bosses.harrow) en C1Main.
--- Historia: los Sin Cuerda obligan a los mineros a sacar hierro negro para forjar la llave de
--- Vell. El capataz Grist manda en la fundicion. En el fondo de la mina duerme (despierto) Sir
--- Harrow, caballero minero de la Orden: busca a sus once hombres, que bajaron con el.
--- Pista sobre el jugador: Harrow le saluda "Captain" sin que el jugador diga nada.
+-- Entered through chapter 2's chapter_end (99 -> startEvent 0): Sallow's letter sends
+-- "all the seals to Ironhollow". Zoom map "mines" (C1Map), background minesBG, music per place
+-- (gasgallery, smelter) and for the boss (music.bosses.harrow) in C1Main.
+-- Story: the Unstrung force the miners to dig black iron to forge Vell's
+-- key. The foreman Grist rules the smelter. At the bottom of the mine sleeps (awake) Sir
+-- Harrow, a miner knight of the Order: he looks for his eleven men, who went down with him.
+-- Hint about the player: Harrow greets them "Captain" without the player saying anything.
 --
 -- Flags:
---   met_camp / met_dunstan / met_shaft / gate_look   primeras visitas
---   maud_quest -> gas_clear -> miners_freed -> maud_done   mision "Trapped in the gas" (zona A)
---   dunstan_quest -> chipped -> dunstan_done               mision "Dunstan's pick" (zona B)
---   tobb_hint (zona A) / survey_read (zona B)    pistas: cualquiera abre la fundicion (zona C)
---   grist_dead / foundry_done                    fundicion
---   harrow_peace / harrow_seal                   final con y sin combate
+--   met_camp / met_dunstan / met_shaft / gate_look   first visits
+--   maud_quest -> gas_clear -> miners_freed -> maud_done   quest "Trapped in the gas" (zone A)
+--   dunstan_quest -> chipped -> dunstan_done               quest "Dunstan's pick" (zone B)
+--   tobb_hint (zone A) / survey_read (zone B)    hints: either opens the smelter (zone C)
+--   grist_dead / foundry_done                    foundry
+--   harrow_peace / harrow_seal                   ending with and without combat
 --
--- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
--- PUERTA: 0 -> 1 -> 2 -> 3 {Miners' camp: 6 | Look around [no gate_look]: 4 -> 5 -> 3}
--- CAMPAMENTO (hub): 6 branch [miners_freed y no maud_done: 29 recompensa -> 7] -> 7 branch
---   [met_camp: 9 | si no: 8 -> 190 -> 9]
+-- Event graph (ids). [cond] = the option only shows if it holds.
+-- GATE: 0 -> 1 -> 2 -> 3 {Miners' camp: 6 | Look around [no gate_look]: 4 -> 5 -> 3}
+-- CAMP (hub): 6 branch [miners_freed and no maud_done: 29 reward -> 7] -> 7 branch
+--   [met_camp: 9 | else: 8 -> 190 -> 9]
 --   9 {Maud: 13 | Dunstan's anvil: 14 | Tunnels: 12}
---   13 {Trade: 10 tienda | Talk: 11 | Rest (5 gold): 170 -> 171 descanso | Back: 9}
---   11 {The mine: 15 | The foreman: 17 | The gas gallery: 18 branch [no maud_quest: 27 mision | 28] | Never mind: 13}
---   14 branch [met_dunstan: 19 | si no: 20 -> 19]
---   19 {Forge: 26 branch [dunstan_done: 161 forja +3 | 160 forja +2] | Talk [no dunstan_done]: 21 branch
---      [no dunstan_quest: 22 mision | 24 branch [4 Blackiron ore: 25 entrega | 23]] | Back: 9}
+--   13 {Trade: 10 shop | Talk: 11 | Rest (5 gold): 170 -> 171 rest | Back: 9}
+--   11 {The mine: 15 | The foreman: 17 | The gas gallery: 18 branch [no maud_quest: 27 quest | 28] | Never mind: 13}
+--   14 branch [met_dunstan: 19 | else: 20 -> 19]
+--   19 {Forge: 26 branch [dunstan_done: 161 forge +3 | 160 forge +2] | Talk [no dunstan_done]: 21 branch
+--      [no dunstan_quest: 22 quest | 24 branch [4 Blackiron ore: 25 hand-in | 23]] | Back: 9}
 --   12 {Gas gallery: 30 | Old shaft: 50 | The smelter: 70 | Back to camp: 9}
--- GALERIA DE GAS (A, peligro poison): 30 branch [gas_clear: 34 | si no: 31 -> 32 -> combate 180 (2 aranas
---   de gas; huir: 12) -> 33] -> 34 {Search the gallery: 35 | Explore: 181 -> 34 | Go back: 12}
---   35 {Free the miners [maud_quest, no miners_freed]: 36 tirada STR dc12 {pasa: 37 | falla: 38 -> combate
+-- GAS GALLERY (A, poison hazard): 30 branch [gas_clear: 34 | else: 31 -> 32 -> combat 180 (2 gas
+--   spiders; flee: 12) -> 33] -> 34 {Search the gallery: 35 | Explore: 181 -> 34 | Go back: 12}
+--   35 {Free the miners [maud_quest, no miners_freed]: 36 roll STR dc12 {pass: 37 | fail: 38 -> combat
 --   182 -> 39 -> 37} | Never mind: 34};  37 -> 41 (tobb_hint) -> 34
--- POZO (B): 50 branch [met_shaft: 53 | si no: 51 -> 52 -> 53] -> 53 {Search the shaft: 55 | Explore: 184 | Go back: 12}
---   55 {Study the survey [no survey_read]: 54 tirada INT dc11 {56 | 57} | Chip blackiron [dunstan_quest, no
---   chipped]: 58 tirada STR dc11 {59 | 60 -> combate 183 -> 61 -> 59} | Never mind: 53}
--- FUNDICION (C, peligro dark): 70 branch [tobb_hint: 73 | 71 branch [survey_read: 73 | 72 cerrada -> 12]]
---   73 branch [grist_dead: 78 | 74 -> 75 -> 76 -> combate 185 (Grist; huir: 12) -> 77 -> 78]
---   78 {Search the foundry [no foundry_done]: 79 tirada DEX dc12 {80 | 81 -> 78} | Deeper: 90 | Go back: 12}
--- DERRUMBE: 90 -> 91 -> 92 {Cross the rubble: 93 tirada AGI dc11 {94 | 95 -> 94} | Explore: 186 -> 92 | Go back: 78}
+-- SHAFT (B): 50 branch [met_shaft: 53 | else: 51 -> 52 -> 53] -> 53 {Search the shaft: 55 | Explore: 184 | Go back: 12}
+--   55 {Study the survey [no survey_read]: 54 roll INT dc11 {56 | 57} | Chip blackiron [dunstan_quest, no
+--   chipped]: 58 roll STR dc11 {59 | 60 -> combat 183 -> 61 -> 59} | Never mind: 53}
+-- FOUNDRY (C, dark hazard): 70 branch [tobb_hint: 73 | 71 branch [survey_read: 73 | 72 locked -> 12]]
+--   73 branch [grist_dead: 78 | 74 -> 75 -> 76 -> combat 185 (Grist; flee: 12) -> 77 -> 78]
+--   78 {Search the foundry [no foundry_done]: 79 roll DEX dc12 {80 | 81 -> 78} | Deeper: 90 | Go back: 12}
+-- CAVE-IN: 90 -> 91 -> 92 {Cross the rubble: 93 roll AGI dc11 {94 | 95 -> 94} | Explore: 186 -> 92 | Go back: 78}
 --   94 -> 96 {Open the door: 110 | Go back: 92}
--- GUARIDA (sin vuelta atras): 110 -> 111 -> 112 {Speak to him: 113 branch [miners_freed: 114 -> 115 branch
---   [dunstan_done: 116 -> 130 (paz) | 117 -> combate 123 (a medias)] | 118 -> 120 -> combate 122 (entero)]
---   | Draw steel: 120}; combates -> 140 -> 141;  130 -> 141;  141 -> 142 -> 143 -> 144 -> 99 fin
---   (99 pasa al capitulo 4, Gearford, por su evento 0)
+-- LAIR (no way back): 110 -> 111 -> 112 {Speak to him: 113 branch [miners_freed: 114 -> 115 branch
+--   [dunstan_done: 116 -> 130 (peace) | 117 -> combat 123 (half)] | 118 -> 120 -> combat 122 (full)]
+--   | Draw steel: 120}; combats -> 140 -> 141;  130 -> 141;  141 -> 142 -> 143 -> 144 -> 99 end
+--   (99 goes on to chapter 4, Gearford, through its event 0)
 
 C1Chapters.CHAPTER_3 = {
     id = 3,
@@ -2217,22 +2285,22 @@ C1Chapters.CHAPTER_3 = {
         [1] = {
             name = "Mines",
             background = "minesBG",
-            events = {}  -- se rellena abajo con todos los ids de events
+            events = {}  -- filled in below with all the event ids
         }
     },
 
-    -- Lugares del mapa "mines" (C1Map) -> eventos
+    -- Places of the "mines" map (C1Map) -> events
     places = {
         gate = {0, 1, 2, 3, 4, 5},
-        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190},
+        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190, 210, 211},
         gasgallery = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 180, 181, 182},
-        shaft = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 183, 184},
+        shaft = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 183, 184, 212, 213},
         smelter = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 185},
         rubble = {90, 91, 92, 93, 94, 95, 96, 186},
         lair = {110, 111, 112, 113, 114, 115, 116, 117, 118, 120, 122, 123, 130, 140, 141, 142, 143, 144, 99},
     },
 
-    -- Viaje rapido desde el mapa: lugar -> evento de entrada (la guarida no tiene)
+    -- Fast travel from the map: place -> entry event (the lair has none)
     hubs = {
         gate = 3,
         hollow = 6,
@@ -2242,14 +2310,14 @@ C1Chapters.CHAPTER_3 = {
         rubble = 92,
     },
 
-    -- Peligros de zona (Chapters.HAZARDS): gas en la galeria (FILTER: Respirator o Reed mask) y
-    -- oscuridad en la fundicion (LIGHT: Lantern o Miner's helm; resta 3 a las tiradas)
+    -- Zone hazards (Chapters.HAZARDS): gas in the gallery (FILTER: Respirator or Reed mask) and
+    -- darkness in the smelter (LIGHT: Lantern or Miner's helm; takes 3 off rolls)
     hazards = {
         gasgallery = "poison",
         smelter = "dark",
     },
 
-    -- Diario (A en el mapa). Pistas <= 2 lineas de 31
+    -- Journal (A on the map). Hints <= 2 lines of 31
     quests = {
         {
             name = "Trapped in the gas",
@@ -2285,7 +2353,42 @@ C1Chapters.CHAPTER_3 = {
     },
 
     events = {
-        -- ==================== PUERTA DE LA MINA ====================
+        -- Darts with Maud, gem setting at Dunstan's anvil, fishing the flooded shaft and its strongbox
+        [210] = {
+            type = "minigame",
+            game = "darts",
+            npc = "maud",
+            bet = 8,
+            text = "Maud wipes her hands. 'Miners throw darts. Eight a round, if you dare.'",
+            nextEvent = 13
+        },
+        [211] = {
+            type = "socket",
+            npc = "dunstan",
+            gold = 15,
+            text = "Dunstan taps an empty socket on his bench. 'One stone per piece. Choose well.'",
+            question = "Set a gem in what?",
+            nextEvent = 19
+        },
+        [212] = {
+            type = "minigame",
+            game = "fishing",
+            spot = "cavelake",
+            casts = 3,
+            text = "Black water fills the bottom of the shaft. Something pale moves in it.",
+            nextEvent = 53
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 2,
+            flag = "chest_c3",
+            loot = "mine_chest",
+            title = "Rusted strongbox",
+            text = "A foreman's strongbox, chained to a beam. The lock is old but stubborn.",
+            nextEvent = 55
+        },
+        -- ==================== MINE GATE ====================
         [0] = {
             type = "dialogue",
             text = "Iron rails climb a grey hillside to a black mouth in the rock. The prints end here.",
@@ -2321,7 +2424,7 @@ C1Chapters.CHAPTER_3 = {
             nextEvent = 3
         },
 
-        -- ==================== CAMPAMENTO DE LOS MINEROS (hub) ====================
+        -- ==================== MINERS' CAMP (hub) ====================
         [6] = {
             type = "branch",
             ifFlag = "miners_freed",
@@ -2376,6 +2479,7 @@ C1Chapters.CHAPTER_3 = {
                 { text = "Trade", nextEvent = 10 },
                 { text = "Talk", nextEvent = 11 },
                 { text = "Rest (5 gold)", nextEvent = 170, ifGold = 5 },
+                { text = "Darts (8g)", ifGold = 8, nextEvent = 210 },
                 { text = "Back", nextEvent = 9 }
             }
         },
@@ -2454,7 +2558,7 @@ C1Chapters.CHAPTER_3 = {
             nextEvent = 7
         },
 
-        -- ==================== EL YUNQUE DE DUNSTAN (forja hasta +3) ====================
+        -- ==================== DUNSTAN'S ANVIL (forge up to +3) ====================
         [14] = {
             type = "branch",
             ifFlag = "met_dunstan",
@@ -2475,6 +2579,7 @@ C1Chapters.CHAPTER_3 = {
             options = {
                 { text = "Forge", nextEvent = 26 },
                 { text = "Talk", nextEvent = 21, ifNotFlag = "dunstan_done" },
+                { text = "Set a gem", nextEvent = 211 },
                 { text = "Back", nextEvent = 9 }
             }
         },
@@ -2484,7 +2589,7 @@ C1Chapters.CHAPTER_3 = {
             onTrue = 161,
             onFalse = 160
         },
-        -- Hasta que no se le trae el hierro negro solo forja hasta +2; despues, hasta +3
+        -- Until the black iron is brought he only forges up to +2; after that, up to +3
         [160] = {
             type = "forge",
             npc = "dunstan",
@@ -2540,7 +2645,7 @@ C1Chapters.CHAPTER_3 = {
             nextEvent = 19
         },
 
-        -- ==================== GALERIA DE GAS (zona A) ====================
+        -- ==================== GAS GALLERY (zone A) ====================
         [30] = {
             type = "branch",
             ifFlag = "gas_clear",
@@ -2643,7 +2748,7 @@ C1Chapters.CHAPTER_3 = {
             nextEvent = 37
         },
 
-        -- ==================== POZO VIEJO (zona B) ====================
+        -- ==================== OLD SHAFT (zone B) ====================
         [50] = {
             type = "branch",
             ifFlag = "met_shaft",
@@ -2667,6 +2772,7 @@ C1Chapters.CHAPTER_3 = {
             options = {
                 { text = "Search the shaft", nextEvent = 55 },
                 { text = "Explore", nextEvent = 184 },
+                { text = "Fish the flood", ifItem = "Fishing rod", nextEvent = 212 },
                 { text = "Go back", nextEvent = 12 }
             }
         },
@@ -2692,6 +2798,7 @@ C1Chapters.CHAPTER_3 = {
             options = {
                 { text = "Study the survey", nextEvent = 54, ifNotFlag = "survey_read" },
                 { text = "Chip blackiron", nextEvent = 58, ifFlag = "dunstan_quest", ifNotFlag = "chipped" },
+                { text = "Rusted strongbox", ifNotFlag = "chest_c3", nextEvent = 213 },
                 { text = "Never mind", nextEvent = 53 }
             }
         },
@@ -2749,7 +2856,7 @@ C1Chapters.CHAPTER_3 = {
             nextEvent = 59
         },
 
-        -- ==================== FUNDICION (zona C) ====================
+        -- ==================== FOUNDRY (zone C) ====================
         [70] = {
             type = "branch",
             ifFlag = "tobb_hint",
@@ -2835,7 +2942,7 @@ C1Chapters.CHAPTER_3 = {
             nextEvent = 78
         },
 
-        -- ==================== SALA DEL DERRUMBE ====================
+        -- ==================== CAVE-IN HALL ====================
         [90] = {
             type = "dialogue",
             text = "A long hall, half collapsed. The hammering you heard is louder here, and slower.",
@@ -2899,7 +3006,7 @@ C1Chapters.CHAPTER_3 = {
             }
         },
 
-        -- ==================== GUARIDA ====================
+        -- ==================== LAIR ====================
         [110] = {
             type = "dialogue",
             text = "The door opens on a rock tomb. A knight in a miner's apron sits there, a lamp at his belt.",
@@ -3015,7 +3122,7 @@ C1Chapters.CHAPTER_3 = {
     }
 }
 
--- La fase 1 lista todos los eventos del capitulo
+-- Phase 1 lists all the chapter's events
 do
     local ids = C1Chapters.CHAPTER_3.phases[1].events
     for id in pairs(C1Chapters.CHAPTER_3.events) do table.insert(ids, id) end
@@ -3023,59 +3130,59 @@ do
 end
 
 ---------------------------------------------------------------------------
--- CHAPTER 4: "Gearford"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+-- CHAPTER 4: "Gearford"  (CONTAINS SPOILERS: see also docs/WORLD.md)
 --
--- Se entra por el chapter_end del capitulo 3 (99 -> startEvent 0): el camino a los tumulos
--- cruza el rio por Gearford. Mapa zoom "city" (C1Map, hoja mapCity), fondo foundryBG, musica
--- por lugar y del jefe (music.bosses.mourner) en C1Main.
--- Historia: los relojes de Gearford se pararon a medianoche. El gremio de relojeros esconde,
--- bajo su sala, el taller de Vell (fue su maestra y le pagan una deuda en silencio). En el
--- taller: su diario (el Gran Mecanismo, los siete sellos dados la vuelta, su hija Lisette) y
--- la Doliente de laton, una automata con la cara de Lisette. Vell se va en barcaza a Saltmere.
+-- Entered through chapter 3's chapter_end (99 -> startEvent 0): the road to the barrows
+-- crosses the river at Gearford. Zoom map "city" (C1Map, sheet mapCity), background foundryBG, music
+-- per place and for the boss (music.bosses.mourner) in C1Main.
+-- Story: Gearford's clocks stopped at midnight. The clockmakers' guild hides,
+-- under its hall, Vell's workshop (she was their master and they quietly pay her a debt). In the
+-- workshop: her journal (the Great Mechanism, the seven seals turned over, her daughter Lisette) and
+-- the brass Mourner, an automaton with Lisette's face. Vell leaves by barge for Saltmere.
 --
 -- Flags:
---   ford_arrived / ford_miner / toll_paid         vado (minero de Ironhollow si miners_freed)
---   met_pell / met_corra / met_sluice / met_slag  primeras visitas
---   nim_quest -> nim_saved -> nim_done            mision "The lost apprentice" (Pell, esclusas)
---   slag_quest -> corra_done (+ corra_trust)      mision "Slag coal" (Corra, escoriales)
---   corra_trust                                   Corra forja hasta +3 (dunstan_done, harrow_peace o la mision)
---   clock_quest / clock_look -> clock_fixed       mision "The Ford Clock" (da la Winding key)
---   sallow_warn                                   Sallow avisa de la trampa (spared_sallow del cap. 2)
---   guild_in / guild_books / cellar_clear         gremio (carta del tinker, puerta trasera o Coyle)
---   read_journal / mourner_peace / knows_vell     taller y final
+--   ford_arrived / ford_miner / toll_paid         ford (Ironhollow miner if miners_freed)
+--   met_pell / met_corra / met_sluice / met_slag  first visits
+--   nim_quest -> nim_saved -> nim_done            quest "The lost apprentice" (Pell, sluice)
+--   slag_quest -> corra_done (+ corra_trust)      quest "Slag coal" (Corra, slag pits)
+--   corra_trust                                   Corra forges up to +3 (dunstan_done, harrow_peace or the quest)
+--   clock_quest / clock_look -> clock_fixed       quest "The Ford Clock" (gives the Winding key)
+--   sallow_warn                                   Sallow warns of the trap (spared_sallow from ch. 2)
+--   guild_in / guild_books / cellar_clear         guild (tinker's letter, back door or Coyle)
+--   read_journal / mourner_peace / knows_vell     workshop and ending
 --
--- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
--- VADO: 0 -> 1 -> 2 branch [miners_freed y no ford_miner: 4 regalo] -> 3
---   3 {Into town [toll_paid]: 5 | Toll keeper [no toll_paid]: 7 | Scavenger: 6 tienda}
---   7 -> 9 {Pay 10 gold: 160 -> 3 | Refuse: 161 -> combate 100 (2 perros; huir: 3) -> 162 -> 3 | Back: 3}
+-- Event graph (ids). [cond] = the option only shows if it holds.
+-- FORD: 0 -> 1 -> 2 branch [miners_freed and no ford_miner: 4 gift] -> 3
+--   3 {Into town [toll_paid]: 5 | Toll keeper [no toll_paid]: 7 | Scavenger: 6 shop}
+--   7 -> 9 {Pay 10 gold: 160 -> 3 | Refuse: 161 -> combat 100 (2 dogs; flee: 3) -> 162 -> 3 | Back: 3}
 --   5 {Copper Kettle: 10 | Forge Row: 20 | Ford Clock: 30 | Other streets: 8}
 --   8 {The Sluice: 40 | Slag Pits: 50 | Guild Hall: 60 | Main streets: 5 | The Ford: 3}
--- POSADA: 10 branch [met_pell: 12 | 11 -> 12]  12 {Trade: 163 | Talk: 13 | Rest: 14 | Back: 5}
---   14 branch [blessed: 165 gratis | 15 {Pay 8 gold: 167}] -> 166 descanso -> 12
+-- INN: 10 branch [met_pell: 12 | 11 -> 12]  12 {Trade: 163 | Talk: 13 | Rest: 14 | Back: 5}
+--   14 branch [blessed: 165 free | 15 {Pay 8 gold: 167}] -> 166 rest -> 12
 --   13 {The clocks: 16 | The Guild: 17 | Your apprentice [no nim_done]: 18 branch [nim_saved: 170
---      recompensa | 19 branch [no nim_quest: 171 mision | 172 pista]] | Never mind: 12}
--- FORGE ROW: 20 branch [met_corra: 22 | 21 -> 23 branch [dunstan_done o (25) harrow_peace: 24 corra_trust] -> 22]
---   22 {Forge: 26 branch [corra_trust: 175 forja +3 | 174 forja +2] | Trade: 173 | Talk: 27 | Back: 5}
---   27 branch [corra_done: 178 | 176 branch [no slag_quest: 29 mision | 28 branch [3 Slag coal: 177 -> 168 | 179]]]
--- RELOJ: 30 branch [clock_fixed: 34 | 32 branch [clock_quest: 33 | 31 mision -> 33]]
---   33 {Fix the clock [3 Brass gear]: 35 branch [tinker_done: 36 INT 11 | 37 INT 13] {39 llave | 150 -> 33}
+--      reward | 19 branch [no nim_quest: 171 quest | 172 hint]] | Never mind: 12}
+-- FORGE ROW: 20 branch [met_corra: 22 | 21 -> 23 branch [dunstan_done or (25) harrow_peace: 24 corra_trust] -> 22]
+--   22 {Forge: 26 branch [corra_trust: 175 forge +3 | 174 forge +2] | Trade: 173 | Talk: 27 | Back: 5}
+--   27 branch [corra_done: 178 | 176 branch [no slag_quest: 29 quest | 28 branch [3 Slag coal: 177 -> 168 | 179]]]
+-- CLOCK: 30 branch [clock_fixed: 34 | 32 branch [clock_quest: 33 | 31 quest -> 33]]
+--   33 {Fix the clock [3 Brass gear]: 35 branch [tinker_done: 36 INT 11 | 37 INT 13] {39 key | 150 -> 33}
 --      | Look closer [no clock_look]: 38 | Back: 5};  34 {Listen: 151 | Back: 5}
--- ESCLUSAS (frio): 40 branch [met_sluice | 41] -> 42 branch [spared_sallow y no sallow_warn: 44 -> 48] -> 43
---   43 {Search the grates [nim_quest, no nim_saved]: 45 -> combate 101 (2 sanguijuelas) -> 46 -> 47 -> 43
+-- SLUICE (cold): 40 branch [met_sluice | 41] -> 42 branch [spared_sallow and no sallow_warn: 44 -> 48] -> 43
+--   43 {Search the grates [nim_quest, no nim_saved]: 45 -> combat 101 (2 leeches) -> 46 -> 47 -> 43
 --      | Explore: 180 | Back stair [nim_saved]: 152 | Back: 8}
 --   152 branch [guild_in: 66 | 153 branch [sallow_warn: 154 AGI 9 | 155 AGI 12] {156 | 157 -8 HP} -> 66]
--- ESCORIALES (calor): 50 branch [met_slag | 51] -> 52 {Dig for coal: 53 STR 10 {55 | 56 -> combate 102 -> 57}
---   | Explore: 181 | Foundry yard: 54 -> combate 103 (automata) | Back: 8}
--- GREMIO: 60 branch [guild_in: 66 | 61 {Show the letter [tinker_done]: 62 | Force the doors: 63 -> combate
---   104 (Coyle, jefe) -> 64 | Back: 8}]
+-- SLAG PITS (heat): 50 branch [met_slag | 51] -> 52 {Dig for coal: 53 STR 10 {55 | 56 -> combat 102 -> 57}
+--   | Explore: 181 | Foundry yard: 54 -> combat 103 (automaton) | Back: 8}
+-- GUILD: 60 branch [guild_in: 66 | 61 {Show the letter [tinker_done]: 62 | Force the doors: 63 -> combat
+--   104 (Coyle, boss) -> 64 | Back: 8}]
 --   66 {Read the ledgers [no guild_books]: 67 INT 12 {69 | 65} | Cellar stair: 68 | Leave: 8}
---   68 branch [cellar_clear: 72 | 71 -> combate 105 (perro y sargento) -> 70 (revela workshop)] -> 72 {Go down: 80 | Go back: 66}
--- TALLER (oscuridad, sin vuelta atras): 80 -> 81 -> 82 {Read the journal [no read_journal]: 83 INT 10
+--   68 branch [cellar_clear: 72 | 71 -> combat 105 (dog and sergeant) -> 70 (reveals workshop)] -> 72 {Go down: 80 | Go back: 66}
+-- WORKSHOP (darkness, no way back): 80 -> 81 -> 82 {Read the journal [no read_journal]: 83 INT 10
 --   {84 | 85} -> 86 -> 87 -> 82 | The far door: 88}
---   88 -> 89 -> 90 {Wind her down [Winding key]: 91 branch [read_journal: 92 -> 130 (paz) | 93 -> combate
---   106 (a medias)] | Draw steel: 94 -> combate 107 (entera)};  combates -> 139 -> 140;  130 -> 140
---   140 -> 141 -> 142 (knows_vell, revela saltmere) -> 143 branch [clock_fixed: 144 | 145] -> 99 fin
---   (no hay capitulo 5 todavia: HandleChapterEnd escribe "To be continued...")
+--   88 -> 89 -> 90 {Wind her down [Winding key]: 91 branch [read_journal: 92 -> 130 (peace) | 93 -> combat
+--   106 (half)] | Draw steel: 94 -> combat 107 (full)};  combats -> 139 -> 140;  130 -> 140
+--   140 -> 141 -> 142 (knows_vell, reveals saltmere) -> 143 branch [clock_fixed: 144 | 145] -> 99 end
+--   (no chapter 5 yet: HandleChapterEnd writes "To be continued...")
 
 C1Chapters.CHAPTER_4 = {
     id = 4,
@@ -3085,23 +3192,23 @@ C1Chapters.CHAPTER_4 = {
         [1] = {
             name = "Gearford",
             background = "foundryBG",
-            events = {}  -- se rellena abajo con todos los ids de events
+            events = {}  -- filled in below with all the event ids
         }
     },
 
-    -- Lugares del mapa "city" (C1Map) -> eventos
+    -- Places of the "city" map (C1Map) -> events
     places = {
-        ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162},
-        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200},
-        forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179},
+        ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162, 210},
+        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200, 212},
+        forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179, 211},
         clocktower = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 151},
         sluice = {40, 41, 42, 43, 44, 45, 46, 47, 48, 101, 152, 153, 154, 155, 156, 157, 180},
         slagpits = {50, 51, 52, 53, 54, 55, 56, 57, 102, 103, 181},
-        guildhall = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 104, 105},
+        guildhall = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 104, 105, 213, 214},
         workshop = {80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 106, 107, 130, 139, 140, 141, 142, 143, 144, 145, 99},
     },
 
-    -- Viaje rapido desde el mapa: lugar -> evento de entrada (el taller no tiene)
+    -- Fast travel from the map: place -> entry event (the workshop has none)
     hubs = {
         ford = 3,
         kettle = 10,
@@ -3112,16 +3219,16 @@ C1Chapters.CHAPTER_4 = {
         guildhall = 60,
     },
 
-    -- Peligros de zona (Chapters.HAZARDS): calor en los escoriales (COOL: Frost charm o Welder's
-    -- mask), frio en las esclusas (WARM: Fur cloak) y oscuridad en el taller (LIGHT: Lantern o
-    -- Miner's helm; resta 3 a las tiradas)
+    -- Zone hazards (Chapters.HAZARDS): heat in the slag pits (COOL: Frost charm or Welder's
+    -- mask), cold in the sluice (WARM: Fur cloak) and darkness in the workshop (LIGHT: Lantern or
+    -- Miner's helm; takes 3 off rolls)
     hazards = {
         slagpits = "heat",
         sluice = "cold",
         workshop = "dark",
     },
 
-    -- Diario (A en el mapa). Pistas <= 2 lineas de 31
+    -- Journal (A on the map). Hints <= 2 lines of 31
     quests = {
         {
             name = "The lost apprentice",
@@ -3167,7 +3274,51 @@ C1Chapters.CHAPTER_4 = {
     },
 
     events = {
-        -- ==================== EL VADO (llegada, peaje y chatarrero) ====================
+        -- Bounty board, Corra's gem setting, darts with Pell, the guild doors and the guild vault
+        [210] = {
+            type = "minigame",
+            game = "bounty",
+            board = "gearford",
+            text = "Notices flap on the watch board by the ford.",
+            nextEvent = 5
+        },
+        [211] = {
+            type = "socket",
+            npc = "corra",
+            gold = 20,
+            text = "Corra holds a gem to the forge light. 'I can set it. Twenty a stone.'",
+            question = "Set a gem in what?",
+            nextEvent = 22
+        },
+        [212] = {
+            type = "minigame",
+            game = "darts",
+            npc = "pell",
+            bet = 5,
+            text = "Pell points at a battered board. 'Five a round. The house rarely misses.'",
+            nextEvent = 12
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 3,
+            flag = "guild_in",
+            okEvent = 66,
+            title = "Brass doors",
+            text = "While the warden looks away, you kneel at the brass lock.",
+            nextEvent = 61
+        },
+        [214] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 3,
+            flag = "chest_c4",
+            loot = "guild_vault",
+            title = "Guild vault",
+            text = "Behind the ledgers, a small iron vault. Three locks in one.",
+            nextEvent = 66
+        },
+        -- ==================== THE FORD (arrival, toll and scrapper) ====================
         [0] = {
             type = "dialogue",
             setFlag = "ford_arrived",
@@ -3255,6 +3406,7 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Copper Kettle", nextEvent = 10 },
                 { text = "Forge Row", nextEvent = 20 },
                 { text = "Ford Clock", nextEvent = 30 },
+                { text = "Bounty board", nextEvent = 210 },
                 { text = "Other streets", nextEvent = 8 }
             }
         },
@@ -3270,7 +3422,7 @@ C1Chapters.CHAPTER_4 = {
             }
         },
 
-        -- ==================== THE COPPER KETTLE (posada de Pell: tienda, cama y mision del aprendiz) ====================
+        -- ==================== THE COPPER KETTLE (Pell's inn: shop, bed and the apprentice's quest) ====================
         [10] = {
             type = "branch",
             ifFlag = "met_pell",
@@ -3293,10 +3445,11 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Play cards", nextEvent = 200 },
+                { text = "Darts (5g)", ifGold = 5, nextEvent = 212 },
                 { text = "Back", nextEvent = 5 }
             }
         },
-        -- Minijuego de cartas (Mayor o menor): Pell hace de banca con su oro
+        -- Card minigame (Higher or Lower): Pell is the bank with his gold
         [200] = {
             type = "minigame",
             game = "cards",
@@ -3407,7 +3560,7 @@ C1Chapters.CHAPTER_4 = {
             nextEvent = 13
         },
 
-        -- ==================== FORGE ROW (la maestra Corra: forja, tienda y mision del carbon) ====================
+        -- ==================== FORGE ROW (master Corra: forge, shop and the coal quest) ====================
         [20] = {
             type = "branch",
             ifFlag = "met_corra",
@@ -3448,6 +3601,7 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Forge", nextEvent = 26 },
                 { text = "Trade", nextEvent = 173 },
                 { text = "Talk", nextEvent = 27 },
+                { text = "Set a gem", nextEvent = 211 },
                 { text = "Back", nextEvent = 5 }
             }
         },
@@ -3538,7 +3692,7 @@ C1Chapters.CHAPTER_4 = {
             nextEvent = 22
         },
 
-        -- ==================== FORD CLOCK (mision del reloj: 3 engranajes y tirada de INT) ====================
+        -- ==================== FORD CLOCK (clock quest: 3 gears and an INT roll) ====================
         [30] = {
             type = "branch",
             ifFlag = "clock_fixed",
@@ -3625,7 +3779,7 @@ C1Chapters.CHAPTER_4 = {
             nextEvent = 34
         },
 
-        -- ==================== THE SLUICE (frio: el aprendiz, explorar y la puerta trasera del gremio) ====================
+        -- ==================== THE SLUICE (cold: the apprentice, explore and the guild's back door) ====================
         [40] = {
             type = "branch",
             ifFlag = "met_sluice",
@@ -3749,7 +3903,7 @@ C1Chapters.CHAPTER_4 = {
             nextEvent = 43
         },
 
-        -- ==================== SLAG PITS (calor: carbon de escoria, explorar y el patio de la fundicion) ====================
+        -- ==================== SLAG PITS (heat: slag coal, explore and the foundry yard) ====================
         [50] = {
             type = "branch",
             ifFlag = "met_slag",
@@ -3836,7 +3990,7 @@ C1Chapters.CHAPTER_4 = {
             nextEvent = 52
         },
 
-        -- ==================== GUILD HALL (tres entradas: carta del tinker, puerta trasera o el alcaide) ====================
+        -- ==================== GUILD HALL (three ways in: tinker's letter, back door or the warden) ====================
         [60] = {
             type = "branch",
             ifFlag = "guild_in",
@@ -3849,6 +4003,7 @@ C1Chapters.CHAPTER_4 = {
             options = {
                 { ifFlag = "tinker_done", text = "Show the letter", nextEvent = 62 },
                 { text = "Force the doors", nextEvent = 63 },
+                { text = "Pick the lock", nextEvent = 213 },
                 { text = "Back", nextEvent = 8 }
             }
         },
@@ -3882,6 +4037,7 @@ C1Chapters.CHAPTER_4 = {
             options = {
                 { ifNotFlag = "guild_books", text = "Read the ledgers", nextEvent = 67 },
                 { text = "Cellar stair", nextEvent = 68 },
+                { text = "Guild vault", ifNotFlag = "chest_c4", nextEvent = 214 },
                 { text = "Leave", nextEvent = 8 }
             }
         },
@@ -3939,7 +4095,7 @@ C1Chapters.CHAPTER_4 = {
             }
         },
 
-        -- ==================== EL TALLER DE VELL (oscuridad, sin vuelta atras: diario, la Doliente y el final) ====================
+        -- ==================== VELL'S WORKSHOP (darkness, no way back: journal, the Mourner and the ending) ====================
         [80] = {
             type = "dialogue",
             text = "Dark rooms full of gears, springs and half-built hands. Something ticks, very softly.",
@@ -4099,7 +4255,7 @@ C1Chapters.CHAPTER_4 = {
     }
 }
 
--- La fase 1 lista todos los eventos del capitulo
+-- Phase 1 lists all the chapter's events
 do
     local ids = C1Chapters.CHAPTER_4.phases[1].events
     for id in pairs(C1Chapters.CHAPTER_4.events) do table.insert(ids, id) end
@@ -4107,67 +4263,67 @@ do
 end
 
 ---------------------------------------------------------------------------
--- CHAPTER 5: "Saltmere"  (CONTIENE SPOILERS: ver tambien docs/WORLD.md)
+-- CHAPTER 5: "Saltmere"  (CONTAINS SPOILERS: see also docs/WORLD.md)
 --
--- Se entra por el chapter_end del capitulo 4 (99 -> startEvent 0): Vell se fue rio abajo, a
--- Saltmere. Mapa zoom "harbor" (C1Map, hoja mapCity col 1), fondo harborBG, musica por lugar y
--- del jefe (music.bosses.marrow) en C1Main.
--- Historia: el reloj de mareas del puerto se paro a medianoche. Los Sin Cuerda robaron el sello
--- del almirante Marrow, de la Orden, enterrado bajo el reloj; Marrow desperto ahogado y furioso y
--- se adueño del Grey Gull, el barco de contrabando de Krell que lleva los sellos de Vell al norte.
--- Vell ya se fue en un barco rapido con cinco sellos; en el Gull quedan dos.
+-- Entered through chapter 4's chapter_end (99 -> startEvent 0): Vell went downriver, to
+-- Saltmere. Zoom map "harbor" (C1Map, sheet mapCity col 1), background harborBG, music per place and
+-- for the boss (music.bosses.marrow) in C1Main.
+-- Story: the harbour's tide clock stopped at midnight. The Unstrung stole the seal
+-- of admiral Marrow, of the Order, buried under the clock; Marrow woke drowned and furious and
+-- took over the Grey Gull, Krell's smuggling ship that carries Vell's seals north.
+-- Vell already left on a fast ship with five seals; two are left on the Gull.
 --
 -- Flags:
---   salt_arrived                                  llegada (empieza "The Grey Gull")
+--   salt_arrived                                  arrival (starts "The Grey Gull")
 --   met_nessa / met_docks / met_brann / met_hobb / met_clock / met_flats / met_light / met_caves
---   tam_quest -> tam_saved -> tam_done            mision "Nessa's brother" (cuevas; chain_found)
---   crab_quest -> brann_done (+ brann_trust)      mision "Crab shells" (Brann, salinas)
---   brann_trust                                   Brann forja hasta +3 (corra_trust del cap. 4 o la mision)
---   light_quest -> lamp_clear -> lighthouse_lit   mision "The dark lighthouse" (revela ship; Hobb rema)
---   knows_marrow                                  la historia de Marrow (placa del reloj o Hobb)
---   bell_taken                                    la Tide bell de la cripta del reloj
---   flats_shack                                   la choza de las salinas (aceite)
---   krell_down / board_pier / board_boat / board_chain   como se sube al Gull
---   hold_done / marrow_peace / seals_saved        el barco y el final
+--   tam_quest -> tam_saved -> tam_done            quest "Nessa's brother" (caves; chain_found)
+--   crab_quest -> brann_done (+ brann_trust)      quest "Crab shells" (Brann, salt flats)
+--   brann_trust                                   Brann forges up to +3 (corra_trust from ch. 4 or the quest)
+--   light_quest -> lamp_clear -> lighthouse_lit   quest "The dark lighthouse" (reveals ship; Hobb rows)
+--   knows_marrow                                  Marrow's story (the clock's plaque or Hobb)
+--   bell_taken                                    the Tide bell from the clock's crypt
+--   flats_shack                                   the salt flats shack (oil)
+--   krell_down / board_pier / board_boat / board_chain   how you board the Gull
+--   hold_done / marrow_peace / seals_saved        the ship and the ending
 --
--- Grafo de eventos (ids). [cond] = la opcion solo sale si se cumple.
--- PUERTA: 0 -> 1 -> 2 -> 7 -> 3 {Harbor streets: 5 | Scavenger: 6 tienda}
+-- Event graph (ids). [cond] = the option only shows if it holds.
+-- GATE: 0 -> 1 -> 2 -> 7 -> 3 {Harbor streets: 5 | Scavenger: 6 shop}
 --   5 {Drowned Anchor: 10 | Tide Clock: 30 | The Docks: 20 | Salt Flats: 40 | Salt Gate: 3}
--- POSADA: 10 branch [met_nessa: 12 | 11 -> 12]  12 {Trade: 160 | Talk: 13 | Rest: 14 | Back: 5}
---   13 {The smugglers: 16 | Your brother [no tam_done]: 17 branch [tam_saved: 170 recompensa |
---      18 branch [tam_quest: 172 pista | 171 mision]] | Never mind: 12}
---   14 branch [blessed: 165 gratis | 15 {Pay 10 gold: 167}] -> 166 descanso -> 12
--- MUELLES: 20 branch [met_docks: 22 | 21 -> 22]
+-- INN: 10 branch [met_nessa: 12 | 11 -> 12]  12 {Trade: 160 | Talk: 13 | Rest: 14 | Back: 5}
+--   13 {The smugglers: 16 | Your brother [no tam_done]: 17 branch [tam_saved: 170 reward |
+--      18 branch [tam_quest: 172 hint | 171 quest]] | Never mind: 12}
+--   14 branch [blessed: 165 free | 15 {Pay 10 gold: 167}] -> 166 rest -> 12
+-- DOCKS: 20 branch [met_docks: 22 | 21 -> 22]
 --   22 {Brann's yard: 23 | Old Hobb: 24 | Smugglers' pier: 25 | Lighthouse: 50 | Sea caves: 60 | Town: 5}
 --   23 branch [met_brann: 27 | 26 -> 141 branch [corra_trust: 142 brann_trust] -> 27]
---   27 {Forge: 28 branch [brann_trust: 164 forja +3 | 163 forja +2] | Trade: 162 | Talk: 29 | Back: 22}
---   29 branch [brann_done: 143 | 144 branch [crab_quest: 145 branch [3 Crab shell: 147 -> 149 | 148] | 146 mision]]
+--   27 {Forge: 28 branch [brann_trust: 164 forge +3 | 163 forge +2] | Trade: 162 | Talk: 29 | Back: 22}
+--   29 branch [brann_done: 143 | 144 branch [crab_quest: 145 branch [3 Crab shell: 147 -> 149 | 148] | 146 quest]]
 --   24 branch [met_hobb: 151 | 150 -> 151]
 --   151 {Row me out [lighthouse_lit]: 152 branch [tam_saved: 156 | 157 {Pay 50 gold: 158 | Not now: 151}]
---        -> BARCO 70 | The lighthouse [no lighthouse_lit]: 153 | The Grey Gull: 154
+--        -> SHIP 70 | The lighthouse [no lighthouse_lit]: 153 | The Grey Gull: 154
 --        | Captain Marrow [no knows_marrow]: 155 branch [tam_saved: 159 knows_marrow | 140] | Back: 22}
---   25 branch [krell_down: 193 | 191 -> 192 {Fight: combate 103 (Krell, jefe; huir: 22) -> 194 | Back: 22}]
---   193 {Row out: 195 -> BARCO 70 | Back: 22}
--- RELOJ: 30 branch [met_clock: 32 | 31 -> 32]
+--   25 branch [krell_down: 193 | 191 -> 192 {Fight: combat 103 (Krell, boss; flee: 22) -> 194 | Back: 22}]
+--   193 {Row out: 195 -> SHIP 70 | Back: 22}
+-- CLOCK: 30 branch [met_clock: 32 | 31 -> 32]
 --   32 {Read the plaque [no knows_marrow]: 33 branch [clock_fixed: 35 INT 10 | 36 INT 12] {37 -> 39 | 38}
---      | Crypt stair [no bell_taken]: 34 -> combate 104 (2 ahogados; huir: 32) -> 120 Tide bell | Back: 5}
--- SALINAS (calor): 40 branch [met_flats: 42 | 41 -> 42]
---   42 {Hunt crabs [crab_quest]: 43 -> combate 101 (huir: 42) -> 45 | Salt shacks [no flats_shack]: 44
+--      | Crypt stair [no bell_taken]: 34 -> combat 104 (2 drowned; flee: 32) -> 120 Tide bell | Back: 5}
+-- SALT FLATS (heat): 40 branch [met_flats: 42 | 41 -> 42]
+--   42 {Hunt crabs [crab_quest]: 43 -> combat 101 (flee: 42) -> 45 | Salt shacks [no flats_shack]: 44
 --      | Explore: 180 | Back: 5}
--- FARO (oscuridad): 50 branch [lighthouse_lit: 58 | 51 branch [met_light: 52 | 53 -> 55 -> 52]]
---   52 {Climb the stairs: 56 branch [lamp_clear: 57 | 59 -> combate 105 (huir: 52) -> 121 -> 57] | Back: 20}
---   57 {Pour the oil [2 Lamp oil]: 122 -> 123 (revela ship) -> 58 | Back down: 52}
+-- LIGHTHOUSE (darkness): 50 branch [lighthouse_lit: 58 | 51 branch [met_light: 52 | 53 -> 55 -> 52]]
+--   52 {Climb the stairs: 56 branch [lamp_clear: 57 | 59 -> combat 105 (flee: 52) -> 121 -> 57] | Back: 20}
+--   57 {Pour the oil [2 Lamp oil]: 122 -> 123 (reveals ship) -> 58 | Back down: 52}
 --   58 {Look out: 124 -> 58 | Back: 20}
--- CUEVAS (frio): 60 branch [met_caves: 62 | 61 -> 62]
---   62 {Go deeper [no tam_saved]: 63 -> combate 106 (huir: 62) -> 64 -> 65 -> 68 -> 62
---      | Climb the chain [chain_found]: 66 AGI 12 {67 -> BARCO 70 | 69 -10 HP -> 62} | Explore: 181 | Back: 20}
--- BARCO (sin vuelta atras): 70 (revela ship) -> 71 branch [board_pier: 72 -> combate 107 | 73]
---   73 {The hold [no hold_done]: 74 branch [board_pier: 77 | 75 DES 11 {77 | 76 -> combate 108 -> 77}]
+-- CAVES (cold): 60 branch [met_caves: 62 | 61 -> 62]
+--   62 {Go deeper [no tam_saved]: 63 -> combat 106 (flee: 62) -> 64 -> 65 -> 68 -> 62
+--      | Climb the chain [chain_found]: 66 AGI 12 {67 -> SHIP 70 | 69 -10 HP -> 62} | Explore: 181 | Back: 20}
+-- SHIP (no way back): 70 (reveals ship) -> 71 branch [board_pier: 72 -> combat 107 | 73]
+--   73 {The hold [no hold_done]: 74 branch [board_pier: 77 | 75 DEX 11 {77 | 76 -> combat 108 -> 77}]
 --      -> 78 -> 73 | Captain's cabin: 80}
---   80 -> 81 -> 82 -> 83 {Ring the Tide bell [Tide bell]: 84 branch [knows_marrow: 85 -> 130 (paz)
---      | 86 -> combate 109 (a medias)] | Draw steel: 87 -> combate 110 (entero)};  combates -> 89
+--   80 -> 81 -> 82 -> 83 {Ring the Tide bell [Tide bell]: 84 branch [knows_marrow: 85 -> 130 (peace)
+--      | 86 -> combat 109 (half)] | Draw steel: 87 -> combat 110 (full)};  combats -> 89
 --   89 / 130 -> 90 (seals_saved) -> 91 branch [hold_done: 92 | 93 -> 92] -> 95 branch [marrow_peace: 96 | 97]
---   -> 98 branch [tam_saved: 88 | 79] -> 99 fin (no hay capitulo 6 todavia: "To be continued...")
+--   -> 98 branch [tam_saved: 88 | 79] -> 99 end (no chapter 6 yet: "To be continued...")
 
 C1Chapters.CHAPTER_5 = {
     id = 5,
@@ -4177,23 +4333,23 @@ C1Chapters.CHAPTER_5 = {
         [1] = {
             name = "Saltmere",
             background = "harborBG",
-            events = {}  -- se rellena abajo con todos los ids de events
+            events = {}  -- filled in below with all the event ids
         }
     },
 
-    -- Lugares del mapa "harbor" (C1Map) -> eventos
+    -- Places of the "harbor" map (C1Map) -> events
     places = {
-        saltgate = {0, 1, 2, 3, 5, 6, 7},
-        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200},
-        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198},
+        saltgate = {0, 1, 2, 3, 5, 6, 7, 210},
+        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200, 212},
+        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198, 211, 213},
         tideclock = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 104, 120},
         saltflats = {40, 41, 42, 43, 44, 45, 101, 180},
         lighthouse = {50, 51, 52, 53, 55, 56, 57, 58, 59, 105, 121, 122, 123, 124},
-        caves = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 106, 181},
+        caves = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 106, 181, 214},
         ship = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 97, 98, 107, 108, 109, 110, 130, 99},
     },
 
-    -- Viaje rapido desde el mapa: lugar -> evento de entrada (el barco no tiene)
+    -- Fast travel from the map: place -> entry event (the ship has none)
     hubs = {
         saltgate = 3,
         anchor = 10,
@@ -4204,16 +4360,26 @@ C1Chapters.CHAPTER_5 = {
         caves = 60,
     },
 
-    -- Peligros de zona (Chapters.HAZARDS): calor en las salinas (COOL), oscuridad en el faro
-    -- (LIGHT) y frio en las cuevas (WARM; Nessa vende la Fur cloak)
+    -- Zone hazards (Chapters.HAZARDS): heat in the salt flats (COOL), darkness in the lighthouse
+    -- (LIGHT) and cold in the caves (WARM; Nessa sells the Fur cloak)
     hazards = {
         saltflats = "heat",
         lighthouse = "dark",
         caves = "cold",
     },
 
-    -- Diario (A en el mapa). Pistas <= 2 lineas de 31
+    -- Journal (A on the map). Hints <= 2 lines of 31
     quests = {
+        {
+            name = "Hobb's tally",
+            start = "hobb_rod",
+            done = "tally_done",
+            hints = {
+                { ifFlag = "fish_all_docks", text = "Your tally is full. Show it to old Hobb.", place = "docks" },
+                { text = "Catch every kind of fish off the Saltmere docks.", place = "docks" }
+            },
+            doneText = "Hobb paid you in pearls."
+        },
         {
             name = "Nessa's brother",
             start = "tam_quest",
@@ -4258,7 +4424,52 @@ C1Chapters.CHAPTER_5 = {
     },
 
     events = {
-        -- ==================== SALT GATE (llegada y chatarrero) ====================
+        -- Bounty board, Brann's gem setting, Twenty-One with Nessa, Hobb's tally and the cave chest
+        [210] = {
+            type = "minigame",
+            game = "bounty",
+            board = "saltmere",
+            text = "The harbor guard pins fresh notices to the gate post.",
+            nextEvent = 5
+        },
+        [211] = {
+            type = "socket",
+            npc = "brann",
+            gold = 25,
+            text = "Brann squints at your gear. 'I set stones in hulls for luck. Blades too. Twenty-five.'",
+            question = "Set a gem in what?",
+            nextEvent = 27
+        },
+        [212] = {
+            type = "minigame",
+            game = "twentyone",
+            npc = "nessa",
+            bet = 10,
+            text = "Nessa deals two cards. 'Twenty-One. Ten a hand. Don't go over.'",
+            nextEvent = 12
+        },
+        [213] = {
+            type = "reward",
+            npc = "hobb",
+            setFlag = "tally_done",
+            questDone = "Hobb's tally",
+            gold = 80,
+            exp = 40,
+            items = {"Sea pearl"},
+            text = "Hobb reads your tally and laughs. 'Every one! Here, a pearl I fished out in my day.'",
+            nextEvent = 151
+        },
+        [214] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 3,
+            flag = "chest_c5",
+            loot = "wreck_chest",
+            title = "Smugglers' chest",
+            text = "A tarred chest wedged in the rocks. The smugglers' mark is on the lid.",
+            nextEvent = 62
+        },
+        -- ==================== SALT GATE (arrival and scrapper) ====================
         [0] = {
             type = "dialogue",
             setFlag = "salt_arrived",
@@ -4303,11 +4514,12 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Tide Clock", nextEvent = 30 },
                 { text = "The Docks", nextEvent = 20 },
                 { text = "Salt Flats", nextEvent = 40 },
+                { text = "Bounty board", nextEvent = 210 },
                 { text = "Salt Gate", nextEvent = 3 }
             }
         },
 
-        -- ==================== THE DROWNED ANCHOR (posada de Nessa: tienda, cama y mision de Tam) ====================
+        -- ==================== THE DROWNED ANCHOR (Nessa's inn: shop, bed and Tam's quest) ====================
         [10] = {
             type = "branch",
             ifFlag = "met_nessa",
@@ -4330,10 +4542,11 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Play cards", nextEvent = 200 },
+                { text = "Twenty-One (10g)", ifGold = 10, nextEvent = 212 },
                 { text = "Back", nextEvent = 5 }
             }
         },
-        -- Minijuego de cartas (Mayor o menor): Nessa hace de banca con su oro
+        -- Card minigame (Higher or Lower): Nessa is the bank with her gold
         [200] = {
             type = "minigame",
             game = "cards",
@@ -4436,7 +4649,7 @@ C1Chapters.CHAPTER_5 = {
             nextEvent = 12
         },
 
-        -- ==================== THE DOCKS (Brann, Hobb y el muelle de Krell) ====================
+        -- ==================== THE DOCKS (Brann, Hobb and Krell's pier) ====================
         [20] = {
             type = "branch",
             ifFlag = "met_docks",
@@ -4462,28 +4675,30 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Town", nextEvent = 5 }
             }
         },
-        -- Pesca: la primera vez, Hobb presta la caña y explica; luego, directo al minijuego
+        -- Fishing: the first time, Hobb lends the rod and explains; after that, straight to the minigame
         [196] = {
             type = "branch",
-            ifFlag = "hobb_rod",
+            ifItem = "Fishing rod",
             onTrue = 198,
             onFalse = 197
         },
         [197] = {
-            type = "dialogue",
+            type = "reward",
             npc = "hobb",
             setFlag = "hobb_rod",
-            text = "Hobb lends you an old rod. 'When one bites, hold Z to lift the box. Keep the fish inside.'",
+            items = {"Fishing rod"},
+            text = "Hobb hands you an old rod. 'Catch one of each kind off this pier. I'll pay.'",
             nextEvent = 198
         },
         [198] = {
             type = "minigame",
             game = "fishing",
+            spot = "docks",
             casts = 3,
             text = "You cast from the end of the pier.",
             nextEvent = 22
         },
-        -- Brann: forja (+2, o +3 con brann_trust), tienda y mision de los caparazones
+        -- Brann: forge (+2, or +3 with brann_trust), shop and the shells quest
         [23] = {
             type = "branch",
             ifFlag = "met_brann",
@@ -4519,6 +4734,7 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Forge", nextEvent = 28 },
                 { text = "Trade", nextEvent = 162 },
                 { text = "Talk", nextEvent = 29 },
+                { text = "Set a gem", nextEvent = 211 },
                 { text = "Back", nextEvent = 22 }
             }
         },
@@ -4607,7 +4823,7 @@ C1Chapters.CHAPTER_5 = {
             text = "'Three shells. The crabs on the Salt Flats grow them thick.'",
             nextEvent = 27
         },
-        -- Hobb: el viejo contrabandista, padre de Nessa y Tam. Rema hasta el Gull con el faro encendido
+        -- Hobb: the old smuggler, father of Nessa and Tam. Rows to the Gull with the lighthouse lit
         [24] = {
             type = "branch",
             ifFlag = "met_hobb",
@@ -4630,6 +4846,7 @@ C1Chapters.CHAPTER_5 = {
                 { ifNotFlag = "lighthouse_lit", text = "The lighthouse", nextEvent = 153 },
                 { text = "The Grey Gull", nextEvent = 154 },
                 { ifNotFlag = "knows_marrow", text = "Captain Marrow", nextEvent = 155 },
+                { text = "Show the tally", ifFlag = "fish_all_docks", ifNotFlag = "tally_done", nextEvent = 213 },
                 { text = "Back", nextEvent = 22 }
             }
         },
@@ -4695,7 +4912,7 @@ C1Chapters.CHAPTER_5 = {
             text = "'Bring my boy Tam home from the caves. Then I'll tell you about Marrow.'",
             nextEvent = 151
         },
-        -- El muelle de Krell: el jefe intermedio y su lancha (subida ruidosa)
+        -- Krell's pier: the mid boss and his launch (noisy boarding)
         [25] = {
             type = "branch",
             ifFlag = "krell_down",
@@ -4744,7 +4961,7 @@ C1Chapters.CHAPTER_5 = {
             nextEvent = 70
         },
 
-        -- ==================== THE TIDE CLOCK (historia de Marrow y la Tide bell) ====================
+        -- ==================== THE TIDE CLOCK (Marrow's story and the Tide bell) ====================
         [30] = {
             type = "branch",
             ifFlag = "met_clock",
@@ -4825,7 +5042,7 @@ C1Chapters.CHAPTER_5 = {
             nextEvent = 32
         },
 
-        -- ==================== SALT FLATS (calor: cangrejos, choza y explorar) ====================
+        -- ==================== SALT FLATS (heat: crabs, shack and explore) ====================
         [40] = {
             type = "branch",
             ifFlag = "met_flats",
@@ -4891,7 +5108,7 @@ C1Chapters.CHAPTER_5 = {
             nextEvent = 42
         },
 
-        -- ==================== THE LIGHTHOUSE (oscuridad: espectros y la lampara) ====================
+        -- ==================== THE LIGHTHOUSE (darkness: wraiths and the lamp) ====================
         [50] = {
             type = "branch",
             ifFlag = "lighthouse_lit",
@@ -4986,7 +5203,7 @@ C1Chapters.CHAPTER_5 = {
             nextEvent = 58
         },
 
-        -- ==================== SEA CAVES (frio: Tam, la cadena del ancla y explorar) ====================
+        -- ==================== SEA CAVES (cold: Tam, the anchor chain and explore) ====================
         [60] = {
             type = "branch",
             ifFlag = "met_caves",
@@ -5006,6 +5223,7 @@ C1Chapters.CHAPTER_5 = {
                 { ifNotFlag = "tam_saved", text = "Go deeper", nextEvent = 63 },
                 { ifFlag = "chain_found", text = "Climb the chain", nextEvent = 66 },
                 { text = "Explore", nextEvent = 181 },
+                { text = "Smugglers' chest", ifNotFlag = "chest_c5", nextEvent = 214 },
                 { text = "Back", nextEvent = 20 }
             }
         },
@@ -5079,7 +5297,7 @@ C1Chapters.CHAPTER_5 = {
             nextEvent = 62
         },
 
-        -- ==================== THE GREY GULL (sin vuelta atras: bodega, Marrow y el final) ====================
+        -- ==================== THE GREY GULL (no way back: hold, Marrow and the ending) ====================
         [70] = {
             type = "dialogue",
             reveal = "ship",
@@ -5288,14 +5506,14 @@ C1Chapters.CHAPTER_5 = {
     }
 }
 
--- La fase 1 lista todos los eventos del capitulo
+-- Phase 1 lists all the chapter's events
 do
     local ids = C1Chapters.CHAPTER_5.phases[1].events
     for id in pairs(C1Chapters.CHAPTER_5.events) do table.insert(ids, id) end
     table.sort(ids)
 end
 
--- Capitulos por numero. Para anadir uno: C1Chapters.CHAPTER_N = {...} y list[N] = C1Chapters.CHAPTER_N.
+-- Chapters by number. To add one: C1Chapters.CHAPTER_N = {...} and list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
     [1] = C1Chapters.CHAPTER_1,

@@ -1,6 +1,6 @@
--- C1Data.lua - Base de datos del cartucho 1: items, recetas, skills, enemigos y NPCs.
--- Al meter el cartucho, Cartridge:Load copia estas tablas en BD (Scripts/Data/BD.lua),
--- que es la que leen todos los scripts. En el codigo se usa siempre BD.xxx, no C1Data.
+-- C1Data.lua - Cartridge 1 database: items, recipes, skills, enemies and NPCs.
+-- On inserting the cartridge, Cartridge:Load copies these tables into BD (Scripts/Data/BD.lua),
+-- which is what every script reads. The code always uses BD.xxx, never C1Data.
 local C1Data = {}
 
 -- ITEMS
@@ -26,11 +26,11 @@ C1Data.weapons = {
     {name = "Crossbow", type = "weapon", subType = "oneHanded", effectTags = {"4 DMG", "Ranged"}, price = 120, description = "A basic crossbow.", spr = {2, 1}},
 
     {name = "Rod", type = "weapon", subType = "oneHanded", effectTags = {"1 DMG", "1 INT"}, price = 120, description = "A basic rod.", spr = {3, 1}},
-    -- Capitulo 3: recompensa de Dunstan (Blackiron)
+    -- Chapter 3: Dunstan's reward (Blackiron)
     {name = "Pickaxe", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG"}, price = 120, description = "Bites through anything.", spr = {11, 0}},
-    -- Capitulo 4: lo vende la maestra Corra (Forge Row) o se fabrica con acero y engranajes
+    -- Chapter 4: sold by master Corra (Forge Row) or crafted with steel and gears
     {name = "Piston hammer", type = "weapon", subType = "twoHanded", effectTags = {"7 DMG"}, price = 180, description = "Steam does the swinging.", spr = {12, 0}},
-    -- Capitulo 5 (Saltmere): el arpon de Brann y el sable del capitan Marrow (final en paz)
+    -- Chapter 5 (Saltmere): Brann's harpoon and captain Marrow's sabre (peaceful ending)
     {name = "Harpoon", type = "weapon", subType = "oneHanded", effectTags = {"5 DMG", "1 DEX"}, price = 160, description = "Barbed, for big fish.", spr = {13, 0}},
     {name = "Marrow's blade", type = "weapon", subType = "oneHanded", effectTags = {"6 DMG", "2 AGI"}, price = 0, description = "Salt never dulls it.", spr = {14, 0}},
 }
@@ -42,7 +42,7 @@ C1Data.armor = {
     {name = "Skullcap", type = "armor", subType = "head", effectTags = {"3 DEF"}, price = 50, description = "A basic skullcap.", spr = {2, 2}},
     {name = "Iron helmet", type = "armor", subType = "head", effectTags = {"4 DEF"}, price = 50, description = "An iron helmet.", spr = {3, 2}},
     {name = "Steel helmet", type = "armor", subType = "head", effectTags = {"5 DEF"}, price = 50, description = "A steel helmet.", spr = {4, 2}},
-    -- Capitulo 3: casco de minero con lampara (tag LIGHT: vence a la oscuridad de la fundicion)
+    -- Chapter 3: miner's helmet with a lamp (LIGHT tag: beats the smelter's darkness)
     {name = "Miner's helm", type = "armor", subType = "head", effectTags = {"3 DEF", "LIGHT"}, price = 90, description = "A lamp on an iron cap.", spr = {5, 2}},
 
     ----------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -72,21 +72,21 @@ C1Data.armor = {
     {name = "Sapphire necklace", type = "armor", subType = "accesory", effectTags = {"4 DEX"}, price = 200, description = "A sapphire necklace.", spr = {7, 5}},
     {name = "Amethyst necklace", type = "armor", subType = "accesory", effectTags = {"4 INT"}, price = 200, description = "An amethyst necklace.", spr = {8, 5}},
     {name = "Topaz necklace", type = "armor", subType = "accesory", effectTags = {"4 VIT"}, price = 200, description = "A topaz necklace.", spr = {9, 5}},
-    -- Capítulo 2: regalo de Briar por volver a colgar las campanas del bosque
+    -- Chapter 2: Briar's gift for hanging the forest bells again
     {name = "Whisper bell", type = "armor", subType = "accesory", effectTags = {"3 MDEF", "2 VIT"}, price = 90, description = "The fog knows its sound.", spr = {10, 5}},
-    -- Peligros de zona (Chapters.HAZARDS): el tag sin numero protege mientras se lleva puesto
+    -- Zone hazards (Chapters.HAZARDS): the tag without a number protects while worn
     {name = "Fur cloak", type = "armor", subType = "accesory", effectTags = {"WARM", "1 DEF"}, price = 60, description = "Keeps the cold out.", spr = {11, 5}},
     {name = "Frost charm", type = "armor", subType = "accesory", effectTags = {"COOL", "1 MDEF"}, price = 60, description = "Cold to the touch, always.", spr = {12, 5}},
     {name = "Lantern", type = "armor", subType = "accesory", effectTags = {"LIGHT"}, price = 40, description = "Light for dark places.", spr = {13, 5}},
     {name = "Reed mask", type = "armor", subType = "accesory", effectTags = {"FILTER"}, price = 30, description = "Filters foul air.", spr = {14, 5}},
-    -- Capitulo 3: la vende Maud (filtra el gas de la galeria)
+    -- Chapter 3: sold by Maud (filters the gallery gas)
     {name = "Respirator", type = "armor", subType = "accesory", effectTags = {"FILTER", "2 MDEF"}, price = 70, description = "Miners' gas filter.", spr = {15, 5}},
-    -- Capitulo 4: solo en el final en paz con la Doliente
+    -- Chapter 4: only in the peaceful ending with the Mourner
     {name = "Brass locket", type = "armor", subType = "accesory", effectTags = {"3 INT", "3 MDEF"}, price = 0, description = "It hums a lullaby.", spr = {16, 5}},
-    -- Capitulo 4 (Gearford): careta de soldador (COOL, escoriales) y casaca del gremio
+    -- Chapter 4 (Gearford): welder's mask (COOL, slag pits) and guild coat
     {name = "Welder's mask", type = "armor", subType = "head", effectTags = {"3 DEF", "COOL"}, price = 80, description = "Dark glass, cool steel.", spr = {6, 2}},
     {name = "Guild coat", type = "armor", subType = "body", effectTags = {"4 DEF", "2 MDEF"}, price = 140, description = "Blue wool, brass buttons.", spr = {5, 3}},
-    -- Capitulo 5 (Saltmere): la cota de Brann (encargo de los caparazones) y el catalejo del faro
+    -- Chapter 5 (Saltmere): Brann's mail (the shells job) and the lighthouse spyglass
     {name = "Crabshell mail", type = "armor", subType = "body", effectTags = {"5 DEF", "1 MDEF"}, price = 150, description = "Plates of salt crab.", spr = {6, 3}},
     {name = "Spyglass", type = "armor", subType = "accesory", effectTags = {"2 DEX", "1 INT"}, price = 80, description = "Sees ships, and lies.", spr = {18, 5}},
 }
@@ -96,6 +96,7 @@ C1Data.consumables = {
     {name = "Mana Potion", type = "consumable", subType = "potion", effectTags = {"50 MANA"}, price = 30, description = "Restores mana.", spr = {1, 6}},
     {name = "Green Potion", type = "consumable", subType = "potion", effectTags = {"CLEANSE poison", "20 HP"}, price = 30, description = "An antidote.", spr = {2, 6}},
     {name = "Yellow Potion", type = "consumable", subType = "potion", effectTags = {"CLEANSE ALL", "10 HP"}, price = 50, description = "Cures all ailments.", spr = {3, 6}},
+    {name = "Glow tonic", type = "consumable", subType = "potion", effectTags = {"80 MANA"}, price = 45, description = "Glowfin brew. Restores a lot of mana.", spr = {30, 6}},
     {name = "Coffee", type = "consumable", subType = "food", effectTags = {"25 SLEEP"}, price = 10, description = "Keeps you awake.", spr = {4, 6}},
 
     {name = "Mushroom", type = "consumable", subType = "food", effectTags = {"1 HP", "2 HUNG"}, price = 10, description = "A brown mushroom.", spr = {5, 6}},
@@ -112,10 +113,22 @@ C1Data.consumables = {
     {name = "Sausage whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "A sausage whipping.", spr = {15, 6}},
     {name = "Vegetable soup", type = "consumable", subType = "food", effectTags = {"25 HP", "75 HUNG"}, price = 10, description = "A vegetable soup.", spr = {16, 6}},
     {name = "Meat soup", type = "consumable", subType = "food", effectTags = {"30 HP", "90 HUNG"}, price = 10, description = "A meat soup.", spr = {17, 6}},
-    -- Capitulo 5: la vende Nessa en el Drowned Anchor
+    -- Chapter 5: sold by Nessa at the Drowned Anchor
     {name = "Salted fish", type = "consumable", subType = "food", effectTags = {"8 HP", "20 HUNG"}, price = 10, description = "Keeps for a whole voyage.", spr = {18, 6}},
-    -- Pesca (minijuego de los muelles de Saltmere)
+    -- Fishing (minigame at the Saltmere docks)
     {name = "Eel", type = "consumable", subType = "food", effectTags = {"12 HP", "25 HUNG"}, price = 20, description = "Slippery. Good grilled.", spr = {19, 6}},
+    -- Fishing journal species (BD.fishing): brook, flooded shaft and Saltmere docks
+    {name = "Trout", type = "consumable", subType = "food", effectTags = {"8 HP", "18 HUNG"}, price = 12, description = "Speckled. Lives in cold brooks.", spr = {20, 6}},
+    {name = "Perch", type = "consumable", subType = "food", effectTags = {"6 HP", "15 HUNG"}, price = 10, description = "Striped and bony.", spr = {21, 6}},
+    {name = "Pike", type = "consumable", subType = "food", effectTags = {"15 HP", "30 HUNG"}, price = 25, description = "All teeth and temper.", spr = {22, 6}},
+    {name = "Cave fish", type = "consumable", subType = "food", effectTags = {"6 HP", "14 HUNG"}, price = 10, description = "Pale. Never saw the sun.", spr = {23, 6}},
+    {name = "Glowfin", type = "consumable", subType = "food", effectTags = {"5 HP", "10 MANA", "12 HUNG"}, price = 22, description = "Its fins glow. So do you.", spr = {24, 6}},
+    {name = "Blind gar", type = "consumable", subType = "food", effectTags = {"18 HP", "35 HUNG"}, price = 30, description = "Long, eyeless, ancient.", spr = {25, 6}},
+    {name = "Herring", type = "consumable", subType = "food", effectTags = {"6 HP", "16 HUNG"}, price = 8, description = "Silver and plentiful.", spr = {26, 6}},
+    {name = "Sturgeon", type = "consumable", subType = "food", effectTags = {"25 HP", "45 HUNG"}, price = 45, description = "A river giant. Rare.", spr = {27, 6}},
+    {name = "Fish stew", type = "consumable", subType = "food", effectTags = {"30 HP", "70 HUNG"}, price = 20, description = "Trout and carrot, slow cooked.", spr = {28, 6}},
+    {name = "Smoked eel", type = "consumable", subType = "food", effectTags = {"22 HP", "40 HUNG"}, price = 16, description = "Smoked over slag coal.", spr = {29, 6}},
+    {name = "Fish whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 12, description = "Bread with a slab of fish.", spr = {31, 6}},
 }
 
 C1Data.misc = {
@@ -150,30 +163,33 @@ C1Data.misc = {
 
     {name = "Leather", type = "misc", subType = "", effectTags = {}, price = 10, description = "For leather gear.", spr = {24, 7}},
     {name = "Linen", type = "misc", subType = "", effectTags = {}, price = 10, description = "For a linen shirt.", spr = {25, 7}},
-    -- Capítulo 2: musgo de la ciénaga (encargo de Briar)
+    -- Chapter 2: moss from the mire (Briar's job)
     {name = "Moonmoss", type = "misc", subType = "", effectTags = {}, price = 8, description = "Glows faintly. Briar wants it.", spr = {26, 7}},
-    -- Capitulo 3: hierro negro de Ironhollow y el sello del caballero minero
+    -- Chapter 3: Ironhollow black iron and the miner knight's seal
     {name = "Blackiron ore", type = "misc", subType = "", effectTags = {}, price = 20, description = "Smelt 2 into an ingot.", spr = {27, 7}},
     {name = "Blackiron ingot", type = "misc", subType = "", effectTags = {}, price = 60, description = "Dense, dark, hard to work.", spr = {28, 7}},
     {name = "Harrow's seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal, still warm.", spr = {29, 7}},
-    -- Capitulo 4 (Gearford)
+    -- Chapter 4 (Gearford)
     {name = "Brass gear", type = "misc", subType = "", effectTags = {}, price = 15, description = "Cogs for clocks.", spr = {30, 7}},
     {name = "Slag coal", type = "misc", subType = "", effectTags = {}, price = 10, description = "Burns hotter than coal.", spr = {31, 7}},
     {name = "Winding key", type = "misc", subType = "", effectTags = {}, price = 0, description = "Fits a clock. Or a heart.", spr = {17, 5}},
-    -- Capitulo 5 (Saltmere)
+    -- Chapter 5 (Saltmere)
     {name = "Crab shell", type = "misc", subType = "", effectTags = {}, price = 12, description = "Hard and salty. Brann wants it.", spr = {19, 5}},
     {name = "Lamp oil", type = "misc", subType = "", effectTags = {}, price = 15, description = "Feeds a lamp, or a lighthouse.", spr = {20, 5}},
     {name = "Tide bell", type = "misc", subType = "", effectTags = {}, price = 0, description = "It rings under water.", spr = {21, 5}},
-    -- Pesca (minijuego de los muelles de Saltmere)
+    -- Fishing (minigame at the Saltmere docks)
     {name = "Sea pearl", type = "misc", subType = "", effectTags = {}, price = 80, description = "A pearl. Worth good coin.", spr = {22, 5}},
     {name = "Old boot", type = "misc", subType = "", effectTags = {}, price = 1, description = "Someone lost it. Long ago.", spr = {23, 5}},
     {name = "Order seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal. Vell wants it.", spr = {29, 7}},
-    -- Herramientas de receta (recipe.tool): no se gastan al usarlas
+    -- Recipe tools (recipe.tool): not used up when used
     {name = "Mortar", type = "misc", subType = "tool", effectTags = {}, price = 30, description = "Tool. Grind herbs for potions.", spr = {26, 5}},
     {name = "Cooking pot", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. For hot meals.", spr = {27, 5}},
     {name = "Anvil", type = "misc", subType = "tool", effectTags = {}, price = 120, description = "Tool. Smelt and hammer metal.", spr = {28, 5}},
     {name = "Sewing kit", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. Sew leather and cloth.", spr = {29, 5}},
     {name = "Jeweler's kit", type = "misc", subType = "tool", effectTags = {}, price = 100, description = "Tool. Set gems in silver.", spr = {30, 5}},
+    -- Fishing and lockpicking
+    {name = "Fishing rod", type = "misc", subType = "tool", effectTags = {}, price = 25, description = "Tool. Fish where the water is.", spr = {24, 5}},
+    {name = "Lockpick", type = "misc", subType = "", effectTags = {}, price = 8, description = "Opens locks. Snaps easily.", spr = {25, 5}},
 
 }
 
@@ -201,6 +217,12 @@ C1Data.cons_recipes = {
     {name = "Vegetable soup Recipe", ingredients = {"1 Glass jar", "1 Mushroom", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a vegetable soup."},
     -- Meat soup recipe
     {name = "Meat soup Recipe", ingredients = {"1 Glass jar", "1 Carrot", "1 Turkey"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a meat soup."},
+    -- fish dishes and the glowfin tonic
+    {name = "Fish stew Recipe", ingredients = {"1 Glass jar", "1 Trout", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a fish stew."},
+    {name = "Smoked eel Recipe", ingredients = {"1 Eel", "1 Slag coal"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a smoked eel."},
+    {name = "Salted fish Recipe", ingredients = {"1 Herring"}, type = "potion", description = "Recipe to create a salted fish."},
+    {name = "Fish whipping Recipe", ingredients = {"1 Bread", "1 Fish"}, type = "potion", description = "Recipe to create a fish whipping."},
+    {name = "Glow tonic Recipe", ingredients = {"1 Glass jar", "1 Glowfin", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a glow tonic."},
 }
 
 -- weapons
@@ -213,9 +235,9 @@ C1Data.weapon_recipes = {
     {name = "Pickaxe Recipe", ingredients = {"2 Blackiron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a pickaxe."},
     -- falchion recipe
     {name = "Falchion Recipe", ingredients = {"3 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a falchion."},
-    -- Capitulo 4
+    -- Chapter 4
     {name = "Piston hammer Recipe", ingredients = {"2 Steel ingot", "3 Brass gear"}, tool = "Anvil", type = "weapon", description = "Recipe to create a piston hammer."},
-    -- Capitulo 5
+    -- Chapter 5
     {name = "Harpoon Recipe", ingredients = {"1 Steel ingot", "2 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a harpoon."},
     -- sword recipe
     {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a sword."},
@@ -236,6 +258,11 @@ C1Data.weapon_recipes = {
     -- spear recipe
     {name = "Spear Recipe", ingredients = {"2 Iron ingot", "3 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a spear."},
 
+    -- ranged weapons and the rod
+    {name = "Slingshot Recipe", ingredients = {"1 Stick", "1 Leather"}, type = "weapon", description = "Recipe to create a slingshot."},
+    {name = "Bow Recipe", ingredients = {"2 Wood", "1 Linen"}, type = "weapon", description = "Recipe to create a bow."},
+    {name = "Crossbow Recipe", ingredients = {"1 Steel ingot", "2 Wood", "1 Linen"}, tool = "Anvil", type = "weapon", description = "Recipe to create a crossbow."},
+    {name = "Rod Recipe", ingredients = {"1 Wood", "1 Moonmoss"}, type = "weapon", description = "Recipe to create a rod."},
 }
 
 -- armor 
@@ -248,7 +275,7 @@ C1Data.armor_recipes = {
     {name = "Skullcap Recipe", ingredients = {"1 Iron ingot"}, tool = "Anvil", type = "armor", description = "Recipe to create a skullcap."},
     -- Miner's helm recipe
     {name = "Miner's helm Recipe", ingredients = {"2 Blackiron ingot", "1 Leather"}, tool = "Anvil", type = "armor", description = "Recipe to create a miner's helm."},
-    -- Capitulo 4
+    -- Chapter 4
     {name = "Welder's mask Recipe", ingredients = {"1 Steel ingot", "1 Glass jar"}, tool = "Anvil", type = "armor", description = "Recipe to create a welder's mask."},
     {name = "Guild coat Recipe", ingredients = {"2 Leather", "2 Brass gear", "1 Linen"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a guild coat."},
     -- Iron helmet recipe
@@ -298,10 +325,16 @@ C1Data.armor_recipes = {
     -- Topaz necklace recipe
     {name = "Topaz necklace Recipe", ingredients = {"2 Silver ingot", "1 Topaz"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a topaz necklace."},
 
+    -- protection against the zone hazards
+    {name = "Fur cloak Recipe", ingredients = {"3 Leather", "1 Linen"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a fur cloak."},
+    {name = "Reed mask Recipe", ingredients = {"1 Linen", "1 Green herb"}, tool = "Sewing kit", type = "armor", description = "Recipe to create a reed mask."},
+    {name = "Respirator Recipe", ingredients = {"1 Reed mask", "1 Brass gear", "1 Glass jar"}, tool = "Anvil", type = "armor", description = "Recipe to create a respirator."},
+    {name = "Frost charm Recipe", ingredients = {"1 Silver ingot", "1 Sea pearl"}, tool = "Jeweler's kit", type = "armor", description = "Recipe to create a frost charm."},
+    {name = "Lantern Recipe", ingredients = {"1 Glass jar", "1 Copper ingot", "1 Moonmoss"}, tool = "Anvil", type = "armor", description = "Recipe to create a lantern."},
 }
 
--- misc: fundición (mineral -> lingote) y carpintería. Sin estas recetas los lingotes y la
--- madera que piden las armas y armaduras solo se conseguían comprándolos o como botín.
+-- misc: smelting (ore -> ingot) and carpentry. Without these recipes the ingots and the
+-- wood that weapons and armour ask for could only be bought or looted.
 C1Data.misc_recipes = {
     {name = "Copper ingot Recipe", ingredients = {"2 Copper ore"}, tool = "Anvil", type = "misc", description = "Smelt copper ore into an ingot."},
     {name = "Iron ingot Recipe", ingredients = {"2 Iron ore"}, tool = "Anvil", type = "misc", description = "Smelt iron ore into an ingot."},
@@ -311,13 +344,17 @@ C1Data.misc_recipes = {
     {name = "Blackiron ingot Recipe", ingredients = {"2 Blackiron ore"}, tool = "Anvil", type = "misc", description = "Smelt blackiron ore into an ingot."},
     {name = "Wood Recipe", ingredients = {"3 Stick"}, type = "misc", description = "Bind sticks into a piece of wood."},
     {name = "Brass gear Recipe", ingredients = {"1 Copper ingot", "1 Iron ingot"}, tool = "Anvil", type = "misc", description = "Cast a brass gear."},
+    {name = "Lockpick Recipe", ingredients = {"1 Iron ingot"}, tool = "Anvil", yield = 3, type = "misc", description = "Hammer an ingot into 3 lockpicks."},
+    {name = "Fishing rod Recipe", ingredients = {"2 Stick", "1 Linen"}, type = "misc", description = "Recipe to create a fishing rod."},
+    {name = "Leather Recipe", ingredients = {"2 Old boot"}, tool = "Sewing kit", type = "misc", description = "Cut two old boots into leather."},
 }
 
--- tool: herramienta que hay que llevar en el inventario para hacer la receta (no se gasta).
---   Mortar (pociones), Cooking pot (comida caliente), Anvil (lingotes y todo lo de metal),
---   Sewing kit (cuero y tela) y Jeweler's kit (colgantes y collares). Sin tool, a mano.
+-- yield: units the recipe makes (1 by default).
+-- tool: tool you must carry in the inventory to make the recipe (not used up).
+--   Mortar (potions), Cooking pot (hot food), Anvil (ingots and everything metal),
+--   Sewing kit (leather and cloth) and Jeweler's kit (pendants and necklaces). Without tool, by hand.
 
--- Todas las listas de recetas (las recorren Player:discoverRecipes y LoadGame)
+-- All the recipe lists (walked by Player:discoverRecipes and LoadGame)
 C1Data.recipeLists = {C1Data.cons_recipes, C1Data.weapon_recipes, C1Data.armor_recipes, C1Data.misc_recipes}
 
 ---------------------------------------------------------------------------
@@ -339,13 +376,13 @@ C1Data.recipeLists = {C1Data.cons_recipes, C1Data.weapon_recipes, C1Data.armor_r
 -- SKILLS DATABASE
 
 C1Data.skills = {
-    -- ==================== ÁRBOL FÍSICO (Naranja) ====================
-    -- target: nil = un enemigo (se elige), "all" = todos los enemigos vivos, "self" = el que la lanza
-    -- debuffChance: % de aplicar applyDebuff a cada objetivo golpeado (100 si no se indica)
-    -- skillCost: puntos de skill para aprenderla (sube con el nivel: 1, 2, 3, 4 y 5 la definitiva)
-    -- vfx: efecto en pantalla (Img/Effects/vfxSprites.png): slash, smash, stab, fire, bolt, ice,
-    --   fog (sobre el enemigo), aura y heal (propios, encima del HUD). vfxTint = {r,g,b} lo tiñe.
-    --   Sin vfx se elige uno según target/damageType (Utils:SpawnSkillVfx).
+    -- ==================== PHYSICAL TREE (Orange) ====================
+    -- target: nil = one enemy (chosen), "all" = every living enemy, "self" = the caster
+    -- debuffChance: % to apply applyDebuff to each target hit (100 if not given)
+    -- skillCost: skill points to learn it (rises with the level: 1, 2, 3, 4 and 5 the ultimate)
+    -- vfx: on-screen effect (Img/Effects/vfxSprites.png): slash, smash, stab, fire, bolt, ice,
+    --   fog (over the enemy), aura and heal (on self, over the HUD). vfxTint = {r,g,b} tints it.
+    --   Without vfx one is picked from target/damageType (Utils:SpawnSkillVfx).
     {
         id = 1,
         name = "Power Strike",
@@ -422,7 +459,7 @@ C1Data.skills = {
         requiredSkill = 2,
         target = "self",
         applyBuff = "strength",
-        buffDuration = 4    -- el turno en que se lanza ya descuenta 1: quedan 3 ataques con buff
+        buffDuration = 4    -- the turn it is cast already counts 1: 3 buffed attacks are left
     },
     
     -- ==================== MAGIC TREE (Cyan) ====================
@@ -479,7 +516,7 @@ C1Data.skills = {
         requiredSkill = 5,
         damageMultiplier = 1.8,
         damageType = "magical",
-        applyDebuff = "paralyze"  -- antes "stun", que no existe
+        applyDebuff = "paralyze"  -- was "stun", which does not exist
     },
 
     {
@@ -503,8 +540,8 @@ C1Data.skills = {
         applyDebuff = "burn",
         debuffChance = 50
     },
-    -- ==================== ROGUE (Morado, columna 1) ====================
-    -- bonusCrit: % de critico extra. stealGold: roba la mitad del oro del enemigo (1 vez)
+    -- ==================== ROGUE (Purple, column 1) ====================
+    -- bonusCrit: extra crit %. stealGold: steals half the enemy's gold (once)
 
     {
         id = 9,
@@ -585,8 +622,8 @@ C1Data.skills = {
         applyDebuff = "poison"
     },
 
-    -- ==================== CONTROL (Rosa, columna 3) ====================
-    -- Sin damageMultiplier: tira el acierto y aplica solo el efecto. dispel: quita los buffs
+    -- ==================== CONTROL (Pink, column 3) ====================
+    -- Without damageMultiplier: rolls the hit and only applies the effect. dispel: removes buffs
 
     {
         id = 13,
@@ -666,9 +703,9 @@ C1Data.skills = {
         debuffChance = 40
     },
 
-    -- ==================== SURVIVAL (Verde, columna 4) ====================
-    -- healPercent: cura % de la vida maxima. cleanse: quita todos los debuffs.
-    -- perk: efecto de pasiva programado a mano (Skill:HasPerk): "iron_gut", "forager"
+    -- ==================== SURVIVAL (Green, column 4) ====================
+    -- healPercent: heals % of max health. cleanse: removes all debuffs.
+    -- perk: hand-coded passive effect (Skill:HasPerk): "iron_gut", "forager"
 
     {
         id = 17,
@@ -745,8 +782,8 @@ C1Data.skills = {
         perk = "forager"
     },
 
-    -- ==================== DEFINITIVAS (fila 4, nivel 6) ====================
-    -- Una por árbol; requieren la skill de la fila 2. debuffDuration: turnos del debuff
+    -- ==================== ULTIMATES (row 4, level 6) ====================
+    -- One per tree; they need the row 2 skill. debuffDuration: turns of the debuff
 
     {
         id = 21,
@@ -857,19 +894,19 @@ C1Data.skills = {
 
 ---------------------------------------------------------------------------
 -- ENEMIES DATABASE
--- Sprite: Img/Carts/Cart1/C1Enemies.png (16x16). spriteRow = fila; spriteCol = columna del frame 0 (por
--- defecto 0), el frame 1 va en spriteCol + 1. Ocupado: cols 0-1 (rata, murcielago, babosa,
--- cucaracha) y cols 2-3 (perro, esqueleto, -, arana). Libre: fila 2 cols 2+, y cols 4-15.
--- Campos opcionales:
---   tint = {r, g, b}      tinte del sprite (variantes de una especie en la misma fila)
---   attackName / magicName nombre del ataque físico / mágico en el log
---   onHit = {status, chance, duration}  estado que puede aplicar al golpear
---   itemDrops = {{name, chance}}       chance en %
---   immunity, initialBuffs (permanentes)
--- Sub-stats: attack = 2*STR, defense = floor(1.5*VIT + 0.5*STR). Ver rg-content.
+-- Sprite: Img/Carts/Cart1/C1Enemies.png (16x16). spriteRow = row; spriteCol = column of frame 0 (default
+-- 0), frame 1 goes in spriteCol + 1. Taken: cols 0-1 (rat, bat, slug,
+-- cockroach) and cols 2-3 (dog, skeleton, -, spider). Free: row 2 cols 2+, and cols 4-15.
+-- Optional fields:
+--   tint = {r, g, b}      sprite tint (variants of a species in the same row)
+--   attackName / magicName name of the physical / magic attack in the log
+--   onHit = {status, chance, duration}  status it may apply on hitting
+--   itemDrops = {{name, chance}}       chance in %
+--   immunity, initialBuffs (permanent)
+-- Sub-stats: attack = 2*STR, defense = floor(1.5*VIT + 0.5*STR). See rg-content.
 
 C1Data.enemies = {
-    -- ==================== CAPÍTULO 0 ====================
+    -- ==================== CHAPTER 0 ====================
     {
         id = 1,
         name = "Weak rat",
@@ -926,7 +963,7 @@ C1Data.enemies = {
         id = 3,
         name = "Alpha Rat",
         spriteRow = 0,
-        tint = {255, 170, 150},          -- Pelaje rojizo: el jefe se distingue de las ratas normales
+        tint = {255, 170, 150},          -- Reddish fur: the boss stands out from the normal rats
         level = 4,
         health = 40,
         maxHealth = 40,
@@ -1036,7 +1073,7 @@ C1Data.enemies = {
         id = 7,
         name = "Plague rat",
         spriteRow = 0,
-        tint = {150, 255, 130},          -- Rata verdosa: variante venenosa
+        tint = {150, 255, 130},          -- Greenish rat: poisonous variant
         level = 2,
         health = 14,
         maxHealth = 14,
@@ -1088,7 +1125,7 @@ C1Data.enemies = {
         onHit = {status = "paralyze", chance = 20, duration = 1}
     },
 
-    -- ==================== CAPÍTULO 1 (listos para usar) ====================
+    -- ==================== CHAPTER 1 (ready to use) ====================
     {
         id = 9,
         name = "Stray dog",
@@ -1122,7 +1159,7 @@ C1Data.enemies = {
         name = "Rabid dog",
         spriteRow = 0,
         spriteCol = 2,
-        tint = {190, 255, 160},          -- Pelo verdoso y espuma: variante enferma del perro
+        tint = {190, 255, 160},          -- Greenish fur and foam: sick variant of the dog
         level = 4,
         health = 22,
         maxHealth = 22,
@@ -1171,14 +1208,14 @@ C1Data.enemies = {
         },
         aiPattern = "basic_physical",
         attackName = "Rusty slash",
-        immunity = {"bleeding", "poison"}   -- Sin sangre ni carne
+        immunity = {"bleeding", "poison"}   -- No blood nor flesh
     },
 
     {
         id = 12,
         name = "Bone knight",
         spriteRow = 1,
-        spriteCol = 4,                   -- Sprite propio: esqueleto con yelmo, escudo y espada (jefe)
+        spriteCol = 4,                   -- Own sprite: skeleton with helm, shield and sword (boss)
         level = 6,
         health = 55,
         maxHealth = 55,
@@ -1210,7 +1247,7 @@ C1Data.enemies = {
         name = "Grave rat",
         spriteRow = 0,
         spriteCol = 0,
-        tint = {170, 170, 190},          -- Pelo gris de tierra de tumba
+        tint = {170, 170, 190},          -- Grey fur of grave soil
         level = 3,
         health = 14,
         maxHealth = 14,
@@ -1239,7 +1276,7 @@ C1Data.enemies = {
         name = "Crypt bat",
         spriteRow = 1,
         spriteCol = 0,
-        tint = {210, 210, 255},          -- Pálido, de no ver nunca el sol
+        tint = {210, 210, 255},          -- Pale, from never seeing the sun
         level = 4,
         health = 14,
         maxHealth = 14,
@@ -1267,7 +1304,7 @@ C1Data.enemies = {
         name = "Tomb spider",
         spriteRow = 3,
         spriteCol = 2,
-        tint = {255, 230, 190},          -- Color hueso
+        tint = {255, 230, 190},          -- Bone colour
         level = 4,
         health = 18,
         maxHealth = 18,
@@ -1296,7 +1333,7 @@ C1Data.enemies = {
         name = "Skeleton guard",
         spriteRow = 1,
         spriteCol = 2,
-        tint = {170, 200, 255},          -- Hueso azulado: guardia de la armería
+        tint = {170, 200, 255},          -- Bluish bone: armoury guard
         level = 5,
         health = 34,
         maxHealth = 34,
@@ -1346,17 +1383,17 @@ C1Data.enemies = {
         aiPattern = "smart_aggressive",
         attackName = "Cleave",
         magicName = "Grave chill",
-        immunity = {"bleeding", "poison"}   -- Variante debilitada del jefe (el sello): sin escudo ni congelación
+        immunity = {"bleeding", "poison"}   -- Weakened variant of the boss (the seal): no shield nor freeze
     },
 
-    -- ==================== CAPÍTULO 2: WHISPERWOOD ====================
-    -- Un paso por encima del capítulo 1 (jugador de nivel 6-8, ataque ~16, defensa ~11).
+    -- ==================== CHAPTER 2: WHISPERWOOD ====================
+    -- One step above chapter 1 (player level 6-8, attack ~16, defence ~11).
 
     {
         id = 18,
         name = "Mist wolf",
         spriteRow = 0,
-        spriteCol = 6,                   -- Lobo de niebla (sprite propio)
+        spriteCol = 6,                   -- Mist wolf (own sprite)
         level = 6,
         health = 26,
         maxHealth = 26,
@@ -1375,14 +1412,14 @@ C1Data.enemies = {
         aiPattern = "basic_physical",
         attackName = "Chill bite",
         onHit = {status = "freeze", chance = 10, duration = 1},
-        immunity = {"bleeding", "poison"}   -- Es niebla: ni sangra ni se envenena
+        immunity = {"bleeding", "poison"}   -- It is mist: neither bleeds nor gets poisoned
     },
 
     {
         id = 19,
         name = "Bog wisp",
         spriteRow = 1,
-        spriteCol = 6,                   -- Fuego fatuo de la ciénaga (sprite propio)
+        spriteCol = 6,                   -- Mire wisp (own sprite)
         level = 6,
         health = 18,
         maxHealth = 18,
@@ -1411,7 +1448,7 @@ C1Data.enemies = {
         id = 20,
         name = "Unwound thief",
         spriteRow = 2,
-        spriteCol = 6,                   -- Ladron con capucha y mascara de laton (sprite propio)
+        spriteCol = 6,                   -- Hooded thief with a brass mask (own sprite)
         level = 6,
         health = 28,
         maxHealth = 28,
@@ -1439,7 +1476,7 @@ C1Data.enemies = {
         id = 21,
         name = "Unwound digger",
         spriteRow = 2,
-        spriteCol = 6,                   -- Mismo sprite que el ladron, teñido de tierra
+        spriteCol = 6,                   -- Same sprite as the thief, tinted with earth
         tint = {214, 170, 120},
         level = 6,
         health = 32,
@@ -1468,7 +1505,7 @@ C1Data.enemies = {
         id = 22,
         name = "Sallow",
         spriteRow = 0,
-        spriteCol = 8,                   -- Jefe del campamento: mascara de laton rota (sprite propio)
+        spriteCol = 8,                   -- Camp leader: broken brass mask (own sprite)
         level = 7,
         health = 52,
         maxHealth = 52,
@@ -1491,8 +1528,8 @@ C1Data.enemies = {
         attackName = "Twin knives",
         magicName = "Smoke powder",
         onHit = {status = "bleeding", chance = 30, duration = 3},
-        -- Habilidades de jefe (Enemy.lua): llama a otro Sin Cuerda una vez, avisa antes de la
-        -- lluvia de cuchillos (defender la reduce a la mitad) y a media vida se vuelve mas rapido
+        -- Boss abilities (Enemy.lua): calls another Unstrung once, warns before the
+        -- knife rain (defending halves it) and at half health gets faster
         abilities = {
             summon = {id = 20, chance = 35, uses = 1, text = "Sallow whistles. Another mask steps out of the fog."},
             charge = {chance = 20, power = 1.7, name = "Knife storm", text = "Sallow crouches, knives fanned out..."},
@@ -1504,7 +1541,7 @@ C1Data.enemies = {
         id = 23,
         name = "Rotting oak",
         spriteRow = 0,
-        spriteCol = 10,                  -- Jefe del capítulo 2: roble podrido con cara (sprite propio)
+        spriteCol = 10,                  -- Chapter 2 boss: rotten oak with a face (own sprite)
         level = 8,
         health = 70,
         maxHealth = 70,
@@ -1528,8 +1565,8 @@ C1Data.enemies = {
         magicName = "Rot spores",
         onHit = {status = "poison", chance = 25, duration = 2},
         immunity = {"bleeding"},
-        -- Jefe entero (pelea sin devolver el sello): golpe de raices avisado, se cura una vez
-        -- bebiendo de la tierra y a media vida suelta un fuego fatuo de la podredumbre
+        -- Full boss (fight without giving back the seal): warned root strike, heals once
+        -- drinking from the earth and at half health lets loose a rot wisp
         abilities = {
             heal = {below = 0.35, amount = 0.2, uses = 1, text = "The oak drinks from the rotten earth."},
             charge = {chance = 25, power = 1.8, name = "Crushing roots", text = "The roots coil under your feet..."},
@@ -1563,20 +1600,20 @@ C1Data.enemies = {
         aiPattern = "balanced",
         attackName = "Root lash",
         magicName = "Rot spores",
-        immunity = {"bleeding"},  -- Variante a medias (le devuelves el sello sin la campana): sin veneno
-        -- Solo endurece la corteza (escudo) y avisa del golpe de raices, mas flojo
+        immunity = {"bleeding"},  -- Half variant (you give back the seal without the bell): no poison
+        -- Only hardens its bark (shield) and warns of the root strike, weaker
         abilities = {
             buff = {status = "shield", turns = 3, chance = 25},
             charge = {chance = 20, power = 1.6, name = "Crushing roots", text = "The roots coil under your feet..."}
         }
     },
 
-    -- ==================== CAPÍTULO 3 ====================
+    -- ==================== CHAPTER 3 ====================
     {
         id = 25,
         name = "Iron mole",
         spriteRow = 0,
-        spriteCol = 12,                  -- Topo con placas de hierro en el lomo (sprite propio)
+        spriteCol = 12,                  -- Mole with iron plates on its back (own sprite)
         level = 8,
         health = 34,
         maxHealth = 34,
@@ -1606,7 +1643,7 @@ C1Data.enemies = {
         id = 26,
         name = "Gas crawler",
         spriteRow = 1,
-        spriteCol = 12,                  -- Insecto de la galeria: le alimenta el gas (sprite propio)
+        spriteCol = 12,                  -- Gallery insect: the gas feeds it (own sprite)
         level = 8,
         health = 26,
         maxHealth = 26,
@@ -1636,7 +1673,7 @@ C1Data.enemies = {
         id = 27,
         name = "Foreman Grist",
         spriteRow = 2,
-        spriteCol = 12,                  -- Capataz de los Sin Cuerda: casco amarillo y martillo (sprite propio)
+        spriteCol = 12,                  -- Unstrung foreman: yellow helmet and hammer (own sprite)
         level = 10,
         health = 62,
         maxHealth = 62,
@@ -1660,8 +1697,8 @@ C1Data.enemies = {
         attackName = "Quota hammer",
         magicName = "Slag splash",
         onHit = {status = "bleeding", chance = 20, duration = 2},
-        -- Habilidades de jefe (Enemy.lua): grita a un cavador, golpe cargado con aviso y se
-        -- enfurece a media vida
+        -- Boss abilities (Enemy.lua): shouts for a digger, warned charged strike and
+        -- enrages at half HP
         abilities = {
             summon = {id = 21, chance = 30, uses = 1, text = "Grist bellows. A digger drops his shovel and charges."},
             charge = {chance = 25, power = 1.7, name = "Quota smash", text = "Grist lifts the hammer over his head..."},
@@ -1673,7 +1710,7 @@ C1Data.enemies = {
         id = 28,
         name = "Sir Harrow",
         spriteRow = 0,
-        spriteCol = 14,                  -- Jefe del capitulo 3: caballero minero de la Orden (sprite propio)
+        spriteCol = 14,                  -- Chapter 3 boss: miner knight of the Order (own sprite)
         level = 11,
         health = 90,
         maxHealth = 90,
@@ -1697,8 +1734,8 @@ C1Data.enemies = {
         attackName = "Roof-breaker",
         magicName = "Lamp flare",
         immunity = {"bleeding", "poison"},
-        -- Jefe de dos fases: guarda con el escudo y se cura una vez; a media vida llama a su cuadrilla
-        -- de topos y golpea con la fuerza del derrumbe
+        -- Two phase boss: guards with the shield and heals once; at half health calls his crew
+        -- of moles and strikes with the force of the cave-in
         abilities = {
             heal = {below = 0.35, amount = 0.2, uses = 1, text = "Harrow raises his lamp. The dust settles on his wounds."},
             charge = {chance = 25, power = 1.8, name = "Cave-in", text = "Harrow's pick rises. The ceiling groans..."},
@@ -1733,7 +1770,7 @@ C1Data.enemies = {
         attackName = "Roof-breaker",
         magicName = "Lamp flare",
         immunity = {"bleeding", "poison"},
-        -- Variante a medias (le das el sello sin conocer su historia): no entiende, pero duda
+        -- Half variant (you give him the seal without knowing his story): he does not understand, but hesitates
         abilities = {
             charge = {chance = 20, power = 1.6, name = "Cave-in", text = "Harrow's pick rises. The ceiling groans..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "'Twelve... where is the twelfth?' he mutters, swinging wild."}
@@ -1743,7 +1780,7 @@ C1Data.enemies = {
         id = 30,
         name = "Brass hound",
         spriteRow = 0,
-        spriteCol = 4,                 -- Perro autómata del gremio (sprite propio)
+        spriteCol = 4,                 -- Guild automaton dog (own sprite)
         level = 10,
         health = 38,
         maxHealth = 38,
@@ -1771,7 +1808,7 @@ C1Data.enemies = {
         id = 31,
         name = "Guild guard",
         spriteRow = 1,
-        spriteCol = 8,                 -- Guardia del gremio (sprite propio)
+        spriteCol = 8,                 -- Guild guard (own sprite)
         level = 10,
         health = 44,
         maxHealth = 44,
@@ -1792,7 +1829,7 @@ C1Data.enemies = {
         },
         aiPattern = "basic_physical",
         attackName = "Halberd",
-        -- Levanta el escudo de vez en cuando
+        -- Raises the shield now and then
         abilities = {
             buff = {status = "shield", turns = 3, chance = 30}
         }
@@ -1801,7 +1838,7 @@ C1Data.enemies = {
         id = 32,
         name = "Guild sergeant",
         spriteRow = 1,
-        spriteCol = 8,                 -- Mismo sprite que el guardia
+        spriteCol = 8,                 -- Same sprite as the guard
         level = 11,
         health = 54,
         maxHealth = 54,
@@ -1821,7 +1858,7 @@ C1Data.enemies = {
             {name = "Health Potion", chance = 25}
         },
         aiPattern = "smart_aggressive",
-        tint = {255, 190, 160},          -- Casaca rojiza: el sargento se distingue del guardia
+        tint = {255, 190, 160},          -- Reddish coat: the sergeant stands out from the guard
         attackName = "Halberd sweep",
         onHit = {status = "bleeding", chance = 20, duration = 2}
     },
@@ -1829,7 +1866,7 @@ C1Data.enemies = {
         id = 33,
         name = "Slag crawler",
         spriteRow = 1,
-        spriteCol = 10,                -- Bicho de los escoriales (sprite propio)
+        spriteCol = 10,                -- Slag pit bug (own sprite)
         level = 10,
         health = 34,
         maxHealth = 34,
@@ -1857,7 +1894,7 @@ C1Data.enemies = {
         id = 34,
         name = "River leech",
         spriteRow = 2,
-        spriteCol = 2,                 -- Sanguijuela de las esclusas (sprite propio)
+        spriteCol = 2,                 -- Sluice leech (own sprite)
         level = 10,
         health = 30,
         maxHealth = 30,
@@ -1884,7 +1921,7 @@ C1Data.enemies = {
         id = 35,
         name = "Iron automaton",
         spriteRow = 2,
-        spriteCol = 4,                 -- Autómata de fundición (sprite propio)
+        spriteCol = 4,                 -- Foundry automaton (own sprite)
         level = 11,
         health = 50,
         maxHealth = 50,
@@ -1914,7 +1951,7 @@ C1Data.enemies = {
         id = 36,
         name = "Warden Coyle",
         spriteRow = 1,
-        spriteCol = 8,                 -- Alcaide del gremio (jefe intermedio)
+        spriteCol = 8,                 -- Guild warden (mid boss)
         level = 12,
         health = 80,
         maxHealth = 80,
@@ -1934,9 +1971,9 @@ C1Data.enemies = {
             {name = "Steel ingot", chance = 50}
         },
         aiPattern = "smart_aggressive",
-        tint = {255, 225, 120},          -- Galones dorados: el alcaide comparte sprite con el guardia
+        tint = {255, 225, 120},          -- Gold braid: the warden shares the guard's sprite
         attackName = "Warden's mace",
-        -- Jefe intermedio: llama a sus guardias y se cura una vez
+        -- Mid boss: calls his guards and heals once
         abilities = {
             heal = {below = 0.4, amount = 0.25, uses = 1, text = "Coyle gulps a flask. 'The Guild pays for its own.'"},
             summon = {id = 31, chance = 35, uses = 2, text = "Coyle blows a whistle. A guard runs in."}
@@ -1946,7 +1983,7 @@ C1Data.enemies = {
         id = 37,
         name = "Brass Mourner",
         spriteRow = 2,
-        spriteCol = 8,                 -- Jefe del capitulo 4: la Doliente de latón (sprite propio)
+        spriteCol = 8,                 -- Chapter 4 boss: the brass Mourner (own sprite)
         level = 13,
         health = 110,
         maxHealth = 110,
@@ -1969,7 +2006,7 @@ C1Data.enemies = {
         attackName = "Cold hand",
         magicName = "Lullaby",
         immunity = {"bleeding", "poison"},
-        -- Jefe del capitulo 4: golpe cargado con aviso; a media vida llama a los perros del taller
+        -- Chapter 4 boss: warned charged strike; at half health calls the workshop dogs
         abilities = {
             charge = {chance = 25, power = 1.8, name = "Toll of grief", text = "The Mourner's bell-head rings, louder, louder..."},
             phase2 = {below = 0.5, summon = 30, buffs = {"strength"}, text = "'Mother?' The Mourner's springs scream. Hounds wake."}
@@ -1979,7 +2016,7 @@ C1Data.enemies = {
         id = 38,
         name = "Brass Mourner",
         spriteRow = 2,
-        spriteCol = 8,                 -- Misma Doliente, a medias
+        spriteCol = 8,                 -- Same Mourner, half strength
         level = 13,
         health = 75,
         maxHealth = 75,
@@ -2002,19 +2039,19 @@ C1Data.enemies = {
         attackName = "Cold hand",
         magicName = "Lullaby",
         immunity = {"bleeding", "poison"},
-        -- Variante a medias (la llave la frena, pero no sabes que decirle)
+        -- Half variant (the key slows her, but you do not know what to tell her)
         abilities = {
             charge = {chance = 20, power = 1.6, name = "Toll of grief", text = "The Mourner's bell-head rings, louder, louder..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "The key turns in her back. She staggers, then swings."}
         }
     },
 
-    -- Capitulo 5 (Saltmere)
+    -- Chapter 5 (Saltmere)
     {
         id = 39,
         name = "Salt crab",
         spriteRow = 1,
-        spriteCol = 14,              -- Cangrejo de las salinas (sprite propio)
+        spriteCol = 14,              -- Salt flats crab (own sprite)
         level = 12,
         health = 44,
         maxHealth = 44,
@@ -2044,7 +2081,7 @@ C1Data.enemies = {
         id = 40,
         name = "Smuggler",
         spriteRow = 2,
-        spriteCol = 10,              -- Contrabandista del Grey Gull (sprite propio)
+        spriteCol = 10,              -- Grey Gull smuggler (own sprite)
         level = 12,
         health = 46,
         maxHealth = 46,
@@ -2071,7 +2108,7 @@ C1Data.enemies = {
         id = 41,
         name = "Cutthroat",
         spriteRow = 2,
-        spriteCol = 10,              -- Mismo sprite que el contrabandista, tenido
+        spriteCol = 10,              -- Same sprite as the smuggler, tinted
         level = 13,
         health = 50,
         maxHealth = 50,
@@ -2092,14 +2129,14 @@ C1Data.enemies = {
         },
         aiPattern = "smart_aggressive",
         attackName = "Poisoned dirk",
-        tint = {170, 200, 255},          -- Ropa azulada: el degollador comparte sprite con el contrabandista
+        tint = {170, 200, 255},          -- Bluish clothes: the cutthroat shares the smuggler's sprite
         onHit = {status = "poison", chance = 30, duration = 3}
     },
     {
         id = 42,
         name = "Drowned sailor",
         spriteRow = 2,
-        spriteCol = 14,              -- Marinero ahogado (sprite propio)
+        spriteCol = 14,              -- Drowned sailor (own sprite)
         level = 13,
         health = 52,
         maxHealth = 52,
@@ -2127,7 +2164,7 @@ C1Data.enemies = {
         id = 43,
         name = "Bosun Krell",
         spriteRow = 2,
-        spriteCol = 10,              -- Contramaestre (jefe intermedio, sprite del contrabandista)
+        spriteCol = 10,              -- Boatswain (mid boss, smuggler's sprite)
         level = 13,
         health = 90,
         maxHealth = 90,
@@ -2148,8 +2185,8 @@ C1Data.enemies = {
         },
         aiPattern = "smart_aggressive",
         attackName = "Boarding axe",
-        tint = {255, 200, 140},          -- Curtido por el sol: comparte sprite con el contrabandista
-        -- Jefe intermedio: llama a la tripulacion y se cura una vez
+        tint = {255, 200, 140},          -- Sun tanned: shares the smuggler's sprite
+        -- Mid boss: calls the crew and heals once
         abilities = {
             heal = {below = 0.4, amount = 0.25, uses = 1, text = "Krell swigs from a bottle. 'Rum heals all.'"},
             summon = {id = 40, chance = 30, uses = 2, text = "Krell bellows. A smuggler drops from the rigging."}
@@ -2159,7 +2196,7 @@ C1Data.enemies = {
         id = 44,
         name = "Salt wraith",
         spriteRow = 1,
-        spriteCol = 6,               -- Espectro de sal (sprite del fuego fatuo, tenido)
+        spriteCol = 6,               -- Salt wraith (wisp sprite, tinted)
         level = 13,
         health = 38,
         maxHealth = 38,
@@ -2180,7 +2217,7 @@ C1Data.enemies = {
         },
         aiPattern = "balanced",
         attackName = "Salt touch",
-        tint = {230, 240, 255},          -- Blanco salitre: comparte sprite con el fuego fatuo
+        tint = {230, 240, 255},          -- Saltpetre white: shares the wisp's sprite
         magicName = "Brine wail",
         onHit = {status = "confusion", chance = 25, duration = 2},
         immunity = {"bleeding", "poison"}
@@ -2189,7 +2226,7 @@ C1Data.enemies = {
         id = 45,
         name = "Captain Marrow",
         spriteRow = 3,
-        spriteCol = 4,               -- Jefe del capitulo 5: el capitan ahogado (sprite propio)
+        spriteCol = 4,               -- Chapter 5 boss: the drowned captain (own sprite)
         level = 15,
         health = 140,
         maxHealth = 140,
@@ -2213,7 +2250,7 @@ C1Data.enemies = {
         magicName = "Tidecall",
         onHit = {status = "freeze", chance = 20, duration = 1},
         immunity = {"bleeding", "poison", "freeze"},
-        -- Jefe del capitulo 5: golpe cargado, llama a sus ahogados y a media vida se enfurece
+        -- Chapter 5 boss: charged strike, calls his drowned and at half health goes into a rage
         abilities = {
             charge = {chance = 25, power = 1.8, name = "Undertow", text = "Marrow raises his blade. The deck tilts, water rising..."},
             summon = {id = 42, chance = 25, uses = 2, text = "Marrow whistles. A drowned sailor climbs aboard."},
@@ -2224,7 +2261,7 @@ C1Data.enemies = {
         id = 46,
         name = "Captain Marrow",
         spriteRow = 3,
-        spriteCol = 4,               -- Mismo capitan, a medias (la campana lo frena)
+        spriteCol = 4,               -- Same captain, half strength (the bell slows him)
         level = 15,
         health = 95,
         maxHealth = 95,
@@ -2248,7 +2285,7 @@ C1Data.enemies = {
         magicName = "Tidecall",
         onHit = {status = "freeze", chance = 15, duration = 1},
         immunity = {"bleeding", "poison", "freeze"},
-        -- Variante a medias (la campana le recuerda quien era, pero no sabes su historia)
+        -- Half variant (the bell reminds him who he was, but you do not know his story)
         abilities = {
             charge = {chance = 20, power = 1.6, name = "Undertow", text = "Marrow raises his blade. The deck tilts, water rising..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "The bell rings. Marrow staggers, then swings again."}
@@ -2257,21 +2294,21 @@ C1Data.enemies = {
 }
 
 ---------------------------------------------------------------------------
--- NPCs (comerciantes y personajes con retrato). El evento lleva npc = "id" para pintarlo
--- en video1, y los eventos "shop" llevan trader = "id" para abrir su tienda.
---   spriteCol/spriteRow: celda del frame 0 en Img/Carts/Cart1/C1Npcs.png (16x16); el frame 1
---     es spriteCol + 1, como los enemigos.
---   gold: oro inicial del comerciante (el actual se guarda en gameState.npcGold y en la
---     partida). Con él paga lo que le vende el jugador; no puede pagar más de lo que tiene.
---   sellRate: fracción del price de C1Data que paga por un ítem (mínimo 1; los de price 0 no
---     los compra). Nunca paga tanto como lo que él mismo cobra por ese ítem.
---   stock: lo que vende, sin límite de unidades, a su precio (no al price de C1Data).
+-- NPCs (traders and characters with a portrait). The event carries npc = "id" to draw it
+-- on video1, and "shop" events carry trader = "id" to open its shop.
+--   spriteCol/spriteRow: cell of frame 0 in Img/Carts/Cart1/C1Npcs.png (16x16); frame 1
+--     is spriteCol + 1, like the enemies.
+--   gold: the trader's starting gold (the current one is kept in gameState.npcGold and in the
+--     save). It pays with it for what the player sells; it cannot pay more than it has.
+--   sellRate: fraction of the C1Data price it pays for an item (minimum 1; items with price 0 are not
+--     bought). It never pays as much as it charges for that item itself.
+--   stock: what it sells, with no unit limit, at its price (not the C1Data price).
 
--- Forja (eventos "forge" de Chapters): +1 a +3. Cada nivel da +1 DMG a un arma o +1 DEF a
--- una armadura (cabeza, cuerpo o pies). Cada pieza se forja con su material:
---   levels: unidades del material y oro de cada nivel
---   materials: item de cada material
---   items: material de cada pieza (las que no salen usan `default`)
+-- Forge ("forge" events in Chapters): +1 to +3. Each level gives +1 DMG to a weapon or +1 DEF to
+-- an armour piece (head, body or feet). Each piece is forged with its material:
+--   levels: material units and gold of each level
+--   materials: item of each material
+--   items: material of each piece (the missing ones use `default`)
 C1Data.forge = {
     levels = {
         {count = 1, gold = 20},
@@ -2283,18 +2320,18 @@ C1Data.forge = {
     },
     default = "iron",
     items = {
-        -- Acero
+        -- Steel
         ["Katana"] = "steel", ["Falchion"] = "steel", ["Greatsword"] = "steel", ["Piston hammer"] = "steel",
         ["Harpoon"] = "steel", ["Marrow's blade"] = "steel",
         ["Steel helmet"] = "steel", ["Steel Chestplate"] = "steel", ["Steel boots"] = "steel",
-        -- Cuero
+        -- Leather
         ["Leather cap"] = "leather", ["Leather coif"] = "leather", ["Leather shirt"] = "leather",
         ["Leather sandals"] = "leather", ["Leather boots"] = "leather", ["Crabshell mail"] = "leather",
-        -- Tela
+        -- Cloth
         ["Linen shirt"] = "cloth", ["Guild coat"] = "cloth",
-        -- Madera
+        -- Wood
         ["Slingshot"] = "wood", ["Bow"] = "wood", ["Crossbow"] = "wood", ["Rod"] = "wood",
-        -- El resto (cuchillo, espada, hachas, mazas, lanza, pico, cascos y piezas de hierro): hierro
+        -- The rest (knife, sword, axes, maces, spear, pick, helmets and iron pieces): iron
     },
 }
 
@@ -2314,11 +2351,12 @@ C1Data.npcs = {
             {item = "Lantern", price = 30, fixed = true},
             {item = "Mortar", price = 15, fixed = true},
             {item = "Cooking pot", price = 20, fixed = true},
-            {item = "Sewing kit", price = 20, fixed = true}
+            {item = "Sewing kit", price = 20, fixed = true},
+            {item = "Lockpick", price = 10, fixed = true}
         }
     },
 
-    -- Chapter 1, mercado de la ciudad
+    -- Chapter 1, the city market
     tinker = {
         name = "Tinker",
         spriteCol = 2, spriteRow = 0,
@@ -2340,7 +2378,7 @@ C1Data.npcs = {
         }
     },
 
-    -- Chapter 2, la herbolaria del bosque (Whisperwood)
+    -- Chapter 2, the forest herbalist (Whisperwood)
     briar = {
         name = "Briar",
         spriteCol = 4, spriteRow = 0,
@@ -2363,11 +2401,12 @@ C1Data.npcs = {
             {item = "Cooking pot", price = 18, fixed = true},
             {item = "Leather", price = 12},
             {item = "Linen", price = 12},
-            {item = "Wood", price = 8}
+            {item = "Wood", price = 8},
+            {item = "Fishing rod", price = 20, fixed = true}
         }
     },
 
-    -- Chapter 3, el campamento de los mineros (Ironhollow)
+    -- Chapter 3, the miners' camp (Ironhollow)
     maud = {
         name = "Maud",
         spriteCol = 6, spriteRow = 0,
@@ -2386,11 +2425,13 @@ C1Data.npcs = {
             {item = "Cooking pot", price = 18, fixed = true},
             {item = "Iron ingot", price = 28},
             {item = "Leather", price = 12},
-            {item = "Wood", price = 8}
+            {item = "Wood", price = 8},
+            {item = "Lockpick", price = 9, fixed = true},
+            {item = "Fishing rod", price = 22, fixed = true}
         }
     },
 
-    -- Chapter 3, el herrero viejo del campamento: solo forja (no comercia)
+    -- Chapter 3, the camp's old smith: forge only (does not trade)
     dunstan = {
         name = "Dunstan",
         spriteCol = 8, spriteRow = 0,
@@ -2399,7 +2440,7 @@ C1Data.npcs = {
         stock = {}
     },
 
-    -- Chapter 4, el posadero de The Copper Kettle (Gearford)
+    -- Chapter 4, the innkeeper of The Copper Kettle (Gearford)
     pell = {
         name = "Pell",
         spriteCol = 10, spriteRow = 0,
@@ -2420,11 +2461,12 @@ C1Data.npcs = {
             {item = "Cooking pot", price = 18, fixed = true},
             {item = "Sewing kit", price = 18, fixed = true},
             {item = "Leather", price = 12},
-            {item = "Linen", price = 12}
+            {item = "Linen", price = 12},
+            {item = "Lockpick", price = 8, fixed = true}
         }
     },
 
-    -- Chapter 4, la maestra herrera de Forge Row: forja y vende metal
+    -- Chapter 4, the master smith of Forge Row: forges and sells metal
     corra = {
         name = "Corra",
         spriteCol = 12, spriteRow = 0,
@@ -2446,7 +2488,7 @@ C1Data.npcs = {
         }
     },
 
-    -- Chapter 5, la posadera del Drowned Anchor (Saltmere): tienda y cama
+    -- Chapter 5, the innkeeper of the Drowned Anchor (Saltmere): shop and bed
     nessa = {
         name = "Nessa",
         spriteCol = 14, spriteRow = 0,
@@ -2467,11 +2509,12 @@ C1Data.npcs = {
             {item = "Lantern", price = 30, fixed = true},
             {item = "Fur cloak", price = 50, fixed = true},
             {item = "Frost charm", price = 50, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true}
+            {item = "Cooking pot", price = 18, fixed = true},
+            {item = "Lockpick", price = 8, fixed = true}
         }
     },
 
-    -- Chapter 5, el carpintero de ribera y herrero del puerto: forja y vende metal
+    -- Chapter 5, the harbour's shipwright and smith: forges and sells metal
     brann = {
         name = "Brann",
         spriteCol = 0, spriteRow = 1,
@@ -2487,11 +2530,12 @@ C1Data.npcs = {
             {item = "Wood", price = 8, weight = 15},
             {item = "Silver ingot", price = 140},
             {item = "Anvil", price = 50, fixed = true},
-            {item = "Sewing kit", price = 18, fixed = true}
+            {item = "Sewing kit", price = 18, fixed = true},
+            {item = "Fishing rod", price = 22, fixed = true}
         }
     },
 
-    -- Chapter 5, el viejo contrabandista del muelle (padre de Nessa y Tam): solo habla y rema
+    -- Chapter 5, the old smuggler of the pier (father of Nessa and Tam): only talks and rows
     hobb = {
         name = "Hobb",
         spriteCol = 2, spriteRow = 1,
@@ -2499,6 +2543,81 @@ C1Data.npcs = {
         sellRate = 0,
         stock = {}
     }
+}
+
+---------------------------------------------------------------------------
+
+-- GEM SOCKETING (Chapters:HandleSocket): one gem per weapon or armor piece, its tag is added
+-- to the piece (Player:GemTag). A new gem destroys the old one.
+C1Data.gems = {
+    ["Ruby"] = "2 STR",
+    ["Emerald"] = "2 AGI",
+    ["Sapphire"] = "2 DEX",
+    ["Amethyst"] = "2 INT",
+    ["Topaz"] = "2 VIT",
+    ["Sea pearl"] = "2 MDEF",
+    ["Diamond"] = "2 DMG",
+}
+
+-- FISHING (Minigame.lua): three spots, each with its species and junk.
+--   fish[name] = {weight = chance, size = {min, max} in cm, speed = fish speed, rest = {a, b} s}
+--   Bigger catches swim faster and rest less (see PickCatch).
+C1Data.fishing = {
+    spots = {
+        {id = "brook", name = "Whisperwood brook", fish = {"Trout", "Perch", "Pike"}, junk = {{"Old boot", 2}}},
+        {id = "cavelake", name = "Flooded shaft", fish = {"Cave fish", "Glowfin", "Blind gar"}, junk = {{"Old boot", 1}}},
+        {id = "docks", name = "Saltmere docks", fish = {"Herring", "Eel", "Sturgeon"},
+            junk = {{"Crab shell", 3}, {"Sea pearl", 0.6}, {"Old boot", 2}}},
+    },
+    fish = {
+        ["Trout"] = {weight = 5, size = {20, 45}, speed = 20, rest = {0.5, 1.3}},
+        ["Perch"] = {weight = 4, size = {15, 35}, speed = 24, rest = {0.4, 1.1}},
+        ["Pike"] = {weight = 2, size = {50, 110}, speed = 30, rest = {0.3, 0.9}},
+        ["Cave fish"] = {weight = 5, size = {10, 25}, speed = 22, rest = {0.4, 1.2}},
+        ["Glowfin"] = {weight = 3, size = {12, 30}, speed = 28, rest = {0.35, 1.0}},
+        ["Blind gar"] = {weight = 1.5, size = {60, 140}, speed = 34, rest = {0.25, 0.8}},
+        ["Herring"] = {weight = 6, size = {18, 32}, speed = 24, rest = {0.4, 1.1}},
+        ["Eel"] = {weight = 3, size = {40, 90}, speed = 30, rest = {0.3, 0.9}},
+        ["Sturgeon"] = {weight = 1, size = {90, 200}, speed = 36, rest = {0.2, 0.7}},
+    },
+    junk = {
+        ["Old boot"] = {speed = 10, rest = {0.8, 1.6}},
+        ["Crab shell"] = {speed = 14, rest = {0.6, 1.3}},
+        ["Sea pearl"] = {speed = 38, rest = {0.2, 0.6}},
+    },
+}
+
+-- LOOT CHESTS (Loot.lua): gold = {min, max}, `always` items, then `rolls` weighted picks.
+C1Data.loot = {
+    catacomb_chest = {gold = {20, 40}, rolls = 2,
+        always = {{"Health Potion", 1}},
+        items = {{item = "Ruby", weight = 2}, {item = "Topaz", weight = 2}, {item = "Silver ore", weight = 3, qty = {1, 2}}, {item = "Mana Potion", weight = 3}, {item = "Lockpick", weight = 2, qty = {1, 2}}}},
+    hollow_chest = {gold = {30, 60}, rolls = 2,
+        always = {{"Green Potion", 1}},
+        items = {{item = "Emerald", weight = 3}, {item = "Amethyst", weight = 2}, {item = "Moonmoss", weight = 3, qty = {1, 3}}, {item = "Silver ingot", weight = 1}, {item = "Yellow Potion", weight = 2}}},
+    mine_chest = {gold = {50, 90}, rolls = 3,
+        always = {{"Blackiron ore", 2}},
+        items = {{item = "Sapphire", weight = 2}, {item = "Ruby", weight = 2}, {item = "Gold ore", weight = 3, qty = {1, 2}}, {item = "Steel ingot", weight = 2}, {item = "Diamond", weight = 0.5}}},
+    guild_vault = {gold = {90, 150}, rolls = 3,
+        always = {{"Brass gear", 2}},
+        items = {{item = "Gold ingot", weight = 2}, {item = "Diamond", weight = 1}, {item = "Sapphire necklace", weight = 0.5}, {item = "Steel ingot", weight = 3}, {item = "Topaz", weight = 3}}},
+    wreck_chest = {gold = {120, 200}, rolls = 3,
+        always = {{"Sea pearl", 1}},
+        items = {{item = "Diamond", weight = 1.5}, {item = "Emerald necklace", weight = 0.5}, {item = "Gold ingot", weight = 3}, {item = "Yellow Potion", weight = 3, qty = {1, 2}}, {item = "Amethyst", weight = 3}}},
+}
+
+-- BOUNTY BOARDS (Bounty.lua): kills count only after taking the notice.
+C1Data.bounties = {
+    gearford = {title = "Gearford watch", list = {
+        {id = "b_leech", enemy = "River leech", count = 4, gold = 60, exp = 30},
+        {id = "b_crawler", enemy = "Slag crawler", count = 3, gold = 80, exp = 40},
+        {id = "b_automaton", enemy = "Iron automaton", count = 1, gold = 90, exp = 45},
+    }},
+    saltmere = {title = "Harbor guard", list = {
+        {id = "b_crab", enemy = "Salt crab", count = 3, gold = 70, exp = 35},
+        {id = "b_sailor", enemy = "Drowned sailor", count = 3, gold = 100, exp = 50},
+        {id = "b_smuggler", enemy = "Smuggler", count = 2, gold = 110, exp = 55},
+    }},
 }
 
 ---------------------------------------------------------------------------

@@ -1,15 +1,15 @@
--- WorldMap.lua - Mapa del mundo (tecla M), comun a todos los cartuchos.
--- Los mapas los trae el cartucho (CNMap.lua, en el manifiesto como `map`; Cartridge:Load llama a SetCart).
--- Lo descubierto se guarda en los flags de historia (gameState.flags), asi que viaja con la partida:
---   map_<id>   lugar visitado (lo marca Chapters:ExecuteEvent con el lugar de cada evento)
---   known_<id> lugar revelado por la historia (evento con reveal = "id" o {"id", ...})
--- Un nodo se ve si esta visitado, revelado o (si no es secret) unido por un camino a uno visitado.
--- Un nodo con zoom cuenta como visitado si lo esta cualquier lugar de su mapa (recursivo).
+-- WorldMap.lua - World map (M key), common to all cartridges.
+-- The maps come with the cartridge (CNMap.lua, in the manifest as `map`; Cartridge:Load calls SetCart).
+-- What was discovered is saved in the story flags (gameState.flags), so it travels with the save:
+--   map_<id>   visited place (marked by Chapters:ExecuteEvent with each event's place)
+--   known_<id> place revealed by the story (event with reveal = "id" or {"id", ...})
+-- A node shows if it is visited, revealed or (if not secret) joined by a path to a visited one.
+-- A node with zoom counts as visited if any place of its map is (recursive).
 local WorldMap = {}
 
-WorldMap.data = nil   -- mapas del cartucho cargado (o nil: sin mapa)
-WorldMap.fresh = false -- hay algo nuevo en el mapa desde la ultima vez que se abrio (LED de M)
-WorldMap.view = nil   -- mapa abierto: {map = id, cursor = indice del nodo}
+WorldMap.data = nil   -- maps of the loaded cartridge (or nil: no map)
+WorldMap.fresh = false -- something new on the map since the last time it was opened (M LED)
+WorldMap.view = nil   -- open map: {map = id, cursor = node index}
 
 local FOG_KEYS = "abcdefghijklmnop"
 
@@ -28,7 +28,7 @@ function WorldMap:GetMap(mapId)
     return self.data and self.data.maps[mapId] or nil
 end
 
--- Nodo con ese id (en cualquier mapa): node, mapId
+-- Node with that id (in any map): node, mapId
 function WorldMap:FindNode(id)
     if not self.data or not id then return nil end
     for mapId, map in pairs(self.data.maps) do
@@ -39,7 +39,7 @@ function WorldMap:FindNode(id)
     return nil
 end
 
--- Marca el lugar como visitado. Devuelve el nodo si es la primera vez (para avisar en el log).
+-- Marks the place as visited. Returns the node if it is the first time (to note it in the log).
 function WorldMap:Visit(gameState, place)
     if not place or not self.data then return nil end
     local flags = Flags(gameState)
@@ -52,7 +52,7 @@ function WorldMap:Visit(gameState, place)
     return node
 end
 
--- Revela uno o varios lugares (sin visitarlos): salen con su icono y su nombre
+-- Reveals one or several places (without visiting them): they show with their icon and name
 function WorldMap:Reveal(gameState, ids)
     if not self.data or not ids then return end
     if type(ids) == "string" then ids = {ids} end
@@ -65,7 +65,7 @@ function WorldMap:Reveal(gameState, ids)
     end
 end
 
--- true si el nodo (o, si tiene zoom, algun lugar de su mapa) esta visitado
+-- true if the node (or, if it has zoom, some place of its map) is visited
 function WorldMap:IsVisited(flags, node, depth)
     if flags["map_" .. node.id] then return true end
     depth = depth or 0
@@ -78,7 +78,7 @@ function WorldMap:IsVisited(flags, node, depth)
     return false
 end
 
--- Estado de un nodo en su mapa: "visited", "known" (revelado: icono y nombre), "near" ("?") o nil (no sale)
+-- State of a node in its map: "visited", "known" (revealed: icon and name), "near" ("?") or nil (hidden)
 function WorldMap:State(flags, map, node)
     if self:IsVisited(flags, node) then return "visited" end
     if flags["known_" .. node.id] then return "known" end
@@ -94,7 +94,7 @@ function WorldMap:State(flags, map, node)
     return nil
 end
 
--- true si el lugar esta en ese mapa o dentro de alguno de sus zoom
+-- true if the place is in that map or inside one of its zooms
 function WorldMap:Contains(mapId, place, depth)
     local map = self:GetMap(mapId)
     if not map or not place then return false end
@@ -106,7 +106,7 @@ function WorldMap:Contains(mapId, place, depth)
     return false
 end
 
--- Indice del nodo del mapa donde esta el jugador (el lugar mismo o el zoom que lo contiene)
+-- Index of the map node where the player is (the place itself or the zoom that holds it)
 function WorldMap:PlayerIndex(mapId, place)
     local map = self:GetMap(mapId)
     if not map or not place then return nil end
@@ -118,7 +118,7 @@ function WorldMap:PlayerIndex(mapId, place)
     return nil
 end
 
--- Celda de niebla (cx 0-15, cy 0-7) despejada: fuera del mapa, sin letra o con su nodo visitado
+-- Fog cell (cx 0-15, cy 0-7) cleared: outside the map, without a letter or with its node visited
 function WorldMap:FogClear(flags, map, cx, cy)
     if cx < 0 or cx > 15 or cy < 0 or cy > 7 or not map.fogRows then return true end
     local row = map.fogRows[cy + 1]
@@ -129,9 +129,9 @@ function WorldMap:FogClear(flags, map, cx, cy)
 end
 
 ---------------------------------------------------------------------------
--- Navegacion (mapa abierto)
+-- Navigation (map open)
 
--- Abre el mapa mas profundo que contiene el lugar actual, con el cursor en el jugador
+-- Opens the deepest map that holds the current place, with the cursor on the player
 function WorldMap:Open(place)
     if not self.data then return false end
     local mapId = self.data.start
@@ -152,8 +152,8 @@ function WorldMap:Open(place)
     return true
 end
 
--- Diario: lleva la vista al lugar de una mision (cursor encima). Si ese lugar aun no sale en su
--- mapa, sube al nodo que lo contiene (el zoom de arriba). false si no hay nada visible que mostrar.
+-- Journal: brings the view to a quest's place (cursor on it). If that place does not show yet in its
+-- map, goes up to the node that holds it (the zoom above). false if there is nothing visible to show.
 function WorldMap:Focus(place, flags)
     local node, mapId = self:FindNode(place)
     while node do
@@ -166,7 +166,7 @@ function WorldMap:Focus(place, flags)
                 end
             end
         end
-        -- Nodo padre: el que tiene este mapa como zoom
+        -- Parent node: the one that has this map as its zoom
         local parent, parentMap = nil, nil
         for id, m in pairs(self.data.maps) do
             for _, n in ipairs(m.nodes) do
@@ -182,7 +182,7 @@ function WorldMap:Close()
     self.view = nil
 end
 
--- Cruceta: el nodo visible mas cercano en esa direccion (dx, dy de la cruceta; arriba es dy > 0)
+-- D-pad: the nearest visible node in that direction (dx, dy of the D-pad; up is dy > 0)
 function WorldMap:Move(flags, dx, dy)
     local view = self.view
     local map = view and self:GetMap(view.map)
@@ -206,7 +206,7 @@ function WorldMap:Move(flags, dx, dy)
     if best then view.cursor = best end
 end
 
--- Z: entra en el mapa del nodo (si tiene zoom y esta visitado). true si ha entrado.
+-- Z: enters the node's map (if it has zoom and is visited). true if it entered.
 function WorldMap:Enter(flags)
     local view = self.view
     local map = view and self:GetMap(view.map)
@@ -214,7 +214,7 @@ function WorldMap:Enter(flags)
     if not node or not node.zoom or not self:IsVisited(flags, node) then return false end
     local sub = self:GetMap(node.zoom)
     if not sub then return false end
-    -- Cursor en el primer lugar visitado del submapa
+    -- Cursor on the first visited place of the submap
     local cursor = 1
     for i, n in ipairs(sub.nodes) do
         if self:IsVisited(flags, n) then cursor = i break end
@@ -223,7 +223,7 @@ function WorldMap:Enter(flags)
     return true
 end
 
--- X: vuelve al mapa padre (con el cursor en el nodo del que se vino). false si no hay padre: se cierra.
+-- X: back to the parent map (with the cursor on the node it came from). false if there is no parent: it closes.
 function WorldMap:Back()
     local view = self.view
     local map = view and self:GetMap(view.map)

@@ -1,18 +1,18 @@
--- BD.lua - Base de datos del cartucho activo (comun a todos los cartuchos).
--- Empieza vacia. Al meter un cartucho, Cartridge:Load la rellena con los datos de su
--- CNData.lua (weapons, armor, consumables, misc, recetas, skills, enemies, npcs...) y con
--- sus hojas de sprites en BD.sheets. Todos los scripts hacen require de esta tabla y leen
--- BD.xxx al usarla, asi que se rellena en el sitio (sin cambiar la referencia).
+-- BD.lua - Database of the active cartridge (common to all cartridges).
+-- Starts empty. On inserting a cartridge, Cartridge:Load fills it with the data of its
+-- CNData.lua (weapons, armor, consumables, misc, recipes, skills, enemies, npcs...) and with
+-- its sprite sheets in BD.sheets. Every script requires this table and reads
+-- BD.xxx when using it, so it is filled in place (without changing the reference).
 --
--- BD.sheets (del manifiesto CNMain.lua del cartucho):
---   items, skills, enemies, npcs: hojas de iconos, skills, enemigos y NPCs
---   backgrounds = {clave = hoja}: fondos de escena por phase.background
---   defaultBackground: clave del fondo que se usa si la fase pide uno que no existe
---   title: imagen de titulo del cartucho (es tambien su pegatina)
+-- BD.sheets (from the cartridge's CNMain.lua manifest):
+--   items, skills, enemies, npcs: icon, skill, enemy and NPC sheets
+--   backgrounds = {key = sheet}: scene backgrounds by phase.background
+--   defaultBackground: key of the background used if the phase asks for one that does not exist
+--   title: the cartridge's title image (also its sticker)
 
 local BD = {}
 
--- Vacia la tabla y copia en ella los datos y las hojas del cartucho
+-- Empties the table and copies the cartridge's data and sheets into it
 function BD:Fill(data, sheets)
     for key, value in pairs(self) do
         if type(value) ~= "function" then

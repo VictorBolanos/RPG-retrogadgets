@@ -12,39 +12,41 @@ local Lang = require("/Scripts/Core/Lang.lua")
 local WorldMap = require("/Scripts/Core/WorldMap.lua")
 local Sound = require("/Scripts/Core/Sound.lua")
 local Minigame = require("/Scripts/Core/Minigame.lua")
+local Craft = require("/Scripts/Core/Craft.lua")
 local MinigameUI = require("/Scripts/UI/MinigameUI.lua")
+local FishLogUI = require("/Scripts/UI/FishLogUI.lua")
 
--- Instancias de clases
+-- Class instances
 Utils = Utils:new()
 
--- DEBUG = true: equipo e items de prueba en Testing()
+-- DEBUG = true: test gear and items in Testing()
 local DEBUG = false
 
 -- Chip inits
 local rom = gdt.ROM
 local cpu = gdt.CPU0
-local flashMemory = nil                -- partida: FlashMemory del cartucho cargado (Cartridge:Flash)
-local settingsMemory = gdt.FlashMemory0  -- consola: idioma (Lang) y ajustes
+local flashMemory = nil                -- save game: FlashMemory of the loaded cartridge (Cartridge:Flash)
+local settingsMemory = gdt.FlashMemory0  -- console: language (Lang) and settings
 local video1, video2, video3, video4 = gdt.VideoChip0, gdt.VideoChip1, gdt.VideoChip2, gdt.VideoChip3
 
 -- Output
 local skillLeds = {gdt.Led8, gdt.Led9}
 
 -- Input
-local volumeSlider = gdt.Slider0   -- volumen general (0-100)
-local muteSwitch = gdt.Switch0     -- encendido: suena; apagado: mute
+local volumeSlider = gdt.Slider0   -- master volume (0-100)
+local muteSwitch = gdt.Switch0     -- on: sound; off: mute
 local screenButtonSkills = {gdt.ScreenButton0, gdt.ScreenButton1}
 local buttonA, buttonS, buttonD, buttonZ, buttonX = gdt.LedButton5, gdt.LedButton2, gdt.LedButton11, gdt.LedButton0, gdt.LedButton1
 local buttonLogUp, buttonLogDown = gdt.LedButton3, gdt.LedButton4
 local dPad = gdt.DPad0
 local buttonSelect, buttonStart = gdt.LedButton14, gdt.LedButton15
-local buttonM = gdt.LedButton6  -- mapa del mundo (si la placa no lo tiene, no hay mapa)
+local buttonM = gdt.LedButton6  -- world map (if the board has no M button, there is no map)
 
 -- Sprites
 local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
 local gameFontAlter1 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
 local gameFontAlter1Shadow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1Shadow.png"]
--- Las hojas propias del cartucho (items, skills, enemigos, NPCs y fondos) estan en BD.sheets
+-- The cartridge's own sheets (items, skills, enemies, NPCs and backgrounds) are in BD.sheets
 local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
 local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
 local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]
@@ -63,27 +65,27 @@ local debugSpr = rom.User.SpriteSheets["Img/Debug/debugSpr.png"]
 local inventorySlotDiff, needsUpdate, logScrollOffset = 14, true, 0
 local player, log = nil, {}
 
--- Cartucho (ver la seccion CARTUCHOS, al final)
-local cartReady = false        -- true: hay un cartucho con juego y ya paso su titulo; la entrada va al juego
-local isCartTitleOpen = false  -- pantalla de titulo del cartucho ("Press a key to continue")
-local cartTitleKeysHeld = true -- habia una tecla pulsada: hay que soltarla antes de aceptar otra
+-- Cartridge (see the CARTRIDGES section, at the end)
+local cartReady = false        -- true: a cartridge with a game is in and its title is done; input goes to the game
+local isCartTitleOpen = false  -- cartridge title screen ("Press a key to continue")
+local cartTitleKeysHeld = true -- a key was held: it must be released before another one is accepted
 
--- Idioma (ver la seccion IDIOMA, al final)
-local chapterCard = nil         -- cinematica de capitulo en curso (StartChapterCard)
-local langScreenOpen = nil     -- nil: aun sin decidir (primer tick); true: pantalla LANGUAGE / IDIOMA
+-- Language (see the LANGUAGE section, at the end)
+local chapterCard = nil         -- chapter card playing (StartChapterCard)
+local langScreenOpen = nil     -- nil: not decided yet (first tick); true: LANGUAGE / IDIOMA screen
 local selectedLangIndex = 1
-local settingsFrom = nil       -- ajustes de la consola abiertos: "console" (sin cartucho) o "title"; nil: cerrados
-local settingsIndex = 1        -- fila seleccionada de los ajustes
-local bootIntro = true         -- animacion de arranque (ajuste guardado en FlashMemory0 como data.intro)
+local settingsFrom = nil       -- console settings open: "console" (no cartridge) or "title"; nil: closed
+local settingsIndex = 1        -- selected settings row
+local bootIntro = true         -- boot animation (setting saved in FlashMemory0 as data.intro)
 
--- Game state para capítulos y combate
+-- Game state for chapters and combat
 local gameState = {
     currentEvent = 0,
     inCombat = false,
-    enemies = {},             -- grupo de enemigos del combate actual (Enemy)
-    targetIndex = 1,          -- enemigo apuntado (índice en enemies)
-    selectingTarget = false,  -- true: la cruceta elige objetivo, Z confirma, X cancela
-    pendingAction = nil,      -- acción que espera objetivo ({type="attack"} o {type="skill", skillId})
+    enemies = {},             -- enemy group of the current fight (Enemy)
+    targetIndex = 1,          -- targeted enemy (index in enemies)
+    selectingTarget = false,  -- true: the D-pad picks a target, Z confirms, X cancels
+    pendingAction = nil,      -- action waiting for a target ({type="attack"} or {type="skill", skillId})
     playerTurn = true,
     waitingForInput = false,
     waitingForDecision = false,
@@ -91,7 +93,7 @@ local gameState = {
     nextEvent = nil,
     combatVictoryEvent = nil,
     combatDefeatEvent = nil,
-    combatFleeEvent = nil,    -- evento al huir; nil = no se puede huir (jefes)
+    combatFleeEvent = nil,    -- event when fleeing; nil = no fleeing (bosses)
     chapterComplete = false,
     gameOver = false,
     enemyAnimFrame = 0,
@@ -99,30 +101,35 @@ local gameState = {
     combatMenuActive = false,
     combatOptions = {},
     selectedCombatOption = 1,
-    minigame = nil,           -- minijuego abierto (Chapters:HandleMinigame): {game, npc, bet, casts, nextEvent, ...}
-    trader = nil,             -- tienda abierta (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
-    npcGold = {},             -- oro actual de cada comerciante (BD.npcs), se guarda con la partida
-    shops = {},               -- escaparate de cada comerciante (Trader:GetShop), se guarda
-    clock = 0,                -- reloj de reposicion: +1 por decision, +15 al descansar; se guarda
-    flags = {},               -- flags de historia (setFlag en Chapters), se guardan con la partida
-    resume = {}               -- ultima decision de cada lugar del capitulo (Chapters:TravelTarget), se guarda
+    minigame = nil,           -- open minigame (Chapters:HandleMinigame): {game, npc, bet, casts, nextEvent, ...}
+    trader = nil,             -- shop open (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
+    npcGold = {},             -- current gold of each trader (BD.npcs), saved with the game
+    shops = {},               -- shop window of each trader (Trader:GetShop), saved
+    clock = 0,                -- restock clock: +1 per decision, +15 when resting; saved
+    flags = {},               -- story flags (setFlag in Chapters), saved with the game
+    resume = {},              -- last decision of each place in the chapter (Chapters:TravelTarget), saved
+    kills = {},               -- enemies defeated by name (CombatSystem:HandleVictory), saved
+    bounties = {},            -- bounty board jobs: id = kills when accepted, or -1 paid (Bounty), saved
+    fishLog = {},             -- fishing journal: species = record size in cm (Minigame), saved
 }
 
--- true durante el tick en que Z o X los ha usado un menú (o había uno abierto al empezar
--- el tick): ni el combate ni la historia (diálogos y decisiones) los vuelven a leer
+-- true during the tick in which a menu used Z or X (or one was open when the tick
+-- started): neither combat nor the story (dialogues and decisions) reads them again
 local combatInputBlocked = false
-local zHintShown = false  -- true si video3 muestra el aviso "Continue" (para limpiarlo al quitarlo)
+local zHintShown = false  -- true if video3 shows the "Continue" hint (to clear it when it goes away)
 
--- Mapa del mundo (tecla M): tapa video1 y video3 y para el juego mientras esta abierto
+-- World map (M key): covers video1 and video3 and pauses the game while open
 local isMapOpen = false
-local mapJustOpened = false  -- el tick en que se abre: ese M no lo cierra
--- Diario de misiones: pagina del mapa (A la abre y la cierra)
+local mapJustOpened = false  -- the tick it opens: that M does not close it
+-- Quest journal: a page of the map (A opens and closes it)
 local isJournalOpen = false
+local isFishLogOpen = false  -- fishing journal (from the quest journal, with A)
+local fishLogPage = 1
 local journalIndex, journalScroll = 1, 0
 
--- Pantalla de título
+-- Title screen
 local isTitleOpen = false
-local titleOptions = {}   -- Continue (si hay partida) / New game / Settings (Init las monta)
+local titleOptions = {}   -- Continue (if there is a save) / New game / Settings (built by Init)
 local selectedTitleIndex = 1
 
 -- Skill tree locals
@@ -133,9 +140,9 @@ local selectedDecisionIndex = 1
 local isSkillConfirmationOpen = false
 local skillToLearn = nil
 local skillConfirmationJustOpened = false  -- NEW: Flag to prevent same-frame confirmation
-local isEquipModeActive = false  -- NEW: Modo cambio de skill equipada
+local isEquipModeActive = false  -- NEW: equipped skill swap mode
 local equipModeSkillId = nil  -- NEW: Skill a equipar
-local selectedEquipSlot = 1  -- NEW: Slot seleccionado en video4 (1 o 2)
+local selectedEquipSlot = 1  -- NEW: selected slot in video4 (1 or 2)
 local equipModeJustActivated = false  -- NEW: Flag to prevent same-frame equip
 
 -- Inventory locals
@@ -157,15 +164,15 @@ local selectedOptionIndex = 1
 local isRecipesMenuOpen = false
 local selectedItemForRecipes = nil
 local selectedRecipeIndex = 1
-local recipeScrollOffset = 0  -- Nuevo: offset para el scroll de recetas
-local recipeItemIndex = 1     -- hueco apuntado de la receta (izquierda/derecha)
+local recipeScrollOffset = 0  -- New: scroll offset of the recipe list
+local recipeItemIndex = 1     -- targeted slot of the recipe (left/right)
 
 ---------------------------------------------------------------------------
 
--- debugies
+-- debug
 
--- Fondos animados: un fondo es una hoja (fijo, celda 0,0) o una lista de fotogramas {hoja, columna};
--- DrawBackgroundSprite pinta el fotograma que toca segun bgTime y sheets.backgroundFrameTime
+-- Animated backgrounds: a background is a sheet (still, cell 0,0) or a list of frames {sheet, column};
+-- DrawBackgroundSprite draws the frame due by bgTime and sheets.backgroundFrameTime
 local bgTime = 0
 function DrawBackgroundSprite(bg, tint)
     local sheet, col = bg, 0
@@ -181,12 +188,12 @@ end
 
 function DrawBackground()
     -- Get current phase and background
-    local held = gameState.heldBackground   -- fin de capitulo: el fondo del que acaba
+    local held = gameState.heldBackground   -- chapter end: the background of the chapter that ends
     local phase = held and Chapters:GetCurrentPhase(held.chapter, held.event)
         or Chapters:GetCurrentPhase(player.chapter, gameState.currentEvent)
     
     if phase and phase.background then
-        -- Fondos del cartucho (BD.sheets); si la fase pide uno que no existe, el de por defecto
+        -- Cartridge backgrounds (BD.sheets); if the phase asks for a missing one, the default
         local bgs = BD.sheets.backgrounds
         local bgSprite = bgs[phase.background] or bgs[BD.sheets.defaultBackground]
         if bgSprite then
@@ -195,12 +202,12 @@ function DrawBackground()
     end
 end
 
--- Crea el jugador inicial del cartucho cargado (siempre, con o sin DEBUG)
+-- Creates the starting player of the loaded cartridge (always, with or without DEBUG)
 function CreatePlayer()
     player = Cartridge.manifest:NewPlayer(Player)
 end
 
--- Solo con DEBUG: equipo e ítems de prueba del cartucho (CNMain:Testing) sobre el jugador ya creado
+-- DEBUG only: the cartridge's test gear and items (CNMain:Testing) on the player already created
 function Testing()
     Cartridge.manifest:Testing(player)
 end
@@ -210,7 +217,7 @@ end
 -- functions
 
 function Init()
-    -- Pantalla de título: Continue (con partida guardada), New game y Settings (ajustes de la consola)
+    -- Title screen: Continue (with a saved game), New game and Settings (console settings)
     titleOptions = {}
     if HasSaveGame() then
         table.insert(titleOptions, {text = "Continue", action = "continue"})
@@ -225,11 +232,11 @@ function LogController()
     local totalLogHeight = Utils:CalculateTotalLogHeight(log)
     local maxScrollUp = totalLogHeight - 32
 
-    -- Ajustar desplazamiento según el botón presionado
+    -- Move the scroll by the button pressed
     if buttonLogDown.ButtonState and logScrollOffset > 0 then logScrollOffset = logScrollOffset - 1 end
     if buttonLogUp.ButtonState and logScrollOffset < maxScrollUp then logScrollOffset = logScrollOffset + 1 end
 
-    -- Imprimir los logs con el desplazamiento actual
+    -- Print the log with the current scroll
     Utils:PrintLogEntries(log, video2, vec2(0, 0), gameFont, logScrollOffset)
 end
 
@@ -240,7 +247,7 @@ function ToggleInventory()
     -- Don't allow opening inventory during combat (it opens via combat menu only)
     if gameState.inCombat then return end
 
-    -- Con la tienda abierta no se abren menús (la pestaña SELL ya enseña el inventario)
+    -- With the shop open no menus open (the SELL tab already shows the inventory)
     if gameState.trader then return end
     
     -- Don't toggle inventory if filtered inventory is open (combat items menu)
@@ -251,15 +258,15 @@ function ToggleInventory()
         isPlayerSheetOpen = false
         isSkillTreeOpen = false
         
-        -- **Abrir o cerrar el inventario normal**
+        -- **Open or close the normal inventory**
         isInventoryOpen = not isInventoryOpen
-        showSubStatsSelector = false -- **Cerrar el selector de subestadísticas**
+        showSubStatsSelector = false -- **Close the sub-stats selector**
         selectedStatIndex, selectedEquipmentIndex = nil, "lHand"
 
-        -- **Resetear la posición de selección en inventario normal**
+        -- **Reset the selection in the normal inventory**
         if isInventoryOpen then
-            selectedItemIndex = vec2(1, 1) -- **Siempre empezar en la primera posición**
-            confirmedItemIndex = nil -- **Eliminar marcador de selección anterior**
+            selectedItemIndex = vec2(1, 1) -- **Always start at the first slot**
+            confirmedItemIndex = nil -- **Clear the previous selection marker**
             Utils:PrintInventory(player, nil, nil, selectedItemIndex, confirmedItemIndex)
         end
     end
@@ -308,7 +315,7 @@ function ShowRecipesMenu()
 end
 
 ---------------------------------------------------------------------------------------
--- **Función para obtener el ítem confirmado**
+-- **Get the confirmed item**
 
 
 local function GetConfirmedItem()
@@ -323,7 +330,7 @@ local function GetConfirmedItem()
         end
     end
     
-    -- Ordenar igual que en PrintInventory (32 = ancho de itemSprites en celdas)
+    -- Sort the same as PrintInventory (32 = width of itemSprites in cells)
     table.sort(items, function(a, b)
         local ka = a.data.spr[2] * 32 + a.data.spr[1]
         local kb = b.data.spr[2] * 32 + b.data.spr[1]
@@ -331,58 +338,68 @@ local function GetConfirmedItem()
         return a.name < b.name
     end)
 
-    -- confirmedItemIndex es absoluto (fila 1..5), no depende del scroll
+    -- confirmedItemIndex is absolute (row 1..5), it does not depend on the scroll
     local index = (confirmedItemIndex.y - 1) * 5 + (confirmedItemIndex.x - 1) + 1
 
     return items[index]
 end
 
 -----------------------------------------------------------------------------------------------
--- **Función para manejar el botón Z**
+-- **Handle the Z button**
 
 function HandleButtonZ()
     if not buttonZ.ButtonDown then return end
 
-    -- 1. Si el menú de opciones está abierto, manejar selección
+    -- 1. If the option menu is open, handle the selection
     if isOptionMenuOpen then
         HandleOptionSelection()
         return
     end
 
-    -- 2. Si estamos en el menú de recetas, ejecutar la receta seleccionada
+    -- 2. In the recipe menu, craft the selected recipe
     if isRecipesMenuOpen then
-        -- Las recetas del menú (las mismas que pinta PrintRecipes)
+        -- The recipes of the menu (the same PrintRecipes draws)
         local filteredRecipes = Utils:FilterRecipes(player, selectedItemForRecipes)
 
-        -- Ejecutar la receta seleccionada
+        -- Craft the selected recipe
         if filteredRecipes[selectedRecipeIndex] then
             local recipe = filteredRecipes[selectedRecipeIndex]
+            -- Mortar, Anvil or Sewing kit: the crafting minigame crafts it when it ends
+            -- (outside combat and only if the recipe can be made right now)
+            if Craft:KindOf(recipe) and not gameState.inCombat and player:CanCraft(recipe) then
+                isRecipesMenuOpen = false
+                selectedItemForRecipes = nil
+                selectedRecipeIndex = 1
+                recipeScrollOffset = 0
+                gameState.minigame = {game = "craft", recipe = recipe}
+                return
+            end
             local success, message = player:executeRecipe(recipe)
             if success then Sound:Play("craft") end
             if success then
                 Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("Crafted: %s", Lang:T((recipe.name:gsub(" Recipe", "")))))
-                -- Cerrar menú de recetas y volver al inventario
+                -- Close the recipe menu and go back to the inventory
                 isRecipesMenuOpen = false
                 selectedItemForRecipes = nil
                 selectedRecipeIndex = 1
                 recipeScrollOffset = 0
                 
-                -- Abrir inventario y actualizar visualización
+                -- Open the inventory and refresh it
                 isInventoryOpen = true
                 selectedItemIndex = vec2(1, 1)
                 confirmedItemIndex = nil
                 Utils:PrintInventory(player, nil, nil, selectedItemIndex, nil)
             else
-                -- Mostrar mensaje de error en el log
+                -- Show the error message in the log
                 Utils:AddLogEntry(log, logIcons, 0, 0, message)
-                -- Si el error es por inventario lleno, volver al inventario
+                -- If the bag is full, go back to the inventory
                 if message:find("Inventory full") or message:find("inventory space") then
                     isRecipesMenuOpen = false
                     selectedItemForRecipes = nil
                     selectedRecipeIndex = 1
                     recipeScrollOffset = 0
                     
-                    -- Abrir inventario y actualizar visualización
+                    -- Open the inventory and refresh it
                     isInventoryOpen = true
                     selectedItemIndex = vec2(1, 1)
                     confirmedItemIndex = nil
@@ -393,7 +410,7 @@ function HandleButtonZ()
         return
     end
 
-    -- 3. Si estamos en inventario y no hay ítem confirmado
+    -- 3. In the inventory with no confirmed item
     if isInventoryOpen and not confirmedItemIndex then
         confirmedItemIndex = vec2(selectedItemIndex.x, selectedItemIndex.y)
         local item = GetConfirmedItem()
@@ -406,7 +423,7 @@ function HandleButtonZ()
         return
     end
 
-    -- Resto de lógica original...
+    -- Rest of the original logic...
     if isSubStatsOpen then return end
     
     if showSubStatsSelector then
@@ -427,7 +444,7 @@ function HandleButtonZ()
 end
 
 
--- Funciones auxiliares
+-- Helper functions
 function handleStatUpgrade()
     if player.points > 0 and player.baseStats[selectedStatIndex] < 99 then
         player:plusStat(selectedStatIndex, 1)
@@ -542,7 +559,7 @@ function openFilteredInventoryForEquipment()
     local equipData = player.equipment[selectedEquipmentIndex] and 
                      Utils:GetItemData(player.equipment[selectedEquipmentIndex])
     
-    -- Las manos aceptan cualquier arma (subType nil): una o dos manos
+    -- Hands take any weapon (subType nil): one or two handed
     local defaultEquipment = {
         lHand = {type = "weapon", subType = nil},
         head = {type = "armor", subType = "head"},
@@ -553,7 +570,7 @@ function openFilteredInventoryForEquipment()
         feet = {type = "armor", subType = "feet"}
     }
     
-    -- El filtro sale del slot, no del ítem equipado (si no, una mano con Knife no dejaría ver la Greatsword)
+    -- The filter comes from the slot, not the equipped item (otherwise a hand with a Knife would hide the Greatsword)
     inventoryFilterType = defaultEquipment[selectedEquipmentIndex].type
     inventoryFilterSubType = defaultEquipment[selectedEquipmentIndex].subType
     
@@ -562,7 +579,7 @@ function openFilteredInventoryForEquipment()
 end
 
 --------------------------------------------------------------------------------------
--- **Función para manejar el botón X**
+-- **Handle the X button**
 
 function HandleButtonX()
     if buttonX.ButtonDown then
@@ -571,9 +588,9 @@ function HandleButtonX()
             selectedItemForRecipes = nil
             selectedRecipeIndex = 1
             recipeItemIndex = 1
-            recipeScrollOffset = 0  -- Resetear el scroll al cerrar el menú
+            recipeScrollOffset = 0  -- Reset the scroll when the menu closes
             
-            -- Abrir inventario y actualizar visualización
+            -- Open the inventory and refresh it
             isInventoryOpen = true
             selectedItemIndex = vec2(1, 1)
             confirmedItemIndex = nil
@@ -607,9 +624,9 @@ end
 -- Events
 
 --------------------------------------------------------------------------------------
--- Skill tree: búsqueda de skills por columna (árbol) y fila
+-- Skill tree: find skills by column (tree) and row
 
--- Devuelve la skill de la columna en esa fila. Si exact es false, la de la fila más cercana.
+-- Returns the skill of the column in that row. If exact is false, the one in the nearest row.
 function FindSkillAt(column, gridRow, exact)
     local best, bestDist = nil, nil
     for _, skill in ipairs(BD.skills) do
@@ -623,7 +640,7 @@ function FindSkillAt(column, gridRow, exact)
     return best
 end
 
--- Devuelve la columna de árbol más cercana en la dirección dir (1 = derecha, -1 = izquierda)
+-- Returns the nearest tree column in direction dir (1 = right, -1 = left)
 function FindNeighbourTreeColumn(column, dir)
     local best = nil
     for _, skill in ipairs(BD.skills) do
@@ -636,15 +653,15 @@ function FindNeighbourTreeColumn(column, dir)
 end
 
 --------------------------------------------------------------------------------------
--- **Función para manejar el evento del D-Pad**
+-- **Handle the D-Pad event**
 
 function eventChannel1(sender, event)
-    -- Ajustes de la consola (sin cartucho o desde el titulo)
+    -- Console settings (no cartridge or from the title)
     if settingsFrom then
         MoveSettings(event)
         return
     end
-    -- Pantalla de idioma: arriba/abajo entre English y Castellano
+    -- Language screen: up/down between English and Castellano
     if langScreenOpen then
         if event.Y < 0 then
             selectedLangIndex = math.min(selectedLangIndex + 1, #Lang.codes)
@@ -653,10 +670,10 @@ function eventChannel1(sender, event)
         end
         return
     end
-    if not cartReady then return end  -- sin cartucho o en su titulo: la cruceta no mueve nada
-    if event.X == 0 and event.Y == 0 then return end  -- No hay movimiento
+    if not cartReady then return end  -- no cartridge or on its title: the D-pad moves nothing
+    if event.X == 0 and event.Y == 0 then return end  -- No movement
 
-    -- Pantalla de título: arriba/abajo entre Continue y New game
+    -- Title screen: up/down between Continue and New game
     if isTitleOpen then
         if event.Y < 0 then
             selectedTitleIndex = math.min(selectedTitleIndex + 1, #titleOptions)
@@ -666,9 +683,13 @@ function eventChannel1(sender, event)
         return
     end
 
-    -- Mapa: la cruceta mueve el cursor de lugar en lugar (o la seleccion del diario)
+    -- Map: the D-pad moves the cursor from place to place (or the journal selection)
     if isMapOpen then
-        if isJournalOpen then
+        if isFishLogOpen then
+            local n = #FishLogUI:Pages()
+            if event.X > 0 then fishLogPage = fishLogPage % n + 1
+            elseif event.X < 0 then fishLogPage = (fishLogPage - 2) % n + 1 end
+        elseif isJournalOpen then
             MoveJournal(event.Y)
         else
             WorldMap:Move(gameState.flags or {}, event.X, event.Y)
@@ -676,13 +697,13 @@ function eventChannel1(sender, event)
         return
     end
 
-    -- Minijuego: la cruceta es suya (en las cartas, arriba = mayor y abajo = menor)
+    -- Minigame: the D-pad belongs to it (in the cards, up = higher and down = lower)
     if gameState.minigame then
         Minigame:DPad(gameState.minigame, event)
         return
     end
 
-    -- Tienda: la cruceta solo mueve su cursor
+    -- Shop: the D-pad only moves its cursor
     if gameState.trader then
         HandleTraderDPad(event)
         return
@@ -707,13 +728,13 @@ function eventChannel1(sender, event)
 
         local target = nil
         if event.Y < 0 then
-            -- Abajo: siguiente fila del mismo árbol
+            -- Down: next row of the same tree
             target = FindSkillAt(currentSkill.treeColumn, currentSkill.gridRow + 1, true)
         elseif event.Y > 0 then
-            -- Arriba: fila anterior del mismo árbol
+            -- Up: previous row of the same tree
             target = FindSkillAt(currentSkill.treeColumn, currentSkill.gridRow - 1, true)
         elseif event.X ~= 0 then
-            -- Izquierda/derecha: árbol vecino, en la fila más cercana
+            -- Left/right: neighbour tree, in the nearest row
             local column = FindNeighbourTreeColumn(currentSkill.treeColumn, event.X > 0 and 1 or -1)
             if column then
                 target = FindSkillAt(column, currentSkill.gridRow, false)
@@ -722,7 +743,7 @@ function eventChannel1(sender, event)
 
         if target then
             selectedSkillId = target.id
-            -- Scroll para que la fila seleccionada quede visible (filas 0-4)
+            -- Scroll so the selected row stays visible (rows 0-4)
             if target.gridRow - skillTreeScrollOffset > 4 then
                 skillTreeScrollOffset = target.gridRow - 4
             elseif target.gridRow - skillTreeScrollOffset < 0 then
@@ -733,37 +754,37 @@ function eventChannel1(sender, event)
     end
 
     if isRecipesMenuOpen then
-        -- Las recetas del menú (las mismas que pinta PrintRecipes)
+        -- The recipes of the menu (the same PrintRecipes draws)
         local filteredRecipes = Utils:FilterRecipes(player, selectedItemForRecipes)
 
-        -- Calcular el máximo offset posible
-        local maxVisibleRecipes = 3  -- 51 píxeles ÷ 15 píxeles por receta
+        -- Work out the largest possible offset
+        local maxVisibleRecipes = 3  -- 51 pixels / 15 pixels per recipe
         local maxScrollOffset = math.max(0, (#filteredRecipes - maxVisibleRecipes) * 15)
 
-        -- Navegación en el menú de recetas: izquierda y derecha recorren los huecos de la
-        -- receta (ingredientes, resultado y herramienta); arriba y abajo cambian de receta
+        -- Recipe menu navigation: left and right walk the slots of the
+        -- recipe (ingredients, result and tool); up and down change recipe
         local current = filteredRecipes[selectedRecipeIndex]
         if event.X ~= 0 and current then
             local count = #Utils:RecipeSlots(current)
             recipeItemIndex = math.max(1, math.min(count, recipeItemIndex + (event.X > 0 and 1 or -1)))
-        elseif event.Y < 0 then -- Abajo
+        elseif event.Y < 0 then -- Down
             if selectedRecipeIndex < #filteredRecipes then
                 selectedRecipeIndex = selectedRecipeIndex + 1
-                -- Ajustar el scroll si la receta seleccionada está fuera de la vista
+                -- Fix the scroll if the selected recipe is out of view
                 if selectedRecipeIndex * 15 - recipeScrollOffset > 51 then
                     recipeScrollOffset = math.min(maxScrollOffset, (selectedRecipeIndex - maxVisibleRecipes) * 15)
                 end
             end
-        elseif event.Y > 0 then -- Arriba
+        elseif event.Y > 0 then -- Up
             if selectedRecipeIndex > 1 then
                 selectedRecipeIndex = selectedRecipeIndex - 1
-                -- Ajustar el scroll si la receta seleccionada está fuera de la vista
+                -- Fix the scroll if the selected recipe is out of view
                 if selectedRecipeIndex * 15 - recipeScrollOffset < 2 then
                     recipeScrollOffset = math.max(0, (selectedRecipeIndex - 1) * 15)
                 end
             end
         end
-        -- La receta nueva puede tener menos huecos
+        -- The new recipe may have fewer slots
         local shown = filteredRecipes[selectedRecipeIndex]
         if shown then
             recipeItemIndex = math.min(recipeItemIndex, #Utils:RecipeSlots(shown))
@@ -771,15 +792,15 @@ function eventChannel1(sender, event)
         Utils:PrintRecipes(player, nil, selectedItemForRecipes, selectedRecipeIndex, recipeScrollOffset, recipeItemIndex)
         return
     elseif isOptionMenuOpen then
-        if event.Y < 0 then -- Abajo
+        if event.Y < 0 then -- Down
             selectedOptionIndex = math.min(selectedOptionIndex + 1, #currentOptions)
-        elseif event.Y > 0 then -- Arriba
+        elseif event.Y > 0 then -- Up
             selectedOptionIndex = math.max(selectedOptionIndex - 1, 1)
         end
         Utils:ShowOptions(video3, currentOptions, selectedOptionIndex)
         return
     elseif gameState.inCombat and gameState.selectingTarget and not IsAnyMenuOpen() then
-        -- Elegir objetivo: izquierda/derecha (o arriba/abajo) saltan entre enemigos vivos
+        -- Pick a target: left/right (or up/down) jump between living enemies
         if event.X > 0 or event.Y < 0 then
             MoveTarget(1)
         elseif event.X < 0 or event.Y > 0 then
@@ -789,28 +810,28 @@ function eventChannel1(sender, event)
     elseif gameState.waitingForDecision and gameState.currentDecision and not IsAdventureInputBlocked() then
         -- Handle decision navigation (only if no menus open)
         local options = gameState.currentDecision.options
-        if event.Y < 0 then -- Abajo
+        if event.Y < 0 then -- Down
             selectedDecisionIndex = math.min(selectedDecisionIndex + 1, #options)
-        elseif event.Y > 0 then -- Arriba
+        elseif event.Y > 0 then -- Up
             selectedDecisionIndex = math.max(selectedDecisionIndex - 1, 1)
         end
         return
     elseif gameState.combatMenuActive and not IsAnyMenuOpen() then
         -- Handle combat menu navigation (only if no menus open)
-        if event.Y < 0 then -- Abajo
+        if event.Y < 0 then -- Down
             gameState.selectedCombatOption = math.min(gameState.selectedCombatOption + 1, #gameState.combatOptions)
-        elseif event.Y > 0 then -- Arriba
+        elseif event.Y > 0 then -- Up
             gameState.selectedCombatOption = math.max(gameState.selectedCombatOption - 1, 1)
         end
         return
     end
 
-    -- Configuración inicial
+    -- Initial setup
     local maxCols = 5
     local totalItems = countInventoryItems()
     local maxAccessibleRow = math.min(4, math.ceil(totalItems / maxCols))
 
-    -- Navegación principal
+    -- Main navigation
     if isPlayerSheetOpen and not isFilteredInventoryOpen then
         handlePlayerSheetNavigation(event)
     elseif isInventoryOpen or isFilteredInventoryOpen then
@@ -818,7 +839,7 @@ function eventChannel1(sender, event)
     end
 end
 
--- Funciones auxiliares
+-- Helper functions
 function countInventoryItems()
     if isFilteredInventoryOpen then
         -- Only count equipment slot if NOT consumables (i.e., not in combat)
@@ -848,7 +869,7 @@ function handlePlayerSheetNavigation(event)
     local rowMap = { {"lHand", "head", "rHand"}, {"accesory1", "body"}, {"accesory2", "feet"} }
     local statList = { "strength", "agility", "dexterity", "intelligence", "vitality" }
 
-    -- Manejo de selector de stats
+    -- Stat selector handling
     if selectedStatIndex and event.X > 0 then
         showSubStatsSelector, selectedStatIndex = true, nil
         return
@@ -862,13 +883,13 @@ function handlePlayerSheetNavigation(event)
         return
     end
 
-    -- Navegación entre stats
+    -- Move between stats
     if selectedStatIndex then
         navigateStats(event, statList)
         return
     end
 
-    -- Navegación entre equipamiento
+    -- Move between equipment
     navigateEquipment(event, rowMap)
 end
 
@@ -894,13 +915,13 @@ function navigateEquipment(event, rowMap)
     local currentRow, currentCol = findCurrentEquipmentPosition(rowMap)
     if not currentRow or not currentCol then return end
 
-    -- Movimiento horizontal
+    -- Horizontal movement
     if event.X ~= 0 then
         handleHorizontalMovement(event, rowMap, currentRow, currentCol)
         return
     end
 
-    -- Movimiento vertical
+    -- Vertical movement
     if event.Y ~= 0 then
         handleVerticalMovement(event, rowMap, currentRow, currentCol)
     end
@@ -954,10 +975,10 @@ function handleInventoryNavigation(event, totalItems, maxAccessibleRow, maxCols)
 
     local newX, newY = selectedItemIndex.x, selectedItemIndex.y
     
-    -- Convertir posición actual a índice absoluto (1-20)
+    -- Turn the current position into an absolute index (1-20)
     local currentAbsolutePos = (newY - 1) * maxCols + newX
     
-    -- Calcular nueva posición absoluta basada en el movimiento
+    -- Work out the new absolute position from the move
     local newAbsolutePos = currentAbsolutePos
     if event.X < 0 then
         newAbsolutePos = currentAbsolutePos - 1
@@ -969,13 +990,13 @@ function handleInventoryNavigation(event, totalItems, maxAccessibleRow, maxCols)
         newAbsolutePos = currentAbsolutePos - maxCols
     end
     
-    -- Validar que la nueva posición absoluta está dentro de los límites
+    -- Check the new absolute position is inside the limits
     if newAbsolutePos >= 1 and newAbsolutePos <= totalItems then
-        -- Convertir posición absoluta de vuelta a coordenadas (x,y)
+        -- Turn the absolute position back into coordinates (x,y)
         newY = math.ceil(newAbsolutePos / maxCols)
         newX = ((newAbsolutePos - 1) % maxCols) + 1
         
-        -- Actualizar la posición del cursor
+        -- Update the cursor position
         selectedItemIndex = vec2(newX, newY)
     end
 end
@@ -986,17 +1007,17 @@ end
 local function ResetSelection()
     isOptionMenuOpen = false
     confirmedItemIndex = nil
-    selectedItemIndex = vec2(1, 1)  -- Resetear a posición inicial
+    selectedItemIndex = vec2(1, 1)  -- Reset to the starting position
     video3:Clear(color.black)
     
-    -- Redibujar inventario si está abierto
+    -- Redraw the inventory if it is open
     if isInventoryOpen then
         Utils:PrintInventory(player, nil, nil, selectedItemIndex, nil)
     end
 end
 
 local function GetAppropriateSlot(itemData)
-    if not itemData then return "lHand" end  -- Seguridad
+    if not itemData then return "lHand" end  -- Safety
     
     if itemData.type == "weapon" then
         if not player.equipment.lHand then return "lHand" end
@@ -1012,7 +1033,7 @@ local function GetAppropriateSlot(itemData)
             return "accesory1"
         end
     end
-    return "lHand" -- Slot por defecto
+    return "lHand" -- Default slot
 end
 
 function HandleOptionSelection()
@@ -1032,12 +1053,12 @@ function HandleOptionSelection()
     if option.action == "equip" then
         local slot = GetAppropriateSlot(item.data)
         
-        -- Desequipar primero si ya hay algo en ese slot
+        -- Unequip first if something is already in that slot
         if player.equipment[slot] then
-            player:unequipItem(slot)  -- Esto automáticamente lo devuelve al inventario
+            player:unequipItem(slot)  -- This puts it back in the inventory automatically
         end
         
-        -- Equipar el nuevo item
+        -- Equip the new item
         player:equipItem(item.name, slot)
         Sound:Play("equip")
         
@@ -1065,7 +1086,7 @@ function HandleOptionSelection()
         selectedItemForRecipes = item.name
         selectedRecipeIndex = 1
         recipeItemIndex = 1
-        recipeScrollOffset = 0  -- Resetear el scroll al abrir el menú
+        recipeScrollOffset = 0  -- Reset the scroll when the menu opens
         confirmedItemIndex = nil 
     end
     
@@ -1090,7 +1111,7 @@ function ToggleSkillTree()
         
         isSkillTreeOpen = not isSkillTreeOpen
         if isSkillTreeOpen then
-            selectedSkillId = BD.skills[1] and BD.skills[1].id  -- primera skill de la BD
+            selectedSkillId = BD.skills[1] and BD.skills[1].id  -- first skill in the BD
             skillTreeScrollOffset = 0
         end
     end
@@ -1122,7 +1143,7 @@ function HandleSkillTreeInput()
         
         
         if isLearned then
-            -- Las pasivas no se equipan (solo las activas van a los slots de video4)
+            -- Passives are not equipped (only actives go to the video4 slots)
             if skillData.type ~= "active" then
                 Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s is passive: always active.", Lang:T(skillData.name)))
                 return
@@ -1134,7 +1155,7 @@ function HandleSkillTreeInput()
             equipModeJustActivated = true  -- Prevent equip in same frame
         else
             -- Skill not learned: show confirmation if requirements met
-            -- (puntos, nivel y skill previa). Si falta algo, se explica en el log.
+            -- (points, level and previous skill). If something is missing, the log explains it.
             local canLearn, reason, missing = Skill:CanLearnSkill(player, selectedSkillId)
             if not canLearn then
                 local skillName = Lang:T(skillData.name)
@@ -1142,7 +1163,7 @@ function HandleSkillTreeInput()
                 if reason == "Insufficient level" then
                     msg = Lang:F("%s requires level %s.", skillName, skillData.requiredLevel)
                 elseif reason == "Missing prerequisite" then
-                    -- missing es la skill previa más cercana a la raíz del árbol
+                    -- missing is the previous skill nearest to the root of the tree
                     msg = Lang:F("%s requires %s first.", skillName, Lang:T(missing and missing.name or "another skill"))
                 elseif reason == "No skill points" then
                     msg = Lang:F("%s needs %s skill points.", skillName, Skill:GetCost(skillData))
@@ -1210,11 +1231,11 @@ function HandleSkillConfirmation()
     
     -- Confirm with button Z
     if buttonZ.ButtonDown then
-        -- LearnSkill comprueba requisitos, resta el punto y aplica el statBonus de las pasivas
+        -- LearnSkill checks the requirements, takes the point and applies the passives' statBonus
         local learned = Skill:LearnSkill(player, skillToLearn)
         if learned then Sound:Play("upgrade") end
 
-        -- Auto-equip (solo activas) en el primer slot libre
+        -- Auto-equip (actives only) in the first free slot
         -- If 2 skills already equipped, just learn (don't auto-equip)
         if learned then
             if not player.selectedSkills[1] then
@@ -1241,15 +1262,15 @@ end
 --------------------------------------------------------------------------------------
 -- COMBAT SYSTEM
 
--- true si hay algún menú abierto encima del combate (inventario, ficha, opciones...)
+-- true if a menu is open over the combat (inventory, sheet, options...)
 function IsAnyMenuOpen()
     return isInventoryOpen or isFilteredInventoryOpen or isPlayerSheetOpen or isSubStatsOpen
         or isOptionMenuOpen or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil
         or gameState.minigame ~= nil
 end
 
--- true si Z, X y la cruceta son de un menú: la historia (seguir diálogos, elegir decisiones)
--- no los lee. Incluye el tick en que se cierra un menú (combatInputBlocked).
+-- true if Z, X and the D-pad belong to a menu: the story (dialogues, decisions)
+-- does not read them. Includes the tick in which a menu closes (combatInputBlocked).
 function IsAdventureInputBlocked()
     return chapterCard ~= nil or combatInputBlocked or IsAnyMenuOpen() or confirmedItemIndex ~= nil
         or selectedStatIndex ~= nil or isSkillConfirmationOpen or isEquipModeActive
@@ -1260,12 +1281,12 @@ function HandleCombatInput()
         return
     end
 
-    -- Con un menú abierto (o si ese Z ya lo usó un menú en este tick) el combate no lee botones
+    -- With a menu open (or if a menu already used that Z this tick) combat reads no buttons
     if IsAnyMenuOpen() or combatInputBlocked then
         return
     end
 
-    -- Selección de objetivo: la cruceta cambia targetIndex (eventChannel1), Z confirma, X cancela
+    -- Target selection: the D-pad changes targetIndex (eventChannel1), Z confirms, X cancels
     if gameState.selectingTarget then
         local target = gameState.enemies[gameState.targetIndex]
         if not target or target.health <= 0 then
@@ -1281,7 +1302,7 @@ function HandleCombatInput()
                 RunCombatAction(action)
             end
         elseif buttonX.ButtonDown then
-            -- Volver al menú de combate sin gastar el turno
+            -- Back to the combat menu without spending the turn
             gameState.selectingTarget = false
             gameState.pendingAction = nil
             video3:Clear(color.black)
@@ -1297,13 +1318,13 @@ function HandleCombatInput()
         return
     end
 
-    -- Rehacer las opciones cada tick: si se aprende o equipa una skill a mitad de combate, sale ya
+    -- Rebuild the options every tick: a skill learned or equipped mid-fight shows up at once
     gameState.combatOptions = BuildCombatOptions()
     if gameState.selectedCombatOption > #gameState.combatOptions then
         gameState.selectedCombatOption = #gameState.combatOptions
     end
 
-    -- ScreenButton0/1: atajo para lanzar la skill equipada en ese slot
+    -- ScreenButton0/1: shortcut to cast the skill equipped in that slot
     for slot = 1, 2 do
         if screenButtonSkills[slot].ButtonDown and player.selectedSkills[slot] then
             UseCombatSkill(player.selectedSkills[slot])
@@ -1341,8 +1362,8 @@ function HandleCombatInput()
     end
 end
 
--- Índice del siguiente enemigo vivo desde 'from' en la dirección dir (1 o -1), dando la vuelta.
--- Si 'from' está vivo y dir es 1, puede devolver el propio 'from' (se usa para corregir el objetivo).
+-- Index of the next living enemy from 'from' in direction dir (1 or -1), wrapping around.
+-- If 'from' is alive and dir is 1, it may return 'from' itself (used to fix the target).
 function FindAliveTargetIndex(from, dir)
     local n = #gameState.enemies
     if n == 0 then return 1 end
@@ -1356,7 +1377,7 @@ function FindAliveTargetIndex(from, dir)
     return 1
 end
 
--- Cambia de objetivo con la cruceta (salta los muertos)
+-- Changes target with the D-pad (skips the dead)
 function MoveTarget(dir)
     local n = #gameState.enemies
     if n == 0 then return end
@@ -1365,7 +1386,7 @@ function MoveTarget(dir)
     gameState.targetIndex = FindAliveTargetIndex(start, dir)
 end
 
--- Acción de un solo objetivo: con un enemigo vivo se lanza ya; con más, se elige con la cruceta
+-- Single target action: with one living enemy it goes at once; with more, the D-pad picks
 function RequestTarget(action)
     local alive = CombatSystem:GetAliveEnemies(gameState.enemies)
     if #alive <= 1 then
@@ -1379,15 +1400,15 @@ function RequestTarget(action)
     gameState.combatMenuActive = false
 end
 
--- Ejecuta el turno con la acción ya completa y cierra el menú
+-- Runs the turn with the action complete and closes the menu
 function RunCombatAction(action)
     gameState.combatMenuActive = false
     video3:Clear(color.black)
     CombatSystem:ExecuteTurn(player, gameState.enemies, action, gameState, log, logIcons, Utils)
 end
 
--- Opciones del menú de combate: Attack, las skills activas equipadas, Defend, Use Item y,
--- si el combate tiene onFlee (no en jefes), Flee con su probabilidad
+-- Combat menu options: Attack, the equipped active skills, Defend, Use Item and,
+-- if the fight has onFlee (not bosses), Flee with its chance
 function BuildCombatOptions()
     local options = {{text = "Attack", action = "attack"}}
     for slot = 1, 2 do
@@ -1405,8 +1426,8 @@ function BuildCombatOptions()
     return options
 end
 
--- Lanza una skill como acción del turno. Sin mana suficiente no se gasta el turno.
--- Las de objetivo único piden objetivo; las de área ("all") y las de "self" se lanzan ya.
+-- Casts a skill as the turn's action. Without enough mana the turn is not spent.
+-- Single target ones ask for a target; area ("all") and "self" ones go at once.
 function UseCombatSkill(skillId)
     local skillData = Skill:GetSkillData(skillId)
     if not skillData or skillData.type ~= "active" then return end
@@ -1428,14 +1449,14 @@ function UpdateCombatAnimation()
     if not gameState.inCombat then return end
     local dt = cpu.DeltaTime
 
-    -- Animate enemy sprite (alternate every 0.5s, con el tiempo real del tick)
+    -- Animate enemy sprite (alternate every 0.5s, with the tick's real time)
     gameState.enemyAnimTimer = gameState.enemyAnimTimer + dt
     if gameState.enemyAnimTimer >= 0.5 then
         gameState.enemyAnimFrame = (gameState.enemyAnimFrame + 1) % 2
         gameState.enemyAnimTimer = 0
     end
 
-    -- Destellos de golpe y números flotantes de cada enemigo
+    -- Hit flashes and floating numbers of each enemy
     for _, e in ipairs(gameState.enemies) do
         if e.hitTimer > 0 then e.hitTimer = math.max(0, e.hitTimer - dt) end
         if e.popup then
@@ -1445,7 +1466,7 @@ function UpdateCombatAnimation()
     end
 end
 
--- El destello del jugador (borde rojo) corre también fuera de combate (veneno, trampas...)
+-- The player's flash (red border) also runs outside combat (poison, traps...)
 function UpdatePlayerHitTimer()
     if player.hitTimer and player.hitTimer > 0 then
         player.hitTimer = math.max(0, player.hitTimer - cpu.DeltaTime)
@@ -1461,13 +1482,13 @@ function HandleChapterProgression()
         return
     end
     
-    -- Con cualquier menú abierto (inventario, ficha, sub-stats, recetas, skills, tienda...)
-    -- Z es de ese menú: no avanza la historia ni elige decisiones
+    -- With any menu open (inventory, sheet, sub-stats, recipes, skills, shop...)
+    -- Z belongs to that menu: it neither advances the story nor picks decisions
     if IsAdventureInputBlocked() then
         return
     end
     
-    -- Continuar después de diálogo con buttonZ
+    -- Continue after a dialogue with buttonZ
     if gameState.waitingForInput and buttonZ.ButtonDown then
         gameState.waitingForInput = false
         local nextEv = gameState.nextEvent  -- Save before clearing
@@ -1476,7 +1497,7 @@ function HandleChapterProgression()
         gameState.chapterCardFor = nil
         gameState.heldBackground = nil
         if nextEv and cardFor then
-            -- Capitulo nuevo: primero su tarjeta de titulo, luego el evento de entrada
+            -- New chapter: first its title card, then the entry event
             StartChapterCard(cardFor, function()
                 Chapters:ExecuteEvent(nextEv, player, gameState, log, logIcons, Utils)
             end)
@@ -1504,7 +1525,7 @@ function HandleDecisionInput()
     
     -- DPad navigation is handled in eventChannel1
     
-    -- Confirmar decisión con buttonZ
+    -- Confirm the decision with buttonZ
     if buttonZ.ButtonDown then
         local selectedOption = options[selectedDecisionIndex]
         if not selectedOption then return end
@@ -1515,8 +1536,8 @@ function HandleDecisionInput()
         selectedDecisionIndex = 1
         video3:Clear(color.black)
 
-        -- Forja: mejora el item y vuelve a abrir la misma forja (sin el tick de evento),
-        -- con el cursor donde estaba
+        -- Forge: upgrades the item and reopens the same forge (without the event tick),
+        -- with the cursor where it was
         if selectedOption.forge then
             Chapters:Forge(selectedOption, player, gameState, log, logIcons, Utils)
             Chapters:HandleForge(selectedOption.forgeEvent, player, gameState, log, logIcons, Utils, true)
@@ -1525,7 +1546,21 @@ function HandleDecisionInput()
             return
         end
 
-        -- Exploracion libre: "Travel" abre la lista de lugares contiguos y cada uno viaja alli
+        -- Sockets: picking a piece opens the gem list; picking a gem sets it and goes back to the list
+        if selectedOption.socketItem or selectedOption.socketBack then
+            local ev = selectedOption.socketEvent
+            if selectedOption.socketGem then
+                Chapters:Socket(selectedOption, player, gameState, log, logIcons, Utils)
+                Chapters:HandleSocket(ev, player, gameState, log, logIcons, Utils, true)
+            elseif selectedOption.socketBack then
+                Chapters:HandleSocket(ev, player, gameState, log, logIcons, Utils, true)
+            else
+                Chapters:HandleSocket(ev, player, gameState, log, logIcons, Utils, true, selectedOption.socketItem)
+            end
+            return
+        end
+
+        -- Free exploration: "Travel" opens the list of neighbouring places and each one travels there
         if selectedOption.travel then
             Chapters:HandleTravelMenu(selectedOption.travel, player, gameState, log, logIcons, Utils)
             return
@@ -1535,7 +1570,7 @@ function HandleDecisionInput()
             return
         end
 
-        -- Ejecutar siguiente evento
+        -- Run the next event
         if selectedOption.nextEvent then
             Chapters:ExecuteEvent(selectedOption.nextEvent, player, gameState, log, logIcons, Utils)
         end
@@ -1543,17 +1578,17 @@ function HandleDecisionInput()
 end
 
 --------------------------------------------------------------------------------------
--- NPCs Y TIENDA (lógica en Trader.lua, pintado en Utils:PrintNpcScene / PrintTraderScreen)
--- Rejilla de la tienda: 5 columnas x 3 filas visibles; state.index va desde 1.
+-- NPCS AND SHOP (logic in Trader.lua, drawing in Utils:PrintNpcScene / PrintTraderScreen)
+-- Shop grid: 5 columns x 3 visible rows; state.index starts at 1.
 
 local TRADER_COLS, TRADER_ROWS = Trader.COLS, Trader.VISIBLE_ROWS
 
--- Frame de animación de los NPC (2 frames, cambia cada 0,5 s)
+-- NPC animation frame (2 frames, changes every 0.5 s)
 function NpcFrame()
     return math.floor(cpu.Time * 2) % 2
 end
 
--- Pinta el NPC del evento actual (event.npc) encima del fondo, fuera de combate y de la tienda
+-- Draws the current event's NPC (event.npc) over the background, outside combat and the shop
 function DrawNpcScene()
     if gameState.inCombat or gameState.trader then return end
     local event = Chapters:GetEvent(player.chapter, gameState.currentEvent)
@@ -1563,7 +1598,7 @@ function DrawNpcScene()
     end
 end
 
--- Mantiene el índice dentro de la lista y la fila seleccionada a la vista
+-- Keeps the index inside the list and the selected row in view
 function ClampTraderSelection(state, count)
     if count == 0 then
         state.index, state.scroll = 1, 0
@@ -1580,8 +1615,8 @@ function ClampTraderSelection(state, count)
     state.scroll = math.max(0, math.min(state.scroll, maxScroll))
 end
 
--- Cruceta en la tienda. Arriba desde la primera fila sube a las pestañas; en ellas,
--- izquierda/derecha cambian BUY/SELL y abajo vuelve a la rejilla.
+-- D-pad in the shop. Up from the first row goes to the tabs; on them,
+-- left/right switch BUY/SELL and down goes back to the grid.
 function HandleTraderDPad(event)
     local state = gameState.trader
     if state.onTabs then
@@ -1611,7 +1646,7 @@ function HandleTraderDPad(event)
         if state.index + TRADER_COLS <= count then
             state.index = state.index + TRADER_COLS
         elseif row < lastRow then
-            state.index = count  -- última fila incompleta: al último ítem
+            state.index = count  -- Last incomplete row: to the last item
         end
     elseif event.X > 0 then
         if col < TRADER_COLS - 1 and state.index < count then
@@ -1625,8 +1660,8 @@ function HandleTraderDPad(event)
     ClampTraderSelection(state, count)
 end
 
--- Minijuego (pesca o cartas): corre solo, a pantalla completa, hasta que Minigame:Update
--- devuelve true. Entonces se cierra y sigue la historia (nextEvent del evento minigame).
+-- Minigame (fishing, cards, darts, locks...): runs alone, full screen, until Minigame:Update
+-- returns true. Then it closes and the story goes on (nextEvent of the minigame event).
 function HandleMinigame()
     local state = gameState.minigame
     local finished = Minigame:Update(state, {
@@ -1642,29 +1677,37 @@ function HandleMinigame()
     })
     if finished then
         gameState.minigame = nil
-        combatInputBlocked = true  -- ese Z/X ya es del minijuego
+        combatInputBlocked = true  -- that Z/X already belongs to the minigame
         video1:Clear(color.black)
         video3:Clear(color.black)
-        if state.nextEvent then
-            Chapters:ExecuteEvent(state.nextEvent, player, gameState, log, logIcons, Utils)
+        -- exitEvent: the exit the game picks (an opened lock goes to its okEvent)
+        local nextId = state.exitEvent or state.nextEvent
+        if nextId then
+            Chapters:ExecuteEvent(nextId, player, gameState, log, logIcons, Utils)
+        end
+        -- Crafting: back to the inventory, like a plain craft
+        if state.game == "craft" then
+            isInventoryOpen = true
+            selectedItemIndex = vec2(1, 1)
+            confirmedItemIndex = nil
         end
         return
     end
     MinigameUI:Draw(state, Utils, player)
 end
 
--- Cierra la tienda y sigue la historia (nextEvent del evento shop)
+-- Closes the shop and the story goes on (nextEvent of the shop event)
 function CloseTrader()
     local state = gameState.trader
     gameState.trader = nil
-    combatInputBlocked = true  -- ese X/Z ya es de la tienda
+    combatInputBlocked = true  -- that X/Z already belongs to the shop
     video3:Clear(color.black)
     if state and state.nextEvent then
         Chapters:ExecuteEvent(state.nextEvent, player, gameState, log, logIcons, Utils)
     end
 end
 
--- Z compra o vende una unidad (en las pestañas, baja a la rejilla); X sale
+-- Z buys or sells one unit (on the tabs, goes down to the grid); X leaves
 function HandleTraderInput()
     local state = gameState.trader
     if not state then return end
@@ -1698,7 +1741,7 @@ function HandleTraderInput()
 
     if ok then Sound:Play("coin") end
     if ok then
-        -- +N verde al vender, -N rojo al comprar (en el pie, 1,2 s)
+        -- green +N when selling, red -N when buying (in the footer, 1.2 s)
         state.popup = {amount = state.tab == "sell" and entry.price or -entry.price, timer = 1.2}
         ClampTraderSelection(state, #Trader:GetList(player, state.npc, state.tab, gameState))
     elseif msg then
@@ -1719,23 +1762,23 @@ end
 --------------------------------------------------------------------------------------
 -- GAME OVER
 
--- MUERTE PERMANENTE: al morir se borra la partida guardada en el mismo tick en que sale el
--- game over (antes de que se pueda sacar el cartucho). No hay Continue ni reintento:
--- Z solo empieza una partida nueva.
+-- PERMADEATH: on death the saved game is wiped in the same tick the game over
+-- shows (before the cartridge can be pulled out). There is no Continue nor retry:
+-- Z only starts a new game.
 function SealDeath()
     gameState.deathSealed = true
     if flashMemory then
-        -- Una tabla sin "version" no vale como partida (ReadSaveData la rechaza)
+        -- A table without "version" is not a valid save (ReadSaveData rejects it)
         pcall(function() return flashMemory:Save({ dead = 1 }) end)
     end
 end
 
--- Pinta la pantalla de game over. Z empieza de cero.
+-- Draws the game over screen. Z starts from scratch.
 function HandleGameOver()
     if not gameState.deathSealed then SealDeath() end
 
     video1:Clear(color.black)
-    -- Centrados con la longitud ya traducida (4 px por caracter)
+    -- Centred with the translated length (4 px per character)
     local title = Lang:T("GAME OVER")
     local note = Lang:T("Permadeath: no retries")
     local hint = Lang:T("Press Z for a new game")
@@ -1749,14 +1792,14 @@ function HandleGameOver()
     end
 end
 
--- Deja el estado de capítulo, combate, menús y log como al arrancar
+-- Leaves the chapter, combat, menu and log state as at boot
 function ResetState()
     chapterCard = nil
-    -- Sonido: sin efectos pendientes y la musica de cada lugar desde el principio
+    -- Sound: no pending effects and every place's music from the start
     Sound:ClearQueue()
     Sound:ResetMusic()
 
-    -- Estado de capítulo y combate
+    -- Chapter and combat state
     gameState.currentEvent = 0
     gameState.inCombat = false
     gameState.enemies = {}
@@ -1786,9 +1829,10 @@ function ResetState()
     gameState.clock = 0
     gameState.flags = {}
     gameState.resume = {}
-    gameState.hazard, gameState.hazardTicks = nil, 0  -- peligro de la zona (Chapters:ApplyHazard)
+    gameState.kills, gameState.bounties, gameState.fishLog = {}, {}, {}
+    gameState.hazard, gameState.hazardTicks = nil, 0  -- zone hazard (Chapters:ApplyHazard)
 
-    -- Menús
+    -- Menus
     isInventoryOpen, isPlayerSheetOpen, isSubStatsOpen, showSubStatsSelector = false, false, false, false
     isFilteredInventoryOpen, filteredInventoryFromCombat = false, false
     inventoryFilterType, inventoryFilterSubType = nil, nil
@@ -1802,10 +1846,10 @@ function ResetState()
     log = {}
     logScrollOffset = 0
 
-    -- Efectos de skill a medias
+    -- Half-played skill effects
     Utils:ClearVfx()
 
-    -- Mapa cerrado y sin aviso de "nuevo"
+    -- Map closed and without the "new" hint
     isMapOpen = false
     isJournalOpen = false
     WorldMap:Close()
@@ -1814,7 +1858,7 @@ function ResetState()
     video3:Clear(color.black)
 end
 
--- Partida nueva: jugador nuevo y capítulo 0
+-- New game: new player and chapter 0
 function ResetGame()
     ResetState()
     CreatePlayer()
@@ -1825,7 +1869,7 @@ function ResetGame()
 end
 
 function StartChapter0()
-    -- Primer evento del cartucho (el capítulo inicial ya lo pone CreatePlayer)
+    -- First event of the cartridge (CreatePlayer already sets the starting chapter)
     local startEvent = Cartridge.manifest.startEvent or 0
     gameState.currentEvent = startEvent
     Utils:AddLogEntry(log, logIcons, 0, 0, "Permadeath: death is final.")
@@ -1835,12 +1879,12 @@ function StartChapter0()
 end
 
 --------------------------------------------------------------------------------------
--- CINEMATICA DE CAPITULO (tarjeta de titulo)
--- Al empezar un capitulo (partida nueva o tras chapter_end) el juego se para ~4,3 s en
--- video1: el fondo de su primera fase, en penumbra y con barras de cine que se abren; las
--- lineas del filete se extienden desde el centro, sale "CAPITULO N" y el nombre se escribe
--- letra a letra con un destello al acabar. Z lo acorta (a partir de 1,2 s). Cuando acaba,
--- ejecuta el evento de entrada (onDone). No guarda nada: es solo presentacion.
+-- CHAPTER CARD (title card)
+-- When a chapter starts (new game or after chapter_end) the game pauses ~4.3 s on
+-- video1: the background of its first phase, dimmed and with cinema bars that open; the
+-- rule lines grow from the centre, "CHAPTER N" appears and the name is typed
+-- letter by letter with a flash at the end. Z cuts it short (after 1.2 s). When it ends,
+-- it runs the entry event (onDone). It saves nothing: it is only a presentation.
 
 local CARD_TOTAL = 4.3
 local CARD_SKIP = 1.2
@@ -1867,7 +1911,7 @@ local function CardCentered(y, text, col)
     Utils:Tprint(video1, vec2(64 - #text * 2, y), gameFont, nil, nil, nil, text, col, 32)
 end
 
--- true mientras la tarjeta esta en pantalla (el juego espera)
+-- true while the card is on screen (the game waits)
 function UpdateChapterCard()
     local c = chapterCard
     if not c then return false end
@@ -1890,7 +1934,7 @@ function UpdateChapterCard()
     local v = math.floor(255 * fade)
 
     video1:Clear(color.black)
-    -- Fondo en penumbra (el de la primera fase del capitulo)
+    -- Dimmed background (the one of the chapter's first phase)
     local bgs = BD.sheets.backgrounds
     local bg = bgs and (bgs[c.bg] or bgs[BD.sheets.defaultBackground])
     if bg then
@@ -1898,7 +1942,7 @@ function UpdateChapterCard()
         DrawBackgroundSprite(bg, Color(d, d, d + 8))
     end
 
-    -- Barras de cine: se abren al principio y se vuelven a cerrar al final
+    -- Cinema bars: they open at the start and close again at the end
     local bar = 14
     if t < 0.8 then bar = 32 - math.floor(18 * (t / 0.8)) end
     if t > CARD_TOTAL - 0.5 then bar = 14 + math.floor(18 * (1 - fade)) end
@@ -1908,7 +1952,7 @@ function UpdateChapterCard()
     video1:DrawLine(vec2(0, bar), vec2(127, bar), lineC)
     video1:DrawLine(vec2(0, 63 - bar), vec2(127, 63 - bar), lineC)
 
-    -- "CAPITULO N", con filetes que se abren desde el centro
+    -- "CHAPTER N", with rule lines that open from the centre
     if t >= 0.6 then
         local u = math.min(1, (t - 0.6) / 0.5)
         local half = math.floor(56 * u)
@@ -1921,7 +1965,7 @@ function UpdateChapterCard()
         end
     end
 
-    -- El nombre, letra a letra
+    -- The name, letter by letter
     if t >= 1.4 then
         local shown = math.min(#c.name, math.floor((t - 1.4) / 0.07) + 1)
         if shown > c.typed then
@@ -1936,7 +1980,7 @@ function UpdateChapterCard()
             local ru = math.min(1, (t - doneAt) / 0.4)
             local half = math.floor((math.floor(w / 2) + 6) * ru)
             video1:DrawLine(vec2(64 - half, 42), vec2(64 + half, 42), lineC)
-            -- Destello que recorre el nombre
+            -- Flash that runs along the name
             if t < doneAt + 0.6 then
                 local gx = math.floor(64 - math.floor(w / 2) + w * ((t - doneAt) / 0.6))
                 video1:DrawLine(vec2(gx + 2, 31), vec2(gx - 2, 39), color.white)
@@ -1947,12 +1991,12 @@ function UpdateChapterCard()
 end
 
 --------------------------------------------------------------------------------------
--- GUARDADO EN FLASHMEMORY
--- Se guarda al llegar a cada decisión (gameState.onDecisionReached, lo llama Chapters).
--- Solo datos planos: el jugador se reconstruye con Player:new al cargar.
+-- SAVING IN FLASHMEMORY
+-- Saved when each decision is reached (gameState.onDecisionReached, called by Chapters).
+-- Plain data only: the player is rebuilt with Player:new on load.
 
 local SAVE_VERSION = 1
-local SKILL_SLOT_EMPTY = 0   -- FlashMemory no guarda huecos nil en una lista
+local SKILL_SLOT_EMPTY = 0   -- FlashMemory does not keep nil holes in a list
 
 function SaveGame()
     local p = player
@@ -1990,7 +2034,11 @@ function SaveGame()
         clock = gameState.clock or 0,
         flags = {},
         forge = {},
+        gems = {},
         resume = {},
+        kills = {},
+        bounties = {},
+        fish = {},
     }
     for slot, itemName in pairs(p.equipment) do data.equipment[slot] = itemName end
     for itemName, qty in pairs(p.inventory) do data.inventory[itemName] = qty end
@@ -2003,8 +2051,12 @@ function SaveGame()
         data.shops[id] = {at = shop.at or 0, ch = shop.ch or 0, items = items}
     end
     for itemName, level in pairs(p.forge or {}) do data.forge[itemName] = level end
+    for itemName, gem in pairs(p.gems or {}) do data.gems[itemName] = gem end
+    for name, n in pairs(gameState.kills or {}) do data.kills[name] = n end
+    for id, b in pairs(gameState.bounties or {}) do data.bounties[id] = b end
+    for name, size in pairs(gameState.fishLog or {}) do data.fish[name] = size end
     for place, eventId in pairs(gameState.resume or {}) do data.resume[place] = eventId end
-    -- Flags como 1 (solo los puestos)
+    -- Flags as 1 (only the ones set)
     for name, on in pairs(gameState.flags or {}) do
         if on then data.flags[name] = 1 end
     end
@@ -2013,7 +2065,7 @@ function SaveGame()
     return ok and saved ~= false
 end
 
--- Devuelve la tabla guardada si es válida, o nil
+-- Returns the saved table if it is valid, or nil
 function ReadSaveData()
     local ok, data = pcall(function() return flashMemory:Load() end)
     if not ok or type(data) ~= "table" or data.version ~= SAVE_VERSION then
@@ -2026,9 +2078,9 @@ function HasSaveGame()
     return ReadSaveData() ~= nil
 end
 
--- Reconstruye el jugador desde el guardado. Devuelve el evento donde se guardó, o nil.
--- Nombres de ítems corregidos (erratas): los da el cartucho (CNMain.itemRenames).
--- Las recetas se llaman "<ítem> Recipe", así que se traducen con el mismo mapa.
+-- Rebuilds the player from the save. Returns the event where it was saved, or nil.
+-- Fixed item names (typos): given by the cartridge (CNMain.itemRenames).
+-- Recipes are named "<item> Recipe", so they are translated with the same map.
 local function ItemRenames()
     return Cartridge.manifest.itemRenames or {}
 end
@@ -2056,14 +2108,18 @@ function LoadGame()
         data.health, data.maxHealth, data.mana, data.maxMana,
         {b.strength, b.agility, b.dexterity, b.intelligence, b.vitality}, {}, {}, {}, {})
 
-    -- Niveles de forja antes del equipo, para que equipItem sume su bonus
-    -- (los guardados sin forge empiezan sin ninguno)
+    -- Forge levels before the gear, so equipItem adds their bonus
+    -- (saves without forge start with none)
     for itemName, level in pairs(data.forge or {}) do
         level = tonumber(level)
         if level and level > 0 then player.forge[RenamedItem(itemName)] = math.min(3, math.floor(level)) end
     end
+    -- Socketed gems (like the forge: before the gear)
+    for itemName, gem in pairs(data.gems or {}) do
+        if type(gem) == "string" and player:GemEffect(gem) then player.gems[RenamedItem(itemName)] = gem end
+    end
 
-    -- Equipo primero (con el inventario vacío siempre cabe): equipItem lo saca del inventario
+    -- Gear first (with an empty inventory it always fits): equipItem takes it out of the inventory
     for slot, itemName in pairs(data.equipment or {}) do
         itemName = RenamedItem(itemName)
         player:addItemToInventory(itemName, 1)
@@ -2073,9 +2129,9 @@ function LoadGame()
         player:addItemToInventory(RenamedItem(itemName), tonumber(qty) or 1)
     end
 
-    -- Skills: se añaden por orden de árbol (raíz primero) y solo si su cadena de skills
-    -- previas está completa. Una skill guardada sin sus previas (guardado viejo o de una
-    -- versión con otros requisitos) se descarta y devuelve sus puntos.
+    -- Skills: added in tree order (root first) and only if their chain of previous
+    -- skills is complete. A skill saved without its previous ones (old save or from a
+    -- version with other requirements) is dropped and its points are returned.
     local savedSkills = {}
     for _, id in pairs(data.skills or {}) do
         id = tonumber(id)
@@ -2101,7 +2157,7 @@ function LoadGame()
     if s1 and s1 ~= SKILL_SLOT_EMPTY and Skill:IsLearned(player, s1) then player.selectedSkills[1] = s1 end
     if s2 and s2 ~= SKILL_SLOT_EMPTY and Skill:IsLearned(player, s2) then player.selectedSkills[2] = s2 end
 
-    -- Recetas conocidas (además de las que ya descubrió el inventario)
+    -- Known recipes (besides the ones the inventory already discovered)
     local known = {}
     for _, recipe in ipairs(player.recipes) do known[recipe.name] = true end
     for _, name in pairs(data.recipes or {}) do
@@ -2121,13 +2177,13 @@ function LoadGame()
     for name, turns in pairs(data.buffs or {}) do player.buffs[name] = turns end
     for name, turns in pairs(data.debuffs or {}) do player.debuffs[name] = turns end
 
-    -- Oro de los comerciantes (los guardados sin npcGold usan el inicial de BD.npcs)
+    -- Traders' gold (saves without npcGold use the starting one from BD.npcs)
     gameState.npcGold = {}
     for id, gold in pairs(data.npcGold or {}) do
         if BD.npcs[id] and tonumber(gold) then gameState.npcGold[id] = tonumber(gold) end
     end
 
-    -- Escaparates y reloj de reposicion (los guardados sin ellos reponen al abrir la tienda)
+    -- Shop windows and restock clock (saves without them restock when the shop opens)
     gameState.clock = tonumber(data.clock) or 0
     gameState.shops = {}
     for id, shop in pairs(data.shops or {}) do
@@ -2140,21 +2196,34 @@ function LoadGame()
         end
     end
 
-    -- Flags de historia (los guardados sin flags empiezan sin ninguno)
+    -- Story flags (saves without flags start with none)
     gameState.flags = {}
     for name, on in pairs(data.flags or {}) do
         if on then gameState.flags[name] = true end
     end
 
-    -- Ultima decision de cada lugar del capitulo (Chapters:TravelTarget); los guardados sin
-    -- resume entran por el hub de cada lugar
+    -- Kills per enemy (bounty board), accepted bounties (Bounty) and
+    -- fishing journal (record size per species). Saves without them start empty
+    gameState.kills, gameState.bounties, gameState.fishLog = {}, {}, {}
+    for name, n in pairs(data.kills or {}) do
+        if tonumber(n) then gameState.kills[name] = tonumber(n) end
+    end
+    for id, b in pairs(data.bounties or {}) do
+        if tonumber(b) then gameState.bounties[id] = tonumber(b) end
+    end
+    for name, size in pairs(data.fish or {}) do
+        if tonumber(size) then gameState.fishLog[name] = tonumber(size) end
+    end
+
+    -- Last decision of each place in the chapter (Chapters:TravelTarget); saves without
+    -- resume enter each place through its hub
     gameState.resume = {}
     for place, eventId in pairs(data.resume or {}) do
         if tonumber(eventId) then gameState.resume[place] = tonumber(eventId) end
     end
 
-    -- Los máximos guardados ya incluyen el MAXHEALTH/MAXMANA del equipo, que equipItem
-    -- acaba de volver a sumar: mandan los guardados
+    -- The saved maximums already include the gear's MAXHEALTH/MAXMANA, which equipItem
+    -- has just added again: the saved ones win
     player.maxHealth = data.maxHealth
     player.maxMana = data.maxMana
     player.health = math.min(data.health, player.maxHealth)
@@ -2164,7 +2233,7 @@ function LoadGame()
     return tonumber(data.event) or 0
 end
 
--- Carga el guardado y repite la decisión donde se guardó
+-- Loads the save and repeats the decision where it was saved
 function ContinueGame()
     ResetState()
     local eventId = LoadGame()
@@ -2173,12 +2242,12 @@ function ContinueGame()
         return
     end
     Utils:AddLogEntry(log, logIcons, 3, 0, "Game loaded.")
-    -- Partidas de antes del mapa: marca como visitados los lugares ya recorridos
+    -- Games from before the map: mark the places already walked as visited
     Chapters:RestoreMap(gameState, player.chapter, eventId)
     Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
 end
 
--- Autoguardado al llegar a una decisión
+-- Autosave on reaching a decision
 gameState.onDecisionReached = function()
     if SaveGame() then
         Utils:AddLogEntry(log, logIcons, 1, 0, "Game saved.")
@@ -2188,7 +2257,7 @@ gameState.onDecisionReached = function()
 end
 
 --------------------------------------------------------------------------------------
--- PANTALLA DE TÍTULO (solo si hay partida guardada): Continue / New game en video3
+-- TITLE SCREEN (only if there is a saved game): Continue / New game on video3
 
 function HandleTitleScreen()
     if settingsFrom then
@@ -2223,17 +2292,17 @@ end
 --------------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------------
--- CARTUCHOS (Scripts/Core/Cartridge.lua)
--- Sin cartucho: "Insert a cartridge" y el juego parado. Al meter uno con juego se carga su
--- contenido, se enciende su LED y sale su título ("Press a key to continue"); después, el
--- título de siempre (Continue / New game) o la partida nueva. Al sacarlo se olvida: al
--- volver a meterlo (el mismo u otro) arranca de cero, desde su título.
+-- CARTRIDGES (Scripts/Core/Cartridge.lua)
+-- No cartridge: "Insert a cartridge" and the game stopped. Inserting one with a game loads its
+-- content, lights its LED and shows its title ("Press a key to continue"); then the
+-- usual title (Continue / New game) or the new game. Pulling it out forgets it: on
+-- inserting it again (the same or another) it starts from scratch, from its title.
 
 local function Blink()
     return math.floor(cpu.Time * 2) % 2 == 0
 end
 
--- Apaga los LEDs del juego (Z, S, D y skills) mientras no hay partida en marcha
+-- Turns off the game LEDs (Z, S, D and skills) while no game is running
 local function GameLedsOff()
     buttonZ.LedState = false
     buttonS.LedState = false
@@ -2244,24 +2313,24 @@ local function GameLedsOff()
     end
 end
 
--- Pantalla de la consola sin partida: logo, aviso fijo y una pista que parpadea en video1,
--- el aviso corto en video3, y el log (video2) y las skills (video4) en negro
-local consoleLogo = rom.User.SpriteSheets["Img/Stickers/ConsoleSticker.png"]  -- logo VOLTEX RPG SYSTEM, celda de 102x12
-local MSG_COLOR = Color(249, 194, 43)    -- amarillo de Resurrect 64
-local HINT_COLOR = Color(155, 171, 178)  -- gris de Resurrect 64
-local FRAME_COLOR = Color(62, 53, 70)    -- gris oscuro de Resurrect 64
+-- Console screen with no game: logo, fixed notice and a blinking hint on video1,
+-- the short notice on video3, and the log (video2) and skills (video4) in black
+local consoleLogo = rom.User.SpriteSheets["Img/Stickers/ConsoleSticker.png"]  -- VOLTEX RPG SYSTEM logo, 102x12 cell
+local MSG_COLOR = Color(249, 194, 43)    -- Resurrect 64 yellow
+local HINT_COLOR = Color(155, 171, 178)  -- Resurrect 64 grey
+local FRAME_COLOR = Color(62, 53, 70)    -- Resurrect 64 dark grey
 
 local function CenterX(text)
     return 64 - #text * 2
 end
 
--- Parte un texto corto de video3 en sus dos lineas ("No\ncartridge"), ya traducido
+-- Splits a short video3 text into its two lines ("No\ncartridge"), already translated
 local function ShortLines(key)
     return Lang:T(key):match("^([^\n]*)\n?(.*)$")
 end
 
--- text y hint: claves en ingles; short: aviso de video3 en dos lineas separadas por "\n";
--- settings: anade "Z: Settings" en video3 (sin cartucho)
+-- text and hint: English keys; short: video3 notice in two lines split by "\n";
+-- settings: adds "Z: Settings" on video3 (no cartridge)
 local function DrawCartMessage(text, hint, short, settings)
     text, hint = Lang:T(text), hint and Lang:T(hint)
     local short1, short2 = ShortLines(short)
@@ -2286,12 +2355,12 @@ local function DrawCartMessage(text, hint, short, settings)
     video4:Clear(color.black)
 end
 
--- Si la FlashMemory del cartucho no tiene partida, copia la que había en la consola
--- (antes de los cartuchos la partida iba en FlashMemory0)
+-- If the cartridge's FlashMemory has no game, copy the one that was in the console
+-- (before cartridges the game went in FlashMemory0)
 local function MigrateLegacySave()
     if ReadSaveData() then return end
-    -- Una memoria con algo escrito (p. ej. la marca de muerte permanente) no se pisa con
-    -- la partida vieja: solo se migra si el cartucho esta de verdad vacio
+    -- A memory with something written (e.g. the permadeath mark) is not overwritten with
+    -- the old game: it only migrates if the cartridge is really empty
     local okCur, current = pcall(function() return flashMemory and flashMemory:Load() end)
     if okCur and type(current) == "table" and next(current) ~= nil then return end
     local legacy = Cartridge:LegacyFlash()
@@ -2302,7 +2371,7 @@ local function MigrateLegacySave()
     end
 end
 
--- Carga el cartucho y prepara su pantalla de título
+-- Loads the cartridge and prepares its title screen
 function StartCartridge(slot)
     Cartridge:Load(slot)
     flashMemory = Cartridge:Flash()
@@ -2327,8 +2396,8 @@ local function AnyKeyHeld()
         or buttonD.ButtonState or dPad.X ~= 0 or dPad.Y ~= 0
 end
 
--- Título del cartucho: su logo (70x28, el mismo que la pegatina) centrado en video1
--- y "Press a key to continue" en video3. Cualquier tecla sigue.
+-- Cartridge title: its logo (70x28, the same as the sticker) centred on video1
+-- and "Press a key to continue" on video3. Any key goes on.
 function HandleCartTitle()
     video1:Clear(color.black)
     if BD.sheets.title then
@@ -2341,7 +2410,7 @@ function HandleCartTitle()
         Utils:Tprint(video3, vec2(2, 12), gameFont, nil, nil, nil, line2)
     end
 
-    -- Una tecla nueva (no la que ya estaba pulsada al salir el título)
+    -- A new key (not the one already held when the title appeared)
     local held = AnyKeyHeld()
     if held and not cartTitleKeysHeld then
         isCartTitleOpen = false
@@ -2352,19 +2421,19 @@ function HandleCartTitle()
     cartTitleKeysHeld = held
 end
 
--- Al principio de cada update(). Devuelve true si el juego puede seguir este tick.
+-- At the start of each update(). Returns true if the game can go on this tick.
 function UpdateCartridge()
     local slot = Cartridge:Detect()
     local playable = slot and slot.load and slot or nil
     Cartridge:UpdateLeds(playable)
 
     if not slot then
-        -- Al sacarlo se olvida: al volver a meterlo arranca de cero (título y Continue / New game)
+        -- Pulling it out forgets it: inserting it again starts from scratch (title and Continue / New game)
         if Cartridge.current then Sound:Play("cartOut") end
         cartReady = false
         Cartridge:Eject()
         GameLedsOff()
-        -- Sin cartucho: Z abre los ajustes de la consola
+        -- No cartridge: Z opens the console settings
         if settingsFrom == "console" then
             HandleSettingsScreen()
         elseif buttonZ.ButtonDown then
@@ -2383,10 +2452,10 @@ function UpdateCartridge()
         return false
     end
     if settingsFrom == "console" then
-        CloseSettings()  -- al meter un cartucho se cierran los ajustes de la consola
+        CloseSettings()  -- inserting a cartridge closes the console settings
     end
     if slot ~= Cartridge.current then
-        -- Sin efecto al meter el cartucho: se solapaba con el tema de titulo del cartucho
+        -- No effect on inserting the cartridge: it overlapped with the cartridge's title theme
         cartReady = false
         GameLedsOff()
         StartCartridge(slot)
@@ -2400,13 +2469,13 @@ function UpdateCartridge()
     return true
 end
 
--- El jugador y la partida se crean al meter un cartucho (StartCartridge, en update)
+-- The player and the game are created when a cartridge is inserted (StartCartridge, in update)
 
 --------------------------------------------------------------------------------------
--- IDIOMA (Scripts/Core/Lang.lua)
--- La primera vez (sin idioma guardado en FlashMemory0) sale LANGUAGE / IDIOMA: la cruceta
--- elige English o Castellano y Z confirma. Despues, Select (LedButton14) cambia de idioma
--- en cualquier momento (tambien sin cartucho). El idioma se guarda en FlashMemory0.
+-- LANGUAGE (Scripts/Core/Lang.lua)
+-- The first time (no language saved in FlashMemory0) LANGUAGE / IDIOMA shows: the D-pad
+-- picks English or Castellano and Z confirms. After that, Select (LedButton14) changes the language
+-- at any time (also with no cartridge). The language is saved in FlashMemory0.
 
 local langOptions = {{text = "English"}, {text = "Castellano"}}
 
@@ -2414,9 +2483,9 @@ function ChangeLanguage(code)
     Lang:Set(code)
     Lang:Save(settingsMemory)
     if cartReady and player then
-        -- En castellano sale "Idioma: castellano"
+        -- In Spanish it shows "Idioma: castellano"
         Utils:AddLogEntry(log, logIcons, 3, 0, "Language: English")
-        -- El menu de combate guarda "Flee (N%)" ya montado: se rehace
+        -- The combat menu keeps "Flee (N%)" already built: it is rebuilt
         if gameState.inCombat then
             gameState.combatOptions = BuildCombatOptions()
         end
@@ -2446,18 +2515,18 @@ function HandleLanguageScreen()
 end
 
 --------------------------------------------------------------------------------------
--- AJUSTES DE LA CONSOLA (en FlashMemory0, junto al idioma)
--- Se abren con Z sin cartucho, o con "Settings" en el titulo del juego. Arriba/abajo eligen la
--- fila, izquierda/derecha cambian el valor (Z tambien en las de si/no), X o "Back" cierran y
--- guardan. Filas: idioma, volumen general, volumen de la musica y animacion de arranque.
--- En video1: titulo en y=3, filas de 9 px desde y=14 (marcador en x=3, nombre en x=12 y valor
--- desde x=72: texto o barra de 10 segmentos con el % detras). En video3, las teclas.
+-- CONSOLE SETTINGS (in FlashMemory0, next to the language)
+-- Opened with Z with no cartridge, or with "Settings" on the game title. Up/down pick the
+-- row, left/right change the value (Z too on the yes/no ones), X or "Back" close and
+-- save. Rows: language, master volume, music volume and boot animation.
+-- On video1: title at y=3, 9 px rows from y=14 (marker at x=3, name at x=12 and value
+-- from x=72: text or a 10 segment bar with the % after it). On video3, the keys.
 
 local SETTING_ROWS = {"Language", "Volume", "Music", "Boot intro", "Back"}
 local SET_BAR_ON = Color(249, 194, 43)
 local SET_BAR_OFF = Color(62, 53, 70)
 
--- Lee los ajustes que no son de Lang ni de Sound (la animacion de arranque)
+-- Reads the settings that are not Lang's nor Sound's (the boot animation)
 local function LoadConsoleSettings()
     local ok, data = pcall(function() return settingsMemory and settingsMemory:Load() end)
     if ok and type(data) == "table" and data.intro ~= nil then
@@ -2488,7 +2557,7 @@ function CloseSettings()
     video3:Clear(color.black)
 end
 
--- Cambia el valor de la fila seleccionada: dir = -1 (izquierda) o 1 (derecha)
+-- Changes the value of the selected row: dir = -1 (left) or 1 (right)
 function ChangeSetting(dir)
     local row = SETTING_ROWS[settingsIndex]
     if row == "Language" then
@@ -2502,7 +2571,7 @@ function ChangeSetting(dir)
     end
 end
 
--- Cruceta en los ajustes (eventChannel1)
+-- D-pad in the settings (eventChannel1)
 function MoveSettings(event)
     if event.Y < 0 then
         settingsIndex = math.min(settingsIndex + 1, #SETTING_ROWS)
@@ -2562,20 +2631,20 @@ function HandleSettingsScreen()
 end
 
 --------------------------------------------------------------------------------------
--- ANIMACION DE ARRANQUE (antes de cualquier otra pantalla, una vez por encendido)
--- ~3,8 s en video1: VOLTEX entra desde la izquierda con lineas de velocidad y aterriza
--- con un temblor; un relampago ilumina la pantalla y aparece "RPG SYSTEM" debajo; un
--- destello recorre el logo y todo se funde a negro. El jingle es "SfxBoot" (Sound.sfx),
--- sincronizado con estos tiempos (tools/make_boot_jingle.py). Cualquier tecla lo acorta.
--- El logo (ConsoleSticker.png, 102x12) se parte en VOLTEX (x 0..59) y RPG SYSTEM (60..101)
--- con DrawCustomSprite; si el motor lo rechaza, se pinta entero tras el relampago.
+-- BOOT ANIMATION (before any other screen, once per power on)
+-- ~3.8 s on video1: VOLTEX comes in from the left with speed lines and lands
+-- with a shake; a lightning bolt lights the screen and "RPG SYSTEM" appears below; a
+-- flash runs along the logo and everything fades to black. The jingle is "SfxBoot" (Sound.sfx),
+-- synced with these times (tools/make_boot_jingle.py). Any key cuts it short.
+-- The logo (ConsoleSticker.png, 102x12) is split into VOLTEX (x 0..59) and RPG SYSTEM (60..101)
+-- with DrawCustomSprite; if the engine rejects it, it is drawn whole after the lightning.
 
-local introTime = nil        -- nil: sin empezar; numero: segundos; false: terminada
+local introTime = nil        -- nil: not started; number: seconds; false: finished
 local introSplitOk = true
 
-local INTRO_LAND = 0.9       -- VOLTEX aterriza
-local INTRO_BOLT = 1.3       -- relampago
-local INTRO_FADE = 3.4       -- empieza el fundido
+local INTRO_LAND = 0.9       -- VOLTEX lands
+local INTRO_BOLT = 1.3       -- lightning
+local INTRO_FADE = 3.4       -- the fade starts
 local INTRO_END = 3.8
 local INTRO_ORANGE = Color(247, 150, 23)
 local INTRO_GOLD = Color(249, 194, 43)
@@ -2589,7 +2658,7 @@ local function DrawLogoPart(x, y, px, w, tint)
         if ok then return end
         introSplitOk = false
     end
-    -- Sin recorte: el logo entero, una sola vez (al pintar la parte de la izquierda)
+    -- No clipping: the whole logo, only once (when drawing the left part)
     if px == 0 then
         video1:DrawSprite(vec2(13, y + 8), consoleLogo, 0, 0, tint, color.clear)
     end
@@ -2608,7 +2677,7 @@ local function HandleIntro()
     introTime = introTime + dt
     local t = introTime
 
-    -- Cualquier tecla acorta: salta al fundido
+    -- Any key cuts it short: jumps to the fade
     if t > 0.6 and t < INTRO_FADE and AnyKeyHeld() then
         introTime = INTRO_FADE
         t = INTRO_FADE
@@ -2628,7 +2697,7 @@ local function HandleIntro()
     if t > INTRO_FADE then v = 1 - (t - INTRO_FADE) / (INTRO_END - INTRO_FADE) end
     local tint = Fade(v)
 
-    -- Relampago: dos fogonazos blancos seguidos
+    -- Lightning: two white flashes in a row
     local flash = (t >= INTRO_BOLT and t < INTRO_BOLT + 0.07) or (t >= INTRO_BOLT + 0.12 and t < INTRO_BOLT + 0.17)
     if flash then
         video1:Clear(color.white)
@@ -2636,7 +2705,7 @@ local function HandleIntro()
     end
     video1:Clear(color.black)
 
-    -- Temblor al aterrizar (y un poco en el relampago)
+    -- Shake on landing (and a little during the lightning)
     local ox, oy = 0, 0
     if t >= INTRO_LAND and t < INTRO_LAND + 0.2 then
         local k = math.floor((t - INTRO_LAND) * 40)
@@ -2645,14 +2714,14 @@ local function HandleIntro()
         ox = (math.floor(t * 60) % 2 == 0) and 1 or -1
     end
 
-    -- VOLTEX: entra desde la izquierda con freno suave
+    -- VOLTEX: comes in from the left braking softly
     local fx, fy = 34, 16
     local x = fx
     if t < INTRO_LAND then
         local u = math.max(0, (t - 0.2) / (INTRO_LAND - 0.2))
         local e = 1 - (1 - u) ^ 3
         x = math.floor(-64 + (fx + 64) * e)
-        -- Lineas de velocidad detras del logo mientras frena
+        -- Speed lines behind the logo while it brakes
         if u > 0 and u < 1 then
             local len = math.floor(30 * (1 - e)) + 4
             for i = 0, 3 do
@@ -2667,7 +2736,7 @@ local function HandleIntro()
         DrawLogoPart(x + ox, fy + oy, 0, 60, volTint)
     end
 
-    -- Rayo en zigzag del borde de arriba hasta el sitio de RPG SYSTEM
+    -- Zigzag bolt from the top edge down to RPG SYSTEM's spot
     if boltPhase and t >= INTRO_BOLT + 0.17 then
         local pts = {{70, 0}, {58, 12}, {68, 22}, {56, 34}, {64, 40}}
         local c = (math.floor(t * 40) % 2 == 0) and color.white or INTRO_CYAN
@@ -2677,7 +2746,7 @@ local function HandleIntro()
         end
     end
 
-    -- RPG SYSTEM debajo, con parpadeo al aparecer
+    -- RPG SYSTEM below, blinking as it appears
     if t >= INTRO_BOLT + 0.17 then
         local since = t - (INTRO_BOLT + 0.17)
         if since > 0.25 or math.floor(since * 40) % 2 == 0 then
@@ -2685,7 +2754,7 @@ local function HandleIntro()
         end
     end
 
-    -- Filete que se abre desde el centro, y un destello que cruza VOLTEX
+    -- Rule line that opens from the centre, and a flash that crosses VOLTEX
     if t >= 1.9 then
         local u = math.min(1, (t - 1.9) / 0.4)
         local half = math.floor(30 * u)
@@ -2700,7 +2769,7 @@ local function HandleIntro()
     end
 end
 
--- true mientras la animacion corre (el juego espera)
+-- true while the animation runs (the game waits)
 function UpdateIntro()
     if introTime == false then return false end
     if not consoleLogo then introTime = false return false end
@@ -2708,16 +2777,16 @@ function UpdateIntro()
     return introTime ~= false
 end
 
--- Al principio de cada update(), antes del cartucho. Devuelve false mientras esta la pantalla de idioma.
+-- At the start of each update(), before the cartridge. Returns false while the language screen is up.
 function UpdateLanguage()
     if langScreenOpen == nil then
         Lang:Load(settingsMemory)
         Sound:Load(settingsMemory)
         LoadConsoleSettings()
-        if not bootIntro then introTime = false end  -- ajuste: sin animacion de arranque
+        if not bootIntro then introTime = false end  -- setting: no boot animation
         langScreenOpen = not Lang.chosen
     end
-    -- La animacion de arranque va antes de cualquier otra pantalla
+    -- The boot animation goes before any other screen
     if UpdateIntro() then
         return false
     end
@@ -2733,10 +2802,10 @@ end
 
 --------------------------------------------------------------------------------------
 -- SONIDO (Scripts/Core/Sound.lua)
--- Musica: cada tick SelectMusic elige la pista segun la situacion (titulo, combate, jefe,
--- tienda, game over) o el lugar; Sound la cambia con fundido. Efectos: los clics de los
--- botones aqui, la cruceta en eventChannel1 y el resto donde pasa cada cosa.
--- Start (LedButton15) cambia el volumen general (100/70/40/0); se guarda en FlashMemory0.
+-- Music: each tick SelectMusic picks the track for the situation (title, combat, boss,
+-- shop, game over) or the place; Sound changes it with a fade. Effects: the button
+-- clicks here, the D-pad in eventChannel1 and the rest where each thing happens.
+-- Start (LedButton15) changes the master volume (100/70/40/0); saved in FlashMemory0.
 
 function SelectMusic()
     if langScreenOpen ~= false or not Cartridge.current then return nil end
@@ -2744,7 +2813,7 @@ function SelectMusic()
     if not player then return nil end
     if gameState.gameOver then return Sound:Track("gameover") end
     if gameState.inCombat then
-        -- combatBoss: false, true (pista "boss") o el id de un jefe con pista propia (music.bosses)
+        -- combatBoss: false, true ("boss" track) or the id of a boss with its own track (music.bosses)
         local boss = gameState.combatBoss
         local own = type(boss) == "string" and Sound.cart and Sound.cart.music.bosses and Sound.cart.music.bosses[boss]
         return own or Sound:Track(boss and "boss" or "battle") or Sound:Track("battle")
@@ -2756,13 +2825,13 @@ function SelectMusic()
 end
 
 local sliderLast, sliderSaveTimer = nil, 0
-local switchLast = nil   -- posicion anterior de Switch0 (nil: aun sin leer)
-local sliderTop = nil   -- valor maximo del slider (se averigua una vez)
+local switchLast = nil   -- previous position of Switch0 (nil: not read yet)
+local sliderTop = nil   -- maximum value of the slider (found out once)
 
--- Maximo de Slider0. El motor no tiene "Interval": se prueban otras propiedades dentro de
--- un pcall y, si ninguna existe, se asume 100 y se amplia si el valor lo supera.
+-- Maximum of Slider0. The engine has no "Interval": other properties are tried inside
+-- a pcall and, if none exists, 100 is assumed and raised if the value goes over it.
 local function SliderTop(val)
-    -- Un valor con decimales entre 0 y 1: el slider va de 0 a 1
+    -- A value with decimals between 0 and 1: the slider goes from 0 to 1
     if not sliderTop and val > 0 and val < 1 then sliderTop = 1 end
     if not sliderTop then
         for _, prop in ipairs({"Max", "MaxValue", "Maximum"}) do
@@ -2776,10 +2845,10 @@ local function SliderTop(val)
 end
 
 function UpdateSound()
-    -- Switch0: mute / desmute (encendido = suena). Slider0: volumen; al soltarlo (1 s sin
-    -- moverlo) se guarda. Si la placa no los tiene, no pasa nada (Start sigue valiendo).
-    -- El interruptor solo cuenta al moverlo: su posicion al encender no silencia nada
-    -- (no esta claro que posicion es State = true en cada placa).
+    -- Switch0: mute / unmute (on = sound). Slider0: volume; when released (1 s without
+    -- moving it) it is saved. If the board does not have them, nothing happens (Start still works).
+    -- The switch only counts when moved: its position at power on mutes nothing
+    -- (it is not clear which position is State = true on each board).
     if muteSwitch then
         local okS, st = pcall(function() return muteSwitch.State end)
         if okS and type(st) == "boolean" then
@@ -2797,7 +2866,7 @@ function UpdateSound()
         if not okV or type(val) ~= "number" then val = sliderLast end
         if val ~= nil and val ~= sliderLast then
             if sliderLast ~= nil then
-                -- Invertido: en esta placa el slider da el maximo abajo, asi que arriba = 100
+                -- Inverted: on this board the slider gives the maximum at the bottom, so top = 100
                 if Sound:SetLevel(100 - 100 * val / SliderTop(val)) then
                     sliderSaveTimer = 1
                 end
@@ -2821,8 +2890,8 @@ function UpdateSound()
             Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("Sound: %s%%", level))
         end
     end
-    -- Sin efectos al pulsar botones (Z, X, A, S, D, cruceta): la consola ya hace su clic.
-    -- Solo suenan las acciones importantes (fabricar, equipar, comprar, aprender...).
+    -- No effects when pressing buttons (Z, X, A, S, D, D-pad): the console already clicks.
+    -- Only the important actions sound (crafting, equipping, buying, learning...).
     Sound:Update(cpu.DeltaTime, SelectMusic())
 end
 
@@ -2880,12 +2949,12 @@ function DrawEquippedSkills()
 end
 
 --------------------------------------------------------------------------------------
--- LEDS DEL GADGET: avisan de lo que se puede hacer
--- Z parpadea cuando el juego espera Z para seguir (historia, título, game over).
--- S y D se encienden si quedan puntos de stat o de skill por gastar.
--- Led8/Led9 (las skills equipadas): encendidos si esa skill se puede lanzar ya (activa y con maná).
-local LED_ON = Color(249, 194, 43)     -- amarillo de Resurrect 64
-local LED_SKILL = Color(77, 155, 230)  -- azul de Resurrect 64
+-- GADGET LEDS: they show what can be done
+-- Z blinks when the game waits for Z to go on (story, title, game over).
+-- S and D light up if there are stat or skill points left to spend.
+-- Led8/Led9 (the equipped skills): lit if that skill can be cast now (active and with mana).
+local LED_ON = Color(249, 194, 43)     -- Resurrect 64 yellow
+local LED_SKILL = Color(77, 155, 230)  -- Resurrect 64 blue
 
 function UpdateLeds(waitingZ)
     local blink = math.floor(cpu.Time * 2) % 2 == 0
@@ -2899,7 +2968,7 @@ function UpdateLeds(waitingZ)
     buttonD.LedColor = LED_ON
     buttonD.LedState = (player.skillPoints or 0) > 0
 
-    -- M: encendido con el mapa abierto; parpadea si hay lugares nuevos sin mirar
+    -- M: lit with the map open; blinks if there are new places not looked at
     if buttonM then
         buttonM.LedColor = LED_ON
         buttonM.LedState = isMapOpen or (WorldMap.fresh and blink)
@@ -2917,10 +2986,10 @@ function UpdateLeds(waitingZ)
 end
 
 --------------------------------------------------------------------------------------
--- MAPA DEL MUNDO (Scripts/Core/WorldMap.lua; lo pinta Utils:PrintMap)
--- M lo abre en el mapa mas profundo donde esta el jugador. Cruceta: de lugar en lugar.
--- Z entra en el mapa de un lugar (ciudad, subsuelo), X vuelve al mapa de arriba o cierra, M cierra.
--- Z sobre un lugar visitado del capitulo (sin zoom) viaja a el, si esperas una decision en un lugar con hub.
+-- WORLD MAP (Scripts/Core/WorldMap.lua; drawn by Utils:PrintMap)
+-- M opens it on the deepest map where the player is. D-pad: from place to place.
+-- Z enters the map of a place (town, underground), X goes back to the map above or closes, M closes.
+-- Z on a visited place of the chapter (without zoom) travels to it, if you are waiting on a decision in a place with a hub.
 
 function ToggleMap()
     if isMapOpen or not buttonM or not buttonM.ButtonDown or not WorldMap.data then return end
@@ -2935,6 +3004,7 @@ function CloseMap()
     WorldMap:Close()
     isMapOpen = false
     isJournalOpen = false
+    isFishLogOpen = false
     video3:Clear(color.black)
 end
 
@@ -2942,19 +3012,31 @@ function HandleMapScreen()
     local flags = gameState.flags or {}
     local place = Chapters:GetPlace(player.chapter, gameState.currentEvent)
     if mapJustOpened then
-        mapJustOpened = false  -- el M que lo ha abierto no lo cierra
+        mapJustOpened = false  -- the M that opened it does not close it
     elseif buttonM.ButtonDown then
         CloseMap()
         return
     elseif buttonA.ButtonDown then
-        -- A: abre o cierra el diario de misiones
-        isJournalOpen = not isJournalOpen
-        journalIndex, journalScroll = 1, 0
+        -- A: map -> quest journal -> fishing journal (if the cartridge has one) -> map
+        if isFishLogOpen then
+            isFishLogOpen = false
+        elseif isJournalOpen then
+            isJournalOpen = false
+            if #FishLogUI:Pages() > 0 then
+                isFishLogOpen = true
+                fishLogPage = math.max(1, math.min(fishLogPage, #FishLogUI:Pages()))
+            end
+        else
+            isJournalOpen = true
+            journalIndex, journalScroll = 1, 0
+        end
+    elseif isFishLogOpen then
+        if buttonX.ButtonDown then isFishLogOpen = false end
     elseif isJournalOpen then
         if buttonX.ButtonDown then
             isJournalOpen = false
         elseif buttonZ.ButtonDown then
-            -- Z: ver en el mapa el lugar de la mision (el cursor salta a el)
+            -- Z: see the quest's place on the map (the cursor jumps to it)
             local quests = Chapters:Quests(player, gameState)
             local q = quests[journalIndex]
             if q and q.place and WorldMap:Focus(q.place, flags) then
@@ -2976,11 +3058,17 @@ function HandleMapScreen()
             end
         end
     end
+    if isFishLogOpen then
+        FishLogUI:Draw(gameState, fishLogPage, Utils)
+        video2:Clear(color.black)
+        return
+    end
     if isJournalOpen then
         local quests, openCount, doneCount = Chapters:Quests(player, gameState)
         journalIndex = math.max(1, math.min(journalIndex, #quests))
         Utils:PrintQuests(quests, journalIndex, journalScroll)
-        Utils:PrintQuestsHint(quests[journalIndex], openCount, doneCount)
+        Utils:PrintQuestsHint(quests[journalIndex], openCount, doneCount,
+            #FishLogUI:Pages() > 0 and "Fish log" or nil)
         Utils:PrintQuestReward(quests[journalIndex])
         return
     end
@@ -2989,7 +3077,7 @@ function HandleMapScreen()
     Utils:PrintMapHint(WorldMap, flags, place, hub and (canGo and "go" or "no") or nil)
 end
 
--- Diario: arriba/abajo cambian de mision y desplazan las filas visibles
+-- Journal: up/down change quest and scroll the visible rows
 function MoveJournal(dy)
     if dy == 0 then return end
     local count = #Chapters:Quests(player, gameState)
@@ -3005,9 +3093,9 @@ function MoveJournal(dy)
     end
 end
 
--- Viaje rapido: el nodo del cursor es un lugar visitado del capitulo actual con hub (Chapters:HubOf).
--- Devuelve su evento hub, el nodo y si se puede ir ahora (desde cualquier decision de un lugar
--- con hub). Al llegar se retoma el lugar donde se dejo (Chapters:TravelTarget).
+-- Fast travel: the cursor's node is a visited place of the current chapter with a hub (Chapters:HubOf).
+-- Returns its hub event, the node and whether you can go now (from any decision in a place
+-- with a hub). On arrival the place resumes where it was left (Chapters:TravelTarget).
 function MapTravelTarget(flags, place)
     local view = WorldMap.view
     local map = view and WorldMap:GetMap(view.map)
@@ -3018,7 +3106,7 @@ function MapTravelTarget(flags, place)
     return hub, node, Chapters:AtHub(player.chapter, gameState.currentEvent, gameState)
 end
 
--- Cierra el mapa, abandona la decision actual y viaja al lugar elegido
+-- Closes the map, drops the current decision and travels to the chosen place
 function TravelTo(hub, node)
     CloseMap()
     gameState.waitingForDecision = false
@@ -3027,7 +3115,7 @@ function TravelTo(hub, node)
     Chapters:TravelTo(node.id, player, gameState, log, logIcons, Utils)
 end
 
--- Menús que tapan toda la pantalla principal: con ellos no se pinta el fondo ni los efectos
+-- Menus that cover the whole main screen: with them neither the background nor the effects are drawn
 function IsFullScreenMenuOpen()
     return isInventoryOpen or isPlayerSheetOpen or isFilteredInventoryOpen or isSubStatsOpen
         or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil or gameState.minigame ~= nil
@@ -3035,30 +3123,30 @@ end
 
 -- update
 function update()
-    -- Sonido: musica de la situacion, cola de efectos y volumen (Start)
-    bgTime = bgTime + cpu.DeltaTime   -- reloj de los fondos animados (una vez por tick)
+    -- Sound: the situation's music, effect queue and volume (Start)
+    bgTime = bgTime + cpu.DeltaTime   -- clock of the animated backgrounds (once per tick)
     UpdateSound()
 
-    -- Idioma: la primera vez, su pantalla; despues, Select lo cambia
+    -- Language: the first time, its screen; after that, Select changes it
     if not UpdateLanguage() then
         return
     end
 
-    -- Cartucho: sin él (o en su título) no corre nada más
+    -- Cartridge: without one (or on its title) nothing else runs
     if not UpdateCartridge() then
         return
     end
 
-    -- Cinematica de capitulo: el juego espera hasta que acaba
+    -- Chapter cinematic: the game waits until it ends
     if UpdateChapterCard() then
         return
     end
 
     UpdatePlayerHitTimer()
-    -- Efectos de skill: el tiempo corre siempre, aunque haya un menú encima
+    -- Skill effects: time always runs, even with a menu on top
     Utils:UpdateVfx(cpu.DeltaTime)
 
-    -- Pantalla de título (solo al arrancar con partida guardada)
+    -- Title screen (only when booting with a saved game)
     if isTitleOpen then
         HandleTitleScreen()
         LogController()
@@ -3066,12 +3154,12 @@ function update()
         return
     end
 
-    -- Muerte fuera de combate (hambre, veneno...). En combate la gestiona CombatSystem:HandleDefeat
+    -- Death outside combat (hunger, poison...). In combat CombatSystem:HandleDefeat handles it
     if not gameState.inCombat and player.health <= 0 then
         gameState.gameOver = true
     end
 
-    -- Game over: solo su pantalla, el log y Z para una partida nueva (muerte permanente)
+    -- Game over: only its screen, the log and Z for a new game (permadeath)
     if gameState.gameOver then
         HandleGameOver()
         LogController()
@@ -3079,7 +3167,7 @@ function update()
         return
     end
 
-    -- Minijuego: mientras dure, solo corren el, el log, video4 y los LEDs
+    -- Minigame: while it lasts, only it, the log, video4 and the LEDs run
     if gameState.minigame then
         HandleMinigame()
         LogController()
@@ -3088,20 +3176,20 @@ function update()
         return
     end
 
-    -- Mapa del mundo: M lo abre (fuera de combate y sin menus) y, abierto, para todo lo demas
+    -- World map: M opens it (outside combat and without menus) and, while open, stops everything else
     ToggleMap()
     if isMapOpen then
         HandleMapScreen()
-        if not isJournalOpen then LogController() end  -- con el diario, video2 muestra la recompensa
+        if not isJournalOpen and not isFishLogOpen then LogController() end  -- with the journal, video2 shows the reward
         DrawEquippedSkills()
         UpdateLeds(false)
         return
     end
 
-    -- Si al empezar el tick hay un menú abierto, Z y X son de ese menú: el combate no los lee
+    -- If a menu is open when the tick starts, Z and X belong to that menu: combat does not read them
     combatInputBlocked = IsAnyMenuOpen()
 
-    -- Tienda: antes que la historia, para que el Z que la abrió (ya leído) no compre nada
+    -- Shop: before the story, so the Z that opened it (already read) buys nothing
     HandleTraderInput()
 
     -- Draw background ALWAYS on video1 (behind everything) - including combat
@@ -3111,7 +3199,7 @@ function update()
         DrawNpcScene()
     end
 
-    -- Progresión de capítulos (PRIORITY - handle first)
+    -- Chapter progression (PRIORITY - handle first)
     HandleChapterProgression()
 
     HandleButtonZ()
@@ -3121,7 +3209,7 @@ function update()
     ToggleInventory()
     ToggleSkillTree()
 
-    -- Manejo de skill tree
+    -- Skill tree handling
     if isSkillTreeOpen then
         HandleSkillTreeInput()
         HandleSkillConfirmation()
@@ -3135,16 +3223,16 @@ function update()
         end
     end
 
-    -- Manejo de combate (draws on top of background)
+    -- Combat handling (draws on top of background)
     if gameState.inCombat and not isSkillTreeOpen then
         HandleCombatInput()
         UpdateCombatAnimation()
 
-        -- Si el turno acabó el combate, enemies ya está vacío y no se pinta nada
+        -- If the turn ended the combat, enemies is already empty and nothing is drawn
         local targetIndex = gameState.selectingTarget and gameState.targetIndex or nil
         Utils:PrintCombatScreen(player, gameState.enemies, gameState.enemyAnimFrame, targetIndex, BD.sheets.enemies)
 
-        -- video3: elección de objetivo o menú de combate (no encima de otro menú)
+        -- video3: target choice or combat menu (not on top of another menu)
         if gameState.inCombat and not IsAnyMenuOpen() then
             if gameState.selectingTarget then
                 Utils:PrintTargetSelection(gameState.enemies[gameState.targetIndex])
@@ -3154,12 +3242,12 @@ function update()
         end
     end
 
-    -- Manejo de decisiones (render options)
+    -- Decision handling (render options)
     if gameState.waitingForDecision and gameState.currentDecision and not IsAnyMenuOpen() then
         Utils:PrintDecisionOptions(gameState.currentDecision.options, selectedDecisionIndex)
     end
 
-    -- Aviso "Continue" en video3 mientras el juego espera Z para seguir la historia
+    -- "Continue" hint on video3 while the game waits for Z to go on with the story
     if not IsAnyMenuOpen() then
         local waitingZ = gameState.waitingForInput and not gameState.waitingForDecision
             and not gameState.inCombat and not gameState.chapterComplete
@@ -3174,7 +3262,7 @@ function update()
         end
     end
 
-    -- Efectos de skill (encima del combate, debajo del HUD), solo sin menú de pantalla completa
+    -- Skill effects (over the combat, under the HUD), only without a full screen menu
     if not IsFullScreenMenuOpen() then
         Utils:DrawVfx()
     end
@@ -3186,7 +3274,7 @@ function update()
         Utils:PrintPlayerConstants(player, hazardName and {icon = hazardDef.icon, protected = hazardSafe} or nil)
     end
 
-    -- Renderizar la pantalla correcta según el estado (AFTER player constants)
+    -- Render the right screen for the state (AFTER player constants)
     if gameState.trader then
         DrawTraderScreen()
     elseif isRecipesMenuOpen then
@@ -3209,7 +3297,7 @@ function update()
         Utils:PrintPlayerSheet(player, selectedEquipmentIndex, confirmedEquipmentIndex, selectedStatIndex, showSubStatsSelector)
     end
 
-    -- Borde rojo al recibir daño (encima de todo lo de video1)
+    -- Red border on taking damage (on top of everything on video1)
     if player.hitTimer and player.hitTimer > 0 then
         video1:DrawRect(vec2(0, 0), vec2(127, 63), Color(232, 59, 59))
     end

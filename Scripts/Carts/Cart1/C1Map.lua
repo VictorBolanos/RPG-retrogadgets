@@ -1,14 +1,14 @@
--- C1Map.lua - Mapas del cartucho 1 (tecla M). Los pinta Utils:PrintMap y los gestiona WorldMap.
--- Cada nodo es un lugar: su id es el que usan los capitulos (places / phase.place).
---   x, y: centro del icono en la pantalla de 128x64 (el arte de C1MapWorld/C1MapUnder cuenta con ellos)
---   icon: celda de C1MapIcons.png (0-31 fila 0, 32-63 fila 2); zoom: mapa que se abre con Z; secret: solo sale con reveal
---   fogRows: 8 filas de 16 celdas de 8x8; cada letra (a = nodo 1, b = nodo 2...) se despeja al visitar ese nodo
+-- C1Map.lua - Cartridge 1 maps (M key). Drawn by Utils:PrintMap and managed by WorldMap.
+-- Each node is a place: its id is the one the chapters use (places / phase.place).
+--   x, y: centre of the icon on the 128x64 screen (the art of C1MapWorld/C1MapUnder counts on them)
+--   icon: cell of C1MapIcons.png (0-31 row 0, 32-63 row 2); zoom: map opened with Z; secret: only shows with reveal
+--   fogRows: 8 rows of 16 cells of 8x8; each letter (a = node 1, b = node 2...) clears on visiting that node
 return {
     start = "world",
     maps = {
         world = {
             name = "Ashmoor Vale", sheet = "mapWorld", col = 0, fog = "cloud",
-            path = {251, 185, 84},  -- color de los caminos
+            path = {251, 185, 84},  -- path colour
             nodes = {
                 {id = "cogwick", x = 38, y = 34, icon = 0, name = "Cogwick", zoom = "town"},
                 {id = "ironhollow", x = 15, y = 16, icon = 1, name = "Ironhollow Mines", zoom = "mines"},
@@ -35,7 +35,7 @@ return {
         town = {
             name = "Cogwick", sheet = "mapWorld", col = 1, fog = "cloud",
             parent = "world",
-            path = {251, 185, 84},  -- color de los caminos
+            path = {251, 185, 84},  -- path colour
             nodes = {
                 {id = "plaza", x = 64, y = 30, icon = 8, name = "Town square"},
                 {id = "market", x = 36, y = 32, icon = 9, name = "Market"},
@@ -59,7 +59,7 @@ return {
         under = {
             name = "Under Cogwick", sheet = "mapUnder", col = 0, fog = "dark",
             parent = "town",
-            path = {155, 171, 178},  -- color de los caminos
+            path = {155, 171, 178},  -- path colour
             nodes = {
                 {id = "drain", x = 10, y = 11, icon = 14, name = "Waking drain"},
                 {id = "storeroom", x = 12, y = 47, icon = 15, name = "Storeroom"},
@@ -86,7 +86,7 @@ return {
         north = {
             name = "The Shattered North", sheet = "mapUnder", col = 1, fog = "cloud",
             parent = "world",
-            path = {245, 125, 74},  -- color de los caminos
+            path = {245, 125, 74},  -- path colour
             nodes = {
                 {id = "frostpass", x = 8, y = 32, icon = 23, name = "Frostfang Pass"},
                 {id = "rimecaves", x = 28, y = 12, icon = 24, name = "Rimeglass Caves"},
@@ -111,7 +111,7 @@ return {
         wood = {
             name = "Whisperwood", sheet = "mapWild", col = 0, fog = "cloud",
             parent = "world",
-            path = {230, 144, 78},  -- color de los caminos
+            path = {230, 144, 78},  -- path colour
             nodes = {
                 {id = "woodedge", x = 112, y = 12, icon = 32, name = "Wood's edge"},
                 {id = "woodhut", x = 110, y = 47, icon = 33, name = "Woodcutter's hut"},
@@ -136,7 +136,7 @@ return {
         mines = {
             name = "Ironhollow Mines", sheet = "mapWild", col = 1, fog = "cloud",
             parent = "world",
-            path = {251, 185, 84},  -- color de los caminos
+            path = {251, 185, 84},  -- path colour
             nodes = {
                 {id = "gate", x = 112, y = 52, icon = 39, name = "Mine gate"},
                 {id = "hollow", x = 92, y = 32, icon = 34, name = "Miners' camp"},
@@ -161,7 +161,7 @@ return {
         city = {
             name = "Gearford", sheet = "mapCity", col = 0, fog = "cloud",
             parent = "world",
-            path = {251, 185, 84},  -- color de los caminos
+            path = {251, 185, 84},  -- path colour
             nodes = {
                 {id = "ford", x = 112, y = 42, icon = 45, name = "The Ford"},
                 {id = "kettle", x = 92, y = 16, icon = 46, name = "Copper Kettle"},
@@ -184,7 +184,7 @@ return {
                 "hhheeeecccccaaaa",
             },
         },
-        -- Capitulo 5: Saltmere, el puerto (zoom del nodo saltmere del valle)
+        -- Chapter 5: Saltmere, the harbour (zoom of the valley's saltmere node)
         harbor = {
             name = "Saltmere", sheet = "mapCity", col = 1, fog = "cloud",
             parent = "world",

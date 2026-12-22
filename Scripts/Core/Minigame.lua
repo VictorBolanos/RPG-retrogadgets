@@ -1,65 +1,122 @@
--- Minijuegos: pesca y cartas (Mayor o menor). Solo la logica; lo pinta Scripts/UI/MinigameUI.lua.
+-- Minigames: fishing and cards (Higher or Lower), and the common dispatcher of the others
+-- (Scripts/Core/TavernGames.lua: Twenty-One and darts; Loot.lua: lockpicks and loot; Bounty.lua:
+-- bounty board). Logic only; drawn by Scripts/UI/MinigameUI.lua.
 --
--- Los abre un evento {type = "minigame"} (Chapters:HandleMinigame), que deja en
--- gameState.minigame una tabla con game, npc, bet, casts y nextEvent. Mientras existe,
--- GameController llama cada tick a Minigame:Update (y la cruceta va a Minigame:DPad).
--- Cuando Update devuelve true, el minijuego ha terminado: GameController lo cierra y
--- sigue la historia en nextEvent (que debe ser una decision, para que se guarde).
+-- Opened by a {type = "minigame"} event (Chapters:HandleMinigame), which leaves in
+-- gameState.minigame a table with game, npc, bet, casts and nextEvent. While it exists,
+-- GameController calls Minigame:Update each tick (and the D-pad goes to Minigame:DPad).
+-- When Update returns true, the minigame is over: GameController closes it and
+-- the story goes on at nextEvent (which must be a decision, so it gets saved).
 --
--- Pesca  {type = "minigame", game = "fishing", casts = 3, nextEvent = N}
+-- Fishing  {type = "minigame", game = "fishing", spot = "docks", casts = 3, nextEvent = N}
 --   Fases: ready (Z lanza) > wait (pica sola) > bite (aviso) > reel (mantener Z) > result.
---   En reel, Z mantenido sube la caja y soltarlo la deja caer; mientras el pez esta dentro
---   de la caja, la barra de captura se llena; fuera, se vacia. Llena = captura, vacia = se va.
---   Cada salida tiene `casts` lanzamientos (3 si no se dice).
--- Cartas {type = "minigame", game = "cards", npc = "pell", bet = 5, nextEvent = N}
---   Sale una carta (1-9). Arriba = la siguiente es mayor, abajo = menor. La apuesta se paga
---   al adivinar la primera vez. Cada acierto dobla el bote (hasta CARD_MAX_WINS); un fallo lo
---   pierde y un empate no cambia nada. Z o X se llevan el bote. La banca es el oro del NPC
---   (Trader:GetGold): sin oro para cubrir el siguiente bote, te llevas el que hay.
+--   In reel, holding Z raises the box and releasing it lets it drop; while the fish is inside
+--   the box, the catch bar fills; outside, it drains. Full = catch, empty = it gets away.
+--   Each outing has `casts` casts (3 if not given).
+--   What bites comes from the fishing spot (BD.fishing.spots, by `spot`): its fish and its junk.
+--   Each fish has a random size (big ones are rare): the rarer (base speed)
+--   and bigger, the faster it moves. Each species' record size goes to the fishing journal
+--   (gameState.fishLog) and, with every species of a spot, the flag fish_all_<spot> is set.
+-- Cards {type = "minigame", game = "cards", npc = "pell", bet = 5, nextEvent = N}
+--   A card comes out (1-9). Up = the next one is higher, down = lower. The bet is paid
+--   on guessing the first time. Each hit doubles the pot (up to CARD_MAX_WINS); a miss
+--   loses it and a tie changes nothing. Z or X take the pot. The bank is the NPC's gold
+--   (Trader:GetGold): without gold to cover the next pot, you take the one there is.
 
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local Sound = require("/Scripts/Core/Sound.lua")
 local Trader = require("/Scripts/Core/Trader.lua")
+local TavernGames = require("/Scripts/Core/TavernGames.lua")
+local Loot = require("/Scripts/Core/Loot.lua")
+local Bounty = require("/Scripts/Core/Bounty.lua")
+local Craft = require("/Scripts/Core/Craft.lua")
 
 local Minigame = {}
 
----------------------------------------------------------------------------
--- Pesca
-Minigame.BAR_H = 56        -- alto util de la barra de pesca (px)
-Minigame.BOX_H = 18        -- alto de la caja verde
-Minigame.FISH_H = 8        -- alto del pez (sprite de 8x8)
+-- Games from other modules: each one has Update(s, ctx), DPad(s, event) and WantsZ(s)
+local MODULES = {
+    twentyone = TavernGames, darts = TavernGames,
+    lockpick = Loot, loot = Loot,
+    bounty = Bounty,
+    craft = Craft,
+}
 
-local BOX_UP = 230         -- aceleracion hacia arriba con Z mantenido (px/s2)
-local BOX_DOWN = 170       -- caida al soltar Z
-local BOX_MAX_V = 95       -- velocidad maxima de la caja
-local FILL = 0.30          -- barra de captura por segundo con el pez dentro
-local DRAIN = 0.20         -- y por segundo con el pez fuera
+-- true if the game exists (Chapters:HandleMinigame does not open unknown ones)
+function Minigame:Knows(game)
+    return game == "fishing" or game == "cards" or MODULES[game] ~= nil
+end
+
+---------------------------------------------------------------------------
+-- Fishing
+Minigame.BAR_H = 56        -- usable height of the fishing bar (px)
+Minigame.BOX_H = 18        -- height of the green box
+Minigame.FISH_H = 8        -- height of the fish (8x8 sprite)
+
+local BOX_UP = 230         -- upward acceleration with Z held (px/s2)
+local BOX_DOWN = 170       -- fall when Z is released
+local BOX_MAX_V = 95       -- maximum speed of the box
+local FILL = 0.30          -- catch bar per second with the fish inside
+local DRAIN = 0.20         -- and per second with the fish outside
 local START_PROGRESS = 0.35
 
--- Que puede picar: peso (probabilidad), velocidad del pez (px/s) y pausa entre movimientos
--- (segundos, min y max). Durante la pelea siempre se ve un pez: lo que era sale al final.
-Minigame.CATCHES = {
-    {item = "Old boot", weight = 10, speed = 10, rest = {0.8, 1.6}},
-    {item = "Fish", weight = 50, speed = 22, rest = {0.4, 1.2}},
-    {item = "Crab shell", weight = 18, speed = 32, rest = {0.2, 0.8}},
-    {item = "Eel", weight = 16, speed = 44, rest = {0.1, 0.5}},
-    {item = "Sea pearl", weight = 6, speed = 58, rest = {0.0, 0.3}},
-}
+-- What bites comes from BD.fishing (cartridge data):
+--   spots = {{id, name, fish = {"Trout", ...}, junk = {{"Old boot", peso}, ...}}, ...}
+--   fish = {Trout = {weight, size = {min, max} (cm), speed (px/s), rest = {min, max} (s)}, ...}
+--   junk = {["Old boot"] = {speed, rest}, ...}  (junk and treasure: no size nor journal)
+-- During the fight a fish always shows: what it was comes out at the end.
+local DEFAULT_CATCH = {item = "Fish", weight = 1, speed = 22, rest = {0.4, 1.2}}
 
 local function Rand(a, b)
     return a + math.random() * (b - a)
 end
 
-local function PickCatch()
-    local total = 0
-    for _, c in ipairs(Minigame.CATCHES) do total = total + c.weight end
-    local roll = math.random() * total
-    for _, c in ipairs(Minigame.CATCHES) do
-        roll = roll - c.weight
-        if roll <= 0 then return c end
+-- Fishing spot by id (or the first one)
+function Minigame:Spot(id)
+    local spots = (BD.fishing or {}).spots or {}
+    for _, spot in ipairs(spots) do
+        if spot.id == id then return spot end
     end
-    return Minigame.CATCHES[1]
+    return spots[1]
+end
+
+-- Picks what bites: a fish of the spot (with a size) or some of its junk
+local function PickCatch(spot)
+    local data = BD.fishing or {}
+    local list = {}
+    for _, name in ipairs(spot and spot.fish or {}) do
+        local f = (data.fish or {})[name]
+        if f then table.insert(list, {item = name, weight = f.weight or 1, fish = f}) end
+    end
+    for _, j in ipairs(spot and spot.junk or {}) do
+        local def = (data.junk or {})[j[1]] or {}
+        table.insert(list, {item = j[1], weight = j[2] or 1, speed = def.speed or 12, rest = def.rest or {0.6, 1.4}})
+    end
+    if #list == 0 then return DEFAULT_CATCH end
+    local total = 0
+    for _, c in ipairs(list) do total = total + c.weight end
+    local roll = math.random() * total
+    local pick = list[#list]
+    for _, c in ipairs(list) do
+        roll = roll - c.weight
+        if roll <= 0 then pick = c break end
+    end
+    local f = pick.fish
+    if not f then return pick end
+    -- Size: big ones are rare (r squared). The bigger, the faster and the shorter
+    local r = math.random() ^ 2
+    local size = math.floor(f.size[1] + (f.size[2] - f.size[1]) * r + 0.5)
+    local rest = f.rest or {0.4, 1.2}
+    return {
+        item = pick.item, size = size, isFish = true,
+        speed = (f.speed or 22) * (1 + 0.6 * r),
+        rest = {rest[1] * (1 - 0.5 * r), rest[2] * (1 - 0.5 * r)},
+    }
+end
+
+-- Fishing journal: record size of a species (nil if never caught)
+function Minigame:Record(gameState, name)
+    return (gameState.fishLog or {})[name]
 end
 
 local function SetPhase(s, phase, timer)
@@ -67,16 +124,16 @@ local function SetPhase(s, phase, timer)
     s.timer = timer or 0
 end
 
--- Lanza el sedal: espera aleatoria hasta que pica
+-- Casts the line: random wait until something bites
 local function Cast(s)
     s.casts = s.casts - 1
-    s.catch = PickCatch()
+    s.catch = PickCatch(Minigame:Spot(s.spot))
     s.result = nil
     Sound:Play("map")
     SetPhase(s, "wait", Rand(1.2, 2.8))
 end
 
--- Empieza la pelea: caja abajo, pez en medio, barra a START_PROGRESS
+-- The fight starts: box at the bottom, fish in the middle, bar at START_PROGRESS
 local function StartReel(s)
     s.boxY = Minigame.BAR_H - Minigame.BOX_H
     s.boxV = 0
@@ -87,9 +144,47 @@ local function StartReel(s)
     SetPhase(s, "reel")
 end
 
+-- Notes the size in the journal. Returns true if it is a record. With every species of the spot
+-- caught, sets the flag fish_all_<spot> (the fishing quests check it)
+local function LogFish(s, ctx)
+    local c = s.catch
+    local log = ctx.gameState.fishLog or {}
+    ctx.gameState.fishLog = log
+    local best = log[c.item]
+    local record = best == nil or c.size > best
+    if record then log[c.item] = c.size end
+    local spot = Minigame:Spot(s.spot)
+    if spot then
+        local all = true
+        for _, name in ipairs(spot.fish or {}) do
+            if not log[name] then all = false end
+        end
+        local flag = "fish_all_" .. spot.id
+        ctx.gameState.flags = ctx.gameState.flags or {}
+        if all and not ctx.gameState.flags[flag] then
+            ctx.gameState.flags[flag] = true
+            ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 3, 0, "Every fish here is in your log!")
+            Sound:Seq("upgrade")
+        end
+    end
+    return record, best ~= nil
+end
+
 local function Land(s, ctx)
     local name = s.catch.item
     if not ctx.Utils:GetItemData(name) then name = "Fish" end
+    s.resultSize, s.record = nil, false
+    if s.catch.isFish then
+        local record, hadOne = LogFish(s, ctx)
+        s.resultSize = s.catch.size
+        s.record = record and hadOne
+        ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 1, 0, Lang:F("%s: %s cm", Lang:T(name), tostring(s.catch.size)))
+        if s.record then
+            ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 3, 0, "New record!")
+        elseif not hadOne then
+            ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 6, 0, "New fish in your log!")
+        end
+    end
     if ctx.player:addItemToInventory(name, 1) then
         s.result = "caught"
         s.resultItem = name
@@ -116,7 +211,7 @@ local function UpdateReel(s, ctx)
     local dt = ctx.dt
     local barH, boxH, fishH = Minigame.BAR_H, Minigame.BOX_H, Minigame.FISH_H
 
-    -- Caja: sube con Z mantenido, cae al soltarlo; rebota un poco en los bordes
+    -- Box: rises with Z held, falls when released; bounces a little at the edges
     s.boxV = s.boxV + (ctx.zHeld and -BOX_UP or BOX_DOWN) * dt
     s.boxV = math.max(-BOX_MAX_V, math.min(BOX_MAX_V, s.boxV))
     s.boxY = s.boxY + s.boxV * dt
@@ -126,7 +221,7 @@ local function UpdateReel(s, ctx)
         s.boxY, s.boxV = barH - boxH, -s.boxV * 0.3
     end
 
-    -- Pez: va hacia su objetivo; al llegar, para un rato y elige otro
+    -- Fish: heads to its target; on arrival, stops a while and picks another
     local c = s.catch
     local diff = s.fishTarget - s.fishY
     if math.abs(diff) < 0.5 then
@@ -144,7 +239,7 @@ local function UpdateReel(s, ctx)
         end
     end
 
-    -- Captura: el centro del pez dentro de la caja
+    -- Catch: the fish's centre inside the box
     local center = s.fishY + fishH / 2
     s.inside = center >= s.boxY and center <= s.boxY + boxH
     s.progress = s.progress + (s.inside and FILL or -DRAIN) * dt
@@ -170,7 +265,7 @@ local function UpdateFishing(s, ctx)
             if s.casts > 0 then
                 Cast(s)
             elseif s.phase == "result" then
-                return true   -- sin lanzamientos: Z tambien sale
+                return true   -- no casts left: Z also exits
             end
         end
     elseif s.phase == "wait" then
@@ -188,15 +283,15 @@ local function UpdateFishing(s, ctx)
 end
 
 ---------------------------------------------------------------------------
--- Cartas: Mayor o menor
-Minigame.CARD_MAX = 9         -- cartas del 1 al 9
-Minigame.CARD_MAX_WINS = 4    -- con 4 aciertos seguidos te llevas el bote (x16)
+-- Cards: Higher or Lower
+Minigame.CARD_MAX = 9         -- cards from 1 to 9
+Minigame.CARD_MAX_WINS = 4    -- with 4 hits in a row you take the pot (x16)
 
 local function DrawCard()
     return math.random(1, Minigame.CARD_MAX)
 end
 
--- Nombre del NPC que hace de banca (ya traducido)
+-- Name of the NPC acting as the bank (already translated)
 function Minigame:HouseName(s)
     local npc = BD.npcs and BD.npcs[s.npc]
     return Lang:T(npc and npc.name or "The house")
@@ -206,7 +301,7 @@ local function HouseGold(s, ctx)
     return Trader:GetGold(ctx.gameState, s.npc)
 end
 
--- Te llevas el bote: la banca paga lo ganado (bote - apuesta)
+-- You take the pot: the bank pays the winnings (pot - bet)
 local function CashOut(s, ctx, reason)
     local pot = s.pot
     ctx.player.gold = ctx.player.gold + pot
@@ -215,7 +310,7 @@ local function CashOut(s, ctx, reason)
     if pot > s.bet then
         ctx.Utils:AddLogEntry(ctx.log, ctx.logIcons, 1, 0, Lang:F("You win %s gold!", tostring(pot - s.bet)))
     else
-        reason = reason or "You get your bet back."   -- solo empates: recuperas la apuesta
+        reason = reason or "You get your bet back."   -- only ties: you get the bet back
     end
     s.pot = 0
     s.wins = 0
@@ -224,7 +319,7 @@ local function CashOut(s, ctx, reason)
     s.phase = "over"
 end
 
--- Nueva mano: carta a la vista y la siguiente boca abajo
+-- New hand: card face up and the next face down
 local function Deal(s)
     s.card = DrawCard()
     s.next = nil
@@ -235,10 +330,10 @@ local function Deal(s)
     s.phase = "guess"
 end
 
--- dir = 1 mayor, -1 menor
+-- dir = 1 higher, -1 lower
 local function Guess(s, ctx, dir)
     if s.pot == 0 then
-        -- Primera apuesta de la mano
+        -- First bet of the hand
         if ctx.player.gold < s.bet then
             Sound:Play("error")
             s.message = Lang:F("You need %s gold.", tostring(s.bet))
@@ -261,7 +356,7 @@ local function Guess(s, ctx, dir)
     Sound:Play("door")
 end
 
--- Tras enseñar la carta: acierto, fallo o empate
+-- After showing the card: hit, miss or tie
 local function Resolve(s, ctx)
     local a, b = s.card, s.next
     s.card = b
@@ -328,12 +423,12 @@ local function UpdateCards(s, ctx)
 end
 
 ---------------------------------------------------------------------------
--- Entrada comun
+-- Common input
 
 -- ctx = {dt, zDown, xDown, zHeld, player, gameState, log, logIcons, Utils}
--- Devuelve true cuando el minijuego termina.
+-- Returns true when the minigame ends.
 function Minigame:Update(s, ctx)
-    -- El tick en que se abre no lee botones (el Z que lo abrio ya es de la decision)
+    -- The tick it opens reads no buttons (the Z that opened it already belongs to the decision)
     if not s.started then
         s.started = true
         ctx.zDown, ctx.xDown = false, false
@@ -342,19 +437,24 @@ function Minigame:Update(s, ctx)
         return UpdateFishing(s, ctx)
     elseif s.game == "cards" then
         return UpdateCards(s, ctx)
+    elseif MODULES[s.game] then
+        return MODULES[s.game]:Update(s, ctx)
     end
-    return true   -- juego desconocido: se cierra y sigue la historia
+    return true   -- unknown game: it closes and the story goes on
 end
 
--- Cruceta: en las cartas, arriba = mayor y abajo = menor (se aplica en el siguiente Update)
+-- D-pad: in the cards, up = higher and down = lower (applied in the next Update)
 function Minigame:DPad(s, event)
     if s.game == "cards" and s.phase == "guess" and event.Y ~= 0 then
         s.pendingDir = event.Y > 0 and 1 or -1
+    elseif MODULES[s.game] then
+        MODULES[s.game]:DPad(s, event)
     end
 end
 
--- true si el juego espera Z (para el LED de Z)
+-- true if the game waits for Z (for the Z LED)
 function Minigame:WantsZ(s)
+    if MODULES[s.game] then return MODULES[s.game]:WantsZ(s) end
     if s.game == "fishing" then
         return s.phase == "ready" or s.phase == "reel" or (s.phase == "result" and s.casts > 0)
     end

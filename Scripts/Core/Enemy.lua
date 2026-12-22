@@ -29,8 +29,8 @@ function Enemy:new(enemyId)
         id = template.id,
         name = template.name,
         spriteRow = template.spriteRow,
-        spriteCol = template.spriteCol or 0,        -- columna del frame 0 (el frame 1 va en la siguiente)
-        tint = template.tint,                       -- {r,g,b} o nil (sin tinte)
+        spriteCol = template.spriteCol or 0,        -- column of frame 0 (frame 1 goes in the next one)
+        tint = template.tint,                       -- {r,g,b} or nil (no tint)
         level = template.level,
         health = template.health,
         maxHealth = template.maxHealth,
@@ -61,24 +61,24 @@ function Enemy:new(enemyId)
         goldReward = template.goldReward,
         itemDrops = template.itemDrops or {},
         aiPattern = template.aiPattern,
-        attackName = template.attackName or "Strike",  -- no "Attack": es la opcion del menu (otra traduccion)
+        attackName = template.attackName or "Strike",  -- not "Attack": that is the menu option (another translation)
         magicName = template.magicName or "Dark spell",
-        onHit = template.onHit,                     -- {status, chance, duration} o nil
+        onHit = template.onHit,                     -- {status, chance, duration} or nil
         immunity = template.immunity or {},         -- Status immunities
         initialBuffs = template.initialBuffs or {}, -- Start with buffs
-        abilities = template.abilities,             -- habilidades de jefe (ver "Habilidades de jefe") o nil
-        abilityUses = {},                           -- veces usada cada una (heal, summon...)
-        charging = false,                           -- true: el turno que viene suelta el golpe cargado
-        enraged = false,                            -- true: ya entro en la fase 2
-        summoned = false,                           -- true: refuerzo llamado en combate (sin recompensas)
+        abilities = template.abilities,             -- boss abilities (see "Boss abilities") or nil
+        abilityUses = {},                           -- times each one was used (heal, summon...)
+        charging = false,                           -- true: the next turn it lets loose the charged strike
+        enraged = false,                            -- true: already in phase 2
+        summoned = false,                           -- true: reinforcement called in combat (no rewards)
         debuffs = {},
         buffs = {},
         stunned = false,
 
-        -- Feedback visual (lo pinta Utils:PrintCombatScreen, lo descuenta GameController)
-        hitTimer = 0,       -- > 0: destello rojo y temblor
-        popup = nil,        -- {text, heal, timer}: número flotante
-        dead = false        -- true cuando ya se anunció su muerte
+        -- Visual feedback (drawn by Utils:PrintCombatScreen, counted down by GameController)
+        hitTimer = 0,       -- > 0: red flash and shake
+        popup = nil,        -- {text, heal, timer}: floating number
+        dead = false        -- true once its death was announced
     }
 
     setmetatable(obj, self)
@@ -89,14 +89,14 @@ function Enemy:new(enemyId)
         obj.buffs[buffName] = PERMANENT
     end
 
-    -- Calculate substats (con los buffs iniciales ya puestos)
+    -- Calculate substats (with the starting buffs already set)
     obj:updateSubStats()
 
     return obj
 end
 
 ---------------------------------------------------------------------------
--- Vida: todo el daño y la curación pasan por aquí para el feedback visual
+-- Health: all damage and healing go through here for the visual feedback
 
 function Enemy:TakeDamage(amount)
     amount = math.max(0, math.floor(amount))
@@ -190,12 +190,12 @@ end
 ---------------------------------------------------------------------------
 -- AI System
 
--- enemies (opcional): todos los enemigos del combate (para llamar refuerzos)
+-- enemies (optional): every enemy in the combat (to call reinforcements)
 function Enemy:DecideAction(player, log, logIcons, Utils, enemies)
     local healthPercent = self.health / self.maxHealth
     local playerHealthPercent = player.health / player.maxHealth
 
-    -- Habilidades de jefe primero; si no toca ninguna, su IA de siempre
+    -- Boss abilities first; if none is due, its usual AI
     local special = self:DecideAbility(healthPercent, log, logIcons, Utils, enemies)
     if special then
         return special
@@ -223,7 +223,7 @@ function Enemy:BalancedAI(healthPercent, playerHealthPercent)
         return {type = "attack", attackType = "physical", power = 1.3}
     end
 
-    -- 50% physical, 50% magical (Attack cae a físico si no tiene ataque mágico)
+    -- 50% physical, 50% magical (Attack falls back to physical if it has no magic attack)
     if math.random() < 0.5 then
         return {type = "attack", attackType = "physical"}
     else
@@ -251,19 +251,19 @@ function Enemy:SmartAggressiveAI(healthPercent, playerHealthPercent)
 end
 
 ---------------------------------------------------------------------------
--- Habilidades de jefe (campo abilities del enemigo en los datos; todas opcionales):
+-- Boss abilities (abilities field of the enemy in the data; all optional):
 --   heal   = {below = 0.4, amount = 0.2, uses = 1, text = "..."}
---            se cura amount * vida maxima cuando baja de below (uses veces)
+--            heals amount * max health when it drops below below (uses times)
 --   summon = {id = 20, chance = 35, uses = 1, max = 3, text = "..."}
---            llama al enemigo id si hay sitio (max enemigos en pantalla, 3 como mucho); el refuerzo no da EXP, oro ni drops
+--            calls enemy id if there is room (max enemies on screen, 3 at most); the reinforcement gives no EXP, gold nor drops
 --   charge = {chance = 20, power = 1.8, name = "...", text = "..."}
---            un turno avisa en el log (text) y el siguiente suelta un golpe fisico de power (defender lo reduce a la mitad)
+--            one turn it warns in the log (text) and the next it lets loose a physical strike of power (defending halves it)
 --   buff   = {status = "shield", turns = 3, chance = 25}
---            se pone un buff de StatusEffects si no lo tiene ya
+--            puts on a StatusEffects buff if it does not have it yet
 --   phase2 = {below = 0.5, text = "...", buffs = {"haste"}, ai = "smart_aggressive", summon = id}
---            una vez, al actuar con menos de below de vida: avisa, se pone buffs permanentes,
---            cambia de IA y (opcional) llama un refuerzo. No gasta el turno.
--- Orden: golpe cargado pendiente, fase 2, curacion, refuerzos, buff, cargar. Si no, la IA normal.
+--            once, when acting with less than below health: warns, puts on permanent buffs,
+--            changes AI and (optionally) calls a reinforcement. Does not spend the turn.
+-- Order: pending charged strike, phase 2, healing, reinforcements, buff, charge. Otherwise, the normal AI.
 
 local MAX_ENEMIES = 3
 
@@ -271,7 +271,7 @@ local function StatusLabel(name)
     return name:sub(1, 1):upper() .. name:sub(2)
 end
 
--- Hueco para un refuerzo: al final de la lista (si cabe) o en el sitio de un refuerzo ya muerto
+-- Slot for a reinforcement: at the end of the list (if it fits) or in the place of an already dead reinforcement
 local function SummonSlot(enemies, max)
     if not enemies then return nil end
     local alive = 0
@@ -296,12 +296,12 @@ end
 function Enemy:DecideAbility(healthPercent, log, logIcons, Utils, enemies)
     if not self.abilities then return nil end
 
-    -- El golpe cargado sale si o si (aunque haya bajado de vida)
+    -- The charged strike always goes off (even if health has dropped)
     if self.charging then
         return {type = "charged"}
     end
 
-    -- Fase 2: no gasta el turno (luego decide como siempre)
+    -- Phase 2: does not spend the turn (then it decides as usual)
     local phase2 = self.abilities.phase2
     if phase2 and not self.enraged and healthPercent < (phase2.below or 0.5) then
         self:EnterPhase2(phase2, log, logIcons, Utils, enemies)
@@ -346,7 +346,7 @@ function Enemy:EnterPhase2(phase2, log, logIcons, Utils, enemies)
     end
 end
 
--- Llama un refuerzo (id); text: aviso del log (si no, el generico)
+-- Calls a reinforcement (id); text: log notice (otherwise, the generic one)
 function Enemy:Summon(id, text, log, logIcons, Utils, enemies)
     local slot = SummonSlot(enemies, MAX_ENEMIES)
     local ally = slot and Enemy:new(id)
@@ -360,7 +360,7 @@ function Enemy:Summon(id, text, log, logIcons, Utils, enemies)
     return true
 end
 
--- Las acciones de habilidad (heal, summon, buff, charge, charged). true si la ha hecho.
+-- The ability actions (heal, summon, buff, charge, charged). true if it did one.
 function Enemy:ExecuteAbility(action, player, log, logIcons, Utils, enemies)
     local abilities = self.abilities or {}
     if action.type == "heal" then
@@ -426,9 +426,9 @@ function Enemy:ExecuteAction(action, player, log, logIcons, Utils, enemies)
     end
 end
 
--- nameOverride (opcional): nombre del golpe en el log (el golpe cargado)
+-- nameOverride (optional): name of the strike in the log (the charged strike)
 function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils, nameOverride)
-    -- Sin ataque mágico (INT 0): siempre físico
+    -- No magic attack (INT 0): always physical
     if attackType ~= "physical" and self.subStats.mAttack <= 0 then
         attackType = "physical"
     end
@@ -479,13 +479,13 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils,
         totalDamage = totalDamage * 1.4  -- +40% damage
     end
 
-    -- El jugador se defiende esta ronda: mitad de daño
+    -- The player defends this round: half damage
     local guarded = target.defending == true
     if guarded then
         totalDamage = totalDamage * 0.5
     end
 
-    -- Apply damage (mínimo 1)
+    -- Apply damage (minimum 1)
     totalDamage = math.max(1, math.floor(totalDamage))
     target:minusHealth(totalDamage)
     Sound:Seq(isCrit and "crit" or (guarded and "guard" or "hurt"))
@@ -498,7 +498,7 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils,
         Utils:AddLogEntry(log, logIcons, 0, 0, Lang:F("%s uses %s: %s damage", Lang:T(self.name), Lang:T(attackName), totalDamage))
     end
 
-    -- Estado al golpear (veneno de la babosa, sangrado del murciélago...)
+    -- Status on hitting (the slug's poison, the bat's bleeding...)
     if self.onHit and target.health > 0 and math.random(1, 100) <= (self.onHit.chance or 100) then
         local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
         if CombatSystem:ApplyStatus(target, self.onHit.status, self.onHit.duration or 2) then
@@ -519,7 +519,7 @@ function Enemy:UpdateDebuffs(log, logIcons, Utils)
     if not self.debuffs then self.debuffs = {} return end
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 
-    -- Daño por turno (bleeding, poison, burn): ver CombatSystem:DotDamage
+    -- Damage per turn (bleeding, poison, burn): see CombatSystem:DotDamage
     for _, dot in ipairs({"bleeding", "poison", "burn"}) do
         if self.debuffs[dot] and self.debuffs[dot] > 0 then
             local dmg = self:TakeDamage(CombatSystem:DotDamage(self, dot))
@@ -527,7 +527,7 @@ function Enemy:UpdateDebuffs(log, logIcons, Utils)
         end
     end
 
-    -- Todos los debuffs descuentan un turno (los permanentes no)
+    -- Every debuff counts down a turn (permanent ones do not)
     for name, turnsLeft in pairs(self.debuffs) do
         if turnsLeft > 0 and turnsLeft < PERMANENT then
             self.debuffs[name] = turnsLeft - 1
@@ -547,7 +547,7 @@ function Enemy:UpdateBuffs(log, logIcons, Utils)
         Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("%s regenerates %s HP!", Lang:T(self.name), healed))
     end
 
-    -- Todos los buffs descuentan un turno (los permanentes no)
+    -- Every buff counts down a turn (permanent ones do not)
     for name, turnsLeft in pairs(self.buffs) do
         if turnsLeft > 0 and turnsLeft < PERMANENT then
             self.buffs[name] = turnsLeft - 1

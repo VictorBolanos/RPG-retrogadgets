@@ -1,66 +1,33 @@
--- Pintado de los minijuegos (la logica esta en Scripts/Core/Minigame.lua).
--- video1: la partida a pantalla completa (tapa el HUD). video3: que botones pulsar.
--- Los textos son claves inglesas: Tprint los traduce (ver C1Lang / Lang).
+-- Minigame drawing (the logic is in Scripts/Core/Minigame.lua).
+-- video1: the game full screen (covers the HUD). video3: which buttons to press.
+-- Texts are English keys: Tprint translates them (see C1Lang / Lang).
 
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local Minigame = require("/Scripts/Core/Minigame.lua")
 
-local video1 = gdt.VideoChip0
-local video3 = gdt.VideoChip2
-local rom = gdt.ROM
+local D = require("/Scripts/UI/MgDraw.lua")
+local TavernUI = require("/Scripts/UI/TavernUI.lua")
+local LootUI = require("/Scripts/UI/LootUI.lua")
+local BountyUI = require("/Scripts/UI/BountyUI.lua")
+local CraftUI = require("/Scripts/UI/CraftUI.lua")
 
-local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
-local fontYellow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
-local fontRed = rom.User.SpriteSheets["Img/Fonts/gameFontAlter2.png"]
-local fontGreen = rom.User.SpriteSheets["Img/Fonts/gameFontAlter3.png"]
-local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]  -- 12x12: 4 Z, 5 X, 6 arriba/abajo
-
--- Colores de Resurrect 64
-local C = {
-    ink = Color(46, 34, 47),        -- #2e222f
-    gray = Color(98, 85, 101),      -- #625565
-    white = Color(255, 255, 255),
-    red = Color(232, 59, 59),       -- #e83b3b
-    darkRed = Color(110, 39, 39),   -- #6e2727
-    midRed = Color(179, 56, 49),    -- #b33831
-    yellow = Color(249, 194, 43),   -- #f9c22b
-    felt = Color(22, 90, 76),       -- #165a4c
-    feltEdge = Color(35, 144, 99),  -- #239063
-    green = Color(30, 188, 115),    -- #1ebc73
-    water = Color(11, 94, 101),     -- #0b5e65
-    wave = Color(11, 138, 143),     -- #0b8a8f
-    wood = Color(158, 69, 57),      -- #9e4539
-}
+local video1, video3 = D.video1, D.video3
+local gameFont, fontYellow, fontRed, fontGreen = D.gameFont, D.fontYellow, D.fontRed, D.fontGreen
+local C = D.C
+local Centered, Blink, HintRow = D.Centered, D.Blink, D.HintRow
 
 local MinigameUI = {}
 
-local function Centered(Utils, chip, y, font, txt)
-    local t = Lang:T(txt)
-    Utils:Tprint(chip, vec2(math.max(0, 64 - #t * 2), y), font, nil, nil, nil, t, nil, 32)
-end
-
-local function Blink(rate)
-    return math.floor(gdt.CPU0.Time * (rate or 2)) % 2 == 0
-end
-
--- Fila de ayuda en video3 (como la de la tienda): boton de 12x12 en (2,y) y texto en (16,y+3)
-local function HintRow(Utils, y, button, txt, font)
-    if button then
-        video3:DrawSprite(vec2(2, y), guiButtons, button, 0, color.white, color.clear)
-    end
-    Utils:Tprint(video3, vec2(button and 16 or 2, y + 3), font or gameFont, nil, nil, nil, txt, nil, 24)
-end
-
 ---------------------------------------------------------------------------
--- Pesca
-local BAR_X, BAR_Y = 58, 4          -- esquina del agua de la barra (16 x BAR_H)
+-- Fishing
+local BAR_X, BAR_Y = 58, 4          -- corner of the bar's water (16 x BAR_H)
 local BAR_W = 16
-local METER_X = 78                  -- barra de captura (6 px de ancho)
+local METER_X = 78                  -- catch bar (6 px wide)
 
 local function DrawFishBar(s, Utils)
     local h = Minigame.BAR_H
-    -- Marco de madera y agua con olas punteadas (dither ordenado)
+    -- Wooden frame and water with dotted waves (ordered dither)
     video1:FillRect(vec2(BAR_X - 2, BAR_Y - 2), vec2(BAR_X + BAR_W + 1, BAR_Y + h + 1), C.wood)
     video1:FillRect(vec2(BAR_X, BAR_Y), vec2(BAR_X + BAR_W - 1, BAR_Y + h - 1), C.water)
     for row = 6, h - 2, 8 do
@@ -71,25 +38,25 @@ local function DrawFishBar(s, Utils)
     end
 
     if s.phase == "reel" then
-        -- Caja: verde claro con el pez dentro, oscura si esta fuera
+        -- Box: light green with the fish inside, dark if it is outside
         local by = BAR_Y + math.floor(s.boxY + 0.5)
         local bh = Minigame.BOX_H
         video1:FillRect(vec2(BAR_X, by), vec2(BAR_X + BAR_W - 1, by + bh - 1), s.inside and C.feltEdge or C.felt)
         video1:DrawRect(vec2(BAR_X, by), vec2(BAR_X + BAR_W - 1, by + bh - 1), C.green)
-        -- Pez (siempre el mismo sprite: lo que era se ve al final)
+        -- Fish (always the same sprite: what it was shows at the end)
         local fy = BAR_Y + math.floor(s.fishY + 0.5)
         local fish = Utils:GetItemData("Fish")
         if BD.sheets.items and fish then
             video1:DrawSprite(vec2(BAR_X + 4, fy), BD.sheets.items, fish.spr[1], fish.spr[2], color.white, color.clear)
         end
     elseif s.phase == "wait" or s.phase == "bite" then
-        -- Corcho en la superficie; con la picada se hunde y salta un "!"
+        -- Float on the surface; on a bite it sinks and a "!" pops up
         local cy = BAR_Y + 2 + ((s.phase == "bite" or Blink(1.5)) and 1 or 0)
         video1:FillRect(vec2(BAR_X + 6, cy), vec2(BAR_X + 9, cy + 3), C.red)
         video1:FillRect(vec2(BAR_X + 6, cy + 2), vec2(BAR_X + 9, cy + 3), C.white)
     end
 
-    -- Barra de captura: se llena de abajo arriba (rojo, amarillo, verde)
+    -- Catch bar: fills from the bottom up (red, yellow, green)
     video1:FillRect(vec2(METER_X - 1, BAR_Y - 2), vec2(METER_X + 6, BAR_Y + h + 1), C.wood)
     video1:FillRect(vec2(METER_X, BAR_Y), vec2(METER_X + 5, BAR_Y + h - 1), C.ink)
     local p = s.phase == "reel" and s.progress or (s.result == "caught" or s.result == "full") and 1 or 0
@@ -100,7 +67,7 @@ local function DrawFishBar(s, Utils)
     end
 end
 
--- Panel izquierdo: las reglas siempre a la vista (13 caracteres por linea)
+-- Left panel: the rules always in view (13 characters per line)
 local function DrawFishRules(Utils)
     Utils:Tprint(video1, vec2(2, 2), fontYellow, nil, nil, nil, "FISHING", nil, 13)
     Utils:Tprint(video1, vec2(2, 13), fontYellow, nil, nil, nil, "Hold Z:", nil, 13)
@@ -111,7 +78,7 @@ local function DrawFishRules(Utils)
     Utils:Tprint(video1, vec2(2, 54), fontGreen, nil, nil, nil, "fills bar", nil, 13)
 end
 
--- Panel derecho (x 87-127, 10 caracteres): que pasa ahora
+-- Right panel (x 87-127, 10 characters): what is happening now
 local function DrawFishStatus(s, Utils)
     local x = 88
     if s.phase == "ready" then
@@ -139,6 +106,12 @@ local function DrawFishStatus(s, Utils)
             Utils:Tprint(video1, vec2(x, 22), s.result == "full" and fontRed or fontGreen, nil, nil, nil,
                 s.result == "full" and "Bag full!" or "Caught!", nil, 10)
             Utils:Tprint(video1, vec2(x, 29), gameFont, nil, nil, nil, s.resultItem, nil, 10)
+            if s.resultSize then
+                Utils:Tprint(video1, vec2(x, 39), fontYellow, nil, nil, nil, tostring(s.resultSize) .. " cm", nil, 10)
+                if s.record and Blink(3) then
+                    Utils:Tprint(video1, vec2(x, 46), fontGreen, nil, nil, nil, "Record!", nil, 10)
+                end
+            end
         end
     end
     Utils:Tprint(video1, vec2(x, 55), gameFont, nil, nil, nil, Lang:F("Casts: %s", tostring(s.casts or 0)), nil, 10)
@@ -181,61 +154,16 @@ function MinigameUI:DrawFishing(s, Utils)
 end
 
 ---------------------------------------------------------------------------
--- Cartas: Mayor o menor
+-- Cards: Higher or Lower
 local CARD_W, CARD_H = 22, 30
 local CARD_Y = 11
 local LEFT_X, RIGHT_X = 26, 80
 
--- Cifras de 3x5 (se pintan a x3: 9x15 px)
-local DIGITS = {
-    [1] = {".#.", "##.", ".#.", ".#.", "###"},
-    [2] = {"##.", "..#", ".#.", "#..", "###"},
-    [3] = {"##.", "..#", ".#.", "..#", "##."},
-    [4] = {"#.#", "#.#", "###", "..#", "..#"},
-    [5] = {"###", "#..", "##.", "..#", "##."},
-    [6] = {".##", "#..", "###", "#.#", "###"},
-    [7] = {"###", "..#", ".#.", ".#.", ".#."},
-    [8] = {"###", "#.#", "###", "#.#", "###"},
-    [9] = {"###", "#.#", "###", "..#", "##."},
-}
-
-local function DrawDigit(n, x, y, scale, col)
-    local rows = DIGITS[n]
-    if not rows then return end
-    for r = 1, 5 do
-        local line = rows[r]
-        for c = 1, 3 do
-            if string.sub(line, c, c) == "#" then
-                local px, py = x + (c - 1) * scale, y + (r - 1) * scale
-                video1:FillRect(vec2(px, py), vec2(px + scale - 1, py + scale - 1), col)
-            end
-        end
-    end
-end
-
--- Carta boca arriba (n) o boca abajo (n = nil)
 local function DrawCard(x, y, n)
-    local x2, y2 = x + CARD_W - 1, y + CARD_H - 1
-    video1:FillRect(vec2(x, y), vec2(x2, y2), C.ink)
-    if n then
-        video1:FillRect(vec2(x + 1, y + 1), vec2(x2 - 1, y2 - 1), C.white)
-        DrawDigit(n, x + 7, y + 8, 3, C.red)
-        -- Cifra pequena en las esquinas
-        DrawDigit(n, x + 2, y + 2, 1, C.red)
-        DrawDigit(n, x2 - 4, y2 - 6, 1, C.red)
-    else
-        -- Dorso: rojo oscuro con un damero (dither ordenado) y marco claro
-        video1:FillRect(vec2(x + 1, y + 1), vec2(x2 - 1, y2 - 1), C.darkRed)
-        for py = y + 3, y2 - 3 do
-            for px = x + 3 + (py - y) % 2, x2 - 3, 2 do
-                video1:SetPixel(vec2(px, py), C.midRed)
-            end
-        end
-        video1:DrawRect(vec2(x + 2, y + 2), vec2(x2 - 2, y2 - 2), C.yellow)
-    end
+    D.DrawCard(x, y, n, CARD_W, CARD_H, 3)
 end
 
--- Flecha amarilla de 7 px entre las cartas: arriba (dir 1) o abajo (dir -1)
+-- 7 px yellow arrow between the cards: up (dir 1) or down (dir -1)
 local function DrawArrow(cx, cy, dir)
     for i = 0, 3 do
         local y = dir > 0 and cy - 2 + i or cy + 2 - i
@@ -244,10 +172,7 @@ local function DrawArrow(cx, cy, dir)
     video1:FillRect(vec2(cx - 1, dir > 0 and cy + 2 or cy - 5), vec2(cx + 1, dir > 0 and cy + 5 or cy - 2), C.yellow)
 end
 
-local function DrawTable()
-    video1:Clear(C.felt)
-    video1:DrawRect(vec2(0, 0), vec2(127, 63), C.feltEdge)
-end
+local DrawTable = D.Table
 
 local function DrawCardRules(s, Utils)
     Centered(Utils, video1, 2, fontYellow, "HIGHER OR LOWER")
@@ -263,18 +188,18 @@ local function DrawCardGame(s, Utils, player)
     DrawCard(LEFT_X, CARD_Y, s.card)
     local revealed = s.phase == "reveal" and s.next or nil
     DrawCard(RIGHT_X, CARD_Y, revealed)
-    -- Entre las cartas: "?" mientras eliges, o la flecha de lo que elegiste
+    -- Between the cards: "?" while you choose, or the arrow of what you chose
     if s.phase == "reveal" and s.dir then
         DrawArrow(63, 26, s.dir)
     elseif s.phase == "guess" and Blink(2) then
         Utils:Tprint(video1, vec2(62, 23), fontYellow, nil, nil, nil, "?")
     end
 
-    -- Mensaje: verde si va bien, rojo si va mal
+    -- Message: green if it goes well, red if it goes badly
     local font = s.good == true and fontGreen or s.good == false and fontRed or gameFont
     Centered(Utils, video1, 45, font, s.message or "")
 
-    -- Pie: bote, aciertos (4 casillas) y tu oro
+    -- Footer: pot, hits (4 boxes) and your gold
     Utils:Tprint(video1, vec2(3, 55), fontYellow, nil, nil, nil, Lang:F("Pot %s", tostring(s.pot or 0)), nil, 12)
     for i = 1, Minigame.CARD_MAX_WINS do
         local x = 52 + (i - 1) * 6
@@ -325,6 +250,14 @@ function MinigameUI:Draw(s, Utils, player)
         self:DrawFishing(s, Utils)
     elseif s.game == "cards" then
         self:DrawCards(s, Utils, player)
+    elseif s.game == "twentyone" or s.game == "darts" then
+        TavernUI:Draw(s, Utils, player)
+    elseif s.game == "lockpick" or s.game == "loot" then
+        LootUI:Draw(s, Utils, player)
+    elseif s.game == "bounty" then
+        BountyUI:Draw(s, Utils, player)
+    elseif s.game == "craft" then
+        CraftUI:Draw(s, Utils, player)
     end
 end
 

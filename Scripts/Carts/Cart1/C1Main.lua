@@ -1,6 +1,6 @@
--- C1Main.lua - Manifiesto del cartucho 1. Cartridge.lua lo carga al detectar el cartucho.
--- Junta todo lo que es propio de esta historia: datos (C1Data), capitulos (C1Chapters),
--- hojas de sprites (Img/Carts/Cart1 e Img/Titles), el jugador inicial y el equipo de prueba.
+-- C1Main.lua - Cartridge 1 manifest. Cartridge.lua loads it on detecting the cartridge.
+-- Gathers everything that belongs to this story: data (C1Data), chapters (C1Chapters),
+-- sprite sheets (Img/Carts/Cart1 and Img/Titles), the starting player and the test gear.
 local rom = gdt.ROM
 
 local C1Main = {
@@ -9,9 +9,9 @@ local C1Main = {
 
     data = require("/Scripts/Carts/Cart1/C1Data.lua"),
     chapters = require("/Scripts/Carts/Cart1/C1Chapters.lua"),
-    -- Traducciones de los textos del cartucho (clave: el texto en ingles)
+    -- Translations of the cartridge texts (key: the English text)
     lang = require("/Scripts/Carts/Cart1/C1Lang.lua"),
-    -- Mapas del mundo, la ciudad, el subsuelo, el norte, el bosque, las minas, Gearford y Saltmere (tecla M)
+    -- Maps of the world, the town, the underground, the north, the forest, the mines, Gearford and Saltmere (M key)
     map = require("/Scripts/Carts/Cart1/C1Map.lua"),
     startChapter = 0,
     startEvent = 0,
@@ -21,9 +21,9 @@ local C1Main = {
         skills = rom.User.SpriteSheets["Img/Carts/Cart1/C1Skills.png"],
         enemies = rom.User.SpriteSheets["Img/Carts/Cart1/C1Enemies.png"],
         npcs = rom.User.SpriteSheets["Img/Carts/Cart1/C1Npcs.png"],
-        -- Fondos por phase.background (claves de C1Chapters). Animados: lista de fotogramas
-        -- {hoja, columna}. Las hojas son de 256x64 (2 celdas de 128x64): cada C1*BG.png lleva
-        -- los fotogramas 0 y 1, y su C1*BG2.png el fotograma 2 (celda 0; la celda 1 va vacia).
+        -- Backgrounds by phase.background (C1Chapters keys). Animated: list of frames
+        -- {sheet, column}. The sheets are 256x64 (2 cells of 128x64): each C1*BG.png holds
+        -- frames 0 and 1, and its C1*BG2.png frame 2 (cell 0; cell 1 is empty).
         backgrounds = (function()
             local function anim(a, b) return {{a, 0}, {a, 1}, {b, 0}} end
             return {
@@ -37,9 +37,9 @@ local C1Main = {
             }
         end)(),
         defaultBackground = "sewersBG",
-        -- Fondos animados: segundos por fotograma
+        -- Animated backgrounds: seconds per frame
         backgroundFrameTime = 0.25,
-        -- Mapas (celda 128x64, por map.sheet de C1Map) e iconos del mapa (celda 8x8)
+        -- Maps (128x64 cell, by map.sheet of C1Map) and map icons (8x8 cell)
         maps = {
             mapWorld = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapWorld.png"],
             mapUnder = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapUnder.png"],
@@ -47,39 +47,39 @@ local C1Main = {
             mapCity = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapCity.png"]
         },
         mapIcons = rom.User.SpriteSheets["Img/Carts/Cart1/C1MapIcons.png"],
-        -- Imagen de titulo (64x64, celda 0,0); es la misma que la pegatina del cartucho
+        -- Title image (64x64, cell 0,0); it is the same as the cartridge sticker
         title = rom.User.SpriteSheets["Img/Titles/C1Title.png"]
     },
 
-    -- Musica (Scripts/Core/Sound.lua). Los samples se importan en el juego (tools/build_audio.py).
-    -- Por situacion; fuera de ellas, la del lugar del mapa (places), la del fondo de la fase
-    -- (backgrounds) o la de por defecto.
+    -- Music (Scripts/Core/Sound.lua). The samples are imported in the game (tools/build_audio.py).
+    -- By situation; outside them, the map place's (places), the phase background's
+    -- (backgrounds) or the default one.
     sound = {
         music = {
             title = "C1MusTitle.ogg",
             battle = "C1MusBattle.ogg",
-            boss = "C1MusBoss.ogg",       -- combates con boss = true
-            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg"},  -- jefes con musica propia (boss = "id")
+            boss = "C1MusBoss.ogg",       -- fights with boss = true
+            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg"},  -- bosses with their own music (boss = "id")
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
                 tavern = "C1MusTavern.ogg",
-                -- Whisperwood (capitulo 2)
+                -- Whisperwood (chapter 2)
                 hermit = "C1MusHermit.ogg",
                 mire = "C1MusMire.ogg",
                 maskcamp = "C1MusCamp.ogg",
                 heartwood = "C1MusHeart.ogg",
-                -- Ironhollow (capitulo 3)
+                -- Ironhollow (chapter 3)
                 gasgallery = "C1MusGas.ogg",
                 smelter = "C1MusSmelter.ogg",
-                -- Gearford (capitulo 4)
+                -- Gearford (chapter 4)
                 kettle = "C1MusTavern.ogg",
                 clocktower = "C1MusCamp.ogg",
                 slagpits = "C1MusSmelter.ogg",
                 sluice = "C1MusSewers.ogg",
                 guildhall = "C1MusCrypt.ogg",
                 workshop = "C1MusHeart.ogg",
-                -- Saltmere (capitulo 5)
+                -- Saltmere (chapter 5)
                 anchor = "C1MusTavern.ogg",
                 tideclock = "C1MusCamp.ogg",
                 saltflats = "C1MusMire.ogg",
@@ -100,8 +100,8 @@ local C1Main = {
         }
     },
 
-    -- Nombres de items corregidos (erratas): los guardados antiguos se traducen al cargar.
-    -- Las recetas se llaman "<item> Recipe", asi que se traducen con el mismo mapa.
+    -- Fixed item names (typos): old saves are translated on load.
+    -- Recipes are named "<item> Recipe", so they are translated with the same map.
     itemRenames = {
         ["Coffe"] = "Coffee",
         ["Coffe bean"] = "Coffee bean",
@@ -115,13 +115,13 @@ local C1Main = {
     playerName = "SirBolas"
 }
 
--- Jugador inicial de una partida nueva
+-- Starting player of a new game
 function C1Main:NewPlayer(Player)
     --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
-    -- stats: {str, agi, dex, int, vit}. 20 de oro, 3 puntos de stat, 5 de skill, 40 HP y 15 MP
+    -- stats: {str, agi, dex, int, vit}. 20 gold, 3 stat points, 5 skill points, 40 HP and 15 MP
     local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, 10, 3, 5, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
 
-    -- Equipo y provisiones iniciales
+    -- Starting gear and supplies
     player:addItemToInventory("Knife", 1)
     player:equipItem("Knife", "rHand")
     player:addItemToInventory("Health Potion", 1)
@@ -130,19 +130,19 @@ function C1Main:NewPlayer(Player)
     return player
 end
 
--- Solo con DEBUG (GameController): equipo e items de prueba sobre el jugador ya creado
+-- DEBUG only (GameController): test gear and items on the player already created
 function C1Main:Testing(player)
     player:addItemToInventory("Knife", 1)
     player:addItemToInventory("Axe", 1)
-    player:addItemToInventory("Greatsword", 1)   -- prueba de arma a dos manos
+    player:addItemToInventory("Greatsword", 1)   -- two handed weapon test
 
     player:addItemToInventory("Leather cap", 1)
     player:addItemToInventory("Leather shirt", 1)
     player:addItemToInventory("Leather boots", 1)
 
     player:addItemToInventory("Health Potion", 1)
-    player:addItemToInventory("Mana Potion", 2)   -- prueba bug #6
-    player:addItemToInventory("Mushroom", 2)      -- prueba bug #5
+    player:addItemToInventory("Mana Potion", 2)   -- test for bug #6
+    player:addItemToInventory("Mushroom", 2)      -- test for bug #5
     player:addItemToInventory("Sausage whipping", 2)
     player:addItemToInventory("Iron Chestplate", 1)
     player:addItemToInventory("Iron boots", 1)
@@ -157,12 +157,12 @@ function C1Main:Testing(player)
     player:addItemToInventory("Topaz", 6)
     player:addItemToInventory("Diamond", 1)
 
-    -- Herramientas de las recetas (prueba del hueco "tool")
+    -- Recipe tools (test of the "tool" slot)
     player:addItemToInventory("Mortar", 1)
     player:addItemToInventory("Anvil", 1)
     player:addItemToInventory("Jeweler's kit", 1)
 
-    -- Equipar todos los huecos
+    -- Equip every slot
     player:equipItem("Knife", "lHand")
     player:equipItem("Axe", "rHand")
     player:equipItem("Leather cap", "head")
@@ -171,11 +171,11 @@ function C1Main:Testing(player)
     player:equipItem("Emerald pendant", "accesory1")
     player:equipItem("Ruby necklace", "accesory2")
 
-    -- Nivel 6 (113 EXP) para poder aprender todas las skills, y mana de sobra para usarlas
+    -- Level 6 (113 EXP) to be able to learn every skill, and plenty of mana to use them
     player:addExp(113)
     player.maxMana = 30
     player.mana = 30
-    player.skillPoints = 75   -- los 5 arboles completos (cada arbol cuesta 1+2+3+4+5 = 15)
+    player.skillPoints = 75   -- the 5 full trees (each tree costs 1+2+3+4+5 = 15)
 end
 
 return C1Main

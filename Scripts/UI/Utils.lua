@@ -1,42 +1,42 @@
--- Imports y configuraciones iniciales
+-- Imports and initial setup
 local BD = require("/Scripts/Data/BD.lua")
 local Skill = require("/Scripts/Core/Skill.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local Sound = require("/Scripts/Core/Sound.lua")
 
--- Dispositivos hardware
+-- Hardware devices
 local videoPrincipal = gdt.VideoChip0
 local videoLogs = gdt.VideoChip1
 local videoOptions = gdt.VideoChip2
 local videoSkills = gdt.VideoChip3
 local rom = gdt.ROM
 
--- Definición de la clase Utils
+-- Utils class definition
 local Utils = {}
 
 function Utils:new()
     return setmetatable({}, { __index = Utils })
 end
 
--- Recursos gráficos
+-- Graphic resources
 local gameFont = rom.User.SpriteSheets["Img/Fonts/gameFont.png"]
 local gameFontAlter1 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1.png"]
 local gameFontAlter1Shadow = rom.User.SpriteSheets["Img/Fonts/gameFontAlter1Shadow.png"]
-local gameFontAlter2 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter2.png"]  -- rojo: daño
-local gameFontAlter3 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter3.png"]  -- verde: curación
+local gameFontAlter2 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter2.png"]  -- red: damage
+local gameFontAlter3 = rom.User.SpriteSheets["Img/Fonts/gameFontAlter3.png"]  -- green: healing
 local statusIcons = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
 local guiButtons = rom.User.SpriteSheets["Img/GUI/guiButtons.png"]
 local guiIcons = rom.User.SpriteSheets["Img/Icons/guiIcons.png"]
 local logIcons = rom.User.SpriteSheets["Img/Icons/logIcons.png"]
--- Las hojas propias del cartucho (items, skills, enemigos, NPCs y fondos) estan en BD.sheets
+-- The cartridge's own sheets (items, skills, enemies, NPCs and backgrounds) are in BD.sheets
 local guiSelectors = rom.User.SpriteSheets["Img/GUI/guiSelectors.png"]
 local guiOptionSelector = rom.User.SpriteSheets["Img/GUI/guiOptionSelector.png"]
 local guiInventory = rom.User.SpriteSheets["Img/GUI/guiInventory.png"]
 local guiPlayerSheet = rom.User.SpriteSheets["Img/GUI/guiPlayerSheet.png"]
 local guiExtraStats = rom.User.SpriteSheets["Img/GUI/guiExtraStats.png"]
-local vfxSpr = rom.User.SpriteSheets["Img/Effects/vfxSprites.png"]  -- efectos de skill, 16x16
+local vfxSpr = rom.User.SpriteSheets["Img/Effects/vfxSprites.png"]  -- skill effects, 16x16
 
--- Parte el texto por palabras en líneas de maxCharsPerLine caracteres (lo usan Tprint y el log)
+-- Splits the text by words into lines of maxCharsPerLine characters (used by Tprint and the log)
 function Utils:WrapText(text, maxCharsPerLine)
     local lines = {}
     local currentLine = ""
@@ -92,9 +92,9 @@ function Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textC
         pos = pos + vec2(12, 0)
     end
 
-    -- Traduccion (Lang): el texto de origen en ingles es la clave; si no hay, sale igual
+    -- Translation (Lang): the English source text is the key; if there is none, it comes out the same
     txt = Lang:T(txt)
-    -- ñ/Ñ escritas tal cual (fuera de los diccionarios): a sus glifos (bytes 1 y 2)
+    -- ñ/Ñ written as they are (outside the dictionaries): to their glyphs (bytes 1 and 2)
     if type(txt) == "string" and string.find(txt, "\195", 1, true) then
         txt = Lang:Glyphs(txt)
     end
@@ -142,8 +142,8 @@ function Utils:AddLogEntry(log, spriteSheet, spriteX, spriteY, text)
   })
 end
 
--- Alto en px de una entrada del log: mismas líneas que pinta Tprint (28 chars, 7 px por línea).
--- Con icono, mínimo 8 px para que el icono (8x8) no se monte con el de la entrada siguiente.
+-- Height in px of a log entry: the same lines Tprint draws (28 chars, 7 px per line).
+-- With an icon, at least 8 px so the icon (8x8) does not overlap the next entry's.
 function Utils:GetLogEntryHeight(entry)
     local wrapped = self:WrapText(Lang:T(entry.text), 28)
     local _, breaks = wrapped:gsub("\n", "")
@@ -160,17 +160,17 @@ function Utils:PrintLogEntries(log, chip, pos, font, scrollOffset)
     local screenHeight = 32
     local currentY = pos.Y + screenHeight + scrollOffset
 
-    -- Recorrer el log en orden inverso para imprimir los más recientes primero
+    -- Walk the log in reverse order to print the most recent first
     for i = #log, 1, -1 do
         local entry = log[i]
         local logHeight = self:GetLogEntryHeight(entry)
         currentY = currentY - logHeight
 
-        -- Print solo si está dentro del área visible
+        -- Print only if it is inside the visible area
         if currentY + logHeight > pos.Y and currentY < pos.Y + screenHeight then
             self:Tprint(chip, vec2(pos.X, currentY), font, entry.spriteSheet, entry.spriteX, entry.spriteY, entry.text)
         elseif currentY + logHeight <= pos.Y then
-            break -- No imprimir más si los siguientes logs están completamente fuera de pantalla
+            break -- Stop printing if the next logs are completely off screen
         end
     end
 end
@@ -198,19 +198,19 @@ end
 ---------------------------------------------------------------------------
 -- player constants
 
--- hazard (opcional): {icon, protected}, el peligro de la zona (Chapters:GetHazard)
+-- hazard (optional): {icon, protected}, the zone hazard (Chapters:GetHazard)
 function Utils:PrintPlayerConstants(player, hazard)
-    -- Dibujar el fondo de las constantes
+    -- Draw the background of the constants
     videoPrincipal:DrawSprite(vec2(0, 0), rom.User.SpriteSheets["Img/GUI/guiPlayerConstants.png"], 0, 0, color.white, color.clear)
 
-    -- Función para imprimir números con ajuste de posición
+    -- Function to print numbers with a position adjustment
     local function printAdjustedNumber(value, baseX, y)
         local str = tostring(value)
-        local x = baseX - (#str * 4)  -- Retrocede 4px por cada dígito
+        local x = baseX - (#str * 4)  -- Steps back 4px per digit
         self:Tprint(videoPrincipal, vec2(x, y), gameFontAlter1, nil, nil, nil, str)
     end
 
-    -- Print cada estadística con su posición base
+    -- Print each stat at its base position
     printAdjustedNumber(player.health, 12, 56)     -- Health
     printAdjustedNumber(player.mana, 38, 56)      -- Mana
     printAdjustedNumber(player.hunger, 90, 56)    -- Hunger
@@ -220,7 +220,7 @@ function Utils:PrintPlayerConstants(player, hazard)
     local statusIconsSprite = rom.User.SpriteSheets["Img/Icons/statusIcons.png"]
     if statusIconsSprite then
         self:DrawPlayerStatusBar(player, statusIconsSprite)
-        -- Peligro de la zona en el hueco entre buffs y debuffs: blanco si hace daño, gris si el equipo protege
+        -- Zone hazard in the gap between buffs and debuffs: white if it does damage, grey if the gear protects
         if hazard then
             videoPrincipal:DrawSprite(vec2(60, 2), statusIconsSprite, hazard.icon, 2,
                 hazard.protected and Color(60, 60, 60) or color.white, color.clear)
@@ -232,11 +232,11 @@ end
 -- inventory print
 
 function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, confirmedIndex, isFiltered, equipSlot)
-    -- Configuración inicial de pantalla
+    -- Initial screen setup
     videoPrincipal:Clear(color.black)
     videoPrincipal:DrawSprite(vec2(0, 0), guiInventory, Lang.index, 0, color.white, color.clear)
 
-    -- Preparar lista de ítems con opción de desequipar si es necesario
+    -- Build the item list with the unequip option if needed
     local items = {}
     local shouldShowUnequip = isFiltered and equipSlot and player.equipment[equipSlot]
     
@@ -257,14 +257,14 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         })
     end
 
-    -- Agregar ítems del inventario
+    -- Add the inventory items
     for name, qty in pairs(player.inventory) do
         local data = self:GetItemData(name)
         if data then table.insert(items, {name = name, quantity = qty, data = data}) end
     end
 
-    -- Ordenar manteniendo "UNEQUIP" primero (32 = ancho de itemSprites en celdas;
-    -- el mismo orden en GetConfirmedItem y buildFilteredItemsList)
+    -- Sort keeping "UNEQUIP" first (32 = width of itemSprites in cells;
+    -- the same order in GetConfirmedItem and buildFilteredItemsList)
     table.sort(items, function(a, b)
         local au, bu = a.data.type == "unequip", b.data.type == "unequip"
         if au or bu then return au and not bu end
@@ -274,11 +274,11 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         return a.name < b.name
     end)
 
-    -- Scroll: se ven 4 filas; con el cursor en la 5ª se desplaza una fila.
-    -- Los índices (selectedIndex/confirmedIndex) son absolutos, filas 1..5.
+    -- Scroll: 4 rows show; with the cursor on the 5th it scrolls one row.
+    -- The indices (selectedIndex/confirmedIndex) are absolute, rows 1..5.
     local scroll = math.max(0, selectedIndex.y - 4)
 
-    -- Dibujar ítems filtrados
+    -- Draw the filtered items
     local activeItem, visibleCount = nil, 0
     for i, item in ipairs(items) do
         -- Show UNEQUIP type only if equipSlot was provided
@@ -307,7 +307,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
                 end
             end
 
-            -- Verificar selección
+            -- Check the selection
             if (selectedIndex.x == col + 1 and selectedIndex.y == row + 1) or
                (confirmedIndex and confirmedIndex.x == col + 1 and confirmedIndex.y == row + 1) then
                 activeItem = item.data
@@ -317,7 +317,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         end
     end
 
-    -- Dibujar selectores (solo si su fila está a la vista)
+    -- Draw the selectors (only if their row is in view)
     if visibleCount > 0 then
         local function drawSel(index, frame)
             local screenRow = index.y - 1 - scroll
@@ -330,7 +330,7 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         if confirmedIndex then drawSel(confirmedIndex, 1) end
     end
 
-    -- Flechas de scroll en la franja negra bajo la rejilla, si hay filas ocultas
+    -- Scroll arrows in the black strip under the grid, if there are hidden rows
     local totalRows = math.ceil(visibleCount / 5)
     if scroll > 0 then
         videoPrincipal:FillTriangle(vec2(28, 56), vec2(26, 58), vec2(30, 58), color.white)
@@ -339,9 +339,9 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
         videoPrincipal:FillTriangle(vec2(34, 56), vec2(38, 56), vec2(36, 58), color.white)
     end
 
-    -- Detalles del ítem activo: nombre (68,8) y descripción en la columna derecha (4 líneas
-    -- de 15 desde y=24) y, en la franja inferior (y=53..63), el precio con su moneda (x 2..25)
-    -- y, si la descripción no cabe, su resto en una línea de 21 (x=42, tras las flechas)
+    -- Details of the active item: name (68,8) and description in the right column (4 lines
+    -- of 15 from y=24) and, in the bottom strip (y=53..63), the price with its coin (x 2..25)
+    -- and, if the description does not fit, the rest in one line of 21 (x=42, after the arrows)
     if activeItem then
         local desc = self:ItemEffects(player, activeItem) or Lang:T(activeItem.description or "")
         self:Tprint(videoPrincipal, vec2(68, 8), gameFontAlter1, nil, nil, nil, self:ItemLabel(player, activeItem.name), nil, 15)
@@ -352,14 +352,14 @@ function Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, conf
     end
 end
 
--- Moneda (guiIcons 2,2) y la cantidad a su derecha, en (x, y)
+-- Coin (guiIcons 2,2) and the amount to its right, at (x, y)
 function Utils:PrintPrice(amount, x, y)
     videoPrincipal:DrawSprite(vec2(x, y), guiIcons, 2, 2, color.white, color.clear)
     self:Tprint(videoPrincipal, vec2(x + 10, y + 1), gameFontAlter1, nil, nil, nil, tostring(amount))
 end
 
--- Texto partido en dos zonas: hasta maxLines líneas de width caracteres en pos y el resto,
--- en una línea de width2, en pos2 (la franja inferior de video1). Si aún sobra, "..." al final.
+-- Text split into two zones: up to maxLines lines of width characters at pos and the rest,
+-- in one line of width2, at pos2 (the bottom strip of video1). If there is still more, "..." at the end.
 function Utils:PrintSplitText(text, pos, width, maxLines, pos2, width2, font, col)
     local lines = {}
     for line in self:WrapText(Lang:T(text or ""), width):gmatch("[^\n]+") do
@@ -385,11 +385,11 @@ end
 -- playersheet print
 
 function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, showSubStats)
-    -- Configuración inicial
+    -- Initial setup
     videoPrincipal:Clear(color.black)
     videoPrincipal:DrawSprite(vec2(0, 0), guiPlayerSheet, Lang.index, 0, color.white, color.clear)
 
-    -- Definición de slots y posiciones
+    -- Slot and position definitions
     local slots = {
         lHand = {pos = vec2(2, 2), defaultSpr = {0,1}}, 
         head = {pos = vec2(15, 2), defaultSpr = {1,1}},
@@ -400,7 +400,7 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         feet = {pos = vec2(15, 28), defaultSpr = {5,1}}
     }
 
-    -- Dibujar equipo con verificación de nil
+    -- Draw the gear with a nil check
     for slotName, slot in pairs(slots) do
         local itemName = player.equipment[slotName]
         if itemName then
@@ -415,13 +415,13 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         end
     end
 
-    -- Resto del método permanece igual...
+    -- The rest of the method stays the same...
     local statPos = {
         strength = vec2(96,0), agility = vec2(96,8), dexterity = vec2(96,16),
         intelligence = vec2(96,24), vitality = vec2(96,32)
     }
 
-    -- Dibujar selectores
+    -- Draw selectors
     local function drawSel(pos, frame, isStat)
         local offset = isStat and vec2(1,0) or vec2(2,2)
         videoPrincipal:DrawSprite(pos - offset, guiSelectors, frame, isStat and 2 or 1, color.white, color.clear)
@@ -445,14 +445,14 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         end
     end
 
-    -- Mostrar info del equipo seleccionado
+    -- Show the info of the selected gear
     if selEqIndex and not selStatIndex and not showSubStats then
         local itemName = player.equipment[selEqIndex]
         if itemName then
             local data = self:GetItemData(itemName)
             if data then
-                -- Nombre (1,39) y efectos: una línea de 15 en el panel (y=46) y el resto en
-                -- la franja inferior, a todo lo ancho (y=55, 31 caracteres)
+                -- Name (1,39) and effects: one line of 15 in the panel (y=46) and the rest in
+                -- the bottom strip, full width (y=55, 31 characters)
                 self:Tprint(videoPrincipal, vec2(1,39), gameFont, nil,nil,nil, self:ItemLabel(player, data.name), nil, 15)
                 local effects = self:ItemEffects(player, data) or "No special effects"
                 self:PrintSplitText(effects, vec2(1, 46), 15, 1, vec2(1, 55), 31, gameFontAlter1)
@@ -472,7 +472,7 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         self:Tprint(videoPrincipal, vec2(x, stat[3]), gameFontAlter1, nil,nil,nil, tostring(stat[1]))
     end
 
-    -- Info jugador
+    -- Player info
     local function printNum(val, x, y)
         local str = tostring(val)
         local adjX = val < 10 and x or (val < 100 and x-4 or (val < 1000 and x-8 or x-12))
@@ -482,13 +482,13 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
     printNum(player.level, 115,1)
     printNum(player.points, 115,9)
     printNum(player.gold, 115,16)
-    -- EXP: la actual alineada a la derecha justo antes de la barra (x=94) y la objetivo a la
-    -- izquierda justo despues (x=99), creciendo hacia la derecha (4 cifras llegan a x=115)
+    -- EXP: the current one right aligned just before the bar (x=94) and the target to the
+    -- left just after it (x=99), growing to the right (4 digits reach x=115)
     local expStr = tostring(player.exp)
     self:Tprint(videoPrincipal, vec2(94 - #expStr * 4, 44), gameFontAlter1, nil,nil,nil, expStr)
     self:Tprint(videoPrincipal, vec2(99, 44), gameFontAlter1, nil,nil,nil, tostring(player.expToNextLevel))
 
-    -- Botones de mejora
+    -- Upgrade buttons
     if player.points > 0 then
         for _, pos in pairs(statPos) do
             videoPrincipal:DrawSprite(pos+vec2(0,1), guiIcons, 5,0, color.white, color.clear)
@@ -506,12 +506,12 @@ function Utils:PrintSubStats(player)
         self:Tprint(videoPrincipal, vec2(x-(#s-1)*4,y), gameFontAlter1,nil,nil,nil,s)
     end
     
-    -- Izquierda
+    -- Left
     local s = player.subStats
     ps(s.attack,50,2) ps(s.mAttack,50,10) ps(s.defense,50,18)
     ps(s.mDefense,50,26) ps(s.speed,50,34) ps(s.dodge,50,42)
     
-    -- Derecha
+    -- Right
     ps(s.hit,115,2) ps(s.crit,115,10) ps(s.healthRegen,115,18)
     ps(s.manaRegen,115,26) ps(s.hungerDecay,115,34) ps(s.sleepDecay,115,42)
 end
@@ -519,13 +519,13 @@ end
 ---------------------------------------------------------------------------
 -- options system
 
--- Lista de opciones (icono logIcons 5 = seleccionada, 4 = no) en filas de 8 px desde y=2.
--- Si no caben todas en la pantalla, se desplaza para que la seleccionada siempre se vea
--- y pinta flechas a la derecha (arriba/abajo) cuando hay opciones ocultas.
+-- Option list (logIcons icon 5 = selected, 4 = not) in 8 px rows from y=2.
+-- If they do not all fit on the screen, it scrolls so the selected one always shows
+-- and draws arrows on the right (up/down) when there are hidden options.
 local OPTION_ROW_H = 8
-local ARROW_COLOR = Color(249, 194, 43)   -- amarillo de Resurrect 64
+local ARROW_COLOR = Color(249, 194, 43)   -- Resurrect 64 yellow
 
--- Nombre traducido de un item con su nivel de forja: "Sword +2" (o solo "Sword")
+-- Translated name of an item with its forge level: "Sword +2" (or just "Sword")
 function Utils:ItemLabel(player, name)
     local level = player and player.ForgeLevel and player:ForgeLevel(name) or 0
     local label = Lang:T(name)
@@ -533,14 +533,16 @@ function Utils:ItemLabel(player, name)
     return label
 end
 
--- Efectos de un item para los paneles de detalle, con el bonus de forja al final
--- ("3 DMG, 2 DMG" en una Sword +2). nil si no tiene ninguno
+-- An item's effects for the detail panels, with the forge bonus at the end
+-- ("3 DMG, 2 DMG" on a Sword +2). nil if it has none
 function Utils:ItemEffects(player, data)
     local tags = {}
     for _, t in ipairs(data.effectTags or {}) do table.insert(tags, t) end
     local field, level = nil, 0
     if player and player.ForgeBonus then field, level = player:ForgeBonus(data) end
     if field then table.insert(tags, "+"..level..(field == "attack" and " DMG" or " DEF")) end
+    local gemTag = player and player.GemTag and player:GemTag(data)
+    if gemTag then table.insert(tags, gemTag) end
     if #tags == 0 then return nil end
     return Lang:Tags(tags)
 end
@@ -558,12 +560,12 @@ function Utils:ShowOptions(chip, options, selectedIndex)
         local i = row + offset
         local option = options[i]
         local iconX = (i == selectedIndex) and 5 or 4
-        -- suffix (opcional, sin traducir): el "+2" de la forja detras del nombre traducido
+        -- suffix (optional, untranslated): the forge "+2" after the translated name
         local text = option.suffix and (Lang:T(option.text)..option.suffix) or option.text
         self:Tprint(chip, vec2(2, 2 + (row - 1) * OPTION_ROW_H), gameFont, logIcons, iconX, 0, text)
     end
 
-    -- Flechas de scroll (triángulos de 5 px de ancho en el borde derecho)
+    -- Scroll arrows (5 px wide triangles on the right edge)
     local ax = chip.Width - 7
     if offset > 0 then
         chip:FillTriangle(vec2(ax + 2, 1), vec2(ax, 4), vec2(ax + 4, 4), ARROW_COLOR)
@@ -582,10 +584,10 @@ function Utils:GetItemOptions(itemData)
         table.insert(options, {text = "Drop", action = "drop"})
     elseif itemData.type == "consumable" then
         table.insert(options, {text = "Use", action = "use"})
-        table.insert(options, {text = "Recipes", action = "recipes"})  -- Nueva opción
+        table.insert(options, {text = "Recipes", action = "recipes"})  -- New option
         table.insert(options, {text = "Drop", action = "drop"})
     else -- misc
-        table.insert(options, {text = "Recipes", action = "recipes"})  -- Nueva opción
+        table.insert(options, {text = "Recipes", action = "recipes"})  -- New option
         table.insert(options, {text = "Drop", action = "drop"})
     end
     
@@ -595,11 +597,11 @@ end
 ---------------------------------------------------------------------------
 -- recipes system
 
--- Primero añadimos el método ParseIngredients a Utils
+-- First we add the ParseIngredients method to Utils
 function Utils:ParseIngredients(ingredients)
     local parsed = {}
     for _, ing in ipairs(ingredients) do
-        -- El formato es "1 Item Name" o "2 Item Name" etc
+        -- The format is "1 Item Name" or "2 Item Name" etc
         local quantity, itemName = ing:match("(%d+) (.+)")
         if quantity and itemName then
             table.insert(parsed, {
@@ -611,8 +613,8 @@ function Utils:ParseIngredients(ingredients)
     return parsed
 end
 
--- Recetas del menú: todas, o solo las que usan selectedItem (como ingrediente o herramienta).
--- La usan PrintRecipes y GameController (Z y la cruceta), para que el índice coincida.
+-- Recipes of the menu: all of them, or only those that use selectedItem (as ingredient or tool).
+-- Used by PrintRecipes and GameController (Z and the D-pad), so the index matches.
 function Utils:FilterRecipes(player, selectedItem)
     if not selectedItem then return player.recipes end
     local list = {}
@@ -626,8 +628,8 @@ function Utils:FilterRecipes(player, selectedItem)
     return list
 end
 
--- Huecos de una receta, en orden de izquierda a derecha (los recorre el cursor de ítem):
--- ingredientes (x = 12, 36, 60), resultado (x = 12 + 24*n) y herramienta (x = 113), si la hay.
+-- Slots of a recipe, in order from left to right (walked by the item cursor):
+-- ingredients (x = 12, 36, 60), result (x = 12 + 24*n) and tool (x = 113), if any.
 function Utils:RecipeSlots(recipe)
     local slots = {}
     local ingredients = self:ParseIngredients(recipe.ingredients)
@@ -641,12 +643,12 @@ function Utils:RecipeSlots(recipe)
     return slots
 end
 
--- Menú de recetas (video1, tapa el HUD). Se ven 3 recetas en filas de 15 px (y = 2, 17, 32):
---   marcador (x=1), ingredientes con "+", "=" y el resultado; tras una raya de puntos (x=106),
---   la herramienta (x=113). Bajo cada ingrediente y la herramienta, check verde o cruz roja.
---   itemIndex: hueco apuntado de la receta seleccionada (cursor amarillo, izquierda y derecha).
---   Franja inferior (raya en y=49, texto en y=54): nombre del hueco apuntado y, a la derecha,
---   "tienes/necesitas" (ingrediente), sus efectos (resultado) o si llevas la herramienta.
+-- Recipe menu (video1, covers the HUD). 3 recipes show in 15 px rows (y = 2, 17, 32):
+--   marker (x=1), ingredients with "+", "=" and the result; after a dotted line (x=106),
+--   the tool (x=113). Under each ingredient and the tool, a green check or a red cross.
+--   itemIndex: targeted slot of the selected recipe (yellow cursor, left and right).
+--   Bottom strip (line at y=49, text at y=54): name of the targeted slot and, on the right,
+--   "have/need" (ingredient), its effects (result) or whether you carry the tool.
 local RECIPE_CURSOR = Color(249, 194, 43)
 local RECIPE_LINE = Color(62, 53, 70)
 function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex, scrollOffset, itemIndex)
@@ -685,8 +687,8 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
             for k, slot in ipairs(slots) do
                 local data = self:GetItemData(slot.name)
                 if slot.kind == "ingredient" then
-                    -- "+" entre ingredientes y "=" antes del resultado (cada uno por separado:
-                    -- WrapText junta los espacios)
+                    -- "+" between ingredients and "=" before the result (each one apart:
+                    -- WrapText joins the spaces)
                     local nextKind = slots[k + 1] and slots[k + 1].kind
                     self:Tprint(videoChip, vec2(slot.x + 15, y), gameFont, nil, nil, nil, nextKind == "ingredient" and "+" or "=")
                 elseif slot.kind == "tool" then
@@ -702,9 +704,11 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
                     end
                 elseif slot.kind == "tool" then
                     mark(slot.x, y, have(slot.name) > 0)
+                elseif slot.kind == "result" and (recipe.yield or 1) > 1 then
+                    self:Tprint(videoChip, vec2(slot.x, y + 6), gameFontAlter1Shadow, nil, nil, nil, tostring(recipe.yield))
                 end
 
-                -- Cursor de ítem: cuatro esquinas alrededor del sprite, en la receta seleccionada
+                -- Item cursor: four corners around the sprite, in the selected recipe
                 if i == selectedRecipeIndex and k == math.max(1, math.min(#slots, itemIndex or 1)) then
                     selectedSlot = slot
                     local x0, y0, x1, y1 = slot.x - 2, y - 3, slot.x + 9, y + 8
@@ -717,7 +721,7 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
         end
     end
 
-    -- Flechas de scroll a la derecha si hay recetas fuera de la vista
+    -- Scroll arrows on the right if there are recipes out of view
     if scrollOffset > 0 then
         videoChip:FillTriangle(vec2(124, 2), vec2(122, 4), vec2(126, 4), color.white)
     end
@@ -725,7 +729,7 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
         videoChip:FillTriangle(vec2(122, 44), vec2(126, 44), vec2(124, 46), color.white)
     end
 
-    -- Franja inferior: el hueco apuntado
+    -- Bottom strip: the targeted slot
     videoChip:DrawLine(vec2(2, 49), vec2(125, 49), RECIPE_LINE)
     if selectedSlot then
         local name = Lang:T(selectedSlot.name)
@@ -741,7 +745,7 @@ function Utils:PrintRecipes(player, videoChip, selectedItem, selectedRecipeIndex
             local data = self:GetItemData(selectedSlot.name)
             info = data and self:ItemEffects(player, data) or nil
         end
-        -- Nombre a la izquierda; la info a la derecha, recortada para no pisarlo
+        -- Name on the left; the info on the right, trimmed so it does not overlap it
         local room = 30 - #name
         if info and room >= 3 then
             if #info > room then info = info:sub(1, room - 2) .. ".." end
@@ -764,17 +768,17 @@ function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
         videoPrincipal:Clear(color.black)
     end
     
-    -- Pintar fondo del skill tree
+    -- Draw the skill tree background
     videoPrincipal:DrawSprite(vec2(0, 0), guiSkillList, Lang.index, 0, color.white, color.clear)
     
     scrollOffset = scrollOffset or 0
     
-    -- Pintar las skills de los 5 árboles (cada una en su treeColumn)
+    -- Draw the skills of the 5 trees (each one in its treeColumn)
     for _, skillData in ipairs(BD.skills) do
         self:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)
     end
     
-    -- Pintar info de la skill seleccionada
+    -- Draw the info of the selected skill
     if selectedSkillId then
         -- Find skill data directly from BD.skills
         local skillData = nil
@@ -791,25 +795,25 @@ function Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)
     end
 end
 
--- Color del marco de skill aprendida por árbol: columna de guiSelectors en la fila 3
--- (1 naranja, 2 morado, 3 azul, 4 rosa, 5 verde)
+-- Frame colour of a learned skill per tree: guiSelectors column in row 3
+-- (1 orange, 2 purple, 3 blue, 4 pink, 5 green)
 local TREE_SELECTOR_COL = { physical = 1, rogue = 2, magic = 3, control = 4, survival = 5 }
 
 function Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)
     local col = skillData.treeColumn
     local row = skillData.gridRow - scrollOffset
     
-    -- Solo pintar si está visible (filas 0-4)
+    -- Only draw if visible (rows 0-4)
     if row < 0 or row > 4 then return end
     
-    -- Posiciones base
+    -- Base positions
     local selectorX = 1 + (col * 12)
     local selectorY = 1 + (row * 12)
     local iconX = 3 + (col * 12)
     local iconY = 3 + (row * 12)
     
-    -- Aprendida / aprendible: la misma regla que al pulsar Z (Skill:CanLearnSkill),
-    -- que exige la cadena entera de skills previas hasta la primera del árbol
+    -- Learned / learnable: the same rule as pressing Z (Skill:CanLearnSkill),
+    -- which requires the whole chain of previous skills up to the first of the tree
     local isLearned = Skill:IsLearned(player, skillData.id)
     local canLearn = isLearned or Skill:CanLearnSkill(player, skillData.id)
 
@@ -876,7 +880,7 @@ function Utils:DrawSkillInfo(skillData, player)
         self:Tprint(videoPrincipal, vec2(costX, 16), gameFontAlter1, nil, nil, nil, costStr)
     end
 
-    -- Coste en puntos de skill (abajo del panel), solo si aún no está aprendida
+    -- Cost in skill points (at the bottom of the panel), only if not learned yet
     local learned = false
     for _, id in ipairs(player.skills) do
         if id == skillData.id then learned = true break end
@@ -887,15 +891,15 @@ function Utils:DrawSkillInfo(skillData, player)
     end
 end
 
--- Pantalla de combate (encima del fondo). Hasta 3 enemigos repartidos cada 40 px:
--- corazón y HP en y=15, sprite 16x16 en y=25 (los pies en y=40, sobre el suelo del fondo)
--- e iconos de estado en y=43. La zona libre entre las dos barras del HUD es y=13..52.
--- targetIndex: enemigo apuntado (flechas parpadeantes a los lados) o nil si no se está eligiendo.
--- Ojo: la barra de estados del HUD (guiPlayerConstants) tapa y=0..12 y se pinta después,
--- así que nada del combate puede ir por encima de y=13.
-local CURSOR_COLOR = Color(249, 194, 43)   -- amarillo de Resurrect 64
+-- Combat screen (over the background). Up to 3 enemies spread every 40 px:
+-- heart and HP at y=15, 16x16 sprite at y=25 (feet at y=40, on the background's floor)
+-- and status icons at y=43. The free zone between the two HUD bars is y=13..52.
+-- targetIndex: targeted enemy (blinking arrows on the sides) or nil if not choosing.
+-- Careful: the HUD status bar (guiPlayerConstants) covers y=0..12 and is drawn afterwards,
+-- so nothing of the combat can go above y=13.
+local CURSOR_COLOR = Color(249, 194, 43)   -- Resurrect 64 yellow
 local HIT_TINT = Color(255, 70, 70)
-Utils.ENEMY_Y = 33   -- y del sprite del enemigo (y del NPC en escena): pies (fila 14-15) en el suelo del fondo (y~47)
+Utils.ENEMY_Y = 33   -- y of the enemy sprite (and of the NPC in a scene): feet (rows 14-15) on the background's floor (y~47)
 
 function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)
     -- Don't clear - background is already drawn in update()
@@ -903,14 +907,14 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
     if n == 0 then return end
 
     local blink = math.floor(gdt.CPU0.Time * 4) % 2 == 0
-    local maxStatus = (n > 1) and 3 or 6   -- con varios enemigos, 3 iconos (30 px) para no pisar al vecino
+    local maxStatus = (n > 1) and 3 or 6   -- with several enemies, 3 icons (30 px) so as not to overlap the neighbour
 
     for i, enemy in ipairs(enemies) do
         local x = self:EnemySlotX(i, n)
         local y = self.ENEMY_Y
 
         if enemy.health > 0 then
-            -- Sprite: tinte de la variante; al recibir un golpe, rojo y temblor de 1 px
+            -- Sprite: the variant's tint; on taking a hit, red and a 1 px shake
             local tint = color.white
             if enemy.tint then
                 tint = Color(enemy.tint[1], enemy.tint[2], enemy.tint[3])
@@ -922,14 +926,14 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
             end
             videoPrincipal:DrawSprite(vec2(sx, y), enemySpr, (enemy.spriteCol or 0) + enemyFrame, enemy.spriteRow, tint, color.clear)
 
-            -- Corazón y HP encima del sprite (y-9) y, sobre ellos, buffs y debuffs (y-17 = 16,
-            -- justo bajo la barra de estados del jugador)
+            -- Heart and HP above the sprite (y-9) and, above them, buffs and debuffs (y-17 = 16,
+            -- just under the player's status bar)
             videoPrincipal:DrawSprite(vec2(x - 4, y - 9), guiIcons, 0, 0, color.white, color.clear)
             self:Tprint(videoPrincipal, vec2(x + 4, y - 9), gameFont, nil, nil, nil, tostring(enemy.health))
             self:DrawEnemyStatusRow(enemy, x - 4, y - 17, maxStatus)
 
-            -- Objetivo: "> sprite <", dos flechas de 4x8 px a 2 px del sprite, centradas en su altura.
-            -- Columna k (0 = la más lejana): alto 8 - 2k. Con 3 enemigos (x = 16, 56, 96) caben sin tocarse.
+            -- Target: "> sprite <", two 4x8 px arrows 2 px from the sprite, centred on its height.
+            -- Column k (0 = the farthest): height 8 - 2k. With 3 enemies (x = 16, 56, 96) they fit without touching.
             if targetIndex == i and blink then
                 for k = 0, 3 do
                     local y0, y1 = y + 4 + k, y + 11 - k
@@ -939,9 +943,9 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
             end
         end
 
-        -- Número flotante (daño en rojo, curación en verde): sube unos 8 px mientras dura,
-        -- sobre el sprite (de y+8 a y), siempre por debajo de la barra del HUD
-        -- Se pinta también si el enemigo acaba de morir, para ver el golpe final
+        -- Floating number (damage in red, healing in green): rises about 8 px while it lasts,
+        -- over the sprite (from y+8 to y), always below the HUD bar
+        -- Also drawn if the enemy has just died, to see the final blow
         if enemy.popup then
             local p = enemy.popup
             local rise = math.min(8, math.floor((0.9 - p.timer) * 9))
@@ -952,8 +956,8 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
     end
 end
 
--- Fila de iconos de estado de un enemigo: primero buffs y luego debuffs, en orden alfabético
--- (estable entre ticks). Turnos restantes en (+5,+4); 999 = permanente, sin número.
+-- Row of an enemy's status icons: buffs first and then debuffs, in alphabetical order
+-- (stable between ticks). Turns left at (+5,+4); 999 = permanent, no number.
 function Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
     local list = {}
@@ -982,31 +986,31 @@ function Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)
     end
 end
 
--- x del enemigo i de n en la pantalla de combate (sprite 16x16 en y=ENEMY_Y).
--- n cuenta también los muertos, que no se quitan de la lista.
+-- x of enemy i of n on the combat screen (16x16 sprite at y=ENEMY_Y).
+-- n also counts the dead, who are not removed from the list.
 function Utils:EnemySlotX(i, n)
     return math.floor(56 + (i - (n + 1) / 2) * 40)
 end
 
 ---------------------------------------------------------------------------
--- Efectos de skill (vfxSprites.png, celdas 16x16, 4 frames seguidos por efecto)
--- Sobre un enemigo: se pintan encima de su sprite (x, ENEMY_Y).
--- Propios: franja de chispas justo encima del HUD inferior (y 41..52) y una
--- etiqueta centrada en y=45 con la cura (+N, verde) y el buff ganado (icono + nombre).
+-- Skill effects (vfxSprites.png, 16x16 cells, 4 frames in a row per effect)
+-- On an enemy: drawn over its sprite (x, ENEMY_Y).
+-- On self: strip of sparks just above the bottom HUD (y 41..52) and a
+-- label centred at y=45 with the healing (+N, green) and the buff gained (icon + name).
 
 local VFX = {
-    slash = {col = 0, row = 0},  -- tajo
-    smash = {col = 4, row = 0},  -- impacto
-    stab  = {col = 8, row = 0},  -- estocada
-    fire  = {col = 0, row = 1},  -- explosión
-    bolt  = {col = 4, row = 1},  -- rayo
-    ice   = {col = 8, row = 1},  -- esquirlas de hielo
-    fog   = {col = 12, row = 1}, -- espiral (control)
-    aura  = {col = 0, row = 2},  -- chispas que suben (propio, se tiñe)
-    heal  = {col = 4, row = 2},  -- cruces verdes (propio)
+    slash = {col = 0, row = 0},  -- slash
+    smash = {col = 4, row = 0},  -- impact
+    stab  = {col = 8, row = 0},  -- thrust
+    fire  = {col = 0, row = 1},  -- explosion
+    bolt  = {col = 4, row = 1},  -- lightning
+    ice   = {col = 8, row = 1},  -- ice shards
+    fog   = {col = 12, row = 1}, -- spiral (control)
+    aura  = {col = 0, row = 2},  -- rising sparks (on self, tinted)
+    heal  = {col = 4, row = 2},  -- green crosses (self)
 }
-local VFX_FRAME_TIME = 0.08      -- golpe sobre enemigo: 4 frames = 0,32 s
-local SELF_FRAME_TIME = 0.1      -- franja propia: bucle de 4 frames
+local VFX_FRAME_TIME = 0.08      -- hit on an enemy: 4 frames = 0.32 s
+local SELF_FRAME_TIME = 0.1      -- self strip: 4 frame loop
 local SELF_DURATION = 1.2
 
 local activeVfx = {}             -- {name, x, y, t, tint}
@@ -1018,7 +1022,7 @@ local function VfxTint(skillData)
     return color.white
 end
 
--- Efecto de una skill: vfx explícito o uno según su tipo
+-- A skill's effect: explicit vfx or one by its type
 local function VfxName(skillData)
     if skillData.vfx and VFX[skillData.vfx] then return skillData.vfx end
     if skillData.target == "self" then return skillData.healPercent and "heal" or "aura" end
@@ -1027,9 +1031,9 @@ local function VfxName(skillData)
     return "fog"
 end
 
--- Lanza los efectos de una skill ya resuelta.
--- enemies: lista completa del combate; targets: los enemigos a los que se lanzó;
--- healAmount: vida recuperada (o nil).
+-- Spawns the effects of an already resolved skill.
+-- enemies: the full combat list; targets: the enemies it was cast at;
+-- healAmount: health recovered (or nil).
 function Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)
     if not skillData then return end
     local name, tint = VfxName(skillData), VfxTint(skillData)
@@ -1055,7 +1059,7 @@ function Utils:ClearVfx()
     selfVfx = nil
 end
 
--- Avanza los temporizadores (siempre, aunque haya un menú encima)
+-- Advances the timers (always, even with a menu on top)
 function Utils:UpdateVfx(dt)
     for i = #activeVfx, 1, -1 do
         local v = activeVfx[i]
@@ -1068,7 +1072,7 @@ function Utils:UpdateVfx(dt)
     end
 end
 
--- Pinta los efectos en video1 (después del combate y antes del HUD)
+-- Draws the effects on video1 (after the combat and before the HUD)
 function Utils:DrawVfx()
     for _, v in ipairs(activeVfx) do
         local def = VFX[v.name]
@@ -1079,13 +1083,13 @@ function Utils:DrawVfx()
     if selfVfx then
         local def = VFX[selfVfx.name]
         local base = math.floor(selfVfx.t / SELF_FRAME_TIME)
-        -- 8 copias a lo ancho, cada una desfasada, para que no se vea la repetición
+        -- 8 copies across, each one offset, so the repetition does not show
         for k = 0, 7 do
             local frame = (base + k * 3) % 4
             videoPrincipal:DrawSprite(vec2(k * 16, 37), vfxSpr, def.col + frame, def.row, selfVfx.tint, color.clear)
         end
 
-        -- Etiqueta centrada: "+N" en verde y, si hay buff, su icono y nombre en amarillo
+        -- Centred label: "+N" in green and, if there is a buff, its icon and name in yellow
         local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
         local healTxt = selfVfx.heal and ("+"..selfVfx.heal) or nil
         local buffData = selfVfx.buff and CombatSystem.StatusEffects[selfVfx.buff] or nil
@@ -1105,7 +1109,7 @@ function Utils:DrawVfx()
     end
 end
 
--- video3 mientras se elige objetivo: nombre, vida y controles
+-- video3 while choosing a target: name, health and controls
 function Utils:PrintTargetSelection(enemy)
     videoOptions:Clear(color.black)
     if not enemy then return end
@@ -1116,18 +1120,18 @@ function Utils:PrintTargetSelection(enemy)
     self:Tprint(videoOptions, vec2(2, 26), gameFont, nil, nil, nil, "Z: OK  X: Back")
 end
 
--- video3 mientras el juego espera Z para seguir: botón Z parpadeante y "Continue"
+-- video3 while the game waits for Z to go on: blinking Z button and "Continue"
 ---------------------------------------------------------------------------
--- NPCs y tienda (guiTrader: celda 0 = pantalla de la tienda, celda 1 = placas del NPC)
+-- NPCs and shop (guiTrader: cell 0 = shop screen, cell 1 = NPC plates)
 
 local guiTrader = rom.User.SpriteSheets["Img/GUI/guiTrader.png"]
-local TAB_FILL = Color(62, 53, 70)        -- fondo de la pestaña activa (#3e3546)
-local TAB_CURSOR = Color(249, 194, 43)    -- marco amarillo de la pestaña con el cursor
-local TAB_OFF = Color(140, 140, 140)      -- texto de la pestaña inactiva
-local SOLD_OUT = Color(60, 60, 60)        -- ítem agotado en la rejilla de compra
-local SOLD_OUT_X = Color(232, 59, 59)     -- aspa roja sobre el agotado (#e83b3b)
+local TAB_FILL = Color(62, 53, 70)        -- background of the active tab (#3e3546)
+local TAB_CURSOR = Color(249, 194, 43)    -- yellow frame of the tab with the cursor
+local TAB_OFF = Color(140, 140, 140)      -- text of the inactive tab
+local SOLD_OUT = Color(60, 60, 60)        -- sold out item in the buy grid
+local SOLD_OUT_X = Color(232, 59, 59)     -- red cross over the sold out one (#e83b3b)
 
--- Primeras maxLines líneas de un texto partido a maxChars caracteres
+-- First maxLines lines of a text split at maxChars characters
 local function WrappedLines(self, text, maxChars, maxLines)
     local lines = {}
     for line in self:WrapText(text or "", maxChars):gmatch("[^\n]+") do
@@ -1137,37 +1141,37 @@ local function WrappedLines(self, text, maxChars, maxLines)
     return lines
 end
 
--- NPC de la escena encima del fondo (video1), como un enemigo en combate: sprite en
--- (56,ENEMY_Y), con los pies en el suelo. Arriba, bajo la barra del HUD (y=13..23), tres placas
--- de guiTrader celda 1: tu oro (x 0..28, moneda en 3), el nombre centrado (x 30..97) y el oro
--- del NPC (x 99..127, moneda en 102). Tu oro en blanco y el suyo en amarillo.
--- Va antes del HUD (guiPlayerConstants), que se pinta encima.
+-- The scene's NPC over the background (video1), like an enemy in combat: sprite at
+-- (56,ENEMY_Y), with its feet on the floor. Above, under the HUD bar (y=13..23), three plates
+-- from guiTrader cell 1: your gold (x 0..28, coin at 3), the centred name (x 30..97) and the
+-- NPC's gold (x 99..127, coin at 102). Your gold in white and theirs in yellow.
+-- Goes before the HUD (guiPlayerConstants), which is drawn on top.
 function Utils:PrintNpcScene(npc, npcGold, playerGold, frame)
     videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 1, 0, color.white, color.clear)
     videoPrincipal:DrawSprite(vec2(56, self.ENEMY_Y), BD.sheets.npcs, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
-    -- Nombre centrado en x=64 (4 px por carácter)
+    -- Name centred at x=64 (4 px per character)
     local npcName = Lang:T(npc.name)
     self:Tprint(videoPrincipal, vec2(64 - #npcName * 2, 16), gameFontAlter1, nil, nil, nil, npcName)
     self:Tprint(videoPrincipal, vec2(11, 16), gameFont, nil, nil, nil, tostring(playerGold))
     self:Tprint(videoPrincipal, vec2(110, 16), gameFontAlter1, nil, nil, nil, tostring(npcGold))
 end
 
--- Pantalla de la tienda (video1, tapa el HUD).
+-- Shop screen (video1, covers the HUD).
 --   state: gameState.trader (tab, index, onTabs, scroll, popup)
---   list: Trader:GetList de la pestaña ({name, price, data, owned, left})
---   Al comprar, las celdas muestran las unidades que quedan (left; las fijas no) y las
---   agotadas salen oscuras con un aspa roja; en el panel, "Sold out" en vez del precio.
---   Rejilla 5x3 de celdas de 13 px: ítem en (2+col*13, 14+fila*13), selector en (col*13, 12+fila*13).
---   Panel derecho: retrato (70,8), nombre (89,8), oro del NPC (97,17), ítem (70,29),
---   descripción (70,36) en 2 líneas de 14, precio (78,54) y "xN" que tienes (borde x=126).
---   Pie: "You" (3,55), tu oro (25,55), +N/-N (43,55) y flechas de scroll (x 60..64).
+--   list: Trader:GetList of the tab ({name, price, data, owned, left})
+--   When buying, the cells show the units left (left; not the fixed ones) and the
+--   sold out ones show dark with a red cross; in the panel, "Sold out" instead of the price.
+--   5x3 grid of 13 px cells: item at (2+col*13, 14+row*13), selector at (col*13, 12+row*13).
+--   Right panel: portrait (70,8), name (89,8), NPC gold (97,17), item (70,29),
+--   description (70,36) in 2 lines of 14, price (78,54) and the "xN" you have (edge x=126).
+--   Footer: "You" (3,55), your gold (25,55), +N/-N (43,55) and scroll arrows (x 60..64).
 function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     videoPrincipal:Clear(color.black)
     videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 0, 0, color.white, color.clear)
 
     local selling = state.tab == "sell"
 
-    -- Pestañas BUY / SELL: la activa con fondo y texto amarillo
+    -- BUY / SELL tabs: the active one with a background and yellow text
     if selling then
         videoPrincipal:FillRect(vec2(34, 1), vec2(64, 11), TAB_FILL)
     else
@@ -1184,7 +1188,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
         end
     end
 
-    -- Rejilla de ítems. Gris si no se puede pagar (tú al comprar, el NPC al vender).
+    -- Item grid. Grey if it cannot be paid (you when buying, the NPC when selling).
     local cols, rows = 5, 3
     for row = 0, rows - 1 do
         for col = 0, cols - 1 do
@@ -1208,7 +1212,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
         end
     end
 
-    -- Cursor en la rejilla (en las pestañas parpadea su marco)
+    -- Cursor in the grid (on the tabs its frame blinks)
     local selected = list[state.index]
     if selected and not state.onTabs then
         local i = state.index - 1
@@ -1218,7 +1222,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
         end
     end
 
-    -- Flechas de scroll en el pie si hay filas ocultas
+    -- Scroll arrows in the footer if there are hidden rows
     local totalRows = math.ceil(#list / cols)
     if state.scroll > 0 then
         videoPrincipal:FillTriangle(vec2(62, 55), vec2(60, 57), vec2(64, 57), color.white)
@@ -1227,12 +1231,12 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
         videoPrincipal:FillTriangle(vec2(60, 59), vec2(64, 59), vec2(62, 61), color.white)
     end
 
-    -- Panel del comerciante
+    -- Trader panel
     videoPrincipal:DrawSprite(vec2(70, 8), BD.sheets.npcs, npc.spriteCol + frame, npc.spriteRow, color.white, color.clear)
     self:Tprint(videoPrincipal, vec2(89, 8), gameFontAlter1, nil, nil, nil, npc.name)
     self:Tprint(videoPrincipal, vec2(97, 17), gameFontAlter1, nil, nil, nil, tostring(npcGold))
 
-    -- Ítem seleccionado
+    -- Selected item
     if selected then
         local data = selected.data
         local desc = self:ItemEffects(player, data) or Lang:T(data.description)
@@ -1241,7 +1245,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
             self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, line)
         end
 
-        -- Precio (rojo si quien paga no llega) y cuántos tienes
+        -- Price (red if whoever pays cannot afford it) and how many you have
         local canPay = (selling and npcGold >= selected.price) or (not selling and player.gold >= selected.price)
         if not selling and selected.left == 0 then
             self:Tprint(videoPrincipal, vec2(78, 54), gameFontAlter2, nil, nil, nil, "Sold out")
@@ -1257,7 +1261,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
         end
     end
 
-    -- Pie: tu oro y el último cambio (+N verde al vender, -N rojo al comprar)
+    -- Footer: your gold and the last change (+N green when selling, -N red when buying)
     self:Tprint(videoPrincipal, vec2(3, 55), gameFont, nil, nil, nil, "You")
     self:Tprint(videoPrincipal, vec2(25, 55), gameFontAlter1, nil, nil, nil, tostring(player.gold))
     if state.popup and state.popup.timer > 0 then
@@ -1267,7 +1271,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     end
 end
 
--- Ayuda de la tienda en video3: Z compra o vende, X sale, arriba cambia de pestaña
+-- Shop help on video3: Z buys or sells, X leaves, up changes tab
 function Utils:PrintTraderHint(state)
     videoOptions:Clear(color.black)
     videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
@@ -1286,14 +1290,14 @@ function Utils:PrintContinueHint()
 end
 
 ---------------------------------------------------------------------------
--- Mapa del mundo (tecla M). Los datos y la navegacion estan en WorldMap; aqui solo se pinta.
---   Capas: arte del mapa (128x64), niebla (celdas de 8x8), caminos punteados, iconos (8x8,
---   centrados en x,y), marcador del jugador, esquinas del cursor y rotulos.
-local MAP_KNOWN_TINT = Color(120, 120, 120)  -- lugar revelado pero no visitado
+-- World map (M key). The data and navigation are in WorldMap; here it is only drawn.
+--   Layers: map art (128x64), fog (8x8 cells), dotted paths, icons (8x8,
+--   centred on x,y), player marker, cursor corners and labels.
+local MAP_KNOWN_TINT = Color(120, 120, 120)  -- place revealed but not visited
 local MAP_CURSOR = Color(249, 194, 43)
 local MAP_LABEL_BG = Color(0, 0, 0)
 
--- Rotulo con fondo negro (el texto ya traducido); x se ajusta para que quepa en pantalla
+-- Label with a black background (the text already translated); x is adjusted so it fits on screen
 local function MapLabel(self, x, y, txt)
     local w = #txt * 4
     x = math.max(1, math.min(127 - w, x))
@@ -1301,8 +1305,8 @@ local function MapLabel(self, x, y, txt)
     self:Tprint(videoPrincipal, vec2(x, y), gameFont, nil, nil, nil, txt, color.white, 32)
 end
 
--- Fila de un icono de lugar en C1MapIcons: 0-31 en la fila 0 y desde 32 en la fila 2
--- (la fila 1 es la de "?", el marcador y la niebla)
+-- Row of a place icon in C1MapIcons: 0-31 in row 0 and from 32 in row 2
+-- (row 1 holds the "?", the marker and the fog)
 local function MapIconRow(icon)
     return icon < 32 and 0 or 1 + math.floor(icon / 32)
 end
@@ -1315,7 +1319,7 @@ function Utils:PrintMap(WorldMap, flags, place)
     videoPrincipal:Clear(color.black)
     videoPrincipal:DrawSprite(vec2(0, 0), BD.sheets.maps[map.sheet], map.col, 0, color.white, color.clear)
 
-    -- Niebla: celda tapada si su lugar no esta visitado; borde si toca una despejada
+    -- Fog: cell covered if its place is not visited; edge if it touches a cleared one
     local base = (map.fog == "dark") and 5 or 2
     for cy = 0, 7 do
         for cx = 0, 15 do
@@ -1328,14 +1332,14 @@ function Utils:PrintMap(WorldMap, flags, place)
         end
     end
 
-    -- Estado de cada nodo (una sola vez por frame)
+    -- State of each node (only once per frame)
     local states, byId = {}, {}
     for i, node in ipairs(map.nodes) do
         states[i] = WorldMap:State(flags, map, node)
         byId[node.id] = i
     end
 
-    -- Caminos punteados entre dos lugares visibles, sin pisar los iconos
+    -- Dotted paths between two visible places, without going over the icons
     local pathColor = map.path and Color(map.path[1], map.path[2], map.path[3]) or color.white
     for _, link in ipairs(map.links) do
         local ia, ib = byId[link[1]], byId[link[2]]
@@ -1352,7 +1356,7 @@ function Utils:PrintMap(WorldMap, flags, place)
         end
     end
 
-    -- Iconos: visitado tal cual, revelado oscurecido, cercano como "?"
+    -- Icons: visited as is, revealed darkened, nearby as "?"
     for i, node in ipairs(map.nodes) do
         local state = states[i]
         local pos = vec2(node.x - 4, node.y - 4)
@@ -1365,7 +1369,7 @@ function Utils:PrintMap(WorldMap, flags, place)
         end
     end
 
-    -- Marcador del jugador (con bote) encima de su lugar
+    -- Player marker (bobbing) over their place
     local here = WorldMap:PlayerIndex(view.map, place)
     if here then
         local node = map.nodes[here]
@@ -1373,7 +1377,7 @@ function Utils:PrintMap(WorldMap, flags, place)
         videoPrincipal:DrawSprite(vec2(node.x - 4, node.y - 13 + bob), icons, 1, 1, color.white, color.clear)
     end
 
-    -- Cursor: cuatro esquinas alrededor del icono
+    -- Cursor: four corners around the icon
     local cur = map.nodes[view.cursor]
     if cur then
         local x0, y0, x1, y1 = cur.x - 6, cur.y - 6, cur.x + 5, cur.y + 5
@@ -1383,7 +1387,7 @@ function Utils:PrintMap(WorldMap, flags, place)
         end
     end
 
-    -- Rotulos: nombre del mapa abajo a la izquierda; nombre del lugar apuntado junto a el
+    -- Labels: map name at the bottom left; name of the targeted place next to it
     MapLabel(self, 1, 57, Lang:T(map.name))
     if cur and states[view.cursor] then
         local name = (states[view.cursor] == "near") and "???" or Lang:T(cur.name)
@@ -1392,9 +1396,9 @@ function Utils:PrintMap(WorldMap, flags, place)
     end
 end
 
--- Ayuda del mapa en video3: Z entra (si el lugar tiene mapa y esta visitado), X vuelve o cierra,
--- y el estado del lugar apuntado
--- travel: "go" (Z viaja a ese lugar), "no" (tiene viaje pero ahora no se puede) o nil
+-- Map help on video3: Z enters (if the place has a map and is visited), X goes back or closes,
+-- and the state of the targeted place
+-- travel: "go" (Z travels to that place), "no" (it has travel but not now) or nil
 function Utils:PrintMapHint(WorldMap, flags, place, travel)
     videoOptions:Clear(color.black)
     local view = WorldMap.view
@@ -1408,7 +1412,7 @@ function Utils:PrintMapHint(WorldMap, flags, place, travel)
     videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
     local xText = Lang:T(map.parent and "Back" or "Close")
     self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, xText)
-    -- A: diario de misiones, en la misma fila que X (cabe en los 94 px de las opciones)
+    -- A: quest journal, on the same row as X (fits in the 94 px of the options)
     local ax = 22 + #xText * 4
     videoOptions:DrawSprite(vec2(ax, 15), guiButtons, 1, 0, color.white, color.clear)
     self:Tprint(videoOptions, vec2(ax + 14, 18), gameFont, nil, nil, nil, "Quests")
@@ -1428,12 +1432,12 @@ function Utils:PrintMapHint(WorldMap, flags, place, travel)
     self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil, status)
 end
 
--- Diario de misiones (A en el mapa), en video1.
---   quests: lista de Chapters:Quests ({name, state, hint, place, reward}); index: la seleccionada;
---   scroll: primera fila.
--- Titulo en y=1, 4 filas de 8 px desde y=10 (marcador de opcion del log y nombre en x=11: blanco si
--- esta abierta, verde con check en x=119 si esta hecha y rojo con cruz si ha fallado), raya en y=43
--- y la pista en 2 lineas de 31 en y=46 y 53 (con un marcador de mapa en x=119 si tiene lugar).
+-- Quest journal (A on the map), on video1.
+--   quests: list from Chapters:Quests ({name, state, hint, place, reward}); index: the selected one;
+--   scroll: first row.
+-- Title at y=1, 4 rows of 8 px from y=10 (log option marker and name at x=11: white if
+-- open, green with a check at x=119 if done and red with a cross if failed), line at y=43
+-- and the hint in 2 lines of 31 at y=46 and 53 (with a map marker at x=119 if it has a place).
 Utils.QUEST_ROWS = 4
 local QUEST_GREY = Color(155, 171, 178)
 local QUEST_FONT = { done = gameFontAlter3, failed = gameFontAlter2 }
@@ -1461,7 +1465,7 @@ function Utils:PrintQuests(quests, index, scroll)
             videoPrincipal:DrawSprite(vec2(119, y - 1), guiIcons, 1, 2, color.white, color.clear)
         end
     end
-    -- Flechas si hay mas filas arriba o abajo
+    -- Arrows if there are more rows above or below
     if scroll > 0 then
         videoPrincipal:FillTriangle(vec2(124, 9), vec2(122, 11), vec2(126, 11), color.white)
     end
@@ -1478,9 +1482,9 @@ function Utils:PrintQuests(quests, index, scroll)
     end
 end
 
--- Pista del diario en video3: Z ve el lugar de la mision en el mapa (si lo tiene),
--- X vuelve, A tambien (al mapa), y el recuento de misiones
-function Utils:PrintQuestsHint(quest, openCount, doneCount)
+-- Journal hint on video3: Z shows the quest's place on the map (if it has one),
+-- X goes back, A too (to the map), and the quest count
+function Utils:PrintQuestsHint(quest, openCount, doneCount, aLabel)
     videoOptions:Clear(color.black)
     if quest and quest.place then
         videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
@@ -1489,14 +1493,14 @@ function Utils:PrintQuestsHint(quest, openCount, doneCount)
     videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
     self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, "Back")
     videoOptions:DrawSprite(vec2(64, 15), guiButtons, 1, 0, color.white, color.clear)
-    self:Tprint(videoOptions, vec2(78, 18), gameFont, nil, nil, nil, "Map")
+    self:Tprint(videoOptions, vec2(78, 18), gameFont, nil, nil, nil, aLabel or "Map")
     self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil,
         Lang:F("Open: %s  Done: %s", openCount, doneCount))
 end
 
--- Recompensa de la mision seleccionada, en video2 (el log) mientras el diario esta abierto.
--- Fila 0: rotulo (amarillo "Reward", verde "Received" o rojo "Lost") y, a la derecha, EXP y oro.
--- Filas y=8, 16 y 24: los items (icono 8x8 y nombre; los repetidos, con "x2").
+-- Reward of the selected quest, on video2 (the log) while the journal is open.
+-- Row 0: label (yellow "Reward", green "Received" or red "Lost") and, on the right, EXP and gold.
+-- Rows y=8, 16 and 24: the items (8x8 icon and name; repeats with "x2").
 function Utils:PrintQuestReward(quest)
     videoLogs:Clear(color.black)
     if not quest then return end
@@ -1512,7 +1516,7 @@ function Utils:PrintQuestReward(quest)
         self:Tprint(videoLogs, vec2(1, 10), gameFont, nil, nil, nil, "Unknown", QUEST_GREY)
         return
     end
-    -- EXP y oro alineados a la derecha
+    -- EXP and gold right aligned
     local x = 127
     if reward.gold > 0 then
         local g = tostring(reward.gold)
@@ -1527,7 +1531,7 @@ function Utils:PrintQuestReward(quest)
         x = x - #e * 4
         self:Tprint(videoLogs, vec2(x, 1), gameFont, nil, nil, nil, e)
     end
-    -- Items agrupados por nombre, en el orden en que salen
+    -- Items grouped by name, in the order they come out
     local order, counts = {}, {}
     for _, name in ipairs(reward.items) do
         if not counts[name] then table.insert(order, name) end
@@ -1581,11 +1585,11 @@ function Utils:PrintSkillButtons(player, Skill, skillSpr)
 end
 
 function Utils:PrintDecisionOptions(options, selectedIndex)
-    -- Misma lista que ShowOptions, en video3 (decisiones, tienda y menú de combate)
+    -- Same list as ShowOptions, on video3 (decisions, shop and combat menu)
     self:ShowOptions(gdt.VideoChip2, options, selectedIndex)
 end
 
--- cost: puntos de skill que cuesta (opcional; se muestra en la pregunta)
+-- cost: skill points it costs (optional; shown in the question)
 function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons, cost)
     -- Window position and size
     -- Window: 16,16 to 111,47 (96x32)
@@ -1596,7 +1600,7 @@ function Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiBu
     -- Draw confirmation window (sprite index 0,1 not 0,0)
     videoChip:DrawSprite(vec2(windowX, windowY), guiExtraWindow, 0, 1, color.white, color.clear)
     
-    -- Texto centrado en la ventana de 96 px: "Learn skill? (N pts)" o "Learn skill?"
+    -- Text centred in the 96 px window: "Learn skill? (N pts)" or "Learn skill?"
     local text = Lang:T("Learn skill?")
     if cost then
         text = Lang:F(cost > 1 and "Learn for %s pts?" or "Learn for %s pt?", cost)
@@ -1639,7 +1643,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
     local debuffPositions = {70, 79, 88, 97, 106, 115}
     local debuffNames = {"bleeding", "poison", "burn", "freeze", "paralyze", "confusion"}
     
-    local y = 2  -- Y position for all icons (1 px bajo el borde)
+    local y = 2  -- Y position for all icons (1 px under the border)
     
     -- Draw buffs
     for i, buffName in ipairs(buffNames) do
@@ -1647,7 +1651,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
         if statusData then
             local isActive = player.buffs and player.buffs[buffName] and player.buffs[buffName] > 0
             
-            -- Usar color.white para activos, gris para inactivos
+            -- Use color.white for active ones, grey for inactive ones
             local spriteColor = isActive and color.white or Color(60, 60, 60)
             
             videoPrincipal:DrawSprite(
@@ -1671,7 +1675,7 @@ function Utils:DrawPlayerStatusBar(player, statusIconsSprite)
         if statusData then
             local isActive = player.debuffs and player.debuffs[debuffName] and player.debuffs[debuffName] > 0
             
-            -- Usar color.white para activos, gris para inactivos
+            -- Use color.white for active ones, grey for inactive ones
             local spriteColor = isActive and color.white or Color(60, 60, 60)
             
             videoPrincipal:DrawSprite(

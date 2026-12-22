@@ -4,7 +4,7 @@ local Lang = require("/Scripts/Core/Lang.lua")
 
 local Skill = {}
 
--- Duración por defecto de cada debuff aplicado por una skill
+-- Default duration of each debuff applied by a skill
 local DEBUFF_DURATIONS = {
     bleeding = 3,
     poison = 4,
@@ -26,12 +26,12 @@ function Skill:GetSkillData(skillId)
     return nil
 end
 
--- Puntos de skill que cuesta aprenderla (BD.skills[].skillCost, 1 si no se indica)
+-- Skill points it costs to learn (BD.skills[].skillCost, 1 if not given)
 function Skill:GetCost(skillData)
     return (skillData and skillData.skillCost) or 1
 end
 
--- ¿Tiene aprendida esta skill? (la lista puede venir de un guardado con ids en string)
+-- Has this skill been learned? (the list may come from a save with string ids)
 function Skill:IsLearned(player, skillId)
     for _, learnedId in ipairs(player.skills or {}) do
         if tonumber(learnedId) == skillId then
@@ -41,7 +41,7 @@ function Skill:IsLearned(player, skillId)
     return false
 end
 
--- Primera skill de un árbol (la de gridRow 0): es la raíz que abre todo el árbol
+-- First skill of a tree (the one with gridRow 0): the root that opens the whole tree
 function Skill:GetTreeRoot(tree)
     for _, skill in ipairs(BD.skills) do
         if skill.tree == tree and skill.gridRow == 0 then
@@ -51,9 +51,9 @@ function Skill:GetTreeRoot(tree)
     return nil
 end
 
--- Devuelve la primera skill que falta para poder aprender skillData, o nil si no falta ninguna.
--- Recorre la cadena entera de requiredSkill (no solo la previa directa) y exige siempre la
--- raíz del árbol. Devuelve la más cercana a la raíz, para que el aviso diga por dónde empezar.
+-- Returns the first skill missing to be able to learn skillData, or nil if none is missing.
+-- Walks the whole requiredSkill chain (not only the direct previous one) and always requires the
+-- tree's root. Returns the one closest to the root, so the notice says where to start.
 function Skill:GetMissingPrerequisite(player, skillData)
     local missing = nil
     local visited = {}
@@ -75,7 +75,7 @@ function Skill:GetMissingPrerequisite(player, skillData)
     return missing
 end
 
--- Devuelve canLearn, motivo y, si falta una skill previa, la skill que falta
+-- Returns canLearn, reason and, if a previous skill is missing, the missing skill
 function Skill:CanLearnSkill(player, skillId)
     local skillData = self:GetSkillData(skillId)
     if not skillData then return false, "Skill doesn't exist" end
@@ -84,7 +84,7 @@ function Skill:CanLearnSkill(player, skillId)
         return false, "Already learned"
     end
 
-    -- Skills previas: la cadena entera hasta la primera del árbol
+    -- Previous skills: the whole chain up to the first of the tree
     local missing = self:GetMissingPrerequisite(player, skillData)
     if missing then
         return false, "Missing prerequisite", missing
@@ -119,7 +119,7 @@ function Skill:LearnSkill(player, skillId)
     return true, "Skill learned!"
 end
 
--- Suma el statBonus de una pasiva al jugador (al aprenderla y al cargar partida)
+-- Adds a passive's statBonus to the player (when learning it and when loading a game)
 function Skill:ApplyPassiveBonus(player, skillData)
     if skillData and skillData.type == "passive" and skillData.statBonus then
         for stat, bonus in pairs(skillData.statBonus) do
@@ -169,8 +169,8 @@ end
 
 ---------------------------------------------------------------------------
 -- Skill execution in combat
--- targets: lista de objetivos (vacía para target = "self").
--- CombatSystem:ExecutePlayerAction la construye según skillData.target.
+-- targets: list of targets (empty for target = "self").
+-- CombatSystem:ExecutePlayerAction builds it from skillData.target.
 
 function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
     local skillData = self:GetSkillData(skillId)
@@ -191,8 +191,8 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         Utils:AddLogEntry(log, logIcons, 1, 0, Lang:F("%s used %s!", Lang:T(user.name), Lang:T(skillData.name)))
     end
 
-    -- Golpe a cada objetivo. Las skills sin damageMultiplier (Mind Fog, Dispel) tiran
-    -- igual el acierto y luego aplican solo su efecto.
+    -- Hit on each target. Skills without damageMultiplier (Mind Fog, Dispel) still roll
+    -- the hit and then only apply their effect.
     if skillData.target ~= "self" then
         for _, target in ipairs(targets or {}) do
             if target.health > 0 then
@@ -205,7 +205,7 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         end
     end
 
-    -- Efectos sobre uno mismo
+    -- Effects on self
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
     local healed = nil
     if skillData.healPercent then
@@ -220,7 +220,7 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         user:updateSubStats()
     end
 
-    -- Buff propio (Battle Cry...)
+    -- Self buff (Battle Cry...)
     if skillData.applyBuff then
         CombatSystem:ApplyStatus(user, skillData.applyBuff, skillData.buffDuration or 3)
         local statusData = CombatSystem.StatusEffects[skillData.applyBuff]
@@ -230,11 +230,11 @@ function Skill:UseSkill(user, targets, skillId, log, logIcons, Utils)
         user:updateSubStats()
     end
 
-    -- healed: vida recuperada, para la etiqueta del efecto propio (Utils:SpawnSkillVfx)
+    -- healed: health recovered, for the label of the self effect (Utils:SpawnSkillVfx)
     return true, "Skill executed", healed
 end
 
--- Daño, acierto, crítico y debuff de una skill sobre un solo objetivo
+-- Damage, hit, crit and debuff of a skill on a single target
 function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
     local isPhysical = skillData.damageType == "physical"
     local baseDamage = isPhysical and user.subStats.attack or user.subStats.mAttack
@@ -250,7 +250,7 @@ function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
         totalDamage = totalDamage * 2
     end
 
-    -- Shield / Freeze del objetivo
+    -- The target's Shield / Freeze
     if target.buffs and target.buffs.shield and target.buffs.shield > 0 then
         totalDamage = totalDamage * 0.6
     end
@@ -276,7 +276,7 @@ function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
     end
 end
 
--- Tirada de acierto de una skill (75 + hit - dodge, entre 10 y 95)
+-- Hit roll of a skill (75 + hit - dodge, between 10 and 95)
 function Skill:RollHit(user, target, skillData, log, logIcons, Utils)
     local hitChance = 75 + (user.subStats.hit - target.subStats.dodge)
     hitChance = math.max(10, math.min(95, hitChance))
@@ -288,18 +288,18 @@ function Skill:RollHit(user, target, skillData, log, logIcons, Utils)
     return true
 end
 
--- Skill sin daño sobre un enemigo: acierto y efectos
+-- Skill without damage on an enemy: hit and effects
 function Skill:ApplySkillEffectOnly(user, target, skillData, log, logIcons, Utils)
     if self:RollHit(user, target, skillData, log, logIcons, Utils) then
         self:ApplyRiders(user, target, skillData, log, logIcons, Utils)
     end
 end
 
--- Efectos secundarios tras acertar: robar oro, disipar buffs y debuff
+-- Side effects after hitting: steal gold, dispel buffs and debuff
 function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
     local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 
-    -- Mug: roba la mitad del oro del enemigo, una vez por enemigo (no resta del botin)
+    -- Mug: steals half the enemy's gold, once per enemy (does not take it off the loot)
     if skillData.stealGold and user.gold then
         if target.stolen or (target.goldReward or 0) <= 0 then
             Utils:AddLogEntry(log, logIcons, 1, 0, "Nothing left to steal")
@@ -311,7 +311,7 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
         end
     end
 
-    -- Dispel: quita todos los buffs del objetivo (incluidos los permanentes)
+    -- Dispel: removes every buff of the target (permanent ones included)
     if skillData.dispel then
         local hadBuffs = false
         for _, turns in pairs(target.buffs or {}) do
@@ -326,7 +326,7 @@ function Skill:ApplyRiders(user, target, skillData, log, logIcons, Utils)
         end
     end
 
-    -- Debuff (con probabilidad debuffChance, 100 por defecto)
+    -- Debuff (with chance debuffChance, 100 by default)
     if skillData.applyDebuff and math.random(1, 100) <= (skillData.debuffChance or 100) then
         local duration = skillData.debuffDuration or DEBUFF_DURATIONS[skillData.applyDebuff] or 3
 

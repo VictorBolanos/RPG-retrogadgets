@@ -1,34 +1,34 @@
--- Lang.lua - Idiomas (comun a todos los cartuchos): ingles (en) y castellano (es).
--- El texto de origen esta siempre en ingles y sirve de clave: T("Continue") -> "Continuar".
--- Busca primero en el diccionario del cartucho (SetCart, CNLang.lua) y despues en el de la
--- consola (abajo). Si no hay entrada, devuelve el ingles tal cual.
--- Utils:Tprint traduce cada texto que pinta, asi que los textos fijos (opciones, nombres,
--- dialogos, mensajes del log) se traducen solos. Los mensajes con datos se montan con
--- F(formato, ...), que traduce el formato (siempre con %s; "%%" para el %).
--- El castellano va en ASCII mas la enye: sin tildes ni signos de apertura (las fuentes no los
--- tienen). La ñ y la Ñ se escriben tal cual (UTF-8) y Glyphs() las pasa a los bytes 1 y 2,
--- donde las fuentes (Img/Fonts, celdas 1,0 y 2,0) tienen sus glifos. Asi cada una ocupa un
--- caracter y los anchos (#texto) cuadran.
--- El idioma es un ajuste de la consola: se guarda en FlashMemory0 (campo lang).
+-- Lang.lua - Languages (common to all cartridges): English (en) and Spanish (es).
+-- The source text is always English and works as the key: T("Continue") -> "Continuar".
+-- It looks first in the cartridge's dictionary (SetCart, CNLang.lua) and then in the
+-- console's (below). If there is no entry, it returns the English as it is.
+-- Utils:Tprint translates every text it draws, so the fixed texts (options, names,
+-- dialogues, log messages) translate themselves. Messages with data are built with
+-- F(format, ...), which translates the format (always with %s; "%%" for the %).
+-- Spanish goes in ASCII plus the enye: no accents nor opening signs (the fonts do not
+-- have them). ñ and Ñ are written as they are (UTF-8) and Glyphs() turns them into bytes 1 and 2,
+-- where the fonts (Img/Fonts, cells 1,0 and 2,0) have their glyphs. That way each one takes one
+-- character and the widths (#text) add up.
+-- The language is a console setting: saved in FlashMemory0 (lang field).
 
 local Lang = {}
 
-Lang.code = "en"      -- "en" o "es"
-Lang.index = 0        -- columna de las hojas GUI con texto pintado (0 = ingles, 1 = castellano)
-Lang.chosen = false   -- true si ya se eligio idioma alguna vez (si no, sale la pantalla de idioma)
+Lang.code = "en"      -- "en" or "es"
+Lang.index = 0        -- column of the GUI sheets with painted text (0 = English, 1 = Spanish)
+Lang.chosen = false   -- true if a language was ever chosen (otherwise, the language screen shows)
 Lang.codes = {"en", "es"}
 Lang.names = {en = "English", es = "Castellano"}
 
-local cartDict = nil  -- {es = {...}} del cartucho cargado
+local cartDict = nil  -- {es = {...}} of the loaded cartridge
 
--- ñ (UTF-8 C3 B1) y Ñ (C3 91) -> bytes 1 y 2 (glifos de la fila 0 de las fuentes)
+-- ñ (UTF-8 C3 B1) and Ñ (C3 91) -> bytes 1 and 2 (glyphs in row 0 of the fonts)
 local GLYPHS = {["\195\177"] = "\1", ["\195\145"] = "\2"}
 
 function Lang:Glyphs(s)
     return (string.gsub(s, "\195[\177\145]", GLYPHS))
 end
 
--- Pasa a glifos todos los textos de un diccionario {code = {clave = texto}} (en el sitio)
+-- Turns every text of a dictionary {code = {key = text}} into glyphs (in place)
 local function PrepareDict(dict)
     for _, entries in pairs(dict or {}) do
         for k, v in pairs(entries) do
@@ -37,10 +37,10 @@ local function PrepareDict(dict)
     end
 end
 
--- Diccionario de la consola: textos de GameController, Utils y Scripts/Core
+-- Console dictionary: texts from GameController, Utils and Scripts/Core
 local console = {
     es = {
-        -- Consola, titulo y guardado
+        -- Console, title and saving
         ["Continue"] = "Continuar",
         ["New game"] = "Nueva partida",
         ["Settings"] = "Ajustes",
@@ -66,7 +66,7 @@ local console = {
         ["Game loaded."] = "Partida cargada.",
         ["Game saved."] = "Partida guardada.",
         ["Save failed: cartridge memory full?"] = "Error al guardar: memoria del cartucho llena?",
-        -- Mapa del mundo (tecla M)
+        -- World map (M key)
         ["New place: %s"] = "Nuevo lugar: %s",
         ["Your map has new places."] = "Tu mapa tiene sitios nuevos.",
         ["You are here"] = "Estas aqui",
@@ -81,12 +81,12 @@ local console = {
         ["You travel to %s."] = "Viajas a %s.",
         ["Where to?"] = "A donde vas?",
         ["Stay"] = "Quedarse",
-        -- Misiones y recompensas de la historia
+        -- Story quests and rewards
         ["New quest: %s"] = "Nueva mision: %s",
         ["Quest done: %s"] = "Mision hecha: %s",
         ["Quests"] = "Misiones",
         ["Explore"] = "Explorar",
-        -- Peligros de zona
+        -- Zone hazards
         ["Bitter cold here. Wear something WARM."] = "Hace un frio atroz. Ponte algo de ABRIGO.",
         ["The cold bites: -%s HP"] = "El frio muerde: -%s HP",
         ["Scorching heat. Wear something COOL."] = "Calor abrasador. Ponte algo FRESCO.",
@@ -96,7 +96,7 @@ local console = {
         ["The gas chokes you: -%s HP"] = "El gas te ahoga: -%s HP",
         ["You lose %s HP"] = "Pierdes %s HP",
         ["Your gear protects you here."] = "Tu equipo te protege aqui.",
-        -- Forja
+        -- Forge
         ["+%s: %sx material, %s gold"] = "+%s: %sx material, %s oro",
         ["Each piece is forged with its material: iron, steel, leather, linen or wood."] = "Cada pieza se forja con su material: hierro, acero, cuero, lino o madera.",
         ["What should I forge?"] = "Que forjo?",
@@ -128,7 +128,7 @@ local console = {
         ["Sound off"] = "Sonido apagado",
         ["Sound on"] = "Sonido encendido",
 
-        -- Inventario, ficha y recetas
+        -- Inventory, sheet and recipes
         ["Crafted: %s"] = "Fabricado: %s",
         ["Unequip"] = "Quitar",
         ["Take off the equipped item."] = "Quita el objeto equipado.",
@@ -180,7 +180,7 @@ local console = {
         ["%s is %s!"] = "%s sufre %s!",
         ["%s is immune!"] = "%s es inmune!",
 
-        -- Combate
+        -- Combat
         ["Attack"] = "Atacar",
         ["Defend"] = "Defender",
         ["Use Item"] = "Usar objeto",
@@ -224,7 +224,7 @@ local console = {
         ["Hungry -1 HP"] = "Hambre -1 HP",
         ["You faint! Lose %s EXP"] = "Te desmayas! Pierdes %s EXP",
 
-        -- Estados (CombatSystem.StatusEffects)
+        -- Statuses (CombatSystem.StatusEffects)
         ["Regen"] = "Regen",
         ["Shield"] = "Escudo",
         ["Strength"] = "Fuerza",
@@ -250,7 +250,7 @@ local console = {
         ["50% chance to skip turn"] = "50% de perder el turno",
         ["40% chance to hit self"] = "40% de golpearse a si mismo",
 
-        -- Historia (Chapters)
+        -- Story (Chapters)
         ["You give: %sx %s"] = "Entregas: %sx %s",
         ["You get: %s"] = "Obtienes: %s",
         ["No room for %s"] = "No cabe: %s",
@@ -268,7 +268,7 @@ local console = {
         ["PROLOGUE"] = "PROLOGO",
         ["To be continued..."] = "Continuara...",
 
-        -- Tienda (Trader)
+        -- Shop (Trader)
         ["You"] = "Tu",
         ["BUY"] = "COMPRA",
         ["SELL"] = "VENTA",
@@ -291,6 +291,38 @@ local console = {
         ["No room for %s."] = "No cabe: %s.",
         ["The fish got away."] = "El pez se ha escapado.",
         ["The house"] = "La casa",
+        ["ALCHEMY"] = "ALQUIMIA",
+        ["FORGE"] = "FORJA",
+        ["SEWING"] = "COSTURA",
+        ["CRAFTING"] = "FABRICAR",
+        ["Z when the hammer is"] = "Z cuando el martillo",
+        ["over the glowing mark."] = "este sobre la marca.",
+        ["Hold Z to pour, let go"] = "Manten Z para verter y",
+        ["inside the gold band."] = "suelta en la franja.",
+        ["Press the arrow shown"] = "Pulsa la flecha que sale",
+        ["before the thread ends."] = "antes de que acabe el hilo.",
+        ["Good: +1 unit."] = "Bien: +1 unidad.",
+        ["Perfect: free forge +1."] = "Perfecto: forja +1 gratis.",
+        ["Perfect: +1 unit."] = "Perfecto: +1 unidad.",
+        ["Miss!"] = "Fallo!",
+        ["Good"] = "Bien",
+        ["Perfect!"] = "Perfecto!",
+        ["Spilled!"] = "Derramado!",
+        ["Step %s/%s"] = "Paso %s/%s",
+        ["Perfect work!"] = "Trabajo perfecto!",
+        ["Good work!"] = "Buen trabajo!",
+        ["Plain work."] = "Trabajo normal.",
+        ["You made %s x%s"] = "Has hecho %s x%s",
+        ["You made %s"] = "Has hecho %s",
+        ["Masterwork! +%s"] = "Obra maestra! +%s",
+        ["Masterwork! %s +%s"] = "Obra maestra! %s +%s",
+        ["Crafted: %s x%s"] = "Fabricado: %s x%s",
+        ["Start"] = "Empezar",
+        ["Skip (plain)"] = "Saltar (normal)",
+        ["Match the arrow"] = "Pulsa la flecha",
+        ["Hold to pour"] = "Manten y vierte",
+        ["Strike"] = "Golpea",
+        ["A miss still crafts it."] = "Fallar tambien fabrica.",
         ["You win %s gold!"] = "Ganas %s de oro!",
         ["You take %s gold!"] = "Te llevas %s de oro!",
         ["Higher or lower?"] = "Mayor o menor?",
@@ -341,11 +373,91 @@ local console = {
         ["Take %s gold"] = "Llevate %s oro",
         ["Play again"] = "Otra mano",
         ["Bet: %s gold"] = "Apuesta: %s oro",
-        ["You get your bet back."] = "Recuperas tu apuesta."
+        ["You get your bet back."] = "Recuperas tu apuesta.",
+        ["Up: card. Z: stand."] = "Arriba: carta. Z: plantarse.",
+        ["House busts! +%s"] = "La casa se pasa! +%s",
+        ["%s beats %s! +%s"] = "%s gana a %s! +%s",
+        ["Tie. You get your bet back."] = "Empate. Recuperas la apuesta.",
+        ["House wins with %s."] = "Gana la casa con %s.",
+        ["Bust! %s is over 21."] = "Te pasas! %s es mas de 21.",
+        ["Beat %s points!"] = "Supera %s puntos!",
+        ["%s to %s! +%s"] = "%s a %s! +%s",
+        ["%s to %s. You lose."] = "%s a %s. Pierdes.",
+        ["You get %s gold."] = "Recibes %s de oro.",
+        ["You get: %s x%s"] = "Recibes: %s x%s",
+        ["You have no lockpicks."] = "No tienes ganzuas.",
+        ["Z inside the gold mark!"] = "Z dentro de la marca!",
+        ["Click! The lock opens."] = "Clic! Se abre la cerradura.",
+        ["Pin %s of %s set!"] = "Perno %s de %s fijado!",
+        ["Your last lockpick snapped."] = "Tu ultima ganzua se rompio.",
+        ["Your last pick snapped!"] = "Ultima ganzua rota!",
+        ["Snap! The pick broke."] = "Crac! Se rompio la ganzua.",
+        ["Bounty paid: %s gold, %s EXP"] = "Recompensa: %s oro, %s EXP",
+        ["Bounty paid!"] = "Recompensa cobrada!",
+        ["Bounty: %s x%s"] = "Encargo: %s x%s",
+        ["Bounty taken. Go hunt!"] = "Encargo aceptado. A cazar!",
+        ["Not done yet."] = "Aun no esta hecho.",
+        ["Already paid."] = "Ya cobrado.",
+        ["Every fish here is in your log!"] = "Ya tienes todos los peces de aqui!",
+        ["%s: %s cm"] = "%s: %s cm",
+        ["New record!"] = "Nuevo record!",
+        ["New fish in your log!"] = "Pez nuevo en tu diario!",
+        ["TWENTY-ONE"] = "VEINTIUNA",
+        ["Get closer to 21 than the house. Over 21 loses. The house draws to 17."] = "Acercate a 21 mas que la casa. Pasarse pierde. La casa pide hasta 17.",
+        ["Bet: %s gold. Win pays x2."] = "Apuesta: %s oro. Ganar paga x2.",
+        ["Up: one more card"] = "Arriba: otra carta",
+        ["Stand"] = "Plantarse",
+        ["The house draws..."] = "La casa pide...",
+        ["DARTS"] = "DARDOS",
+        ["Z stops the line, then Z throws. DEX steadies you."] = "Z para la linea y Z lanza. La DES te da pulso.",
+        ["Bet: %s"] = "Apuesta: %s",
+        ["Last: %s"] = "Ultimo: %s",
+        ["Play"] = "Jugar",
+        ["Stop the line"] = "Parar la linea",
+        ["Throw!"] = "Lanzar!",
+        ["Center 50, rings 25-1"] = "Centro 50, aros 25-1",
+        ["LOCKPICKING"] = "GANZUAS",
+        ["Lock level %s. Pins: %s"] = "Cerradura nivel %s. Pernos: %s",
+        ["Click! It opens."] = "Clic! Se abre.",
+        ["Picks %s"] = "Ganzuas %s",
+        ["DEX %s"] = "DES %s",
+        ["Start picking"] = "Empezar",
+        ["No lockpicks!"] = "Sin ganzuas!",
+        ["Leave it"] = "Dejarlo",
+        ["Set the pin"] = "Fijar perno",
+        ["Give up"] = "Rendirse",
+        ["Missing breaks a pick."] = "Fallar rompe una ganzua.",
+        ["Treasure!"] = "Tesoro!",
+        ["%s gold"] = "%s oro",
+        ["It's empty."] = "Esta vacio.",
+        ["Take all"] = "Cogerlo todo",
+        ["%s items"] = "%s objetos",
+        ["Wanted: %s"] = "Se busca: %s",
+        ["Paid"] = "Cobrado",
+        ["%sg"] = "%so",
+        ["%s EXP"] = "%s EXP",
+        ["BOUNTIES"] = "RECOMPENSAS",
+        ["Take bounty"] = "Aceptar encargo",
+        ["Claim reward"] = "Cobrar",
+        ["Choose a notice"] = "Elige un aviso",
+        ["Kills count once taken."] = "Cuenta tras aceptarlo.",
+        ["Record: %s cm"] = "Record: %s cm",
+        ["Not caught yet"] = "Sin pescar aun",
+        ["Place %s of %s"] = "Lugar %s de %s",
+        ["Back to the map"] = "Volver al mapa",
+        ["Logged: %s of %s"] = "Anotados: %s de %s",
+        ["Record!"] = "Record!",
+        ["%s holds a %s. A new gem breaks it."] = "%s lleva %s. Otra gema la rompe.",
+        ["You have no gems."] = "No tienes gemas.",
+        ["Which gem?"] = "Que gema?",
+        ["One gem per weapon or armor. %s gold each."] = "Una gema por arma o armadura. %s oro cada una.",
+        ["%s set in %s: %s"] = "%s en %s: %s",
+        ["Fish log"] = "Peces",
+        ["%s/%s"] = "%s/%s"
     }
 }
 
--- Palabras de los effectTags ("2 STR", "CLEANSE poison"...): se traducen una a una
+-- effectTag words ("2 STR", "CLEANSE poison"...): translated one by one
 local tagWords = {
     es = {
         DMG = "DAÑO", STR = "FUE", DEX = "DES", HUNG = "HAMB", SLEEP = "SUEÑO",
@@ -358,7 +470,7 @@ local tagWords = {
 PrepareDict(console)
 PrepareDict(tagWords)
 
--- Diccionario del cartucho cargado ({es = {...}}, o nil)
+-- Dictionary of the loaded cartridge ({es = {...}}, or nil)
 function Lang:SetCart(dict)
     if dict and not dict.prepared then
         PrepareDict({es = dict.es})
@@ -367,7 +479,7 @@ function Lang:SetCart(dict)
     cartDict = dict
 end
 
--- Traduce un texto de origen (ingles). Lo que no es texto o no tiene traduccion sale igual.
+-- Translates a source (English) text. Whatever is not text or has no translation comes out the same.
 function Lang:T(s)
     if self.code == "en" or type(s) ~= "string" then return s end
     local d = cartDict and cartDict[self.code]
@@ -378,12 +490,12 @@ function Lang:T(s)
     return t or s
 end
 
--- Traduce el formato y lo rellena: F("You get: %s", nombre)
+-- Translates the format and fills it in: F("You get: %s", name)
 function Lang:F(fmt, ...)
     return string.format(self:T(fmt), ...)
 end
 
--- Une los effectTags con ", " traduciendo cada palabra
+-- Joins the effectTags with ", " translating each word
 function Lang:Tags(list)
     if self.code == "en" then return table.concat(list, ", ") end
     local words = tagWords[self.code] or {}
@@ -400,7 +512,7 @@ function Lang:Set(code)
     self.chosen = true
 end
 
--- Siguiente idioma de la lista (Select)
+-- Next language in the list (Select)
 function Lang:Next()
     for i, code in ipairs(self.codes) do
         if code == self.code then
@@ -410,7 +522,7 @@ function Lang:Next()
     return "en"
 end
 
--- Lee el idioma guardado en la memoria de la consola (si lo hay)
+-- Reads the language saved in the console's memory (if any)
 function Lang:Load(mem)
     if not mem then return end
     local ok, data = pcall(function() return mem:Load() end)
@@ -419,8 +531,8 @@ function Lang:Load(mem)
     end
 end
 
--- Guarda el idioma en la memoria de la consola sin borrar lo que ya haya
--- (FlashMemory0 puede tener todavia la partida antigua que se migra al cartucho 1)
+-- Saves the language in the console's memory without wiping what is already there
+-- (FlashMemory0 may still hold the old save that is migrated to cartridge 1)
 function Lang:Save(mem)
     if not mem then return false end
     local ok, data = pcall(function() return mem:Load() end)

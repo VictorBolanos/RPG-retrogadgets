@@ -227,3 +227,11 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - Enemigos 30-38 (nivel 10-13): Brass hound (parálisis, inmune a sangrado y veneno), Guild guard (buff shield), Guild sergeant (tinte, sangrado), Slag crawler (quemadura), River leech (sangrado), Iron automaton (carga, suelta Brass gear), Warden Coyle (jefe: cura una vez, llama al 31 dos veces), Brass Mourner (jefa, 110 HP: carga y fase 2 que invoca al 30) y Brass Mourner a medias (75 HP).
 - Ítems: Piston hammer (dos manos, 7 DMG), Welder's mask (cabeza, 3 DEF y COOL), Guild coat (cuerpo, 4 DEF y 2 MDEF), Brass locket (accesorio, 3 INT y 3 MDEF), Brass gear, Slag coal y Winding key, con recetas (Brass gear: 1 Copper ingot y 1 Iron ingot).
 - NPCs `pell` (posadero: pociones, comida, Fur cloak y Frost charm) y `corra` (herrera: Piston hammer, Welder's mask, lingotes y Brass gear).
+
+## Añadidos de los minijuegos (2026-12-22)
+
+- **Recetas:** `yield` (unidades que da, 1 por defecto; `Player:hasRoomFor` comprueba el hueco). Las recetas con `tool` Anvil, Mortar o Sewing kit abren el minijuego de artesania (`Craft.lua`): perfecto o bueno da +1 unidad en pociones y comida, perfecto da +1 en materiales y un nivel de forja gratis (hasta +3) en armas y armaduras.
+- **Gemas** (`BD.gems = {Ruby = "2 STR", ...}`): una por arma o armadura, en `player.gems[item] = gema` (`data.gems`). `Player:GemTag` suma su tag a los del ítem.
+- **Pesca** (`BD.fishing`): `spots = {{id, name, fish = {3 especies}, junk = {{"Item", peso}}}}` y `fish[nombre] = {weight, size = {min, max} cm, speed, rest = {a, b}}`. El record va en `gameState.fishLog` (`data.fish`).
+- **Botin** (`BD.loot[id] = {gold = {min, max}, rolls = N, always = {{"Item", n}}, items = {{item, weight, qty = {min, max}}}}`) para cofres (`Loot.lua`). Ganzua: ítem misc `Lockpick` (receta Anvil, `yield = 3`).
+- **Recompensas** (`BD.bounties[tablon] = {title, list = {{id, enemy = nombre, count, gold, exp}}}`): cuenta las muertes por nombre (`gameState.kills`, `data.kills`) desde que se acepta (`gameState.bounties[id]`, -1 = cobrada).

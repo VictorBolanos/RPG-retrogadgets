@@ -1,7 +1,7 @@
--- C1Lang.lua - Traducciones del cartucho 1 (Lang:SetCart). Clave: el texto en ingles tal
--- como esta en C1Data y C1Chapters; valor: castellano en ASCII mas la ñ (sin tildes).
--- Generado con un script a partir de las listas de textos; si cambias un texto en ingles,
--- cambia tambien su clave aqui o saldra sin traducir.
+-- C1Lang.lua - Cartridge 1 translations (Lang:SetCart). Key: the English text as
+-- it is in C1Data and C1Chapters; value: Spanish in ASCII plus the ñ (no accents).
+-- Generated with a script from the text lists; if you change an English text,
+-- change its key here too or it will show untranslated.
 return {
     es = {
         ["Knife"] = "Cuchillo",
@@ -575,7 +575,7 @@ return {
         ["The mire"] = "La cienaga",
         ["Masked camp"] = "Campo de mascaras",
         ["The heartwood"] = "Corazon del bosque",
-        -- Diario de misiones (capitulo 2)
+        -- Quest journal (chapter 2)
         ["The fallen bells"] = "Las campanas caidas",
         ["Odo limped home. Visit him at the woodcutter's hut."] = "Odo volvio cojeando. Ve a verlo a la cabaña del leñador.",
         ["Search the hollow oaks in the bell grove."] = "Busca en los robles huecos del claro de campanas.",
@@ -587,7 +587,7 @@ return {
         ["The bells ring again. Tell the hermit to the north."] = "Las campanas suenan. Diselo a la ermitaña del norte.",
         ["Hang the bells of the grove back on their oaks."] = "Vuelve a colgar las campanas en sus robles.",
         ["The bells ring. The fog listens."] = "Las campanas suenan. La niebla escucha.",
-        -- Explorar (capitulo 2)
+        -- Explore (chapter 2)
         ["You wander under the pines."] = "Vagas bajo los pinos.",
         ["Dry sticks. They'll make good wood."] = "Palos secos. Daran buena madera.",
         ["A brown mushroom under the needles."] = "Una seta parda entre las agujas.",
@@ -603,14 +603,14 @@ return {
         ["A green herb on a dry tussock."] = "Una hierba verde en una mata seca.",
         ["A fish, stranded in the reeds."] = "Un pez varado entre los juncos.",
         ["Black water and reeds. Nothing more."] = "Agua negra y juncos. Nada mas.",
-        -- Habilidades de jefe (capitulo 2)
+        -- Boss abilities (chapter 2)
         ["Sallow whistles. Another mask steps out of the fog."] = "Sallow silba. Otra mascara sale de la niebla.",
         ["Knife storm"] = "Lluvia de dagas",
         ["Sallow crouches, knives fanned out..."] = "Sallow se agacha con las dagas en abanico...",
         ["Sallow's grin drops. Now he moves like smoke."] = "Sallow deja de sonreir. Ahora se mueve como el humo.",
         ["The oak drinks from the rotten earth."] = "El roble bebe de la tierra podrida.",
         ["Crushing roots"] = "Raices aplastantes",
-        -- Objetos contra peligros de zona
+        -- Items against zone hazards
         ["Fur cloak"] = "Capa de piel",
         ["Keeps the cold out."] = "Aisla del frio.",
         ["Frost charm"] = "Amuleto helado",
@@ -619,7 +619,7 @@ return {
         ["Light for dark places."] = "Luz para sitios oscuros.",
         ["Reed mask"] = "Careta de junco",
         ["Filters foul air."] = "Filtra el aire viciado.",
-        -- Forja de Odo
+        -- Odo's forge
         ["Odo's anvil"] = "Yunque de Odo",
         ["Odo drags a little anvil to the fire. 'Bring me iron, friend. I owe you.'"] = "Odo arrastra un yunque pequeño junto al fuego. 'Traeme hierro, amigo. Te lo debo.'",
         ["'What shall I hammer?'"] = "'Que martilleo?'",
@@ -801,7 +801,7 @@ return {
         ["Dunstan"] = "Dunstan",
         ["Awakening"] = "El despertar",
         ["The Surface"] = "La superficie",
-        -- Capitulo 4: Gearford
+        -- Chapter 4: Gearford
         ["The road to the barrow fields crosses a wide river. On the far bank: Gearford, all chimneys."] = "El camino a los tumulos cruza un rio ancho. En la otra orilla: Gearford, todo chimeneas.",
         ["Every clock on every tower shows midnight. The forges still roar, but nobody rings the hour."] = "Todos los relojes marcan medianoche. Las forjas rugen, pero nadie da la hora.",
         ["A miner from Ironhollow waves at you. 'You got Tobb out! Here, for the road.'"] = "Un minero de Ironhollow te saluda. 'Sacaste a Tobb! Toma, para el camino.'",
@@ -960,7 +960,7 @@ return {
         ["Burns hotter than coal."] = "Arde mas que el carbon.",
         ["Winding key"] = "Llave de cuerda",
         ["Fits a clock. Or a heart."] = "Vale para un reloj. O un corazon.",
-        -- Herramientas de receta
+        -- Recipe tools
         ["Mortar"] = "Mortero",
         ["Tool. Grind herbs for potions."] = "Herramienta. Muele hierbas para pociones.",
         ["Cooking pot"] = "Olla",
@@ -1018,7 +1018,7 @@ return {
         ["Something is hidden in the Guild cellar."] = "Algo se esconde en el sotano del Gremio.",
         ["Get into the Guild Hall: a letter, a back stair or force."] = "Entra en la sede: con carta, por detras o a la fuerza.",
         ["You know who Vell is now."] = "Ya sabes quien es Vell.",
-        -- Capitulo 5: Saltmere
+        -- Chapter 5: Saltmere
         ["Nessa's brother"] = "El hermano de Nessa",
         ["Tam is safe. Tell Nessa at the Drowned Anchor."] = "Tam esta a salvo. Avisa a Nessa en el Ancla.",
         ["Tam is held in the icy sea caves. Dress warm."] = "Tienen a Tam en las cuevas heladas. Abrigate.",
@@ -1238,6 +1238,80 @@ return {
         ["Sea pearl"] = "Perla marina",
         ["A pearl. Worth good coin."] = "Una perla. Vale buen oro.",
         ["Old boot"] = "Bota vieja",
-        ["Someone lost it. Long ago."] = "Alguien la perdio hace mucho."
+        ["Someone lost it. Long ago."] = "Alguien la perdio hace mucho.",
+        ["The scavenger pulls three darts from the wall. 'Five a round?'"] = "El chatarrero arranca tres dardos de la pared. 'Cinco la ronda?'",
+        ["Rusted chest"] = "Cofre oxidado",
+        ["A rusted chest under the arms racks. Its lock still holds."] = "Un cofre oxidado bajo los armeros. Su cerradura aun aguanta.",
+        ["Darts (5g)"] = "Dardos (5o)",
+        ["Darts (8g)"] = "Dardos (8o)",
+        ["'Fishing? Take my old rod. When one bites, hold Z and keep it in the box.'"] = "'Pescar? Toma mi caña vieja. Cuando pique, manten Z y tenlo en la caja.'",
+        ["'Lost the rod? Briar sells them. I only had the one.'"] = "'Perdiste la caña? Briar las vende. Yo solo tenia esa.'",
+        ["You cast into the cold brook behind the hut."] = "Lanzas al arroyo frio detras de la cabaña.",
+        ["Mossy chest"] = "Cofre musgoso",
+        ["A chest sunk in moss between the roots. Someone hid it well."] = "Un cofre hundido en el musgo entre raices. Alguien lo escondio bien.",
+        ["Fish the brook"] = "Pescar en el arroyo",
+        ["Maud wipes her hands. 'Miners throw darts. Eight a round, if you dare.'"] = "Maud se limpia las manos. 'Los mineros tiran dardos. Ocho la ronda, si te atreves.'",
+        ["Dunstan taps an empty socket on his bench. 'One stone per piece. Choose well.'"] = "Dunstan golpea un engaste vacio. 'Una piedra por pieza. Elige bien.'",
+        ["Set a gem in what?"] = "Engarzar en que?",
+        ["Black water fills the bottom of the shaft. Something pale moves in it."] = "Agua negra llena el fondo del pozo. Algo palido se mueve dentro.",
+        ["Rusted strongbox"] = "Caja fuerte",
+        ["A foreman's strongbox, chained to a beam. The lock is old but stubborn."] = "La caja fuerte del capataz, encadenada a una viga. Vieja pero terca.",
+        ["Set a gem"] = "Engarzar gema",
+        ["Fish the flood"] = "Pescar en el agua",
+        ["Notices flap on the watch board by the ford."] = "Los avisos ondean en el tablon de la guardia del vado.",
+        ["Corra holds a gem to the forge light. 'I can set it. Twenty a stone.'"] = "Corra mira una gema a la luz de la fragua. 'Te la engarzo. Veinte por piedra.'",
+        ["Pell points at a battered board. 'Five a round. The house rarely misses.'"] = "Pell señala una diana gastada. 'Cinco la ronda. La casa casi nunca falla.'",
+        ["Brass doors"] = "Puertas de laton",
+        ["While the warden looks away, you kneel at the brass lock."] = "Mientras el alcaide mira a otro lado, te agachas ante la cerradura.",
+        ["Guild vault"] = "Camara del gremio",
+        ["Behind the ledgers, a small iron vault. Three locks in one."] = "Tras los libros, una camara de hierro. Tres cerraduras en una.",
+        ["Bounty board"] = "Tablon de caza",
+        ["Pick the lock"] = "Forzar cerradura",
+        ["Hobb's tally"] = "La cuenta de Hobb",
+        ["Your tally is full. Show it to old Hobb."] = "Tu cuenta esta completa. Enseñasela al viejo Hobb.",
+        ["Catch every kind of fish off the Saltmere docks."] = "Pesca cada especie en los muelles.",
+        ["Hobb paid you in pearls."] = "Hobb te pago con perlas.",
+        ["The harbor guard pins fresh notices to the gate post."] = "La guardia del puerto clava avisos nuevos en el poste.",
+        ["Brann squints at your gear. 'I set stones in hulls for luck. Blades too. Twenty-five.'"] = "Brann mira tu equipo. 'Pongo piedras en cascos por suerte. Y en hojas. Veinticinco.'",
+        ["Nessa deals two cards. 'Twenty-One. Ten a hand. Don't go over.'"] = "Nessa reparte dos cartas. 'Veintiuna. Diez la mano. No te pases.'",
+        ["Hobb reads your tally and laughs. 'Every one! Here, a pearl I fished out in my day.'"] = "Hobb lee tu cuenta y rie. 'Todos! Toma, una perla que pesque en mis tiempos.'",
+        ["Smugglers' chest"] = "Cofre contrabando",
+        ["A tarred chest wedged in the rocks. The smugglers' mark is on the lid."] = "Un cofre alquitranado entre las rocas, con la marca de los contrabandistas.",
+        ["Twenty-One (10g)"] = "Veintiuna (10o)",
+        ["Hobb hands you an old rod. 'Catch one of each kind off this pier. I'll pay.'"] = "Hobb te da una caña vieja. 'Pesca uno de cada especie en este muelle. Te pagare.'",
+        ["Show the tally"] = "Enseñar la cuenta",
+        ["Trout"] = "Trucha",
+        ["Speckled. Lives in cold brooks."] = "Moteada. Vive en arroyos frios.",
+        ["Perch"] = "Perca",
+        ["Striped and bony."] = "Rayada y con espinas.",
+        ["Pike"] = "Lucio",
+        ["All teeth and temper."] = "Todo dientes y mal genio.",
+        ["Cave fish"] = "Pez de cueva",
+        ["Pale. Never saw the sun."] = "Palido. Nunca vio el sol.",
+        ["Glowfin"] = "Aleta de luz",
+        ["Its fins glow. So do you."] = "Sus aletas brillan. Y tu tambien.",
+        ["Blind gar"] = "Aguja ciega",
+        ["Long, eyeless, ancient."] = "Largo, sin ojos, antiguo.",
+        ["Herring"] = "Arenque",
+        ["Silver and plentiful."] = "Plateado y abundante.",
+        ["Sturgeon"] = "Esturion",
+        ["A river giant. Rare."] = "Un gigante del rio. Raro.",
+        ["Fishing rod"] = "Caña de pescar",
+        ["Tool. Fish where the water is."] = "Herramienta. Pesca donde haya agua.",
+        ["Lockpick"] = "Ganzua",
+        ["Opens locks. Snaps easily."] = "Abre cerraduras. Se rompe facil.",
+        ["Whisperwood brook"] = "Arroyo de Whisperwood",
+        ["Flooded shaft"] = "Pozo inundado",
+        ["Saltmere docks"] = "Muelles de Saltmere",
+        ["Gearford watch"] = "Guardia de Gearford",
+        ["Harbor guard"] = "Guardia del puerto",
+        ["Fish stew"] = "Guiso pescado",
+        ["Trout and carrot, slow cooked."] = "Trucha y zanahoria a fuego lento.",
+        ["Smoked eel"] = "Anguila ahumada",
+        ["Smoked over slag coal."] = "Ahumada con carbon de escoria.",
+        ["Fish whipping"] = "Batido pescado",
+        ["Bread with a slab of fish."] = "Pan con un buen trozo de pescado.",
+        ["Glow tonic"] = "Tonico de luz",
+        ["Glowfin brew. Restores a lot of mana."] = "Brebaje de aleta de luz. Mucho mana."
     }
 }
