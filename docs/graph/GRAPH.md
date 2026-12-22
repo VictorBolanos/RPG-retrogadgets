@@ -8,24 +8,25 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 
 | Archivo | Lineas | Funciones | require |
 |---|---|---|---|
-| `GameController.lua` | 3481 | 119 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua, MgDraw.lua |
-| `Scripts/Carts/Cart1/C1Chapters.lua` | 11493 | 0 |  |
+| `GameController.lua` | 3552 | 121 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Stash.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua, MgDraw.lua |
+| `Scripts/Carts/Cart1/C1Chapters.lua` | 11563 | 0 |  |
 | `Scripts/Carts/Cart1/C1Data.lua` | 4240 | 0 |  |
-| `Scripts/Carts/Cart1/C1Lang.lua` | 2471 | 0 |  |
+| `Scripts/Carts/Cart1/C1Lang.lua` | 2473 | 0 |  |
 | `Scripts/Carts/Cart1/C1Main.lua` | 317 | 2 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
 | `Scripts/Carts/Cart1/C1Map.lua` | 299 | 0 |  |
 | `Scripts/Core/Bounty.lua` | 106 | 7 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Cartridge.lua` | 153 | 11 | BD.lua, Chapters.lua, Lang.lua, WorldMap.lua, Sound.lua, C1Main.lua |
-| `Scripts/Core/Chapters.lua` | 1052 | 38 | Enemy.lua, BD.lua, Lang.lua, WorldMap.lua, Sound.lua |
+| `Scripts/Core/Chapters.lua` | 1080 | 39 | Enemy.lua, BD.lua, Lang.lua, WorldMap.lua, Sound.lua |
 | `Scripts/Core/CombatSystem.lua` | 600 | 18 | Lang.lua, Sound.lua, Skill.lua |
 | `Scripts/Core/Craft.lua` | 267 | 17 | Lang.lua, Sound.lua |
 | `Scripts/Core/Enemy.lua` | 601 | 21 | BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
-| `Scripts/Core/Lang.lua` | 590 | 10 |  |
+| `Scripts/Core/Lang.lua` | 602 | 10 |  |
 | `Scripts/Core/Loot.lua` | 227 | 16 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Minigame.lua` | 461 | 23 | BD.lua, Lang.lua, Sound.lua, Trader.lua, TavernGames.lua, Loot.lua, Bounty.lua, Craft.lua |
 | `Scripts/Core/Player.lua` | 1005 | 46 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 | `Scripts/Core/Skill.lua` | 349 | 15 | BD.lua, Lang.lua, CombatSystem.lua |
 | `Scripts/Core/Sound.lua` | 379 | 23 |  |
+| `Scripts/Core/Stash.lua` | 94 | 7 | BD.lua, Lang.lua |
 | `Scripts/Core/TavernGames.lua` | 535 | 32 | BD.lua, Lang.lua, Sound.lua, Trader.lua |
 | `Scripts/Core/Trader.lua` | 226 | 15 | BD.lua, Lang.lua |
 | `Scripts/Core/WorldMap.lua` | 241 | 17 |  |
@@ -38,7 +39,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/UI/MgDraw.lua` | 146 | 9 | Lang.lua |
 | `Scripts/UI/MinigameUI.lua` | 277 | 12 | BD.lua, Lang.lua, Minigame.lua, MgDraw.lua, TavernUI.lua, TavernGames.lua, LootUI.lua, BountyUI.lua, CraftUI.lua |
 | `Scripts/UI/TavernUI.lua` | 256 | 13 | Lang.lua, TavernGames.lua, MgDraw.lua |
-| `Scripts/UI/Utils.lua` | 1774 | 55 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
+| `Scripts/UI/Utils.lua` | 1946 | 61 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 
 ## update() (GameController): orden de llamadas
 
@@ -73,12 +74,12 @@ Mapas (`Scripts/Carts/Cart1/C1Map.lua`):
 
 Capitulos (`Scripts/Carts/Cart1/C1Chapters.lua`, grafo en CHAPTERS.md):
 - **0 Awakening** :23, 32 eventos, fases: Sewers/sewersBG; hubs: -; peligros: -; misiones: -; finales: 30->cap1:0, 40->cap1:60
-- **1 The Surface** :365, 105 eventos, fases: City/cityBG, Catacombs/catacombsBG; hubs: plaza=3, market=10, tavern=20, alleys=30, churchyard=50, tunnel=60, catacombs=70, galleries=80, tomb=90; peligros: -; misiones: -; finales: 69->cap2:0
-- **2 Whisperwood** :1329, 117 eventos, fases: Forest/forestBG; hubs: woodedge=3, woodhut=6, bellgrove=20, hermit=35, mire=55, maskcamp=65; peligros: mire=poison; misiones: The lost woodcutter(odo_quest/odo_done), Moonmoss(moss_quest/moss_done), The fallen bells(grove_clear/bell_gift); finales: 99->cap3:0
-- **3 Ironhollow** :2313, 106 eventos, fases: Mines/minesBG; hubs: gate=3, hollow=6, gasgallery=30, shaft=50, smelter=70, rubble=92; peligros: gasgallery=poison, smelter=dark; misiones: Trapped in the gas(maud_quest/maud_done), Dunstan's pick(dunstan_quest/dunstan_done), The blackiron key(met_camp/harrow_seal); finales: 99->cap4:0
-- **4 Gearford** :3220, 139 eventos, fases: Gearford/foundryBG; hubs: ford=3, kettle=10, forgerow=20, clocktower=30, sluice=40, slagpits=50, guildhall=60; peligros: slagpits=heat, sluice=cold, workshop=dark; misiones: The lost apprentice(nim_quest/nim_done), Slag coal(slag_quest/corra_done), The Ford Clock(clock_quest/clock_fixed), The Guild's secret(ford_arrived/knows_vell); finales: 99->cap5:0
-- **5 Saltmere** :4397, 153 eventos, fases: Saltmere/harborBG; hubs: saltgate=3, anchor=10, docks=20, tideclock=30, saltflats=40, lighthouse=50, caves=60; peligros: saltflats=heat, lighthouse=dark, caves=cold; misiones: Hobb's tally(hobb_rod/tally_done), Nessa's brother(tam_quest/tam_done), Crab shells(crab_quest/brann_done), The dark lighthouse(light_quest/lighthouse_lit), The Grey Gull(salt_arrived/seals_saved); finales: 99->cap6:0
-- **6 Barrow Fields** :5675, 138 eventos, fases: Barrow Fields/barrowBG; hubs: gallows=3, lantern=10, thornby=20, chapel=30, fields=50, peatbog=60, digsite=70, kingsbarrow=80; peligros: peatbog=poison, kingsbarrow=dark; misiones: The open barrows(fields_arrived/knows_self), Restless names(names_quest/names_done), Bog iron(iron_quest/hale_done), The night watch(watch_quest/watch_paid), Isolde's seal(knows_isolde/isolde_peace); finales: 99->cap7:0
-- **7 Lionsgate Keep** :6838, 155 eventos, fases: Lionsgate Keep/keepBG; hubs: ridge=3, hollin=10, bailey=20, barracks=30, armory=40, ramparts=50, cistern=60, captainhall=70; peligros: ramparts=cold, cistern=dark; misiones: Lionsgate(keep_arrived/keep_done), The captain's memory(mem_quest/captain_memory), Brannoc's trials(trials_quest/trials_done), Wenna's boy(tobin_quest/tobin_paid), The cold forge(forge_quest/gage_done); finales: 99->cap8:0
-- **8 The Clockspire** :8107, 160 eventos, fases: The Clockspire/spireBG; hubs: frostroad=3, tickhollow=10, oswinshop=40, pendulum=50, spiregate=20, gearworks=30, archive=60, bellchamber=70; peligros: pendulum=cold, gearworks=heat, bellchamber=dark; misiones: The Clockspire(spire_arrived/spire_done), Wind the spire(spire_quest/spire_wound), Frozen pilgrims(pilgrims_quest/pilgrims_done), Oswin's cogs(cog_quest/oswin_done), Lisette's music box(box_quest/quill_done); finales: 99->cap9:0
-- **9 The Shattered North** :9450, 285 eventos, fases: The Shattered North/northBG; hubs: frostpass=4, rimecaves=20, mirrorlake=30, steamvents=40, obsidian=60, emberfields=70; peligros: frostpass=cold, rimecaves=dark, mirrorlake=cold, obsidian=heat, emberfields=poison; misiones: Mount Cinder(north_arrived/colossus_down), Hesk's wolves(wolf_quest/hesk_done), The last march(march_quest/march_rest), Brask's hammer(hammer_quest/brask_done), Vell's trail(trail_quest/vell_trail); finales: 353->capNone:0, 355->capNone:0, 420->capNone:0
+- **1 The Surface** :365, 106 eventos, fases: City/cityBG, Catacombs/catacombsBG; hubs: plaza=3, market=10, tavern=20, alleys=30, churchyard=50, tunnel=60, catacombs=70, galleries=80, tomb=90; peligros: -; misiones: -; finales: 69->cap2:0
+- **2 Whisperwood** :1336, 118 eventos, fases: Forest/forestBG; hubs: woodedge=3, woodhut=6, bellgrove=20, hermit=35, mire=55, maskcamp=65; peligros: mire=poison; misiones: The lost woodcutter(odo_quest/odo_done), Moonmoss(moss_quest/moss_done), The fallen bells(grove_clear/bell_gift); finales: 99->cap3:0
+- **3 Ironhollow** :2327, 107 eventos, fases: Mines/minesBG; hubs: gate=3, hollow=6, gasgallery=30, shaft=50, smelter=70, rubble=92; peligros: gasgallery=poison, smelter=dark; misiones: Trapped in the gas(maud_quest/maud_done), Dunstan's pick(dunstan_quest/dunstan_done), The blackiron key(met_camp/harrow_seal); finales: 99->cap4:0
+- **4 Gearford** :3241, 140 eventos, fases: Gearford/foundryBG; hubs: ford=3, kettle=10, forgerow=20, clocktower=30, sluice=40, slagpits=50, guildhall=60; peligros: slagpits=heat, sluice=cold, workshop=dark; misiones: The lost apprentice(nim_quest/nim_done), Slag coal(slag_quest/corra_done), The Ford Clock(clock_quest/clock_fixed), The Guild's secret(ford_arrived/knows_vell); finales: 99->cap5:0
+- **5 Saltmere** :4425, 154 eventos, fases: Saltmere/harborBG; hubs: saltgate=3, anchor=10, docks=20, tideclock=30, saltflats=40, lighthouse=50, caves=60; peligros: saltflats=heat, lighthouse=dark, caves=cold; misiones: Hobb's tally(hobb_rod/tally_done), Nessa's brother(tam_quest/tam_done), Crab shells(crab_quest/brann_done), The dark lighthouse(light_quest/lighthouse_lit), The Grey Gull(salt_arrived/seals_saved); finales: 99->cap6:0
+- **6 Barrow Fields** :5710, 139 eventos, fases: Barrow Fields/barrowBG; hubs: gallows=3, lantern=10, thornby=20, chapel=30, fields=50, peatbog=60, digsite=70, kingsbarrow=80; peligros: peatbog=poison, kingsbarrow=dark; misiones: The open barrows(fields_arrived/knows_self), Restless names(names_quest/names_done), Bog iron(iron_quest/hale_done), The night watch(watch_quest/watch_paid), Isolde's seal(knows_isolde/isolde_peace); finales: 99->cap7:0
+- **7 Lionsgate Keep** :6880, 156 eventos, fases: Lionsgate Keep/keepBG; hubs: ridge=3, hollin=10, bailey=20, barracks=30, armory=40, ramparts=50, cistern=60, captainhall=70; peligros: ramparts=cold, cistern=dark; misiones: Lionsgate(keep_arrived/keep_done), The captain's memory(mem_quest/captain_memory), Brannoc's trials(trials_quest/trials_done), Wenna's boy(tobin_quest/tobin_paid), The cold forge(forge_quest/gage_done); finales: 99->cap8:0
+- **8 The Clockspire** :8156, 161 eventos, fases: The Clockspire/spireBG; hubs: frostroad=3, tickhollow=10, oswinshop=40, pendulum=50, spiregate=20, gearworks=30, archive=60, bellchamber=70; peligros: pendulum=cold, gearworks=heat, bellchamber=dark; misiones: The Clockspire(spire_arrived/spire_done), Wind the spire(spire_quest/spire_wound), Frozen pilgrims(pilgrims_quest/pilgrims_done), Oswin's cogs(cog_quest/oswin_done), Lisette's music box(box_quest/quill_done); finales: 99->cap9:0
+- **9 The Shattered North** :9506, 287 eventos, fases: The Shattered North/northBG; hubs: frostpass=4, rimecaves=20, mirrorlake=30, steamvents=40, obsidian=60, emberfields=70; peligros: frostpass=cold, rimecaves=dark, mirrorlake=cold, obsidian=heat, emberfields=poison; misiones: Mount Cinder(north_arrived/colossus_down), Hesk's wolves(wolf_quest/hesk_done), The last march(march_quest/march_rest), Brask's hammer(hammer_quest/brask_done), Vell's trail(trail_quest/vell_trail); finales: 353->capNone:0, 355->capNone:0, 420->capNone:0

@@ -1278,6 +1278,8 @@ return {
         ["The scavenger pulls three darts from the wall. 'Five a round?'"] = "El chatarrero arranca tres dardos de la pared. 'Cinco la ronda?'",
         ["Rusted chest"] = "Cofre oxidado",
         ["Tavern games"] = "Juegos",
+        ["Your chest"] = "Tu cofre",
+        ["Your chest. Every inn keeps it in the same strongroom."] = "Tu cofre. Todas las posadas lo guardan en el mismo almacen.",
         ["Cards rattle, dice clack. Who plays?"] = "Suenan cartas y dados. Quien juega?",
         ["Higher or Lower"] = "Mayor o menor",
         ["Dice: Farkle"] = "Dados: Farkle",

@@ -7,6 +7,7 @@ local Chapters = require("/Scripts/Core/Chapters.lua")
 local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
 local BD = require("/Scripts/Data/BD.lua")
 local Trader = require("/Scripts/Core/Trader.lua")
+local Stash = require("/Scripts/Core/Stash.lua")
 local Cartridge = require("/Scripts/Core/Cartridge.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local WorldMap = require("/Scripts/Core/WorldMap.lua")
@@ -105,6 +106,8 @@ local gameState = {
     selectedCombatOption = 1,
     minigame = nil,           -- open minigame (Chapters:HandleMinigame): {game, npc, bet, casts, nextEvent, ...}
     trader = nil,             -- shop open (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
+                              -- or the inn chest (Chapters:HandleStash): same fields with stash = true and no npc
+    stash = {},               -- shared inn chest: itemName = qty (Stash), saved
     npcGold = {},             -- current gold of each trader (BD.npcs), saved with the game
     shops = {},               -- shop window of each trader (Trader:GetShop), saved
     clock = 0,                -- seconds played (traders' restock, Trader.RESTOCK_SECONDS); saved
@@ -1624,6 +1627,14 @@ function DrawNpcScene()
     end
 end
 
+-- List of the open tab: the shop's (Trader) or the inn chest's (Stash)
+function TraderList(state)
+    if state.stash then
+        return Stash:GetList(player, gameState, state.tab)
+    end
+    return Trader:GetList(player, state.npc, state.tab, gameState)
+end
+
 -- Keeps the index inside the list and the selected row in view
 function ClampTraderSelection(state, count)
     if count == 0 then
@@ -1642,12 +1653,17 @@ function ClampTraderSelection(state, count)
 end
 
 -- D-pad in the shop. Up from the first row goes to the tabs; on them,
--- left/right switch BUY/SELL and down goes back to the grid.
+-- left/right switch BUY/SELL (CHEST/BAG in the inn chest) and down goes back to the grid.
 function HandleTraderDPad(event)
     local state = gameState.trader
     if state.onTabs then
         if event.X ~= 0 then
-            local tab = event.X > 0 and "sell" or "buy"
+            local tab
+            if state.stash then
+                tab = event.X > 0 and "bag" or "chest"
+            else
+                tab = event.X > 0 and "sell" or "buy"
+            end
             if tab ~= state.tab then
                 state.tab, state.index, state.scroll = tab, 1, 0
             end
@@ -1657,7 +1673,7 @@ function HandleTraderDPad(event)
         return
     end
 
-    local count = #Trader:GetList(player, state.npc, state.tab, gameState)
+    local count = #TraderList(state)
     local i = state.index - 1
     local col, row = i % TRADER_COLS, math.floor(i / TRADER_COLS)
     local lastRow = math.floor(math.max(0, count - 1) / TRADER_COLS)
@@ -1748,13 +1764,18 @@ function HandleTraderInput()
         return
     end
 
+    if state.stash then
+        HandleStashInput(state)
+        return
+    end
+
     if not buttonZ.ButtonDown then return end
     if state.onTabs then
         state.onTabs = false
         return
     end
 
-    local list = Trader:GetList(player, state.npc, state.tab, gameState)
+    local list = TraderList(state)
     local entry = list[state.index]
     if not entry then return end
 
@@ -1769,7 +1790,37 @@ function HandleTraderInput()
     if ok then
         -- green +N when selling, red -N when buying (in the footer, 1.2 s)
         state.popup = {amount = state.tab == "sell" and entry.price or -entry.price, timer = 1.2}
-        ClampTraderSelection(state, #Trader:GetList(player, state.npc, state.tab, gameState))
+        ClampTraderSelection(state, #TraderList(state))
+    elseif msg then
+        Utils:AddLogEntry(log, logIcons, 0, 0, msg)
+    end
+end
+
+-- Inn chest: Z moves one unit (CHEST tab: to the bag; BAG tab: to the chest),
+-- A moves the whole stack. Footer popup: +N green taken, -N red stored.
+function HandleStashInput(state)
+    local zDown, aDown = buttonZ.ButtonDown, buttonA.ButtonDown
+    if not zDown and not aDown then return end
+    if state.onTabs then
+        state.onTabs = false
+        return
+    end
+
+    local entry = TraderList(state)[state.index]
+    if not entry then return end
+    local amount = aDown and entry.owned or 1
+    local taking = state.tab == "chest"
+    local moved, msg
+    if taking then
+        moved, msg = Stash:Take(player, gameState, entry.name, amount)
+    else
+        moved, msg = Stash:Store(player, gameState, entry.name, amount)
+    end
+
+    if moved > 0 then
+        Sound:Play("item")
+        state.popup = {amount = taking and moved or -moved, timer = 1.2}
+        ClampTraderSelection(state, #TraderList(state))
     elseif msg then
         Utils:AddLogEntry(log, logIcons, 0, 0, msg)
     end
@@ -1777,9 +1828,16 @@ end
 
 function DrawTraderScreen()
     local state = gameState.trader
+    if state.stash then
+        local list = TraderList(state)
+        ClampTraderSelection(state, #list)
+        Utils:PrintStashScreen(player, state, list, Stash:Get(gameState), Stash.MAX_SLOTS, Player.MAX_SLOTS, NpcFrame())
+        Utils:PrintStashHint(state)
+        return
+    end
     local npc = Trader:GetNpc(state.npc)
     if not npc then return end
-    local list = Trader:GetList(player, state.npc, state.tab, gameState)
+    local list = TraderList(state)
     ClampTraderSelection(state, #list)
     Utils:PrintTraderScreen(player, state, npc, Trader:GetGold(gameState, state.npc), list, NpcFrame())
     Utils:PrintTraderHint(state)
@@ -1905,6 +1963,7 @@ function ResetState()
     gameState.minigame = nil
     gameState.npcGold = {}
     gameState.shops = {}
+    gameState.stash = {}
     gameState.clock = 0
     gameState.flags = {}
     gameState.resume = {}
@@ -2112,6 +2171,7 @@ function SaveGame()
         debuffs = {},
         npcGold = {},
         shops = {},
+        stash = {},
         clock = math.floor(gameState.clock or 0),
         flags = {},
         forge = {},
@@ -2131,6 +2191,7 @@ function SaveGame()
         for name, qty in pairs(shop.items or {}) do items[name] = qty end
         data.shops[id] = {at = math.floor(shop.at or 0), ch = shop.ch or 0, v = shop.v or 0, items = items}
     end
+    for itemName, qty in pairs(gameState.stash or {}) do data.stash[itemName] = qty end
     for itemName, level in pairs(p.forge or {}) do data.forge[itemName] = level end
     for itemName, gem in pairs(p.gems or {}) do data.gems[itemName] = gem end
     for name, n in pairs(gameState.kills or {}) do data.kills[name] = n end
@@ -2275,6 +2336,16 @@ function LoadGame()
             end
             gameState.shops[id] = {at = tonumber(shop.at) or 0, ch = tonumber(shop.ch) or 0,
                 v = tonumber(shop.v) or 0, items = items}
+        end
+    end
+
+    -- Inn chest (saves without it start empty)
+    gameState.stash = {}
+    for itemName, qty in pairs(data.stash or {}) do
+        qty = tonumber(qty)
+        if qty and qty > 0 then
+            itemName = RenamedItem(itemName)
+            gameState.stash[itemName] = math.min(Stash.MAX_STACK, (gameState.stash[itemName] or 0) + math.floor(qty))
         end
     end
 
@@ -2951,7 +3022,7 @@ function SelectMusic()
         local own = type(boss) == "string" and Sound.cart and Sound.cart.music.bosses and Sound.cart.music.bosses[boss]
         return own or Sound:Track(boss and "boss" or "battle") or Sound:Track("battle")
     end
-    if gameState.trader then return Sound:Track("shop") or Sound:ZoneTrack(nil, nil) end
+    if gameState.trader and not gameState.trader.stash then return Sound:Track("shop") or Sound:ZoneTrack(nil, nil) end
     local place = Chapters:GetPlace(player.chapter, gameState.currentEvent)
     return Sound:ZoneTrack(place, Chapters:GetBackground(player.chapter, gameState.currentEvent))
 end

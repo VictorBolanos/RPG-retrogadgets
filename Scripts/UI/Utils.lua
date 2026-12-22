@@ -1231,6 +1231,29 @@ local function WrappedLines(self, text, maxChars, maxLines)
     return lines
 end
 
+-- Selected item in the right panel (shop and inn chest): name at (70,29), 14 characters
+-- (longer ones slide), and the description at (70,36) in 2 lines of 14. A longer description
+-- scrolls up one line every SHOP_DESC_STEP seconds, starting over from the top each time
+-- the selection (key) changes.
+local function PrintPanelItem(self, player, key, selected)
+    local data = selected.data
+    local desc = self:ItemEffects(player, data) or Lang:T(data.description)
+    self:PrintMarquee(videoPrincipal, vec2(70, 29), gameFontAlter1, "shopItem", self:ItemLabel(player, selected.name), 14)
+    local lines = WrappedLines(self, desc, 14, 20)
+    if key ~= shopDescKey then
+        shopDescKey, shopDescStart = key, gdt.CPU0.Time
+    end
+    local first = 0
+    if #lines > 2 then
+        first = math.floor((gdt.CPU0.Time - shopDescStart) / SHOP_DESC_STEP) % (#lines - 1)
+    end
+    for n = 1, 2 do
+        if lines[first + n] then
+            self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, lines[first + n])
+        end
+    end
+end
+
 -- The scene's NPC over the background (video1), like an enemy in combat: sprite at
 -- (56,ENEMY_Y), with its feet on the floor. Above, under the HUD bar (y=13..23), three plates
 -- from guiTrader cell 1: your gold (x 0..28, coin at 3), the centred name (x 30..97) and the
@@ -1332,24 +1355,7 @@ function Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)
     -- Selected item
     if selected then
         local data = selected.data
-        local desc = self:ItemEffects(player, data) or Lang:T(data.description)
-        self:PrintMarquee(videoPrincipal, vec2(70, 29), gameFontAlter1, "shopItem", self:ItemLabel(player, selected.name), 14)
-        -- Only 2 lines fit: a longer description scrolls up one line every SHOP_DESC_STEP
-        -- seconds, starting over from the top each time the selection changes
-        local lines = WrappedLines(self, desc, 14, 20)
-        local key = state.tab..":"..state.index
-        if key ~= shopDescKey then
-            shopDescKey, shopDescStart = key, gdt.CPU0.Time
-        end
-        local first = 0
-        if #lines > 2 then
-            first = math.floor((gdt.CPU0.Time - shopDescStart) / SHOP_DESC_STEP) % (#lines - 1)
-        end
-        for n = 1, 2 do
-            if lines[first + n] then
-                self:Tprint(videoPrincipal, vec2(70, 29 + n * 7), gameFont, nil, nil, nil, lines[first + n])
-            end
-        end
+        PrintPanelItem(self, player, state.tab..":"..state.index, selected)
 
         -- Price (red if whoever pays cannot afford it) and how many you have
         local canPay = (selling and npcGold >= selected.price) or (not selling and player.gold >= selected.price)
@@ -1384,6 +1390,172 @@ function Utils:PrintTraderHint(state)
     self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, state.tab == "sell" and "Sell" or "Buy")
     videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
     self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, "Leave")
+    self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil, state.onTabs and "L/R: tabs" or "Up: tabs")
+end
+
+---------------------------------------------------------------------------
+-- Inn chest (Stash.lua): the shop screen (guiTrader cell 0) with tabs CHEST / BAG
+
+local INK = Color(46, 34, 47)             -- #2e222f
+local CHEST_BLUE = Color(77, 101, 180)    -- #4d65b4
+local CHEST_LIGHT = Color(77, 155, 230)   -- #4d9be6
+local CHEST_SHINE = Color(143, 211, 255)  -- #8fd3ff
+local CHEST_DARK = Color(72, 74, 119)     -- #484a77
+local CHEST_GOLD = Color(249, 194, 43)    -- #f9c22b
+local CHEST_GOLD_DARK = Color(247, 150, 23) -- #f79617
+local BAG_LIGHT = Color(190, 119, 43)     -- #be772b
+local BAG_DARK = Color(138, 72, 54)       -- #8a4836
+
+-- The blue chest of the portrait (16x14 at x 70..85, y 9..22); a glint blinks on the lid
+local function DrawChestPortrait(frame)
+    local v = videoPrincipal
+    v:FillRect(vec2(71, 9), vec2(84, 9), INK)
+    v:FillRect(vec2(70, 10), vec2(85, 22), INK)
+    v:FillRect(vec2(71, 10), vec2(84, 14), CHEST_LIGHT)
+    v:FillRect(vec2(72, 10), vec2(83, 10), CHEST_SHINE)
+    v:FillRect(vec2(71, 16), vec2(84, 21), CHEST_BLUE)
+    v:FillRect(vec2(71, 21), vec2(84, 21), CHEST_DARK)
+    for _, x in ipairs({73, 81}) do
+        v:FillRect(vec2(x, 10), vec2(x + 1, 14), CHEST_GOLD)
+        v:FillRect(vec2(x, 16), vec2(x + 1, 21), CHEST_GOLD_DARK)
+    end
+    v:FillRect(vec2(76, 13), vec2(79, 18), INK)
+    v:FillRect(vec2(77, 14), vec2(78, 17), CHEST_GOLD)
+    v:FillRect(vec2(77, 16), vec2(78, 16), INK)
+    if frame == 1 then
+        v:SetPixel(vec2(83, 11), color.white)
+    end
+end
+
+-- Mini chest (6x6) and mini bag (6x6) for the counts under the description
+local function DrawMiniChest(x, y)
+    local v = videoPrincipal
+    v:FillRect(vec2(x, y), vec2(x + 5, y + 5), INK)
+    v:FillRect(vec2(x + 1, y + 1), vec2(x + 4, y + 2), CHEST_LIGHT)
+    v:FillRect(vec2(x + 1, y + 4), vec2(x + 4, y + 4), CHEST_BLUE)
+    v:FillRect(vec2(x + 2, y + 2), vec2(x + 3, y + 3), CHEST_GOLD)
+end
+
+local function DrawMiniBag(x, y)
+    local v = videoPrincipal
+    v:FillRect(vec2(x + 2, y), vec2(x + 3, y), INK)
+    v:FillRect(vec2(x, y + 1), vec2(x + 5, y + 5), INK)
+    v:FillRect(vec2(x + 1, y + 2), vec2(x + 4, y + 4), BAG_LIGHT)
+    v:FillRect(vec2(x + 1, y + 4), vec2(x + 4, y + 4), BAG_DARK)
+    v:FillRect(vec2(x + 2, y + 1), vec2(x + 3, y + 1), CHEST_GOLD)
+end
+
+-- Inn chest screen (video1, covers the HUD).
+--   state: gameState.trader with stash = true (tab "chest" or "bag", index, onTabs, scroll, popup)
+--   list: Stash:GetList of the tab ({name, data, owned}); stash: gameState.stash
+--   Same layout as the shop: 5x3 grid with the units of each stack, the chest in the portrait,
+--   "Chest" and its stacks used (N/chestSlots) where the NPC's name and gold go, the item and
+--   its description, and under them how many units are in the chest (mini chest) and in
+--   the bag (mini bag). Footer: the bag's stacks (N/bagSlots) and the last move (+N / -N).
+function Utils:PrintStashScreen(player, state, list, stash, chestSlots, bagSlots, frame)
+    videoPrincipal:Clear(color.black)
+    videoPrincipal:DrawSprite(vec2(0, 0), guiTrader, 0, 0, color.white, color.clear)
+    -- No gold here: hide the three coins of the shop background
+    videoPrincipal:FillRect(vec2(89, 17), vec2(94, 22), color.black)
+    videoPrincipal:FillRect(vec2(70, 54), vec2(75, 59), color.black)
+    videoPrincipal:FillRect(vec2(17, 55), vec2(22, 60), color.black)
+
+    local bagTab = state.tab == "bag"
+    if bagTab then
+        videoPrincipal:FillRect(vec2(34, 1), vec2(64, 11), TAB_FILL)
+    else
+        videoPrincipal:FillRect(vec2(1, 1), vec2(31, 11), TAB_FILL)
+    end
+    local chestTab, bagTabName = Lang:T("CHEST"), Lang:T("BAG")
+    self:Tprint(videoPrincipal, vec2(17 - #chestTab * 2, 3), bagTab and gameFont or gameFontAlter1, nil, nil, nil, chestTab, bagTab and TAB_OFF or nil)
+    self:Tprint(videoPrincipal, vec2(49 - #bagTabName * 2, 3), bagTab and gameFontAlter1 or gameFont, nil, nil, nil, bagTabName, (not bagTab) and TAB_OFF or nil)
+    if state.onTabs and math.floor(gdt.CPU0.Time * 3) % 2 == 0 then
+        if bagTab then
+            videoPrincipal:DrawRect(vec2(33, 0), vec2(65, 12), TAB_CURSOR)
+        else
+            videoPrincipal:DrawRect(vec2(0, 0), vec2(32, 12), TAB_CURSOR)
+        end
+    end
+
+    -- Item grid with the units of each stack
+    local cols, rows = 5, 3
+    for row = 0, rows - 1 do
+        for col = 0, cols - 1 do
+            local entry = list[(row + state.scroll) * cols + col + 1]
+            if entry then
+                local pos = vec2(2 + col * 13, 14 + row * 13)
+                videoPrincipal:DrawSprite(pos, BD.sheets.items, entry.data.spr[1], entry.data.spr[2], color.white, color.clear)
+                if entry.owned > 1 then
+                    self:Tprint(videoPrincipal, pos + vec2(entry.owned < 10 and 6 or 2, 4),
+                        gameFontAlter1Shadow, nil, nil, nil, tostring(entry.owned))
+                end
+                self:DrawGemStar(videoPrincipal, pos, player, entry.name)
+            end
+        end
+    end
+
+    local selected = list[state.index]
+    if selected and not state.onTabs then
+        local i = state.index - 1
+        local screenRow = math.floor(i / cols) - state.scroll
+        if screenRow >= 0 and screenRow < rows then
+            videoPrincipal:DrawSprite(vec2((i % cols) * 13, 12 + screenRow * 13), guiSelectors, 0, 0, color.white, color.clear)
+        end
+    end
+
+    local totalRows = math.ceil(#list / cols)
+    if state.scroll > 0 then
+        videoPrincipal:FillTriangle(vec2(62, 55), vec2(60, 57), vec2(64, 57), color.white)
+    end
+    if totalRows > state.scroll + rows then
+        videoPrincipal:FillTriangle(vec2(60, 59), vec2(64, 59), vec2(62, 61), color.white)
+    end
+
+    -- Chest panel: portrait, name and stacks used
+    local used = 0
+    for _ in pairs(stash) do used = used + 1 end
+    DrawChestPortrait(frame)
+    self:Tprint(videoPrincipal, vec2(89, 8), gameFontAlter1, nil, nil, nil, "Chest")
+    self:Tprint(videoPrincipal, vec2(89, 17), used >= chestSlots and gameFontAlter2 or gameFont,
+        nil, nil, nil, used.."/"..chestSlots)
+
+    if selected then
+        PrintPanelItem(self, player, "stash:"..state.tab..":"..state.index, selected)
+        -- Units in the chest (left) and in the bag (right)
+        DrawMiniChest(70, 54)
+        self:Tprint(videoPrincipal, vec2(78, 54), gameFontAlter1, nil, nil, nil, tostring(stash[selected.name] or 0))
+        local inBag = tostring(player.inventory[selected.name] or 0)
+        local x = 127 - #inBag * 4
+        DrawMiniBag(x - 8, 54)
+        self:Tprint(videoPrincipal, vec2(x, 54), gameFont, nil, nil, nil, inBag)
+    else
+        local msg = Lang:T(bagTab and "Your bag is empty." or "Your chest is empty.")
+        for n, line in ipairs(WrappedLines(self, msg, 14, 3)) do
+            self:Tprint(videoPrincipal, vec2(70, 22 + n * 7), gameFont, nil, nil, nil, line)
+        end
+    end
+
+    -- Footer: the bag's stacks and the last move (+N taken green, -N stored red)
+    local bagUsed = 0
+    for _ in pairs(player.inventory) do bagUsed = bagUsed + 1 end
+    self:Tprint(videoPrincipal, vec2(3, 55), bagUsed >= bagSlots and gameFontAlter2 or gameFont,
+        nil, nil, nil, Lang:F("Bag %s/%s", bagUsed, bagSlots))
+    if state.popup and state.popup.timer > 0 then
+        local amount = state.popup.amount
+        self:Tprint(videoPrincipal, vec2(48, 55), amount >= 0 and gameFontAlter3 or gameFontAlter2,
+            nil, nil, nil, (amount >= 0 and "+" or "")..amount)
+    end
+end
+
+-- Inn chest help on video3: Z moves one unit, A the whole stack, X closes, up changes tab
+function Utils:PrintStashHint(state)
+    videoOptions:Clear(color.black)
+    videoOptions:DrawSprite(vec2(2, 1), guiButtons, 4, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 4), gameFont, nil, nil, nil, state.tab == "bag" and "Store" or "Take")
+    videoOptions:DrawSprite(vec2(2, 15), guiButtons, 5, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(16, 18), gameFont, nil, nil, nil, "Close")
+    videoOptions:DrawSprite(vec2(64, 15), guiButtons, 1, 0, color.white, color.clear)
+    self:Tprint(videoOptions, vec2(78, 18), gameFont, nil, nil, nil, "All")
     self:Tprint(videoOptions, vec2(2, 29), gameFont, nil, nil, nil, state.onTabs and "L/R: tabs" or "Up: tabs")
 end
 

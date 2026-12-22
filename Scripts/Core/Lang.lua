@@ -289,6 +289,18 @@ local console = {
         ["%s can't afford %s."] = "%s no puede pagar %s.",
         ["The trader"] = "El comerciante",
         ["Sold %s for %s gold."] = "Vendes %s por %s de oro.",
+
+        -- Inn chest (Stash)
+        ["CHEST"] = "COFRE",
+        ["BAG"] = "BOLSA",
+        ["Chest"] = "Cofre",
+        ["Bag %s/%s"] = "Bolsa %s/%s",
+        ["Your chest is empty."] = "Tu cofre esta vacio.",
+        ["Your bag is empty."] = "Tu bolsa esta vacia.",
+        ["Your chest is full!"] = "Tu cofre esta lleno!",
+        ["Take"] = "Sacar",
+        ["Store"] = "Guardar",
+        ["All"] = "Todo",
         ["You caught: %s!"] = "Has pescado: %s!",
         ["No room for %s."] = "No cabe: %s.",
         ["The fish got away."] = "El pez se ha escapado.",

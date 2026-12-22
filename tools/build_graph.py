@@ -178,7 +178,7 @@ for (f, fn), outs in calls.items():
         graph_json["calls"].append([f + ":" + fn, o])
 
 TYPES = {"dialogue": "dlg", "decision": "dec", "combat": "cmb", "reward": "rew", "check": "chk", "rest": "rest",
-         "shop": "shop", "branch": "?", "chapter_end": "END", "explore": "expl", "forge": "forge"}
+         "shop": "shop", "stash": "stash", "branch": "?", "chapter_end": "END", "explore": "expl", "forge": "forge"}
 
 def cond(t):
     c = []

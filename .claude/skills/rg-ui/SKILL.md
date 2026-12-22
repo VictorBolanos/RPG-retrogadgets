@@ -130,6 +130,13 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 - **Pie**: "You" (3,55), tu oro (25,55), +N verde / -N rojo durante 1,2 s en (43,55), y flechas de scroll en x 60–64.
 - **video3** (`Utils:PrintTraderHint`): Z (2,1) "Buy"/"Sell" en (16,4), X (2,15) "Leave" en (16,18), "Up: tabs" en (2,29).
 
+**Cofre de las posadas (`Utils:PrintStashScreen`; la misma pantalla de la tienda con `gameState.trader.stash = true`)**
+- Tapa en negro las tres monedas del fondo: (89,17)-(94,22), (70,54)-(75,59) y (17,55)-(22,60).
+- Pestañas CHEST / BAG en los huecos de BUY / SELL; rejilla igual, con las unidades de cada pila y la estrellita de gema.
+- Panel: cofre azul pintado con `FillRect` en x 70..85, y 9..22 (un brillo parpadea con `NpcFrame`), "Chest" en (89,8) y las pilas usadas "N/40" en (89,17) (rojo si está lleno). Ítem y descripción como en la tienda (`PrintPanelItem`, común a las dos). Abajo, mini cofre (6x6) en (70,54) con las unidades del cofre en (78,54) y mini bolsa con las de la bolsa, con borde en x=127.
+- **Pie**: `"Bag %s/%s"` en (3,55) (rojo si está llena) y +N verde (sacado) / -N rojo (guardado) en (48,55).
+- **video3** (`Utils:PrintStashHint`): Z "Take"/"Store", X "Close", A (64,15) "All" en (78,18) y "Up: tabs".
+
 **Minijuegos (`Scripts/UI/MinigameUI.lua`; tapan el HUD, el fondo y el NPC)**
 - **Pesca**, fondo `#2e222f`: reglas a la izquierda (x=2, 13 caracteres: "FISHING", "Hold Z:" / "box goes up", "Let go:" / "box falls", "Fish in box" / "fills bar"). Barra de agua de 16x56 en (58,4) con marco de madera; caja verde de 18 px (clara con el pez dentro); pez = sprite de Fish en (62, 4+fishY). Barra de captura de 6x56 en (78,4), de abajo arriba (rojo, amarillo, verde). Estado a la derecha (x=88, 10 caracteres) y "Casts: N" en y=55.
 - **Cartas**, tapete `#165a4c` con borde `#239063`: titulo centrado en y=2; cartas de 22x30 en (26,11) y (80,11) (cifra de 3x5 a x3 en +7,+8 y pequeña en las esquinas; dorso rojo con damero y marco amarillo); "?" o flecha en x=63; mensaje centrado en y=45 (verde, rojo o blanco); pie en y=55: "Pot N", 4 casillas de aciertos desde x=52 y "Gold N" con borde en x=125.

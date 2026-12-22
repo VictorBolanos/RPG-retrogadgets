@@ -389,7 +389,7 @@ C1Chapters.CHAPTER_1 = {
     places = {
         plaza = {0, 1, 2, 3, 66, 67, 68, 69, 84, 87, 88},
         market = {10, 11, 12, 13, 14, 15, 16, 17},
-        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210, 212, 213, 214},
+        tavern = {4, 5, 6, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 210, 212, 213, 214, 240},
         alleys = {7, 8, 9, 19, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 100, 101},
         churchyard = {41, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 99, 106},
         tunnel = {60, 61, 62, 63, 64, 65, 102},
@@ -573,8 +573,15 @@ C1Chapters.CHAPTER_1 = {
                 {text = "Talk to someone", nextEvent = 23},
                 {text = "Arm wrestling (5g)", nextEvent = 4, ifGold = 5, ifNotFlag = "wrestled"},
                 {text = "Tavern games", nextEvent = 212},
+                {text = "Your chest", nextEvent = 240},
                 {text = "Leave", nextEvent = 3}
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 21
         },
 
         [22] = {
@@ -1346,7 +1353,7 @@ C1Chapters.CHAPTER_2 = {
     -- Places of the "wood" map (C1Map) -> events
     places = {
         woodedge = {0, 1, 2, 3, 4, 5, 107},
-        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 110, 210, 211, 212, 214, 215},
+        woodhut = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 110, 210, 211, 212, 214, 215, 240},
         bellgrove = {20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 100, 101, 108, 213},
         hermit = {34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 98, 99},
         mire = {55, 56, 57, 58, 59, 60, 61, 62, 63, 102, 109},
@@ -1537,8 +1544,15 @@ C1Chapters.CHAPTER_2 = {
                 { text = "Rest (5 gold)", nextEvent = 16, ifGold = 5 },
                 { text = "Odo's anvil", nextEvent = 110, ifFlag = "odo_done" },
                 { text = "Fish the brook", nextEvent = 210 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Leave", nextEvent = 3 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 9
         },
         -- Forge (type "forge", costs in C1Data.forge): Odo upgrades weapons and armour up to +2
         [110] = {
@@ -2325,7 +2339,7 @@ C1Chapters.CHAPTER_3 = {
     -- Places of the "mines" map (C1Map) -> events
     places = {
         gate = {0, 1, 2, 3, 4, 5},
-        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190, 210, 211},
+        hollow = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 160, 161, 170, 171, 190, 210, 211, 240},
         gasgallery = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 180, 181, 182},
         shaft = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 183, 184, 212, 213},
         smelter = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 185},
@@ -2513,8 +2527,15 @@ C1Chapters.CHAPTER_3 = {
                 { text = "Talk", nextEvent = 11 },
                 { text = "Rest (5 gold)", nextEvent = 170, ifGold = 5 },
                 { text = "Darts (8g)", ifGold = 8, nextEvent = 210 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 9 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 13
         },
         [10] = {
             type = "shop",
@@ -3232,7 +3253,7 @@ C1Chapters.CHAPTER_4 = {
     -- Places of the "city" map (C1Map) -> events
     places = {
         ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162, 210},
-        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216, 217},
+        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216, 217, 240},
         forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179, 211},
         clocktower = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 151},
         sluice = {40, 41, 42, 43, 44, 45, 46, 47, 48, 101, 152, 153, 154, 155, 156, 157, 180},
@@ -3488,8 +3509,15 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Tavern games", nextEvent = 215 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 12
         },
         -- Tavern games of the Copper Kettle: a random patron with their own purse plays you
         [215] = {
@@ -4409,7 +4437,7 @@ C1Chapters.CHAPTER_5 = {
     -- Places of the "harbor" map (C1Map) -> events
     places = {
         saltgate = {0, 1, 2, 3, 5, 6, 7, 210},
-        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216},
+        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200, 212, 215, 216, 240},
         docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198, 211, 213},
         tideclock = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 104, 120},
         saltflats = {40, 41, 42, 43, 44, 45, 101, 180},
@@ -4624,8 +4652,15 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Tavern games", nextEvent = 215 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 12
         },
         -- Tavern games of the Drowned Anchor: a random patron with their own purse plays you
         [215] = {
@@ -5687,7 +5722,7 @@ C1Chapters.CHAPTER_6 = {
     -- Places of the "barrow" map (C1Map) -> events
     places = {
         gallows = {0, 1, 2, 3, 5, 6, 7, 210},
-        lantern = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 200, 212, 215, 216, 217},
+        lantern = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 200, 212, 215, 216, 217, 240},
         thornby = {20, 21, 22, 23, 26, 27, 28, 29, 40, 41, 42, 43, 44, 45, 46, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 161, 163, 164, 211},
         chapel = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 153, 154, 155, 156, 157, 158},
         fields = {50, 51, 52, 53, 54, 104, 180, 214},
@@ -5855,8 +5890,15 @@ C1Chapters.CHAPTER_6 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Tavern games", nextEvent = 215 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 22 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 12
         },
         [13] = {
             type = "decision",
@@ -6850,7 +6892,7 @@ C1Chapters.CHAPTER_7 = {
     -- Places of the "keep" map (C1Map) -> events
     places = {
         ridge = {0, 1, 2, 3, 5, 6, 7, 210},
-        hollin = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217},
+        hollin = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217, 240},
         bailey = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 100, 120, 121, 122, 123, 180, 213},
         barracks = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 151, 152, 153, 154, 155},
         armory = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 156, 157, 158, 159, 161, 162, 163, 164, 175, 211},
@@ -7024,8 +7066,15 @@ C1Chapters.CHAPTER_7 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Fireside games", nextEvent = 215 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 12
         },
         [13] = {
             type = "decision",
@@ -8119,7 +8168,7 @@ C1Chapters.CHAPTER_8 = {
     -- Places of the "spire" map (C1Map) -> events
     places = {
         frostroad = {0, 1, 2, 3, 5, 6, 7, 210, 183},
-        tickhollow = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217},
+        tickhollow = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 160, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 200, 212, 215, 216, 217, 240},
         oswinshop = {40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 161, 163, 164, 176, 177, 178, 179, 211},
         pendulum = {50, 51, 52, 53, 54, 55, 56, 57, 105, 181, 214, 190, 191, 192, 193},
         spiregate = {20, 21, 22, 23, 24, 25, 29, 100, 184},
@@ -8305,8 +8354,15 @@ C1Chapters.CHAPTER_8 = {
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
                 { text = "Inn games", nextEvent = 215 },
+                { text = "Your chest", nextEvent = 240 },
                 { text = "Back", nextEvent = 5 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [240] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 12
         },
         [13] = {
             type = "decision",
@@ -9461,10 +9517,10 @@ C1Chapters.CHAPTER_9 = {
 
     -- Places of the "north" map (C1Map) -> events
     places = {
-        frostpass = {0, 1, 2, 3, 4, 6, 10, 11, 12, 13, 14, 19, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 180},
+        frostpass = {0, 1, 2, 3, 4, 6, 10, 11, 12, 13, 14, 19, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 180, 430},
         rimecaves = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 100, 115, 181, 213, 260, 261, 262, 263},
         mirrorlake = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 101, 113, 114, 117, 118, 119, 182, 220},
-        steamvents = {40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 185, 186, 187, 188, 189, 190, 191, 192, 200, 210, 212, 215, 216, 217, 264, 265, 266, 267},
+        steamvents = {40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 185, 186, 187, 188, 189, 190, 191, 192, 200, 210, 212, 215, 216, 217, 264, 265, 266, 267, 431},
         obsidian = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 104, 105, 121, 183, 214},
         emberfields = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 106, 108, 110, 111, 112, 184, 268, 269, 270, 271},
         cinder = {81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 102, 103, 107, 109, 120, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 230, 231, 232, 233, 234, 240, 241, 242, 243, 244, 245, 246, 250, 251, 252, 253, 254, 255, 256, 300, 303, 304, 305, 306, 307, 308, 309, 310, 312, 313, 314, 315, 316, 317, 318, 319, 321, 322, 323, 324, 325, 327, 328, 329, 330, 331, 332, 333, 334, 336, 337, 338, 339, 342, 343, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420},
@@ -9613,8 +9669,15 @@ C1Chapters.CHAPTER_9 = {
                 { text = "Trade", nextEvent = 150 },
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
+                { text = "Your chest", nextEvent = 430 },
                 { text = "Back", nextEvent = 4 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [430] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 12
         },
         [13] = {
             type = "decision",
@@ -10047,8 +10110,15 @@ C1Chapters.CHAPTER_9 = {
                 { text = "Talk", nextEvent = 161 },
                 { text = "Rest", nextEvent = 162 },
                 { text = "Games", nextEvent = 215 },
+                { text = "Your chest", nextEvent = 431 },
                 { text = "Back", nextEvent = 42 }
             }
+        },
+        -- Inn chest (type "stash", Scripts/Core/Stash.lua): the same contents in every inn
+        [431] = {
+            type = "stash",
+            text = "Your chest. Every inn keeps it in the same strongroom.",
+            nextEvent = 47
         },
         [50] = {
             type = "branch",

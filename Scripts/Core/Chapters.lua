@@ -296,6 +296,9 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
     elseif event.type == "shop" then
         return self:HandleShop(event, player, gameState, log, logIcons, Utils)
 
+    elseif event.type == "stash" then
+        return self:HandleStash(event, player, gameState, log, logIcons, Utils)
+
     elseif event.type == "chapter_end" then
         return self:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)
 
@@ -771,6 +774,31 @@ function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
         popup = nil,       -- {amount, timer}: +N / -N gold in the footer
     }
     return {type = "shop"}
+end
+
+-- Inn chest (Scripts/Core/Stash.lua): the player's private stash, the same in every inn.
+-- Reuses the shop screen (gameState.trader with stash = true and tabs "chest" / "bag");
+-- X closes it and the story goes on to nextEvent (the inn's decision).
+--   {type = "stash", text = "...", nextEvent = N}
+function Chapters:HandleStash(event, player, gameState, log, logIcons, Utils)
+    if event.text then
+        Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
+    end
+    gameState.waitingForDecision = false
+    gameState.currentDecision = nil
+    gameState.waitingForInput = false
+    gameState.nextEvent = nil
+    Sound:Seq("door")
+    gameState.trader = {
+        stash = true,
+        nextEvent = event.nextEvent,
+        tab = "chest",     -- "chest" (take out) or "bag" (store)
+        index = 1,
+        onTabs = false,
+        scroll = 0,
+        popup = nil,       -- {amount, timer}: +N taken / -N stored in the footer
+    }
+    return {type = "stash"}
 end
 
 -- Minigame (Scripts/Core/Minigame.lua and the modules it dispatches). Like the shop:
