@@ -3642,18 +3642,17 @@ C1Data.npcs = {
         spriteCol = 0, spriteRow = 0,
         gold = 60,
         sellRate = 0.25,
-        slots = 3,
         stock = {
-            {item = "Health Potion", price = 15, weight = 20},
-            {item = "Bread", price = 5, weight = 20},
+            {item = "Health Potion", price = 15, fixed = true, qty = 2},
+            {item = "Bread", price = 5, fixed = true, qty = 2},
             {item = "Katana", price = 40},
             {item = "Apple", price = 4},
             {item = "Cheese", price = 7},
-            {item = "Lantern", price = 30, fixed = true},
-            {item = "Mortar", price = 15, fixed = true},
-            {item = "Cooking pot", price = 20, fixed = true},
-            {item = "Sewing kit", price = 20, fixed = true},
-            {item = "Lockpick", price = 10, fixed = true}
+            {item = "Lantern", price = 30, weight = 15},
+            {item = "Mortar", price = 15},
+            {item = "Cooking pot", price = 20},
+            {item = "Sewing kit", price = 20},
+            {item = "Lockpick", price = 10}
         }
     },
 
@@ -3663,19 +3662,18 @@ C1Data.npcs = {
         spriteCol = 2, spriteRow = 0,
         gold = 120,
         sellRate = 0.35,
-        slots = 4,
         stock = {
-            {item = "Mana Potion", price = 25, weight = 15},
-            {item = "Green Potion", price = 25},
+            {item = "Mana Potion", price = 25, fixed = true, qty = 2},
             {item = "Glass jar", price = 6, fixed = true},
+            {item = "Green Potion", price = 25},
             {item = "Leather coif", price = 35},
             {item = "Leather boots", price = 22},
             {item = "Mace", price = 70},
             {item = "Coffee", price = 8},
-            {item = "Mortar", price = 15, fixed = true},
-            {item = "Sewing kit", price = 18, fixed = true},
-            {item = "Anvil", price = 60, fixed = true},
-            {item = "Jeweler's kit", price = 50, fixed = true}
+            {item = "Mortar", price = 15},
+            {item = "Sewing kit", price = 18},
+            {item = "Anvil", price = 60},
+            {item = "Jeweler's kit", price = 50}
         }
     },
 
@@ -3685,26 +3683,25 @@ C1Data.npcs = {
         spriteCol = 4, spriteRow = 0,
         gold = 90,
         sellRate = 0.3,
-        slots = 7,
         stock = {
+            {item = "Reed mask", price = 18, fixed = true},
+            {item = "Green Potion", price = 22, fixed = true, qty = 2},
             {item = "Red herb", price = 4},
             {item = "Blue herb", price = 4},
             {item = "Green herb", price = 4},
             {item = "Yellow herb", price = 6},
-            {item = "Glass jar", price = 6, fixed = true},
-            {item = "Green Potion", price = 22},
+            {item = "Glass jar", price = 6},
             {item = "Yellow Potion", price = 40},
             {item = "Mushroom", price = 5},
             {item = "Cherry", price = 4},
             {item = "Carrot", price = 4},
-            {item = "Reed mask", price = 18, fixed = true},
             {item = "Viper knife", price = 120},
-            {item = "Mortar", price = 12, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true},
+            {item = "Mortar", price = 12},
+            {item = "Cooking pot", price = 18},
             {item = "Leather", price = 12},
             {item = "Linen", price = 12},
             {item = "Wood", price = 8},
-            {item = "Fishing rod", price = 20, fixed = true}
+            {item = "Fishing rod", price = 20}
         }
     },
 
@@ -3714,22 +3711,21 @@ C1Data.npcs = {
         spriteCol = 6, spriteRow = 0,
         gold = 140,
         sellRate = 0.3,
-        slots = 5,
         stock = {
+            {item = "Respirator", price = 45, fixed = true},
+            {item = "Lantern", price = 28, fixed = true},
             {item = "Health Potion", price = 18, weight = 20},
             {item = "Mana Potion", price = 26, weight = 15},
             {item = "Bread", price = 6, weight = 20},
-            {item = "Respirator", price = 45, fixed = true},
-            {item = "Lantern", price = 28, fixed = true},
             {item = "Iron ore", price = 12},
             {item = "Gold ore", price = 30},
-            {item = "Anvil", price = 55, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true},
+            {item = "Anvil", price = 55},
+            {item = "Cooking pot", price = 18},
             {item = "Iron ingot", price = 28},
             {item = "Leather", price = 12},
             {item = "Wood", price = 8},
-            {item = "Lockpick", price = 9, fixed = true},
-            {item = "Fishing rod", price = 22, fixed = true},
+            {item = "Lockpick", price = 9},
+            {item = "Fishing rod", price = 22},
             {item = "Fur boots", price = 55},
             {item = "Fur hood", price = 45},
             {item = "Fur coat", price = 100}
@@ -3751,23 +3747,22 @@ C1Data.npcs = {
         spriteCol = 10, spriteRow = 0,
         gold = 160,
         sellRate = 0.3,
-        slots = 6,
         stock = {
-            {item = "Health Potion", price = 18, weight = 20},
+            {item = "Health Potion", price = 18, fixed = true, qty = 2},
+            {item = "Fur cloak", price = 50, fixed = true},
             {item = "Mana Potion", price = 26, weight = 15},
             {item = "Bread", price = 6, weight = 20},
             {item = "Meat soup", price = 14},
             {item = "Apple", price = 4},
             {item = "Cheese", price = 7},
             {item = "Turkey", price = 16},
-            {item = "Fur cloak", price = 50, fixed = true},
-            {item = "Frost charm", price = 50, fixed = true},
+            {item = "Frost charm", price = 50, weight = 15},
             {item = "Coffee", price = 8},
-            {item = "Cooking pot", price = 18, fixed = true},
-            {item = "Sewing kit", price = 18, fixed = true},
+            {item = "Cooking pot", price = 18},
+            {item = "Sewing kit", price = 18},
             {item = "Leather", price = 12},
             {item = "Linen", price = 12},
-            {item = "Lockpick", price = 8, fixed = true}
+            {item = "Lockpick", price = 8}
         }
     },
 
@@ -3777,17 +3772,16 @@ C1Data.npcs = {
         spriteCol = 12, spriteRow = 0,
         gold = 200,
         sellRate = 0.35,
-        slots = 5,
         stock = {
-            {item = "Piston hammer", price = 220},
             {item = "Welder's mask", price = 70, fixed = true},
+            {item = "Brass gear", price = 18, fixed = true},
+            {item = "Piston hammer", price = 220},
             {item = "Steel ingot", price = 55},
             {item = "Iron ingot", price = 25},
-            {item = "Brass gear", price = 18, fixed = true},
             {item = "Ruby", price = 55},
             {item = "Sapphire", price = 55},
-            {item = "Anvil", price = 50, fixed = true},
-            {item = "Jeweler's kit", price = 45, fixed = true},
+            {item = "Anvil", price = 50},
+            {item = "Jeweler's kit", price = 45},
             {item = "Leather", price = 12},
             {item = "Wood", price = 8},
             {item = "Brass sabatons", price = 130},
@@ -3803,9 +3797,9 @@ C1Data.npcs = {
         spriteCol = 14, spriteRow = 0,
         gold = 180,
         sellRate = 0.3,
-        slots = 6,
         stock = {
-            {item = "Health Potion", price = 20, weight = 20},
+            {item = "Health Potion", price = 20, fixed = true, qty = 2},
+            {item = "Lamp oil", price = 15, fixed = true},
             {item = "Mana Potion", price = 28, weight = 15},
             {item = "Bread", price = 6, weight = 20},
             {item = "Fish", price = 6},
@@ -3814,12 +3808,11 @@ C1Data.npcs = {
             {item = "Coffee", price = 8},
             {item = "Green Potion", price = 25},
             {item = "Yellow Potion", price = 40},
-            {item = "Lamp oil", price = 15, fixed = true},
-            {item = "Lantern", price = 30, fixed = true},
-            {item = "Fur cloak", price = 50, fixed = true},
-            {item = "Frost charm", price = 50, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true},
-            {item = "Lockpick", price = 8, fixed = true}
+            {item = "Lantern", price = 30, weight = 15},
+            {item = "Fur cloak", price = 50, weight = 15},
+            {item = "Frost charm", price = 50, weight = 15},
+            {item = "Cooking pot", price = 18},
+            {item = "Lockpick", price = 8}
         }
     },
 
@@ -3829,18 +3822,17 @@ C1Data.npcs = {
         spriteCol = 0, spriteRow = 1,
         gold = 220,
         sellRate = 0.35,
-        slots = 5,
         stock = {
+            {item = "Steel ingot", price = 55, fixed = true},
+            {item = "Iron ingot", price = 25, fixed = true},
             {item = "Harpoon", price = 190},
             {item = "Steel Chestplate", price = 150},
-            {item = "Steel ingot", price = 55},
-            {item = "Iron ingot", price = 25},
             {item = "Leather", price = 12},
             {item = "Wood", price = 8, weight = 15},
             {item = "Silver ingot", price = 140},
-            {item = "Anvil", price = 50, fixed = true},
-            {item = "Sewing kit", price = 18, fixed = true},
-            {item = "Fishing rod", price = 22, fixed = true},
+            {item = "Anvil", price = 50},
+            {item = "Sewing kit", price = 18},
+            {item = "Fishing rod", price = 22},
             {item = "Sealskin boots", price = 85},
             {item = "Sealskin hood", price = 75},
             {item = "Sealskin vest", price = 130},
@@ -3863,22 +3855,21 @@ C1Data.npcs = {
         spriteCol = 4, spriteRow = 1,
         gold = 200,
         sellRate = 0.3,
-        slots = 6,
         stock = {
-            {item = "Health Potion", price = 22, weight = 20},
+            {item = "Health Potion", price = 22, fixed = true, qty = 2},
+            {item = "Barley bread", price = 7, fixed = true, qty = 2},
             {item = "Mana Potion", price = 30, weight = 15},
-            {item = "Barley bread", price = 7, weight = 20},
             {item = "Peat tea", price = 8, weight = 15},
             {item = "Meat soup", price = 14},
             {item = "Cheese", price = 7},
             {item = "Turkey", price = 16},
             {item = "Green Potion", price = 26},
             {item = "Yellow Potion", price = 42},
-            {item = "Lantern", price = 30, fixed = true},
-            {item = "Reed mask", price = 20, fixed = true},
-            {item = "Respirator", price = 45, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true},
-            {item = "Lockpick", price = 9, fixed = true}
+            {item = "Lantern", price = 30, weight = 15},
+            {item = "Reed mask", price = 20, weight = 15},
+            {item = "Respirator", price = 45, weight = 15},
+            {item = "Cooking pot", price = 18},
+            {item = "Lockpick", price = 9}
         }
     },
 
@@ -3888,19 +3879,18 @@ C1Data.npcs = {
         spriteCol = 6, spriteRow = 1,
         gold = 240,
         sellRate = 0.35,
-        slots = 5,
         stock = {
+            {item = "Steel ingot", price = 55, fixed = true},
+            {item = "Iron ingot", price = 25, fixed = true},
             {item = "Barrow mail", price = 230},
             {item = "Hex rod", price = 210},
             {item = "Steel helmet", price = 120},
-            {item = "Steel ingot", price = 55, weight = 15},
-            {item = "Iron ingot", price = 25},
             {item = "Leather", price = 12},
             {item = "Topaz", price = 60},
             {item = "Emerald", price = 60},
-            {item = "Anvil", price = 50, fixed = true},
-            {item = "Jeweler's kit", price = 45, fixed = true},
-            {item = "Mortar", price = 12, fixed = true}
+            {item = "Anvil", price = 50},
+            {item = "Jeweler's kit", price = 45},
+            {item = "Mortar", price = 12}
         }
     },
 
@@ -3919,22 +3909,21 @@ C1Data.npcs = {
         spriteCol = 10, spriteRow = 1,
         gold = 220,
         sellRate = 0.3,
-        slots = 6,
         stock = {
-            {item = "Health Potion", price = 24, weight = 20},
+            {item = "Health Potion", price = 24, fixed = true, qty = 2},
+            {item = "Goat cheese", price = 8, fixed = true, qty = 2},
             {item = "Mana Potion", price = 32, weight = 15},
-            {item = "Goat cheese", price = 8, weight = 20},
             {item = "Mutton stew", price = 15, weight = 15},
             {item = "Barley bread", price = 7},
             {item = "Yellow Potion", price = 44},
             {item = "Spirit tonic", price = 48},
             {item = "Leather", price = 12},
             {item = "Blue herb", price = 6},
-            {item = "Fur cloak", price = 45, fixed = true},
-            {item = "Lantern", price = 30, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true},
-            {item = "Mortar", price = 12, fixed = true},
-            {item = "Lockpick", price = 9, fixed = true}
+            {item = "Fur cloak", price = 45, weight = 15},
+            {item = "Lantern", price = 30, weight = 15},
+            {item = "Cooking pot", price = 18},
+            {item = "Mortar", price = 12},
+            {item = "Lockpick", price = 9}
         }
     },
 
@@ -3944,8 +3933,9 @@ C1Data.npcs = {
         spriteCol = 12, spriteRow = 1,
         gold = 260,
         sellRate = 0.35,
-        slots = 5,
         stock = {
+            {item = "Steel ingot", price = 55, fixed = true},
+            {item = "Iron ingot", price = 25, fixed = true},
             {item = "Keep halberd", price = 270},
             {item = "Order longsword", price = 250},
             {item = "Barrow mail", price = 220},
@@ -3954,14 +3944,12 @@ C1Data.npcs = {
             {item = "Warden sabatons", price = 200},
             {item = "Warden helm", price = 190},
             {item = "Spark mace", price = 260},
-            {item = "Steel ingot", price = 55, weight = 15},
-            {item = "Iron ingot", price = 25},
             {item = "Wood", price = 10},
             {item = "Sapphire", price = 60},
             {item = "Ruby", price = 60},
-            {item = "Anvil", price = 50, fixed = true},
-            {item = "Jeweler's kit", price = 45, fixed = true},
-            {item = "Lockpick", price = 9, fixed = true}
+            {item = "Anvil", price = 50},
+            {item = "Jeweler's kit", price = 45},
+            {item = "Lockpick", price = 9}
         }
     },
 
@@ -3980,22 +3968,21 @@ C1Data.npcs = {
         spriteCol = 0, spriteRow = 2,
         gold = 240,
         sellRate = 0.3,
-        slots = 6,
         stock = {
-            {item = "Health Potion", price = 25, weight = 20},
+            {item = "Health Potion", price = 25, fixed = true, qty = 2},
+            {item = "Pilgrim bread", price = 11, fixed = true, qty = 2},
             {item = "Mana Potion", price = 33, weight = 15},
-            {item = "Pilgrim bread", price = 11, weight = 20},
             {item = "Hot cider", price = 17, weight = 15},
             {item = "Mutton stew", price = 16},
             {item = "Spirit tonic", price = 48},
             {item = "Yellow Potion", price = 45},
             {item = "Apple", price = 9},
             {item = "Yellow herb", price = 7},
-            {item = "Fur cloak", price = 45, fixed = true},
-            {item = "Lantern", price = 30, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true},
-            {item = "Glass jar", price = 4, fixed = true},
-            {item = "Lockpick", price = 10, fixed = true}
+            {item = "Fur cloak", price = 45, weight = 15},
+            {item = "Lantern", price = 30, weight = 15},
+            {item = "Cooking pot", price = 18},
+            {item = "Glass jar", price = 4},
+            {item = "Lockpick", price = 10}
         }
     },
 
@@ -4005,21 +3992,20 @@ C1Data.npcs = {
         spriteCol = 2, spriteRow = 2,
         gold = 300,
         sellRate = 0.35,
-        slots = 5,
         stock = {
+            {item = "Steel ingot", price = 55, fixed = true},
+            {item = "Spire cog", price = 30, fixed = true},
             {item = "Rime axe", price = 310},
             {item = "Winder's maul", price = 290},
             {item = "Keep halberd", price = 260},
             {item = "Warden helm", price = 195},
             {item = "Steel Chestplate", price = 170},
-            {item = "Steel ingot", price = 55, weight = 15},
-            {item = "Spire cog", price = 30, weight = 10},
             {item = "Topaz", price = 60},
             {item = "Sapphire", price = 60},
             {item = "Emerald", price = 70},
-            {item = "Anvil", price = 50, fixed = true},
-            {item = "Jeweler's kit", price = 45, fixed = true},
-            {item = "Lockpick", price = 10, fixed = true}
+            {item = "Anvil", price = 50},
+            {item = "Jeweler's kit", price = 45},
+            {item = "Lockpick", price = 10}
         }
     },
 
@@ -4038,18 +4024,17 @@ C1Data.npcs = {
         spriteCol = 6, spriteRow = 2,
         gold = 260,
         sellRate = 0.35,
-        slots = 5,
         stock = {
-            {item = "Health Potion", price = 26, weight = 20},
-            {item = "Hot cider", price = 18, weight = 15},
+            {item = "Health Potion", price = 26, fixed = true, qty = 2},
+            {item = "Hot cider", price = 18, fixed = true, qty = 2},
             {item = "Pilgrim bread", price = 12, weight = 15},
             {item = "Mutton stew", price = 16},
             {item = "Fur boots", price = 70},
             {item = "Fur hood", price = 60},
             {item = "Frost pelt", price = 30, weight = 5},
-            {item = "Fur cloak", price = 45, fixed = true},
-            {item = "Lantern", price = 30, fixed = true},
-            {item = "Lockpick", price = 11, fixed = true}
+            {item = "Fur cloak", price = 45, weight = 15},
+            {item = "Lantern", price = 30, weight = 15},
+            {item = "Lockpick", price = 11}
         }
     },
 
@@ -4059,20 +4044,19 @@ C1Data.npcs = {
         spriteCol = 8, spriteRow = 2,
         gold = 300,
         sellRate = 0.3,
-        slots = 6,
         stock = {
-            {item = "Health Potion", price = 25, weight = 20},
+            {item = "Health Potion", price = 25, fixed = true, qty = 2},
+            {item = "Vent egg", price = 15, fixed = true, qty = 2},
             {item = "Mana Potion", price = 33, weight = 15},
-            {item = "Vent egg", price = 15, weight = 20},
             {item = "Ember salve", price = 38, weight = 15},
             {item = "Spirit tonic", price = 48},
             {item = "Lion's draught", price = 58},
             {item = "Yellow Potion", price = 45},
             {item = "Red herb", price = 6},
-            {item = "Respirator", price = 40, fixed = true},
-            {item = "Mortar", price = 20, fixed = true},
-            {item = "Glass jar", price = 4, fixed = true},
-            {item = "Cooking pot", price = 18, fixed = true}
+            {item = "Respirator", price = 40, weight = 15},
+            {item = "Mortar", price = 20},
+            {item = "Glass jar", price = 4},
+            {item = "Cooking pot", price = 18}
         }
     },
 
@@ -4082,20 +4066,19 @@ C1Data.npcs = {
         spriteCol = 10, spriteRow = 2,
         gold = 340,
         sellRate = 0.35,
-        slots = 5,
         stock = {
+            {item = "Steel ingot", price = 55, fixed = true},
+            {item = "Salamander scale", price = 30, fixed = true},
             {item = "Obsidian glaive", price = 370},
             {item = "Cinder helm", price = 235},
             {item = "Cinder greaves", price = 245},
             {item = "Winder's maul", price = 280},
             {item = "Rime axe", price = 300},
-            {item = "Steel ingot", price = 55, weight = 15},
-            {item = "Salamander scale", price = 30, weight = 10},
             {item = "Ruby", price = 65},
             {item = "Diamond", price = 120},
-            {item = "Anvil", price = 50, fixed = true},
-            {item = "Jeweler's kit", price = 45, fixed = true},
-            {item = "Lockpick", price = 11, fixed = true}
+            {item = "Anvil", price = 50},
+            {item = "Jeweler's kit", price = 45},
+            {item = "Lockpick", price = 11}
         }
     }
 }

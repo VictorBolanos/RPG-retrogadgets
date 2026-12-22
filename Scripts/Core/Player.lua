@@ -122,7 +122,7 @@ function Player:new(chapter, subChapter, gold, name, level, exp, expToNextLevel,
         debuffs = {},       -- Active debuffs
 
         hitTimer = 0,       -- > 0: red border on the main screen on taking damage
-        missTimer = 0       -- > 0: an enemy just missed: "Miss!" on the combat screen
+        missTimer = 0       -- > 0: an enemy just missed: "Dodged!" on the HUD bar (Utils:PrintDodge)
     }
     setmetatable(obj, self)
     self.__index = self

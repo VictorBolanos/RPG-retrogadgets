@@ -106,7 +106,7 @@ local gameState = {
     trader = nil,             -- shop open (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
     npcGold = {},             -- current gold of each trader (BD.npcs), saved with the game
     shops = {},               -- shop window of each trader (Trader:GetShop), saved
-    clock = 0,                -- restock clock: +1 per decision, +15 when resting; saved
+    clock = 0,                -- seconds played (traders' restock, Trader.RESTOCK_SECONDS); saved
     flags = {},               -- story flags (setFlag in Chapters), saved with the game
     resume = {},              -- last decision of each place in the chapter (Chapters:TravelTarget), saved
     kills = {},               -- enemies defeated by name (CombatSystem:HandleVictory), saved
@@ -132,6 +132,9 @@ local journalIndex, journalScroll = 1, 0
 local isTitleOpen = false
 local titleOptions = {}   -- Continue (if there is a save) / New game / Settings (built by Init)
 local selectedTitleIndex = 1
+-- Starting kit screen (after New game, if the cartridge has kits): Easy / Normal / Hard
+local isKitScreenOpen = false
+local selectedKitIndex = 1
 
 -- Skill tree locals
 local isSkillTreeOpen = false
@@ -208,9 +211,10 @@ function DrawBackground()
     end
 end
 
--- Creates the starting player of the loaded cartridge (always, with or without DEBUG)
-function CreatePlayer()
-    player = Cartridge.manifest:NewPlayer(Player)
+-- Creates the starting player of the loaded cartridge (always, with or without DEBUG).
+-- kit: entry of the manifest's kits (nil = its default kit)
+function CreatePlayer(kit)
+    player = Cartridge.manifest:NewPlayer(Player, kit)
 end
 
 -- DEBUG only: the cartridge's test gear and items (CNMain:Testing) on the player already created
@@ -672,6 +676,17 @@ function eventChannel1(sender, event)
     end
     if not cartReady then return end  -- no cartridge or on its title: the D-pad moves nothing
     if event.X == 0 and event.Y == 0 then return end  -- No movement
+
+    -- Kit screen: up/down between the starting kits
+    if isTitleOpen and isKitScreenOpen then
+        local kits = Cartridge.manifest.kits or {}
+        if event.Y < 0 then
+            selectedKitIndex = math.min(selectedKitIndex + 1, #kits)
+        elseif event.Y > 0 then
+            selectedKitIndex = math.max(selectedKitIndex - 1, 1)
+        end
+        return
+    end
 
     -- Title screen: up/down between Continue and New game
     if isTitleOpen then
@@ -1781,7 +1796,7 @@ function HandleGameOver()
     video3:Clear(color.black)
 
     if buttonZ.ButtonDown then
-        ResetGame()
+        OpenNewGame()
     end
 end
 
@@ -1904,10 +1919,10 @@ function ResetState()
     video3:Clear(color.black)
 end
 
--- New game: new player and chapter 0
-function ResetGame()
+-- New game: new player (with the chosen starting kit) and chapter 0
+function ResetGame(kit)
     ResetState()
-    CreatePlayer()
+    CreatePlayer(kit)
     if DEBUG then
         Testing()
     end
@@ -2079,7 +2094,7 @@ function SaveGame()
         debuffs = {},
         npcGold = {},
         shops = {},
-        clock = gameState.clock or 0,
+        clock = math.floor(gameState.clock or 0),
         flags = {},
         forge = {},
         gems = {},
@@ -2096,7 +2111,7 @@ function SaveGame()
     for id, shop in pairs(gameState.shops or {}) do
         local items = {}
         for name, qty in pairs(shop.items or {}) do items[name] = qty end
-        data.shops[id] = {at = shop.at or 0, ch = shop.ch or 0, items = items}
+        data.shops[id] = {at = math.floor(shop.at or 0), ch = shop.ch or 0, v = shop.v or 0, items = items}
     end
     for itemName, level in pairs(p.forge or {}) do data.forge[itemName] = level end
     for itemName, gem in pairs(p.gems or {}) do data.gems[itemName] = gem end
@@ -2240,7 +2255,8 @@ function LoadGame()
             for name, qty in pairs(shop.items or {}) do
                 if tonumber(qty) then items[name] = tonumber(qty) end
             end
-            gameState.shops[id] = {at = tonumber(shop.at) or 0, ch = tonumber(shop.ch) or 0, items = items}
+            gameState.shops[id] = {at = tonumber(shop.at) or 0, ch = tonumber(shop.ch) or 0,
+                v = tonumber(shop.v) or 0, items = items}
         end
     end
 
@@ -2307,9 +2323,59 @@ end
 --------------------------------------------------------------------------------------
 -- TITLE SCREEN (only if there is a saved game): Continue / New game on video3
 
+-- New game: the starting kit screen if the cartridge has kits; if not, straight in
+function OpenNewGame()
+    local kits = Cartridge.manifest.kits
+    if kits and #kits > 0 then
+        isTitleOpen = true
+        isKitScreenOpen = true
+        selectedKitIndex = math.min(Cartridge.manifest.defaultKit or 1, #kits)
+        video3:Clear(color.black)
+        return
+    end
+    isTitleOpen = false
+    video3:Clear(color.black)
+    ResetGame()
+end
+
+-- Kit screen: the background, a panel with "Choose your start" and the selected kit's
+-- two lines on video1, and the kits as options on video3. Z starts, X goes back to the title.
+function HandleKitScreen()
+    local kits = Cartridge.manifest.kits
+    local kit = kits[selectedKitIndex]
+    video1:Clear(color.black)
+    DrawBackground()
+    video1:FillRect(vec2(6, 14), vec2(121, 49), color.black)
+    video1:DrawRect(vec2(6, 14), vec2(121, 49), Color(62, 53, 70))
+    local head = Lang:T("Choose your start")
+    Utils:Tprint(video1, vec2(64 - #head * 2, 18), gameFontAlter1, nil, nil, nil, head)
+    for i, line in ipairs(kit.lines or {}) do
+        local txt = Lang:T(line)
+        Utils:Tprint(video1, vec2(64 - #txt * 2, 23 + i * 8), gameFont, nil, nil, nil, txt, nil, 28)
+    end
+
+    local options = {}
+    for _, k in ipairs(kits) do table.insert(options, {text = k.name}) end
+    Utils:PrintDecisionOptions(options, selectedKitIndex)
+
+    if buttonZ.ButtonDown then
+        isKitScreenOpen = false
+        isTitleOpen = false
+        video3:Clear(color.black)
+        ResetGame(kit)
+    elseif buttonX.ButtonDown then
+        isKitScreenOpen = false
+        Init()
+    end
+end
+
 function HandleTitleScreen()
     if settingsFrom then
         HandleSettingsScreen()
+        return
+    end
+    if isKitScreenOpen then
+        HandleKitScreen()
         return
     end
     video1:Clear(color.black)
@@ -2326,12 +2392,12 @@ function HandleTitleScreen()
             OpenSettings("title")
             return
         end
-        isTitleOpen = false
-        video3:Clear(color.black)
         if action == "continue" then
+            isTitleOpen = false
+            video3:Clear(color.black)
             ContinueGame()
         else
-            ResetGame()
+            OpenNewGame()
         end
     end
 end
@@ -3202,6 +3268,9 @@ function update()
         return
     end
 
+    -- Play clock (seconds): the traders restock every Trader.RESTOCK_SECONDS of play
+    gameState.clock = (gameState.clock or 0) + cpu.DeltaTime
+
     -- Death outside combat (hunger, poison...). In combat CombatSystem:HandleDefeat handles it
     if not gameState.inCombat and player.health <= 0 then
         gameState.gameOver = true
@@ -3328,6 +3397,9 @@ function update()
     if not isSkillTreeOpen then
         local hazardName, hazardDef, hazardSafe = Chapters:GetHazard(player, gameState.currentEvent)
         Utils:PrintPlayerConstants(player, hazardName and {icon = hazardDef.icon, protected = hazardSafe} or nil)
+        if gameState.inCombat and not IsFullScreenMenuOpen() then
+            Utils:PrintDodge(player)   -- an enemy just missed the player
+        end
     end
 
     -- Render the right screen for the state (AFTER player constants)

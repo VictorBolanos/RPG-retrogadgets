@@ -991,13 +991,17 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
         end
     end
 
-    -- An enemy missed the player: "Miss!" centred over the bottom HUD bar, rising 6 px
-    -- (8 px higher while a self effect shows its label at y=45)
+end
+
+-- An enemy missed the player: "Dodged!" in the empty middle of the bottom HUD bar (next to
+-- the player's HP and MP, away from the enemies, so it never reads as the player's miss),
+-- on a black plate so it also covers a 3 digit hunger. Drawn after PrintPlayerConstants.
+function Utils:PrintDodge(player)
     if player and player.missTimer and player.missTimer > 0 then
-        local txt = Lang:T("Miss!")
-        local rise = math.min(6, math.floor((0.9 - player.missTimer) * 9))
-        local baseY = self:SelfVfxActive() and 37 or 45
-        self:Tprint(videoPrincipal, vec2(64 - #txt * 2, baseY - rise), gameFontAlter1Shadow, nil, nil, nil, txt)
+        local txt = Lang:T("Dodged!")
+        local x = 65 - #txt * 2   -- between the MP icon (ends at x=47) and the hunger number
+        videoPrincipal:FillRect(vec2(x - 1, 55), vec2(x + #txt * 4, 62), color.black)
+        self:Tprint(videoPrincipal, vec2(x, 56), gameFontAlter1, nil, nil, nil, txt)
     end
 end
 
@@ -1131,11 +1135,6 @@ function Utils:ClearVfx()
     selfVfx = nil
 end
 
--- True while a self effect (heal or buff strip with its label) is on screen
-function Utils:SelfVfxActive()
-    return selfVfx ~= nil
-end
-
 -- Advances the timers (always, even with a menu on top)
 function Utils:UpdateVfx(dt)
     for i = #activeVfx, 1, -1 do
@@ -1242,7 +1241,7 @@ end
 -- Shop screen (video1, covers the HUD).
 --   state: gameState.trader (tab, index, onTabs, scroll, popup)
 --   list: Trader:GetList of the tab ({name, price, data, owned, left})
---   When buying, the cells show the units left (left; not the fixed ones) and the
+--   When buying, the cells show the units left (left) and the
 --   sold out ones show dark with a red cross; in the panel, "Sold out" instead of the price.
 --   5x3 grid of 13 px cells: item at (2+col*13, 14+row*13), selector at (col*13, 12+row*13).
 --   Right panel: portrait (70,8), name (89,8, 9 characters; longer ones slide), NPC gold (97,17), item (70,29, 14),

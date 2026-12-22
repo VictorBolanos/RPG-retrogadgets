@@ -3,16 +3,17 @@
 -- Each trader's gold lives in gameState.npcGold[id] (saved with the game);
 -- if there is no value, the starting gold from BD.npcs applies.
 --
--- Stock: each NPC's stock is its catalogue (pool). Each entry:
+-- Stock: each NPC's stock is its catalogue. Each entry:
 --   {item, price, fixed = true, weight = 10, qty = N}
---   fixed  always on sale and unlimited (protective gear, tools)
---   weight weight to show in the window (10 by default)
+--   fixed  always in the window (each trader has two)
+--   weight weight to come out in the window (10 by default; the fixed ones ignore it)
 --   qty    units per restock (by default: 1 weapons and armour, 3 consumables, 4 the rest)
--- npc.slots = how many non-fixed entries show at once (all if missing).
--- The window lives in gameState.shops[id] = {at, ch, items = {name = units}} and
--- restocks on opening the shop if the chapter changed or the clock (gameState.clock: +1 per
--- decision, +REST_TICKS when resting) moved RESTOCK_TICKS. On restocking, the NPC recovers
--- half its starting gold (without going over it). Everything is saved with the game.
+-- The window: the fixed entries plus MIN_RANDOM..MAX_RANDOM of the others, at random by weight.
+-- It lives in gameState.shops[id] = {at, ch, v, items = {name = units}} and restocks on
+-- opening the shop if the chapter changed or RESTOCK_SECONDS of play went by
+-- (gameState.clock: seconds played, GameController). Resting or walking in and out does not
+-- restock it. On restocking, the NPC recovers half its starting gold (without going over
+-- it). Everything is saved with the game.
 local BD = require("/Scripts/Data/BD.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 
@@ -22,8 +23,10 @@ local Trader = {}
 Trader.COLS = 5
 Trader.VISIBLE_ROWS = 3
 
-Trader.RESTOCK_TICKS = 15
-Trader.REST_TICKS = 15
+Trader.RESTOCK_SECONDS = 600   -- 10 minutes of play
+Trader.MIN_RANDOM = 4
+Trader.MAX_RANDOM = 6
+Trader.SHOP_VERSION = 2        -- windows saved before the fixed entries had units restock at once
 
 local function FindItem(name)
     for _, category in ipairs({BD.weapons, BD.armor, BD.consumables, BD.misc}) do
@@ -88,16 +91,18 @@ local function DefaultQty(entry, data)
     return 4
 end
 
--- Picks the window: fixed ones do not count; of the others, npc.slots at random by weight
+-- Picks the window: every fixed entry, and MIN_RANDOM..MAX_RANDOM of the others by weight
 local function RollShop(npc)
     local items, pool = {}, {}
     for _, entry in ipairs(npc.stock or {}) do
         local data = FindItem(entry.item)
-        if data and not entry.fixed then
+        if data and entry.fixed then
+            items[entry.item] = DefaultQty(entry, data)
+        elseif data then
             table.insert(pool, {entry = entry, data = data})
         end
     end
-    local slots = math.min(npc.slots or #pool, #pool)
+    local slots = math.min(math.random(Trader.MIN_RANDOM, Trader.MAX_RANDOM), #pool)
     for _ = 1, slots do
         local total = 0
         for _, c in ipairs(pool) do total = total + (c.entry.weight or 10) end
@@ -121,7 +126,8 @@ function Trader:GetShop(gameState, npcId, chapter)
     gameState.shops = gameState.shops or {}
     local clock = gameState.clock or 0
     local shop = gameState.shops[npcId]
-    local due = not shop or shop.ch ~= chapter or clock - (shop.at or 0) >= self.RESTOCK_TICKS
+    local due = not shop or shop.v ~= self.SHOP_VERSION or shop.ch ~= chapter
+        or clock - (shop.at or 0) >= self.RESTOCK_SECONDS
     if due then
         if shop then
             local gold, start = self:GetGold(gameState, npcId), npc.gold or 0
@@ -129,14 +135,14 @@ function Trader:GetShop(gameState, npcId, chapter)
                 self:SetGold(gameState, npcId, math.min(start, gold + math.ceil(start / 2)))
             end
         end
-        shop = {at = clock, ch = chapter, items = RollShop(npc)}
+        shop = {at = clock, ch = chapter, v = self.SHOP_VERSION, items = RollShop(npc)}
         gameState.shops[npcId] = shop
     end
     return shop
 end
 
 -- Buy list: {name, price, data, owned, left}, in catalogue order.
--- left = units left (nil = fixed, unlimited; 0 = sold out, stays in the list).
+-- left = units left (0 = sold out, stays in the list; nil only without a window).
 function Trader:GetBuyList(player, npcId, gameState)
     local npc = self:GetNpc(npcId)
     local list = {}
@@ -144,9 +150,8 @@ function Trader:GetBuyList(player, npcId, gameState)
     local shop = gameState and self:GetShop(gameState, npcId, player.chapter)
     for _, entry in ipairs(npc.stock or {}) do
         local data = FindItem(entry.item)
-        local left = nil
-        if shop and not entry.fixed then left = shop.items[entry.item] end
-        if data and (entry.fixed or not shop or left ~= nil) then
+        local left = shop and shop.items[entry.item]
+        if data and (not shop or left ~= nil) then
             table.insert(list, {name = entry.item, price = entry.price, data = data,
                 owned = player.inventory[entry.item] or 0, left = left})
         end

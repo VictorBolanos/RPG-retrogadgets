@@ -2455,6 +2455,16 @@ return {
         ["By the Heart, Vell lies still. Beside her, in the brass, a small light flickers. It never wakes."] = "Junto al Corazon yace Vell. A su lado, en el laton, parpadea una lucecita. Nunca despierta.",
         ["And you sleep in the stone, captain of no one, while the sun stands still at dawn over Ashmoor."] = "Y tu duermes en la piedra, capitan de nadie, mientras el sol sigue quieto al alba sobre Ashmoor.",
         ["The Heart runs backwards. The dead of Ashmoor walk under an ashen dawn."] = "El Corazon gira al reves. Los muertos de Ashmoor caminan bajo un alba de ceniza.",
-        ["Ashen Dawn"] = "Alba de ceniza"
+        ["Ashen Dawn"] = "Alba de ceniza",
+        -- Starting kits (C1Main.kits)
+        ["Easy"] = "Facil",
+        ["Normal"] = "Normal",
+        ["Hard"] = "Dificil",
+        ["Sword, cap, shirt and"] = "Espada, gorro, camisa y",
+        ["sandals. +10 gold."] = "sandalias. +10 de oro.",
+        ["Knife and leather shirt."] = "Cuchillo y camisa de cuero.",
+        ["A potion and a bread."] = "Una pocion y un pan.",
+        ["Nothing at all."] = "Nada de nada.",
+        ["-10 gold."] = "-10 de oro."
     }
 }

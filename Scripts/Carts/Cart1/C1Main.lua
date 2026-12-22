@@ -210,18 +210,43 @@ local C1Main = {
     }
 }
 
--- Starting player of a new game
-function C1Main:NewPlayer(Player)
-    --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
-    -- stats: {str, agi, dex, int, vit}, all 5. 20 gold, 3 stat points, 2 skill points, 50 HP and 15 MP
-    -- (2 points: one or two first skills; the rest is earned one per level)
-    local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, nil, 3, 2, 50, 50, 50, 50, 15, 15, {5,5,5,5,5}, {}, {}, {}, {})
+-- Starting kits, chosen after New game (GameController, kit screen). In menu order:
+--   name and lines: option and its two description lines (English keys, <= 28 chars)
+--   gold: added to the starting gold (it can be negative)
+--   equip: {item, slot} equipped from the start; items: {item, qty} in the bag
+C1Main.kits = {
+    {id = "easy", name = "Easy", lines = {"Sword, cap, shirt and", "sandals. +10 gold."},
+        gold = 10,
+        equip = {{"Sword", "rHand"}, {"Leather cap", "head"}, {"Leather shirt", "body"}, {"Leather sandals", "feet"}},
+        items = {{"Health Potion", 1}, {"Bread", 1}}},
+    {id = "normal", name = "Normal", lines = {"Knife and leather shirt.", "A potion and a bread."},
+        gold = 0,
+        equip = {{"Knife", "rHand"}, {"Leather shirt", "body"}},
+        items = {{"Health Potion", 1}, {"Bread", 1}}},
+    {id = "hard", name = "Hard", lines = {"Nothing at all.", "-10 gold."},
+        gold = -10,
+        equip = {},
+        items = {}},
+}
+C1Main.defaultKit = 2   -- Normal: the one first selected (and the one used without a choice)
 
-    -- Starting gear and supplies
-    player:addItemToInventory("Knife", 1)
-    player:equipItem("Knife", "rHand")
-    player:addItemToInventory("Health Potion", 1)
-    player:addItemToInventory("Bread", 1)
+-- Starting player of a new game. kit: entry of C1Main.kits (Normal if missing)
+function C1Main:NewPlayer(Player, kit)
+    kit = kit or self.kits[self.defaultKit]
+    --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
+    -- stats: {str, agi, dex, int, vit}, all 5. 25 gold (plus the kit's), 4 stat points, 2 skill points, 50 HP and 15 MP
+    -- (2 points: one or two first skills; the rest is earned one per level)
+    local gold = math.max(0, 25 + (kit.gold or 0))
+    local player = Player:new(self.startChapter, 0, gold, self.playerName, 1, 0, nil, 4, 2, 50, 50, 50, 50, 15, 15, {5,5,5,5,5}, {}, {}, {}, {})
+
+    -- The kit's gear (equipped) and supplies
+    for _, e in ipairs(kit.equip or {}) do
+        player:addItemToInventory(e[1], 1)
+        player:equipItem(e[1], e[2], true)
+    end
+    for _, e in ipairs(kit.items or {}) do
+        player:addItemToInventory(e[1], e[2])
+    end
     player:updateSubStats()
     return player
 end

@@ -118,19 +118,19 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 
 ## NPCs y comerciantes (`BD.npcs`)
 ```lua
-BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold = 60, sellRate = 0.25, slots = 3,
-    stock = {{item = "Health Potion", price = 15, weight = 20}, {item = "Katana", price = 40},
-             {item = "Lantern", price = 30, fixed = true}} } }
+BD.npcs = { scavenger = { name = "Scavenger", spriteCol = 0, spriteRow = 0, gold = 60, sellRate = 0.25,
+    stock = {{item = "Health Potion", price = 15, fixed = true, qty = 2}, {item = "Bread", price = 5, fixed = true, qty = 2},
+             {item = "Katana", price = 40}, {item = "Lantern", price = 30, weight = 15}, ...} } }
 ```
 - **Clave** (`scavenger`): es el id que usan los eventos (`npc = "..."`, `trader = "..."`).
 - **Comerciantes**: `scavenger` (caps. 0 y 2), `tinker` (cap. 1), `briar` (cap. 2), `maud` y `dunstan` (cap. 3; Dunstan solo forja, `stock = {}`), `pell` y `corra` (cap. 4). El catálogo de cada uno está en `C1Data.lua`.
 - **Sprite**: `spriteCol`/`spriteRow` en `Img/Carts/Cart1/Sprites/C1Npcs.png` (`BD.sheets.npcs`, 16×16); el frame 1 es `spriteCol + 1`.
 - **`stock` es el catálogo** (pool), al precio indicado (no al `price` de BD). Los nombres deben existir en BD. Cada entrada:
-  - `fixed = true`: siempre a la venta y sin límite. Úsalo para el equipo de protección de los peligros (Lantern, Reed mask, Respirator, Fur cloak, Frost charm, Welder's mask), las herramientas de receta y lo que pide una misión (Brass gear de Corra).
+  - `fixed = true`: siempre en el escaparate, con sus unidades (`qty`). **Cada comerciante tiene exactamente 2** (orden del usuario, 2026-12-22): los posaderos, poción y su comida (el chatarrero, 2 Health Potion y 2 Bread); los herreros, sus lingotes; y quien vende algo imprescindible lo lleva fijo (Reed mask de Briar, Respirator y Lantern de Maud, Welder's mask y Brass gear de Corra, Lamp oil de Nessa, Spire cog de Oswin).
+  - El resto del catálogo es el fondo aleatorio: salen entre `Trader.MIN_RANDOM` y `MAX_RANDOM` (4-6) por peso. Cada catálogo tiene al menos 6 entradas no fijas. El equipo de protección de los peligros va con `weight = 15` para que salga más.
   - `weight` (10 por defecto): probabilidad de salir en el escaparate.
-  - `qty`: unidades por reposición. Por defecto, 1 armas y armaduras, 3 consumibles y 4 el resto.
-- **`slots`**: cuántas entradas no fijas salen a la vez, elegidas al azar por peso (todas si falta).
-- **Escaparate** (`Trader:GetShop`): vive en `gameState.shops[id] = {at, ch, items = {nombre = unidades}}` y se guarda con la partida. Se repone al abrir la tienda si cambió el capítulo o si el reloj `gameState.clock` avanzó `Trader.RESTOCK_TICKS` (15). El reloj suma 1 por decisión (`HandleDecision`) y 15 al descansar (`HandleRest`), así que dormir siempre repone. Lo agotado sigue en la lista, oscuro y con aspa; comprarlo da "%s is sold out.".
+  - `qty`: unidades por reposición. Por defecto, 1 armas y armaduras, 3 consumibles y 4 el resto (los consumibles fijos llevan `qty = 2`).
+- **Escaparate** (`Trader:GetShop`): vive en `gameState.shops[id] = {at, ch, v, items = {nombre = unidades}}` y se guarda con la partida. Se repone al abrir la tienda si cambió el capítulo o si han pasado `Trader.RESTOCK_SECONDS` (600, **10 minutos de juego**) desde la última vez. `gameState.clock` cuenta los segundos jugados (GameController, en `update()`), y se guarda como `data.clock`. Ni descansar ni entrar y salir reponen. Un escaparate sin `v = Trader.SHOP_VERSION` (guardados viejos) se repone al abrirlo. Lo agotado sigue en la lista, oscuro y con aspa; comprarlo da "%s is sold out.".
 - **Venta del jugador** (`Trader:GetSellPrice`): `max(1, floor(price * sellRate))`, pero nunca igual o más que lo que el NPC cobra por ese ítem (si está en su catálogo). Los ítems con `price` 0 no los compra. Lo equipado no sale (no está en el inventario). Lo que vendes no pasa a su escaparate.
 - **Oro**: el NPC empieza con `gold`, gana lo que le compras y paga lo que le vendes; no puede pagar más de lo que tiene. El actual vive en `gameState.npcGold[id]` y se guarda con la partida. Al reponer, si tiene menos de su `gold` inicial, recupera la mitad de ese inicial (sin pasarse).
 

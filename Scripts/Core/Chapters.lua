@@ -411,7 +411,6 @@ end
 
 function Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 3, 0, event.question)
-    gameState.clock = (gameState.clock or 0) + 1  -- traders' restock clock (Trader)
 
     -- Clear any previous state
     gameState.waitingForInput = false
@@ -731,7 +730,6 @@ function Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)
     player.mana = player.maxMana
     player.sleepyness = math.min(100, player.sleepyness + 40)
     player.hunger = math.max(0, player.hunger - 10)
-    gameState.clock = (gameState.clock or 0) + 15  -- the traders restock (Trader.REST_TICKS)
 
     Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
     Utils:AddLogEntry(log, logIcons, 3, 0, "HP and MP restored. +40 sleep, -10 hunger.")
