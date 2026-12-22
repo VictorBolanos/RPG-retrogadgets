@@ -1226,6 +1226,18 @@ return {
         ["Nessa"] = "Nessa",
         ["Brann"] = "Brann",
         ["Hobb"] = "Hobb",
-        ["Sea Caves"] = "Cuevas del Mar"
+        ["Sea Caves"] = "Cuevas del Mar",
+        ["Play cards"] = "Jugar a cartas",
+        ["Go fishing"] = "Ir a pescar",
+        ["Pell shuffles a worn deck. 'Higher or Lower. Five a hand.'"] = "Pell baraja un mazo gastado. 'Mayor o menor. Cinco por mano.'",
+        ["Nessa cuts the deck. 'Sailors' game. Ten a hand.'"] = "Nessa corta la baraja. 'Juego de marineros. Diez por mano.'",
+        ["Hobb lends you an old rod. 'When one bites, hold Z to lift the box. Keep the fish inside.'"] = "Hobb te presta una caña vieja. 'Cuando pique, manten Z para subir la caja. Que el pez no salga.'",
+        ["You cast from the end of the pier."] = "Lanzas desde el final del muelle.",
+        ["Eel"] = "Anguila",
+        ["Slippery. Good grilled."] = "Escurridiza. Rica asada.",
+        ["Sea pearl"] = "Perla marina",
+        ["A pearl. Worth good coin."] = "Una perla. Vale buen oro.",
+        ["Old boot"] = "Bota vieja",
+        ["Someone lost it. Long ago."] = "Alguien la perdio hace mucho."
     }
 }

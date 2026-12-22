@@ -130,6 +130,11 @@ Prioridad de render en `update()`: el fondo solo se pinta si no hay menú de pan
 - **Pie**: "You" (3,55), tu oro (25,55), +N verde / -N rojo durante 1,2 s en (43,55), y flechas de scroll en x 60–64.
 - **video3** (`Utils:PrintTraderHint`): Z (2,1) "Buy"/"Sell" en (16,4), X (2,15) "Leave" en (16,18), "Up: tabs" en (2,29).
 
+**Minijuegos (`Scripts/UI/MinigameUI.lua`; tapan el HUD, el fondo y el NPC)**
+- **Pesca**, fondo `#2e222f`: reglas a la izquierda (x=2, 13 caracteres: "FISHING", "Hold Z:" / "box goes up", "Let go:" / "box falls", "Fish in box" / "fills bar"). Barra de agua de 16x56 en (58,4) con marco de madera; caja verde de 18 px (clara con el pez dentro); pez = sprite de Fish en (62, 4+fishY). Barra de captura de 6x56 en (78,4), de abajo arriba (rojo, amarillo, verde). Estado a la derecha (x=88, 10 caracteres) y "Casts: N" en y=55.
+- **Cartas**, tapete `#165a4c` con borde `#239063`: titulo centrado en y=2; cartas de 22x30 en (26,11) y (80,11) (cifra de 3x5 a x3 en +7,+8 y pequeña en las esquinas; dorso rojo con damero y marco amarillo); "?" o flecha en x=63; mensaje centrado en y=45 (verde, rojo o blanco); pie en y=55: "Pot N", 4 casillas de aciertos desde x=52 y "Gold N" con borde en x=125.
+- **video3**: filas como la tienda (boton 12x12 de `guiButtons` en (2,1) y (2,15), texto en +14,+3; 6 = flechas arriba/abajo) y una linea amarilla en y=29.
+
 ### video2 (`VideoChip1`): log
 - 32 px de alto. Las entradas se pintan de abajo arriba con `Utils:PrintLogEntries`; el scroll se controla con `buttonLogUp` y `buttonLogDown` (mantenidos, 1 px por tick).
 - **Entrada**: `Utils:AddLogEntry(log, logIcons, iconX, 0, texto)`. Los iconos son: 0 combate o aviso, 1 info o diálogo, 3 pregunta o capítulo.

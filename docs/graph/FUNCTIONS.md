@@ -3,119 +3,120 @@
 `nombre(args) :linea  -> a quien llama  <- quien la llama`. Busca aqui con grep antes de abrir el archivo.
 
 ## GameController.lua
-- `DrawBackgroundSprite(bg, tint)` :167
-- `DrawBackground()` :179  -> Chapters:GetCurrentPhase, DrawBackgroundSprite
-- `CreatePlayer()` :196
-- `Testing()` :201
-- `Init()` :209  -> HasSaveGame
-- `LogController()` :221  -> Utils:CalculateTotalLogHeight, Utils:PrintLogEntries
-- `ToggleInventory()` :236  -> Utils:PrintInventory
-- `TogglePlayerSheet()` :266
-- `ShowRecipesMenu()` :301  -> Utils:PrintRecipes
-- `local GetConfirmedItem()` :311  -> Utils:GetItemData
-- `HandleButtonZ()` :340  -> GetConfirmedItem, HandleOptionSelection, Lang:F, Lang:T, Player:executeRecipe, Sound:Play, Utils:AddLogEntry, Utils:FilterRecipes, Utils:GetItemOptions, Utils:PrintInventory, Utils:ShowOptions, handleFilteredInventorySelection ...
-- `handleStatUpgrade()` :428  -> Player:minusPoints, Player:plusStat, Sound:Play
-- `handleFilteredInventorySelection()` :439  -> buildFilteredItemsList, getSelectedFilteredItem, processEquipmentSelection, useCombatItem
-- `useCombatItem(item)` :454  -> CombatSystem:ExecuteTurn, Player:useItem
-- `buildFilteredItemsList()` :478  -> Utils:GetItemData
-- `getSelectedFilteredItem(items)` :517
-- `processEquipmentSelection(item)` :522  -> Player:equipItem, Player:unequipItem, Sound:Play
-- `openFilteredInventoryForEquipment()` :538  -> Utils:GetItemData
-- `HandleButtonX()` :564  -> Utils:PrintInventory
-- `FindSkillAt(column, gridRow, exact)` :610
-- `FindNeighbourTreeColumn(column, dir)` :624
-- `eventChannel1(sender, event)` :638  -> FindNeighbourTreeColumn, FindSkillAt, HandleTraderDPad, IsAdventureInputBlocked, IsAnyMenuOpen, MoveJournal, MoveSettings, MoveTarget, Skill:GetSkillData, Utils:FilterRecipes, Utils:PrintRecipes, Utils:RecipeSlots ...
-- `countInventoryItems()` :813  -> Utils:GetItemData
-- `handlePlayerSheetNavigation(event)` :838  -> navigateEquipment, navigateStats
-- `navigateStats(event, statList)` :866
-- `navigateEquipment(event, rowMap)` :884  -> findCurrentEquipmentPosition, handleHorizontalMovement, handleVerticalMovement
-- `findCurrentEquipmentPosition(rowMap)` :900
-- `handleHorizontalMovement(event, rowMap, currentRow, currentCol)` :911  -> handleRightEdgeMovement
-- `handleRightEdgeMovement()` :921
-- `handleVerticalMovement(event, rowMap, currentRow, currentCol)` :929
-- `handleInventoryNavigation(event, totalItems, maxAccessibleRow, maxCols)` :943
-- `local ResetSelection()` :977  -> Utils:PrintInventory
-- `local GetAppropriateSlot(itemData)` :989
-- `HandleOptionSelection()` :1009  -> CombatSystem:ExecuteTurn, GetAppropriateSlot, GetConfirmedItem, Player:equipItem, Player:removeItemFromInventory, Player:unequipItem, Player:useItem, ResetSelection, Sound:Play
-- `ToggleSkillTree()` :1070
-- `HandleSkillTreeInput()` :1090  -> Lang:F, Lang:T, Skill:CanLearnSkill, Skill:GetCost, Skill:GetSkillData, Utils:AddLogEntry
-- `HandleEquipModeInput()` :1153
-- `HandleSkillConfirmation()` :1193  -> Skill:EquipSkill, Skill:LearnSkill, Sound:Play
-- `IsAnyMenuOpen()` :1236
-- `IsAdventureInputBlocked()` :1243  -> IsAnyMenuOpen
-- `HandleCombatInput()` :1248  -> BuildCombatOptions, FindAliveTargetIndex, IsAnyMenuOpen, RequestTarget, RunCombatAction, UseCombatSkill
-- `FindAliveTargetIndex(from, dir)` :1336
-- `MoveTarget(dir)` :1350  -> FindAliveTargetIndex
-- `RequestTarget(action)` :1359  -> CombatSystem:GetAliveEnemies, FindAliveTargetIndex, RunCombatAction
-- `RunCombatAction(action)` :1373  -> CombatSystem:ExecuteTurn
-- `BuildCombatOptions()` :1381  -> CombatSystem:FleeChance, Lang:F, Skill:GetSkillData
-- `UseCombatSkill(skillId)` :1400  -> Lang:F, Lang:T, RequestTarget, RunCombatAction, Skill:GetSkillData, Utils:AddLogEntry
-- `UpdateCombatAnimation()` :1417
-- `UpdatePlayerHitTimer()` :1439
-- `HandleChapterProgression()` :1448  -> Chapters:ExecuteEvent, HandleDecisionInput, IsAdventureInputBlocked, StartChapterCard
-- `HandleDecisionInput()` :1485  -> Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleForge, Chapters:HandleTravelMenu, Chapters:TravelTo, IsAdventureInputBlocked
-- `NpcFrame()` :1542
-- `DrawNpcScene()` :1547  -> Chapters:GetEvent, NpcFrame, Trader:GetGold, Trader:GetNpc, Utils:PrintNpcScene
-- `ClampTraderSelection(state, count)` :1557
-- `HandleTraderDPad(event)` :1575  -> ClampTraderSelection, Trader:GetList
-- `CloseTrader()` :1619  -> Chapters:ExecuteEvent
-- `HandleTraderInput()` :1630  -> ClampTraderSelection, CloseTrader, Sound:Play, Trader:Buy, Trader:GetList, Trader:Sell, Utils:AddLogEntry
-- `DrawTraderScreen()` :1671  -> ClampTraderSelection, NpcFrame, Trader:GetGold, Trader:GetList, Trader:GetNpc, Utils:PrintTraderHint, Utils:PrintTraderScreen
-- `SealDeath()` :1687
-- `HandleGameOver()` :1696  -> Lang:T, ResetGame, SealDeath, Utils:Tprint
-- `ResetState()` :1715  -> Sound:ClearQueue, Sound:ResetMusic, Utils:ClearVfx, WorldMap:Close
-- `ResetGame()` :1779  -> CreatePlayer, ResetState, StartChapter0, Testing
-- `StartChapter0()` :1788  -> Chapters:ExecuteEvent, StartChapterCard, Utils:AddLogEntry
-- `StartChapterCard(chapterId, onDone)` :1810  -> Lang:F, Lang:T, Sound:Play
-- `local CardCentered(y, text, col)` :1827  -> Utils:Tprint
-- `UpdateChapterCard()` :1832  -> CardCentered, DrawBackgroundSprite, Utils:Tprint
-- `SaveGame()` :1918
-- `ReadSaveData()` :1978
-- `HasSaveGame()` :1986  -> ReadSaveData
-- `local ItemRenames()` :1993
-- `local RenamedItem(name)` :1997  -> ItemRenames
-- `local RenamedRecipe(name)` :2001  -> ItemRenames
-- `LoadGame()` :2010  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats, ReadSaveData, RenamedItem, RenamedRecipe, Skill:ApplyPassiveBonus, Skill:GetCost, Skill:GetMissingPrerequisite, Skill:GetSkillData, Skill:IsLearned
-- `ContinueGame()` :2129  -> Chapters:ExecuteEvent, Chapters:RestoreMap, LoadGame, ResetGame, ResetState, SaveGame, Utils:AddLogEntry
-- `HandleTitleScreen()` :2154  -> ContinueGame, DrawBackground, HandleSettingsScreen, Lang:T, OpenSettings, ResetGame, Utils:PrintDecisionOptions, Utils:Tprint
-- `local Blink()` :2193
-- `local GameLedsOff()` :2198
-- `local CenterX(text)` :2215
-- `local ShortLines(key)` :2220  -> Lang:T
-- `local DrawCartMessage(text, hint, short, settings)` :2226  -> Blink, CenterX, Lang:T, ShortLines, Utils:Tprint
-- `local MigrateLegacySave()` :2252  -> Cartridge:LegacyFlash, ReadSaveData
-- `StartCartridge(slot)` :2267  -> Cartridge:Flash, Cartridge:Load, CreatePlayer, MigrateLegacySave, ResetState, Testing
-- `local AnyKeyHeld()` :2286
-- `HandleCartTitle()` :2293  -> AnyKeyHeld, Blink, Init, ShortLines, Sound:Play, Utils:Tprint
-- `UpdateCartridge()` :2317  -> Cartridge:Detect, Cartridge:Eject, Cartridge:UpdateLeds, CloseSettings, DrawCartMessage, GameLedsOff, HandleCartTitle, HandleSettingsScreen, OpenSettings, Sound:Play, StartCartridge
-- `ChangeLanguage(code)` :2374  -> BuildCombatOptions, Lang:Save, Lang:Set, Utils:AddLogEntry
-- `HandleLanguageScreen()` :2387  -> Blink, CenterX, ChangeLanguage, GameLedsOff, Utils:PrintDecisionOptions, Utils:Tprint
-- `local LoadConsoleSettings()` :2422
-- `local SaveConsoleSettings()` :2429  -> Lang:Save, Sound:Save
-- `OpenSettings(from)` :2439
-- `CloseSettings()` :2445  -> SaveConsoleSettings
-- `ChangeSetting(dir)` :2453  -> ChangeLanguage, Lang:Next, Sound:SetLevel, Sound:SetMusicLevel
-- `MoveSettings(event)` :2467  -> ChangeSetting
-- `local DrawSettingBar(y, level)` :2477  -> Utils:Tprint
-- `HandleSettingsScreen()` :2485  -> CenterX, ChangeSetting, CloseSettings, DrawSettingBar, GameLedsOff, Lang:T, Utils:Tprint
-- `local DrawLogoPart(x, y, px, w, tint)` :2545
-- `local Fade(v)` :2559
-- `local HandleIntro()` :2563  -> AnyKeyHeld, DrawLogoPart, Fade, GameLedsOff, Sound:Play
-- `UpdateIntro()` :2665  -> HandleIntro
-- `UpdateLanguage()` :2673  -> ChangeLanguage, HandleLanguageScreen, Lang:Load, Lang:Next, LoadConsoleSettings, Sound:Load, UpdateIntro
-- `SelectMusic()` :2702  -> Chapters:GetCurrentPhase, Chapters:GetPlace, Sound:Track, Sound:ZoneTrack
-- `local SliderTop(val)` :2725
-- `UpdateSound()` :2739  -> Lang:F, SelectMusic, SliderTop, Sound:CycleVolume, Sound:Save, Sound:SetLevel, Sound:SetMuted, Sound:Update, Utils:AddLogEntry
-- `DrawEquippedSkills()` :2793
-- `UpdateLeds(waitingZ)` :2851  -> Skill:GetSkillData
-- `ToggleMap()` :2886  -> Chapters:GetPlace, IsAnyMenuOpen, WorldMap:Open
-- `CloseMap()` :2895  -> WorldMap:Close
-- `HandleMapScreen()` :2902  -> Chapters:GetPlace, Chapters:Quests, CloseMap, MapTravelTarget, Sound:Play, TravelTo, Utils:PrintMap, Utils:PrintMapHint, Utils:PrintQuestReward, Utils:PrintQuests, Utils:PrintQuestsHint, WorldMap:Back ...
-- `MoveJournal(dy)` :2954  -> Chapters:Quests
-- `MapTravelTarget(flags, place)` :2972  -> Chapters:AtHub, Chapters:HubOf, WorldMap:GetMap
-- `TravelTo(hub, node)` :2983  -> Chapters:TravelTo, CloseMap
-- `IsFullScreenMenuOpen()` :2992
-- `update()` :2998  -> Chapters:GetHazard, DrawBackground, DrawEquippedSkills, DrawNpcScene, DrawTraderScreen, HandleButtonX, HandleButtonZ, HandleChapterProgression, HandleCombatInput, HandleEquipModeInput, HandleGameOver, HandleMapScreen ...
+- `DrawBackgroundSprite(bg, tint)` :170
+- `DrawBackground()` :182  -> Chapters:GetCurrentPhase, DrawBackgroundSprite
+- `CreatePlayer()` :199
+- `Testing()` :204
+- `Init()` :212  -> HasSaveGame
+- `LogController()` :224  -> Utils:CalculateTotalLogHeight, Utils:PrintLogEntries
+- `ToggleInventory()` :239  -> Utils:PrintInventory
+- `TogglePlayerSheet()` :269
+- `ShowRecipesMenu()` :304  -> Utils:PrintRecipes
+- `local GetConfirmedItem()` :314  -> Utils:GetItemData
+- `HandleButtonZ()` :343  -> GetConfirmedItem, HandleOptionSelection, Lang:F, Lang:T, Player:executeRecipe, Sound:Play, Utils:AddLogEntry, Utils:FilterRecipes, Utils:GetItemOptions, Utils:PrintInventory, Utils:ShowOptions, handleFilteredInventorySelection ...
+- `handleStatUpgrade()` :431  -> Player:minusPoints, Player:plusStat, Sound:Play
+- `handleFilteredInventorySelection()` :442  -> buildFilteredItemsList, getSelectedFilteredItem, processEquipmentSelection, useCombatItem
+- `useCombatItem(item)` :457  -> CombatSystem:ExecuteTurn, Player:useItem
+- `buildFilteredItemsList()` :481  -> Utils:GetItemData
+- `getSelectedFilteredItem(items)` :520
+- `processEquipmentSelection(item)` :525  -> Player:equipItem, Player:unequipItem, Sound:Play
+- `openFilteredInventoryForEquipment()` :541  -> Utils:GetItemData
+- `HandleButtonX()` :567  -> Utils:PrintInventory
+- `FindSkillAt(column, gridRow, exact)` :613
+- `FindNeighbourTreeColumn(column, dir)` :627
+- `eventChannel1(sender, event)` :641  -> FindNeighbourTreeColumn, FindSkillAt, HandleTraderDPad, IsAdventureInputBlocked, IsAnyMenuOpen, Minigame:DPad, MoveJournal, MoveSettings, MoveTarget, Skill:GetSkillData, Utils:FilterRecipes, Utils:PrintRecipes ...
+- `countInventoryItems()` :822  -> Utils:GetItemData
+- `handlePlayerSheetNavigation(event)` :847  -> navigateEquipment, navigateStats
+- `navigateStats(event, statList)` :875
+- `navigateEquipment(event, rowMap)` :893  -> findCurrentEquipmentPosition, handleHorizontalMovement, handleVerticalMovement
+- `findCurrentEquipmentPosition(rowMap)` :909
+- `handleHorizontalMovement(event, rowMap, currentRow, currentCol)` :920  -> handleRightEdgeMovement
+- `handleRightEdgeMovement()` :930
+- `handleVerticalMovement(event, rowMap, currentRow, currentCol)` :938
+- `handleInventoryNavigation(event, totalItems, maxAccessibleRow, maxCols)` :952
+- `local ResetSelection()` :986  -> Utils:PrintInventory
+- `local GetAppropriateSlot(itemData)` :998
+- `HandleOptionSelection()` :1018  -> CombatSystem:ExecuteTurn, GetAppropriateSlot, GetConfirmedItem, Player:equipItem, Player:removeItemFromInventory, Player:unequipItem, Player:useItem, ResetSelection, Sound:Play
+- `ToggleSkillTree()` :1079
+- `HandleSkillTreeInput()` :1099  -> Lang:F, Lang:T, Skill:CanLearnSkill, Skill:GetCost, Skill:GetSkillData, Utils:AddLogEntry
+- `HandleEquipModeInput()` :1162
+- `HandleSkillConfirmation()` :1202  -> Skill:EquipSkill, Skill:LearnSkill, Sound:Play
+- `IsAnyMenuOpen()` :1245
+- `IsAdventureInputBlocked()` :1253  -> IsAnyMenuOpen
+- `HandleCombatInput()` :1258  -> BuildCombatOptions, FindAliveTargetIndex, IsAnyMenuOpen, RequestTarget, RunCombatAction, UseCombatSkill
+- `FindAliveTargetIndex(from, dir)` :1346
+- `MoveTarget(dir)` :1360  -> FindAliveTargetIndex
+- `RequestTarget(action)` :1369  -> CombatSystem:GetAliveEnemies, FindAliveTargetIndex, RunCombatAction
+- `RunCombatAction(action)` :1383  -> CombatSystem:ExecuteTurn
+- `BuildCombatOptions()` :1391  -> CombatSystem:FleeChance, Lang:F, Skill:GetSkillData
+- `UseCombatSkill(skillId)` :1410  -> Lang:F, Lang:T, RequestTarget, RunCombatAction, Skill:GetSkillData, Utils:AddLogEntry
+- `UpdateCombatAnimation()` :1427
+- `UpdatePlayerHitTimer()` :1449
+- `HandleChapterProgression()` :1458  -> Chapters:ExecuteEvent, HandleDecisionInput, IsAdventureInputBlocked, StartChapterCard
+- `HandleDecisionInput()` :1495  -> Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleForge, Chapters:HandleTravelMenu, Chapters:TravelTo, IsAdventureInputBlocked
+- `NpcFrame()` :1552
+- `DrawNpcScene()` :1557  -> Chapters:GetEvent, NpcFrame, Trader:GetGold, Trader:GetNpc, Utils:PrintNpcScene
+- `ClampTraderSelection(state, count)` :1567
+- `HandleTraderDPad(event)` :1585  -> ClampTraderSelection, Trader:GetList
+- `HandleMinigame()` :1630  -> Chapters:ExecuteEvent, Minigame:Update, MinigameUI:Draw
+- `CloseTrader()` :1657  -> Chapters:ExecuteEvent
+- `HandleTraderInput()` :1668  -> ClampTraderSelection, CloseTrader, Sound:Play, Trader:Buy, Trader:GetList, Trader:Sell, Utils:AddLogEntry
+- `DrawTraderScreen()` :1709  -> ClampTraderSelection, NpcFrame, Trader:GetGold, Trader:GetList, Trader:GetNpc, Utils:PrintTraderHint, Utils:PrintTraderScreen
+- `SealDeath()` :1725
+- `HandleGameOver()` :1734  -> Lang:T, ResetGame, SealDeath, Utils:Tprint
+- `ResetState()` :1753  -> Sound:ClearQueue, Sound:ResetMusic, Utils:ClearVfx, WorldMap:Close
+- `ResetGame()` :1818  -> CreatePlayer, ResetState, StartChapter0, Testing
+- `StartChapter0()` :1827  -> Chapters:ExecuteEvent, StartChapterCard, Utils:AddLogEntry
+- `StartChapterCard(chapterId, onDone)` :1849  -> Lang:F, Lang:T, Sound:Play
+- `local CardCentered(y, text, col)` :1866  -> Utils:Tprint
+- `UpdateChapterCard()` :1871  -> CardCentered, DrawBackgroundSprite, Utils:Tprint
+- `SaveGame()` :1957
+- `ReadSaveData()` :2017
+- `HasSaveGame()` :2025  -> ReadSaveData
+- `local ItemRenames()` :2032
+- `local RenamedItem(name)` :2036  -> ItemRenames
+- `local RenamedRecipe(name)` :2040  -> ItemRenames
+- `LoadGame()` :2049  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats, ReadSaveData, RenamedItem, RenamedRecipe, Skill:ApplyPassiveBonus, Skill:GetCost, Skill:GetMissingPrerequisite, Skill:GetSkillData, Skill:IsLearned
+- `ContinueGame()` :2168  -> Chapters:ExecuteEvent, Chapters:RestoreMap, LoadGame, ResetGame, ResetState, SaveGame, Utils:AddLogEntry
+- `HandleTitleScreen()` :2193  -> ContinueGame, DrawBackground, HandleSettingsScreen, Lang:T, OpenSettings, ResetGame, Utils:PrintDecisionOptions, Utils:Tprint
+- `local Blink()` :2232
+- `local GameLedsOff()` :2237
+- `local CenterX(text)` :2254
+- `local ShortLines(key)` :2259  -> Lang:T
+- `local DrawCartMessage(text, hint, short, settings)` :2265  -> Blink, CenterX, Lang:T, ShortLines, Utils:Tprint
+- `local MigrateLegacySave()` :2291  -> Cartridge:LegacyFlash, ReadSaveData
+- `StartCartridge(slot)` :2306  -> Cartridge:Flash, Cartridge:Load, CreatePlayer, MigrateLegacySave, ResetState, Testing
+- `local AnyKeyHeld()` :2325
+- `HandleCartTitle()` :2332  -> AnyKeyHeld, Blink, Init, ShortLines, Sound:Play, Utils:Tprint
+- `UpdateCartridge()` :2356  -> Cartridge:Detect, Cartridge:Eject, Cartridge:UpdateLeds, CloseSettings, DrawCartMessage, GameLedsOff, HandleCartTitle, HandleSettingsScreen, OpenSettings, Sound:Play, StartCartridge
+- `ChangeLanguage(code)` :2413  -> BuildCombatOptions, Lang:Save, Lang:Set, Utils:AddLogEntry
+- `HandleLanguageScreen()` :2426  -> Blink, CenterX, ChangeLanguage, GameLedsOff, Utils:PrintDecisionOptions, Utils:Tprint
+- `local LoadConsoleSettings()` :2461
+- `local SaveConsoleSettings()` :2468  -> Lang:Save, Sound:Save
+- `OpenSettings(from)` :2478
+- `CloseSettings()` :2484  -> SaveConsoleSettings
+- `ChangeSetting(dir)` :2492  -> ChangeLanguage, Lang:Next, Sound:SetLevel, Sound:SetMusicLevel
+- `MoveSettings(event)` :2506  -> ChangeSetting
+- `local DrawSettingBar(y, level)` :2516  -> Utils:Tprint
+- `HandleSettingsScreen()` :2524  -> CenterX, ChangeSetting, CloseSettings, DrawSettingBar, GameLedsOff, Lang:T, Utils:Tprint
+- `local DrawLogoPart(x, y, px, w, tint)` :2584
+- `local Fade(v)` :2598
+- `local HandleIntro()` :2602  -> AnyKeyHeld, DrawLogoPart, Fade, GameLedsOff, Sound:Play
+- `UpdateIntro()` :2704  -> HandleIntro
+- `UpdateLanguage()` :2712  -> ChangeLanguage, HandleLanguageScreen, Lang:Load, Lang:Next, LoadConsoleSettings, Sound:Load, UpdateIntro
+- `SelectMusic()` :2741  -> Chapters:GetCurrentPhase, Chapters:GetPlace, Sound:Track, Sound:ZoneTrack
+- `local SliderTop(val)` :2764
+- `UpdateSound()` :2778  -> Lang:F, SelectMusic, SliderTop, Sound:CycleVolume, Sound:Save, Sound:SetLevel, Sound:SetMuted, Sound:Update, Utils:AddLogEntry
+- `DrawEquippedSkills()` :2832
+- `UpdateLeds(waitingZ)` :2890  -> Skill:GetSkillData
+- `ToggleMap()` :2925  -> Chapters:GetPlace, IsAnyMenuOpen, WorldMap:Open
+- `CloseMap()` :2934  -> WorldMap:Close
+- `HandleMapScreen()` :2941  -> Chapters:GetPlace, Chapters:Quests, CloseMap, MapTravelTarget, Sound:Play, TravelTo, Utils:PrintMap, Utils:PrintMapHint, Utils:PrintQuestReward, Utils:PrintQuests, Utils:PrintQuestsHint, WorldMap:Back ...
+- `MoveJournal(dy)` :2993  -> Chapters:Quests
+- `MapTravelTarget(flags, place)` :3011  -> Chapters:AtHub, Chapters:HubOf, WorldMap:GetMap
+- `TravelTo(hub, node)` :3022  -> Chapters:TravelTo, CloseMap
+- `IsFullScreenMenuOpen()` :3031
+- `update()` :3037  -> Chapters:GetHazard, DrawBackground, DrawEquippedSkills, DrawNpcScene, DrawTraderScreen, HandleButtonX, HandleButtonZ, HandleChapterProgression, HandleCombatInput, HandleEquipModeInput, HandleGameOver, HandleMapScreen ...
 
 ## Scripts/Carts/Cart1/C1Main.lua
 - `C1Main:NewPlayer(Player)` :119  -> Player:addItemToInventory, Player:equipItem, Player:new, Player:updateSubStats
@@ -148,28 +149,29 @@
 - `Chapters:HandleTravelMenu(fromEvent, player, gameState, log, logIcons, Utils)` :163  -> Chapters:GetPlace, Chapters:Neighbours, Utils:AddLogEntry  <- HandleDecisionInput
 - `Chapters:TravelTo(place, player, gameState, log, logIcons, Utils)` :178  -> Chapters:ExecuteEvent, Chapters:TravelTarget, Lang:F, Lang:T, Sound:Play, Utils:AddLogEntry, WorldMap:FindNode  <- HandleDecisionInput, TravelTo
 - `Chapters:RestoreMap(gameState, chapter, eventId)` :190  -> Chapters:GetPlace, Chapters:PlacesOf, WorldMap:Visit  <- ContinueGame
-- `Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)` :203  -> Chapters:ApplyHazard, Chapters:GetEvent, Chapters:GetPlace, Chapters:HandleBranch, Chapters:HandleChapterEnd, Chapters:HandleCheck, Chapters:HandleCombat, Chapters:HandleDecision, Chapters:HandleDialogue, Chapters:HandleExplore, Chapters:HandleForge, Chapters:HandleRest ...  <- Chapters:HandleBranch, Chapters:TravelTo, CloseTrader, ContinueGame, HandleChapterProgression, HandleDecisionInput ...
-- `Chapters:HandleDialogue(event, player, gameState, log, logIcons, Utils)` :298  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:CheckCondition(cond, player, gameState)` :312  <- Chapters:HandleBranch, Chapters:HandleDecision, Chapters:PickWeighted, Chapters:Quests
-- `Chapters:QuestReward(chapterId, quest)` :330  <- Chapters:Quests
-- `Chapters:Quests(player, gameState)` :347  -> Chapters:CheckCondition, Chapters:QuestReward  <- HandleMapScreen, MoveJournal
-- `Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)` :386  -> Chapters:CheckCondition, Chapters:GetPlace, Chapters:HubOf, Chapters:LandingsOf, Chapters:Neighbours, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)` :438  -> Enemy:new, Lang:F, Lang:T, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
-- `Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)` :477  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Player:minusHealth, Player:plusHealth, Player:removeItemFromInventory, Sound:Jingle, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
-- `Chapters:PickWeighted(list, player, gameState)` :545  -> Chapters:CheckCondition  <- Chapters:HandleExplore
-- `Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)` :570  -> Chapters:HandleCombat, Chapters:HandleReward, Chapters:PickWeighted, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:GetHazard(player, eventId)` :619  -> Chapters:GetChapter, Chapters:GetCurrentPhase, Chapters:GetPlace, Player:HasTag  <- Chapters:ApplyHazard, Chapters:HazardPenalty, update
-- `Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)` :633  -> Chapters:GetHazard, Lang:F, Player:minusHealth, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HazardPenalty(player, gameState)` :654  -> Chapters:GetHazard  <- Chapters:HandleCheck
-- `Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)` :661  -> Chapters:HazardPenalty, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)` :689  -> Chapters:CheckCondition, Chapters:ExecuteEvent, Chapters:GetEvent  <- Chapters:ExecuteEvent
-- `Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)` :701  -> Player:plusHealth, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)` :720  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
-- `Chapters:ForgeMax(event)` :762  <- Chapters:Forge, Chapters:HandleForge
-- `Chapters:ForgeCost(itemName, level)` :768  <- Chapters:Forge
-- `Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)` :776  -> Chapters:ForgeMax, Lang:F, Player:CanForge, Player:ForgeLevel, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
-- `Chapters:Forge(option, player, gameState, log, logIcons, Utils)` :827  -> Chapters:ForgeCost, Chapters:ForgeMax, Lang:F, Lang:T, Player:ForgeLevel, Player:SetForgeLevel, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
-- `Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)` :847  -> Chapters:GetEvent, Lang:F, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)` :203  -> Chapters:ApplyHazard, Chapters:GetEvent, Chapters:GetPlace, Chapters:HandleBranch, Chapters:HandleChapterEnd, Chapters:HandleCheck, Chapters:HandleCombat, Chapters:HandleDecision, Chapters:HandleDialogue, Chapters:HandleExplore, Chapters:HandleForge, Chapters:HandleMinigame ...  <- Chapters:HandleBranch, Chapters:TravelTo, CloseTrader, ContinueGame, HandleChapterProgression, HandleDecisionInput ...
+- `Chapters:HandleDialogue(event, player, gameState, log, logIcons, Utils)` :301  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:CheckCondition(cond, player, gameState)` :315  <- Chapters:HandleBranch, Chapters:HandleDecision, Chapters:PickWeighted, Chapters:Quests
+- `Chapters:QuestReward(chapterId, quest)` :333  <- Chapters:Quests
+- `Chapters:Quests(player, gameState)` :350  -> Chapters:CheckCondition, Chapters:QuestReward  <- HandleMapScreen, MoveJournal
+- `Chapters:HandleDecision(event, player, gameState, log, logIcons, Utils)` :389  -> Chapters:CheckCondition, Chapters:GetPlace, Chapters:HubOf, Chapters:LandingsOf, Chapters:Neighbours, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleCombat(event, player, gameState, log, logIcons, Utils)` :441  -> Enemy:new, Lang:F, Lang:T, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
+- `Chapters:HandleReward(event, player, gameState, log, logIcons, Utils)` :480  -> Lang:F, Lang:T, Player:addExp, Player:addItemToInventory, Player:minusHealth, Player:plusHealth, Player:removeItemFromInventory, Sound:Jingle, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent, Chapters:HandleExplore
+- `Chapters:PickWeighted(list, player, gameState)` :548  -> Chapters:CheckCondition  <- Chapters:HandleExplore
+- `Chapters:HandleExplore(event, player, gameState, log, logIcons, Utils)` :573  -> Chapters:HandleCombat, Chapters:HandleReward, Chapters:PickWeighted, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:GetHazard(player, eventId)` :622  -> Chapters:GetChapter, Chapters:GetCurrentPhase, Chapters:GetPlace, Player:HasTag  <- Chapters:ApplyHazard, Chapters:HazardPenalty, update
+- `Chapters:ApplyHazard(eventId, player, gameState, log, logIcons, Utils)` :636  -> Chapters:GetHazard, Lang:F, Player:minusHealth, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HazardPenalty(player, gameState)` :657  -> Chapters:GetHazard  <- Chapters:HandleCheck
+- `Chapters:HandleCheck(event, player, gameState, log, logIcons, Utils)` :664  -> Chapters:HazardPenalty, Lang:F, Lang:T, Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleBranch(event, player, gameState, log, logIcons, Utils)` :692  -> Chapters:CheckCondition, Chapters:ExecuteEvent, Chapters:GetEvent  <- Chapters:ExecuteEvent
+- `Chapters:HandleRest(event, player, gameState, log, logIcons, Utils)` :704  -> Player:plusHealth, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)` :723  -> Sound:Seq, Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)` :758  -> Utils:AddLogEntry  <- Chapters:ExecuteEvent
+- `Chapters:ForgeMax(event)` :798  <- Chapters:Forge, Chapters:HandleForge
+- `Chapters:ForgeCost(itemName, level)` :804  <- Chapters:Forge
+- `Chapters:HandleForge(event, player, gameState, log, logIcons, Utils, again)` :812  -> Chapters:ForgeMax, Lang:F, Player:CanForge, Player:ForgeLevel, Utils:AddLogEntry, Utils:GetItemData  <- Chapters:ExecuteEvent, HandleDecisionInput
+- `Chapters:Forge(option, player, gameState, log, logIcons, Utils)` :863  -> Chapters:ForgeCost, Chapters:ForgeMax, Lang:F, Lang:T, Player:ForgeLevel, Player:SetForgeLevel, Player:removeItemFromInventory, Sound:Play, Sound:Seq, Utils:AddLogEntry  <- HandleDecisionInput
+- `Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)` :883  -> Chapters:GetEvent, Lang:F, Sound:Jingle, Utils:AddLogEntry  <- Chapters:ExecuteEvent
 
 ## Scripts/Core/CombatSystem.lua
 - `local tableContains(tbl, value)` :12
@@ -215,14 +217,36 @@
 ## Scripts/Core/Lang.lua
 - `Lang:Glyphs(s)` :27  <- PrepareDict, Utils:Tprint
 - `local PrepareDict(dict)` :32  -> Lang:Glyphs
-- `Lang:SetCart(dict)` :307  <- Cartridge:Load
-- `Lang:T(s)` :316  <- Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat, Chapters:HandleReward, Chapters:TravelTo ...
-- `Lang:F(fmt, ...)` :327  -> Lang:T  <- BuildCombatOptions, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleChapterEnd, Chapters:HandleCheck ...
-- `Lang:Tags(list)` :332  <- Utils:ItemEffects
-- `Lang:Set(code)` :342  <- ChangeLanguage, Lang:Load
-- `Lang:Next()` :349  <- ChangeSetting, UpdateLanguage
-- `Lang:Load(mem)` :359  -> Lang:Set  <- UpdateLanguage
-- `Lang:Save(mem)` :369  <- ChangeLanguage, SaveConsoleSettings
+- `Lang:SetCart(dict)` :362  <- Cartridge:Load
+- `Lang:T(s)` :371  <- Centered, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleCombat, Chapters:HandleReward ...
+- `Lang:F(fmt, ...)` :382  -> Lang:T  <- BuildCombatOptions, CashOut, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleChapterEnd ...
+- `Lang:Tags(list)` :387  <- Utils:ItemEffects
+- `Lang:Set(code)` :397  <- ChangeLanguage, Lang:Load
+- `Lang:Next()` :404  <- ChangeSetting, UpdateLanguage
+- `Lang:Load(mem)` :414  -> Lang:Set  <- UpdateLanguage
+- `Lang:Save(mem)` :424  <- ChangeLanguage, SaveConsoleSettings
+
+## Scripts/Core/Minigame.lua
+- `local Rand(a, b)` :50
+- `local PickCatch()` :54
+- `local SetPhase(s, phase, timer)` :65
+- `local Cast(s)` :71  -> Sound:Play
+- `local StartReel(s)` :80
+- `local Land(s, ctx)` :90  -> Lang:F, Lang:T, Player:addItemToInventory, Sound:Play, Utils:AddLogEntry, Utils:GetItemData
+- `local Escape(s, ctx)` :107  -> Sound:Play, Utils:AddLogEntry
+- `local UpdateReel(s, ctx)` :115
+- `local UpdateFishing(s, ctx)` :160  -> Sound:Play
+- `local DrawCard()` :195
+- `Minigame:HouseName(s)` :200  -> Lang:T  <- Guess, Resolve
+- `local HouseGold(s, ctx)` :205  -> Trader:GetGold
+- `local CashOut(s, ctx, reason)` :210  -> Lang:F, Sound:Play, Trader:SetGold, Utils:AddLogEntry
+- `local Deal(s)` :228
+- `local Guess(s, ctx, dir)` :239  -> Lang:F, Minigame:HouseName, Sound:Play
+- `local Resolve(s, ctx)` :265  -> Lang:F, Minigame:HouseName, Sound:Play, Trader:SetGold, Utils:AddLogEntry
+- `local UpdateCards(s, ctx)` :300
+- `Minigame:Update(s, ctx)` :335  <- HandleMinigame
+- `Minigame:DPad(s, event)` :350  <- eventChannel1
+- `Minigame:WantsZ(s)` :357  <- update
 
 ## Scripts/Core/Player.lua
 - `Player:new(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, baseStats, equipment, inventory, skills, selectedSkills)` :14  <- C1Main:NewPlayer, LoadGame
@@ -250,7 +274,7 @@
 - `Player:ForgeLevel(itemName)` :495  <- Chapters:Forge, Chapters:HandleForge, Player:ForgeBonus, Utils:ItemLabel
 - `Player:ForgeBonus(itemData)` :500  -> Player:CanForge, Player:ForgeLevel  <- Player:processEquipEffects, Utils:ItemEffects
 - `Player:SetForgeLevel(itemName, level)` :508  -> Player:applyEquipEffects, Player:removeEquipEffects, Utils:GetItemData  <- Chapters:Forge
-- `Player:addItemToInventory(itemName, quantity)` :530  -> Player:countInventoryItems, Player:discoverRecipes  <- C1Main:NewPlayer, C1Main:Testing, Chapters:HandleReward, CombatSystem:HandleVictory, LoadGame, Player:executeRecipe ...
+- `Player:addItemToInventory(itemName, quantity)` :530  -> Player:countInventoryItems, Player:discoverRecipes  <- C1Main:NewPlayer, C1Main:Testing, Chapters:HandleReward, CombatSystem:HandleVictory, Land, LoadGame ...
 - `Player:countInventoryItems()` :547  <- Player:addItemToInventory, Player:executeRecipe
 - `Player:removeItemFromInventory(itemName, quantity)` :553  <- Chapters:Forge, Chapters:HandleReward, HandleOptionSelection, Player:equipItem, Player:executeRecipe, Player:useItem ...
 - `Player:useItem(itemName)` :569  -> Player:HasPerk, Player:plusHealth, Player:plusMana, Player:removeItemFromInventory, Sound:Play, Utils:GetItemData  <- HandleOptionSelection, useCombatItem
@@ -291,7 +315,7 @@
 - `local Chip()` :131
 - `Sound:Sample(name)` :144  <- Sound:Play, StartMusic, UpdateMusic
 - `local FreeChannel()` :175
-- `Sound:Play(name)` :186  -> Sound:Sample, Sound:Volume  <- Chapters:Forge, Chapters:TravelTo, HandleButtonZ, HandleCartTitle, HandleIntro, HandleMapScreen ...
+- `Sound:Play(name)` :186  -> Sound:Sample, Sound:Volume  <- CashOut, Cast, Chapters:Forge, Chapters:TravelTo, Escape, Guess ...
 - `Sound:Seq(name)` :203  <- Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleCheck, Chapters:HandleReward, Chapters:HandleShop ...
 - `Sound:Jingle(name)` :208  <- Chapters:HandleChapterEnd, Chapters:HandleRest, Chapters:HandleReward, CombatSystem:HandleDefeat, CombatSystem:HandleVictory
 - `Sound:ClearQueue()` :213  <- ResetState, Sound:SetCart
@@ -312,8 +336,8 @@
 - `local FindItem(name)` :28
 - `local SortKey(entry)` :38
 - `Trader:GetNpc(npcId)` :42  <- DrawNpcScene, DrawTraderScreen, Trader:GetBuyList, Trader:GetGold, Trader:GetSellList, Trader:GetShop ...
-- `Trader:GetGold(gameState, npcId)` :46  -> Trader:GetNpc  <- DrawNpcScene, DrawTraderScreen, Trader:Buy, Trader:GetShop, Trader:Sell
-- `Trader:SetGold(gameState, npcId, gold)` :58  <- Trader:Buy, Trader:GetShop, Trader:Sell
+- `Trader:GetGold(gameState, npcId)` :46  -> Trader:GetNpc  <- DrawNpcScene, DrawTraderScreen, HouseGold, Trader:Buy, Trader:GetShop, Trader:Sell
+- `Trader:SetGold(gameState, npcId, gold)` :58  <- CashOut, Resolve, Trader:Buy, Trader:GetShop, Trader:Sell
 - `Trader:GetStockPrice(npc, itemName)` :64  <- Trader:GetSellPrice
 - `Trader:GetSellPrice(npc, itemData)` :73  -> Trader:GetStockPrice  <- Trader:GetSellList
 - `local DefaultQty(entry, data)` :84
@@ -347,16 +371,35 @@
 ## Scripts/Data/BD.lua
 - `BD:Fill(data, sheets)` :16
 
+## Scripts/UI/MinigameUI.lua
+- `local Centered(Utils, chip, y, font, txt)` :38  -> Lang:T, Utils:Tprint
+- `local Blink(rate)` :43
+- `local HintRow(Utils, y, button, txt, font)` :48  -> Utils:Tprint
+- `local DrawFishBar(s, Utils)` :61  -> Blink, Utils:GetItemData
+- `local DrawFishRules(Utils)` :104  -> Utils:Tprint
+- `local DrawFishStatus(s, Utils)` :115  -> Blink, Lang:F, Utils:GetItemData, Utils:Tprint
+- `local DrawFishHint(s, Utils)` :147  -> Lang:F, Utils:Tprint
+- `MinigameUI:DrawFishing(s, Utils)` :174  <- MinigameUI:Draw
+- `local DrawDigit(n, x, y, scale, col)` :202
+- `local DrawCard(x, y, n)` :217
+- `local DrawArrow(cx, cy, dir)` :239
+- `local DrawTable()` :247
+- `local DrawCardRules(s, Utils)` :252  -> Lang:F, Utils:Tprint
+- `local DrawCardGame(s, Utils, player)` :261  -> Blink, Lang:F, Utils:Tprint
+- `local DrawCardHint(s, Utils)` :291  -> Lang:F, Utils:Tprint
+- `MinigameUI:DrawCards(s, Utils, player)` :312  <- MinigameUI:Draw
+- `MinigameUI:Draw(s, Utils, player)` :323  -> MinigameUI:DrawCards, MinigameUI:DrawFishing  <- HandleMinigame
+
 ## Scripts/UI/Utils.lua
 - `Utils:new()` :17
 - `Utils:WrapText(text, maxCharsPerLine)` :40  <- Utils:GetLogEntryHeight, Utils:PrintSplitText, Utils:Tprint, WrappedLines
-- `Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textColor, maxWidth)` :85  -> Lang:Glyphs, Lang:T, Utils:WrapText  <- CardCentered, DrawCartMessage, DrawSettingBar, HandleCartTitle, HandleGameOver, HandleLanguageScreen ...
+- `Utils:Tprint(chip, pos, font, spriteSheet, spriteX, spriteY, txt, textColor, maxWidth)` :85  -> Lang:Glyphs, Lang:T, Utils:WrapText  <- CardCentered, Centered, DrawCardGame, DrawCardHint, DrawCardRules, DrawCartMessage ...
 - `Utils:ListSize(list)` :123
-- `Utils:AddLogEntry(log, spriteSheet, spriteX, spriteY, text)` :136  <- ChangeLanguage, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleChapterEnd, Chapters:HandleCheck ...
+- `Utils:AddLogEntry(log, spriteSheet, spriteX, spriteY, text)` :136  <- CashOut, ChangeLanguage, Chapters:ApplyHazard, Chapters:ExecuteEvent, Chapters:Forge, Chapters:HandleChapterEnd ...
 - `Utils:GetLogEntryHeight(entry)` :147  -> Lang:T, Utils:WrapText  <- Utils:CalculateTotalLogHeight, Utils:PrintLogEntries
 - `Utils:PrintLogEntries(log, chip, pos, font, scrollOffset)` :157  -> Utils:GetLogEntryHeight, Utils:Tprint  <- LogController
 - `Utils:CalculateTotalLogHeight(log)` :178  -> Utils:GetLogEntryHeight  <- LogController
-- `Utils:GetItemData(itemName)` :189  <- Chapters:HandleForge, GetConfirmedItem, Player:HasTag, Player:SetForgeLevel, Player:equipItem, Player:executeRecipe ...
+- `Utils:GetItemData(itemName)` :189  <- Chapters:HandleForge, DrawFishBar, DrawFishStatus, GetConfirmedItem, Land, Player:HasTag ...
 - `Utils:PrintPlayerConstants(player, hazard)` :202  -> Utils:DrawPlayerStatusBar, Utils:Tprint  <- update
 - `Utils:PrintInventory(player, itemType, itemSubType, selectedIndex, confirmedIndex, isFiltered, equipSlot)` :234  -> Lang:T, Utils:GetItemData, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintPrice, Utils:PrintSplitText, Utils:Tprint  <- HandleButtonX, HandleButtonZ, ResetSelection, ToggleInventory, update
 - `Utils:PrintPrice(amount, x, y)` :356  -> Utils:Tprint  <- Utils:PrintInventory

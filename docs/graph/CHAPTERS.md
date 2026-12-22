@@ -385,268 +385,273 @@ Flags que pone: cellar_clear, clock_fixed, clock_look, clock_quest, corra_done, 
 - 9 dec [ford] -> "Pay 10 gold"->160{gold>=10} | "Refuse"->161 | "Back"->3  :3217
 - 10 ? [kettle] {met_pell} ? 12 : 11  :3274
 - 11 dlg [kettle] -> 12  npc:pell +met_pell  :3280
-- 12 dec [kettle] -> "Trade"->163 | "Talk"->13 | "Rest"->14 | "Back"->5  npc:pell  :3287
-- 13 dec [kettle] -> "The clocks"->16 | "The Guild"->17 | "Your apprentice"->18{!nim_done} | "Never mind"->12  npc:pell  :3339
-- 14 ? [kettle] {blessed} ? 165 : 15  :3305
-- 15 dec [kettle] -> "Pay 8 gold"->167{gold>=8} | "Never mind"->12  npc:pell  :3317
-- 16 dlg [kettle] -> 13  npc:pell  :3350
-- 17 dlg [kettle] -> 13  npc:pell  :3356
-- 18 ? [kettle] {nim_saved} ? 170 : 19  :3362
-- 19 ? [kettle] {!nim_quest} ? 171 : 172  :3368
-- 20 ? [forgerow] {met_corra} ? 22 : 21  :3401
-- 21 dlg [forgerow] -> 23  npc:corra +met_corra  :3407
-- 22 dec [forgerow] -> "Forge"->26 | "Trade"->173 | "Talk"->27 | "Back"->5  npc:corra  :3433
-- 23 ? [forgerow] {dunstan_done} ? 24 : 25  :3414
-- 24 dlg [forgerow] -> 22  npc:corra +corra_trust  :3426
-- 25 ? [forgerow] {harrow_peace} ? 24 : 22  :3420
-- 26 ? [forgerow] {corra_trust} ? 175 : 174  :3451
-- 27 ? [forgerow] {corra_done} ? 178 : 176  :3473
-- 28 ? [forgerow] {item:Slag coalx3} ? 177 : 179  :3493
-- 29 dlg [forgerow] -> 22  npc:corra mision+:Slag coal +slag_quest  :3485
-- 30 ? [clocktower] {clock_fixed} ? 34 : 32  :3532
-- 31 dlg [clocktower] -> 33  mision+:The Ford Clock +clock_quest  :3544
-- 32 ? [clocktower] {clock_quest} ? 33 : 31  :3538
-- 33 dec [clocktower] -> "Fix the clock"->35{item:Brass gearx3} | "Look closer"->38{!clock_look} | "Back"->5  :3551
-- 34 dec [clocktower] -> "Listen"->151 | "Back"->5  :3604
-- 35 ? [clocktower] {tinker_done} ? 36 : 37  :3566
-- 36 chk [clocktower] intelligence dc11 -> ok 39 / ko 150  :3572
-- 37 chk [clocktower] intelligence dc13 -> ok 39 / ko 150  :3580
-- 38 dlg [clocktower] -> 33  +clock_look  :3560
-- 39 rew [clocktower] -> 34  items:Winding key quita:Brass gearx3 exp:50 mision ok:The Ford Clock +clock_fixed  :3588
-- 40 ? [sluice] {met_sluice} ? 42 : 41  :3619
-- 41 dlg [sluice] -> 42  +met_sluice  :3625
-- 42 ? [sluice] {spared_sallow,!sallow_warn} ? 44 : 43  :3631
-- 43 dec [sluice] -> "Search the grates"->45{nim_quest,!nim_saved} | "Explore"->180 | "Back stair"->152{nim_saved} | "Back"->8  :3649
-- 44 dlg [sluice] -> 48  :3638
-- 45 dlg [sluice] -> 101  :3659
-- 46 rew [sluice] -> 47  exp:20 +nim_saved  :3671
-- 47 dlg [sluice] -> 43  :3678
-- 48 dlg [sluice] -> 43  +sallow_warn  :3643
-- 50 ? [slagpits] {met_slag} ? 52 : 51  :3743
-- 51 dlg [slagpits] -> 52  +met_slag  :3749
-- 52 dec [slagpits] -> "Dig for coal"->53 | "Explore"->181 | "Foundry yard"->54 | "Back"->8  :3755
-- 53 chk [slagpits] strength dc10 -> ok 55 / ko 56  :3765
-- 54 dlg [slagpits] -> 103  :3798
-- 55 rew [slagpits] -> 52  items:Slag coal  :3773
-- 56 dlg [slagpits] -> 102  :3780
-- 57 rew [slagpits] -> 52  items:Slag coal  :3792
-- 60 ? [guildhall] {guild_in} ? 66 : 61  :3830
-- 61 dec [guildhall] -> "Show the letter"->62{tinker_done} | "Force the doors"->63 | "Back"->8  :3836
-- 62 rew [guildhall] -> 66  +guild_in  :3845
-- 63 dlg [guildhall] -> 104  :3851
-- 64 rew [guildhall] -> 66  +guild_in  :3863
-- 65 dlg [guildhall] -> 66  :3893
-- 66 dec [guildhall] -> "Read the ledgers"->67{!guild_books} | "Cellar stair"->68 | "Leave"->8  :3869
-- 67 chk [guildhall] intelligence dc12 -> ok 69 / ko 65  :3878
-- 68 ? [guildhall] {cellar_clear} ? 72 : 71  :3898
-- 69 rew [guildhall] -> 66  exp:25 +guild_books  :3886
-- 70 rew [guildhall] -> 72  revela:workshop +cellar_clear  :3916
-- 71 dlg [guildhall] -> 105  :3904
-- 72 dec [guildhall] -> "Go down"->80 | "Go back"->66  :3923
-- 80 dlg [workshop] -> 81  :3933
-- 81 dlg [workshop] -> 82  :3938
-- 82 dec [workshop] -> "Read the journal"->83{!read_journal} | "The far door"->88  :3943
-- 83 chk [workshop] intelligence dc10 -> ok 84 / ko 85  :3951
-- 84 rew [workshop] -> 86  exp:30 +read_journal  :3959
-- 85 rew [workshop] -> 86  +read_journal  :3966
-- 86 dlg [workshop] -> 87  :3972
-- 87 dlg [workshop] -> 82  :3977
-- 88 dlg [workshop] -> 89  :3982
-- 89 dlg [workshop] -> 90  :3987
-- 90 dec [workshop] -> "Wind her down"->91{item:Winding key} | "Draw steel"->94  :3992
-- 91 ? [workshop] {read_journal} ? 92 : 93  :4000
-- 92 dlg [workshop] -> 130  :4006
-- 93 dlg [workshop] -> 106  :4019
-- 94 dlg [workshop] -> 107  :4031
-- 99 END [workshop] -> cap5:0  :4082
+- 12 dec [kettle] -> "Trade"->163 | "Talk"->13 | "Rest"->14 | "Play cards"->200 | "Back"->5  npc:pell  :3287
+- 13 dec [kettle] -> "The clocks"->16 | "The Guild"->17 | "Your apprentice"->18{!nim_done} | "Never mind"->12  npc:pell  :3349
+- 14 ? [kettle] {blessed} ? 165 : 15  :3315
+- 15 dec [kettle] -> "Pay 8 gold"->167{gold>=8} | "Never mind"->12  npc:pell  :3327
+- 16 dlg [kettle] -> 13  npc:pell  :3360
+- 17 dlg [kettle] -> 13  npc:pell  :3366
+- 18 ? [kettle] {nim_saved} ? 170 : 19  :3372
+- 19 ? [kettle] {!nim_quest} ? 171 : 172  :3378
+- 20 ? [forgerow] {met_corra} ? 22 : 21  :3411
+- 21 dlg [forgerow] -> 23  npc:corra +met_corra  :3417
+- 22 dec [forgerow] -> "Forge"->26 | "Trade"->173 | "Talk"->27 | "Back"->5  npc:corra  :3443
+- 23 ? [forgerow] {dunstan_done} ? 24 : 25  :3424
+- 24 dlg [forgerow] -> 22  npc:corra +corra_trust  :3436
+- 25 ? [forgerow] {harrow_peace} ? 24 : 22  :3430
+- 26 ? [forgerow] {corra_trust} ? 175 : 174  :3461
+- 27 ? [forgerow] {corra_done} ? 178 : 176  :3483
+- 28 ? [forgerow] {item:Slag coalx3} ? 177 : 179  :3503
+- 29 dlg [forgerow] -> 22  npc:corra mision+:Slag coal +slag_quest  :3495
+- 30 ? [clocktower] {clock_fixed} ? 34 : 32  :3542
+- 31 dlg [clocktower] -> 33  mision+:The Ford Clock +clock_quest  :3554
+- 32 ? [clocktower] {clock_quest} ? 33 : 31  :3548
+- 33 dec [clocktower] -> "Fix the clock"->35{item:Brass gearx3} | "Look closer"->38{!clock_look} | "Back"->5  :3561
+- 34 dec [clocktower] -> "Listen"->151 | "Back"->5  :3614
+- 35 ? [clocktower] {tinker_done} ? 36 : 37  :3576
+- 36 chk [clocktower] intelligence dc11 -> ok 39 / ko 150  :3582
+- 37 chk [clocktower] intelligence dc13 -> ok 39 / ko 150  :3590
+- 38 dlg [clocktower] -> 33  +clock_look  :3570
+- 39 rew [clocktower] -> 34  items:Winding key quita:Brass gearx3 exp:50 mision ok:The Ford Clock +clock_fixed  :3598
+- 40 ? [sluice] {met_sluice} ? 42 : 41  :3629
+- 41 dlg [sluice] -> 42  +met_sluice  :3635
+- 42 ? [sluice] {spared_sallow,!sallow_warn} ? 44 : 43  :3641
+- 43 dec [sluice] -> "Search the grates"->45{nim_quest,!nim_saved} | "Explore"->180 | "Back stair"->152{nim_saved} | "Back"->8  :3659
+- 44 dlg [sluice] -> 48  :3648
+- 45 dlg [sluice] -> 101  :3669
+- 46 rew [sluice] -> 47  exp:20 +nim_saved  :3681
+- 47 dlg [sluice] -> 43  :3688
+- 48 dlg [sluice] -> 43  +sallow_warn  :3653
+- 50 ? [slagpits] {met_slag} ? 52 : 51  :3753
+- 51 dlg [slagpits] -> 52  +met_slag  :3759
+- 52 dec [slagpits] -> "Dig for coal"->53 | "Explore"->181 | "Foundry yard"->54 | "Back"->8  :3765
+- 53 chk [slagpits] strength dc10 -> ok 55 / ko 56  :3775
+- 54 dlg [slagpits] -> 103  :3808
+- 55 rew [slagpits] -> 52  items:Slag coal  :3783
+- 56 dlg [slagpits] -> 102  :3790
+- 57 rew [slagpits] -> 52  items:Slag coal  :3802
+- 60 ? [guildhall] {guild_in} ? 66 : 61  :3840
+- 61 dec [guildhall] -> "Show the letter"->62{tinker_done} | "Force the doors"->63 | "Back"->8  :3846
+- 62 rew [guildhall] -> 66  +guild_in  :3855
+- 63 dlg [guildhall] -> 104  :3861
+- 64 rew [guildhall] -> 66  +guild_in  :3873
+- 65 dlg [guildhall] -> 66  :3903
+- 66 dec [guildhall] -> "Read the ledgers"->67{!guild_books} | "Cellar stair"->68 | "Leave"->8  :3879
+- 67 chk [guildhall] intelligence dc12 -> ok 69 / ko 65  :3888
+- 68 ? [guildhall] {cellar_clear} ? 72 : 71  :3908
+- 69 rew [guildhall] -> 66  exp:25 +guild_books  :3896
+- 70 rew [guildhall] -> 72  revela:workshop +cellar_clear  :3926
+- 71 dlg [guildhall] -> 105  :3914
+- 72 dec [guildhall] -> "Go down"->80 | "Go back"->66  :3933
+- 80 dlg [workshop] -> 81  :3943
+- 81 dlg [workshop] -> 82  :3948
+- 82 dec [workshop] -> "Read the journal"->83{!read_journal} | "The far door"->88  :3953
+- 83 chk [workshop] intelligence dc10 -> ok 84 / ko 85  :3961
+- 84 rew [workshop] -> 86  exp:30 +read_journal  :3969
+- 85 rew [workshop] -> 86  +read_journal  :3976
+- 86 dlg [workshop] -> 87  :3982
+- 87 dlg [workshop] -> 82  :3987
+- 88 dlg [workshop] -> 89  :3992
+- 89 dlg [workshop] -> 90  :3997
+- 90 dec [workshop] -> "Wind her down"->91{item:Winding key} | "Draw steel"->94  :4002
+- 91 ? [workshop] {read_journal} ? 92 : 93  :4010
+- 92 dlg [workshop] -> 130  :4016
+- 93 dlg [workshop] -> 106  :4029
+- 94 dlg [workshop] -> 107  :4041
+- 99 END [workshop] -> cap5:0  :4092
 - 100 cmb [ford] enemigos [30, 30] V162 Dgame_over F3  :3238
-- 101 cmb [sluice] enemigos [34, 34] V46 Dgame_over F43  :3664
-- 102 cmb [slagpits] enemigos [33] V57 Dgame_over F52  :3785
-- 103 cmb [slagpits] enemigos [35] V52 Dgame_over F52  :3803
-- 104 cmb [guildhall] enemigos [36] V64 Dgame_over BOSS  :3856
-- 105 cmb [guildhall] enemigos [30, 32] V70 Dgame_over F66  :3909
-- 106 cmb [workshop] enemigos [38] V139 Dgame_over BOSS  :4024
-- 107 cmb [workshop] enemigos [37] V139 Dgame_over BOSS  :4036
-- 130 rew [workshop] -> 140  items:Brass locket exp:120 +mourner_peace  :4011
-- 139 dlg [workshop] -> 140  :4043
-- 140 dlg [workshop] -> 141  :4048
-- 141 dlg [workshop] -> 142  :4053
-- 142 dlg [workshop] -> 143  mision ok:The Guild's secret revela:saltmere +knows_vell  :4058
-- 143 ? [workshop] {clock_fixed} ? 144 : 145  :4066
-- 144 dlg [workshop] -> 99  :4072
-- 145 dlg [workshop] -> 99  :4077
-- 150 rew [clocktower] -> 33  :3598
-- 151 dlg [clocktower] -> 34  :3612
-- 152 ? [sluice] {guild_in} ? 66 : 153  :3683
-- 153 ? [sluice] {sallow_warn} ? 154 : 155  :3689
-- 154 chk [sluice] agility dc9 -> ok 156 / ko 157  :3695
-- 155 chk [sluice] agility dc12 -> ok 156 / ko 157  :3703
-- 156 rew [sluice] -> 66  +guild_in  :3711
-- 157 rew [sluice] -> 66  +guild_in  :3717
+- 101 cmb [sluice] enemigos [34, 34] V46 Dgame_over F43  :3674
+- 102 cmb [slagpits] enemigos [33] V57 Dgame_over F52  :3795
+- 103 cmb [slagpits] enemigos [35] V52 Dgame_over F52  :3813
+- 104 cmb [guildhall] enemigos [36] V64 Dgame_over BOSS  :3866
+- 105 cmb [guildhall] enemigos [30, 32] V70 Dgame_over F66  :3919
+- 106 cmb [workshop] enemigos [38] V139 Dgame_over BOSS  :4034
+- 107 cmb [workshop] enemigos [37] V139 Dgame_over BOSS  :4046
+- 130 rew [workshop] -> 140  items:Brass locket exp:120 +mourner_peace  :4021
+- 139 dlg [workshop] -> 140  :4053
+- 140 dlg [workshop] -> 141  :4058
+- 141 dlg [workshop] -> 142  :4063
+- 142 dlg [workshop] -> 143  mision ok:The Guild's secret revela:saltmere +knows_vell  :4068
+- 143 ? [workshop] {clock_fixed} ? 144 : 145  :4076
+- 144 dlg [workshop] -> 99  :4082
+- 145 dlg [workshop] -> 99  :4087
+- 150 rew [clocktower] -> 33  :3608
+- 151 dlg [clocktower] -> 34  :3622
+- 152 ? [sluice] {guild_in} ? 66 : 153  :3693
+- 153 ? [sluice] {sallow_warn} ? 154 : 155  :3699
+- 154 chk [sluice] agility dc9 -> ok 156 / ko 157  :3705
+- 155 chk [sluice] agility dc12 -> ok 156 / ko 157  :3713
+- 156 rew [sluice] -> 66  +guild_in  :3721
+- 157 rew [sluice] -> 66  +guild_in  :3727
 - 160 rew [ford] -> 3  oro:-10 +toll_paid  :3226
 - 161 dlg [ford] -> 100  :3233
 - 162 rew [ford] -> 3  +toll_paid  :3245
-- 163 shop [kettle] -> 12  npc:pell  :3298
-- 165 rew [kettle] -> 166  npc:pell  :3311
-- 166 rest [kettle] -> 12  npc:pell  :3333
-- 167 rew [kettle] -> 166  npc:pell oro:-8  :3326
-- 168 dlg [forgerow] -> 22  npc:corra +corra_trust  :3511
-- 170 rew [kettle] -> 13  npc:pell items:Guild coat oro:40 exp:40 mision ok:The lost apprentice +nim_done  :3388
-- 171 dlg [kettle] -> 13  npc:pell mision+:The lost apprentice +nim_quest  :3374
-- 172 dlg [kettle] -> 13  npc:pell  :3382
-- 173 shop [forgerow] -> 22  npc:corra  :3444
-- 174 forge [forgerow] -> 22  npc:corra  :3457
-- 175 forge [forgerow] -> 22  npc:corra  :3465
-- 176 ? [forgerow] {!slag_quest} ? 29 : 28  :3479
-- 177 rew [forgerow] -> 168  npc:corra items:Welder's mask quita:Slag coalx3 exp:40 mision ok:Slag coal +corra_done  :3500
-- 178 dlg [forgerow] -> 22  npc:corra  :3524
-- 179 dlg [forgerow] -> 22  npc:corra  :3518
-- 180 expl [sluice] 45% [[34], [34, 34]] -> 43  :3724
-- 181 expl [slagpits] 50% [[33], [35], [33, 33]] -> 52  :3810
+- 163 shop [kettle] -> 12  npc:pell  :3308
+- 165 rew [kettle] -> 166  npc:pell  :3321
+- 166 rest [kettle] -> 12  npc:pell  :3343
+- 167 rew [kettle] -> 166  npc:pell oro:-8  :3336
+- 168 dlg [forgerow] -> 22  npc:corra +corra_trust  :3521
+- 170 rew [kettle] -> 13  npc:pell items:Guild coat oro:40 exp:40 mision ok:The lost apprentice +nim_done  :3398
+- 171 dlg [kettle] -> 13  npc:pell mision+:The lost apprentice +nim_quest  :3384
+- 172 dlg [kettle] -> 13  npc:pell  :3392
+- 173 shop [forgerow] -> 22  npc:corra  :3454
+- 174 forge [forgerow] -> 22  npc:corra  :3467
+- 175 forge [forgerow] -> 22  npc:corra  :3475
+- 176 ? [forgerow] {!slag_quest} ? 29 : 28  :3489
+- 177 rew [forgerow] -> 168  npc:corra items:Welder's mask quita:Slag coalx3 exp:40 mision ok:Slag coal +corra_done  :3510
+- 178 dlg [forgerow] -> 22  npc:corra  :3534
+- 179 dlg [forgerow] -> 22  npc:corra  :3528
+- 180 expl [sluice] 45% [[34], [34, 34]] -> 43  :3734
+- 181 expl [slagpits] 50% [[33], [35], [33, 33]] -> 52  :3820
+- 200 minigame [kettle] -> 12  npc:pell  :3300
 
-## Capitulo 5: Saltmere (`Scripts/Carts/Cart1/C1Chapters.lua` :4162)
+## Capitulo 5: Saltmere (`Scripts/Carts/Cart1/C1Chapters.lua` :4172)
 
-Flags que pone: bell_taken, board_boat, board_chain, board_pier, brann_done, brann_trust, chain_found, crab_quest, flats_shack, hold_done, knows_marrow, krell_down, lamp_clear, light_quest, lighthouse_lit, marrow_peace, met_brann, met_caves, met_clock, met_docks, met_flats, met_hobb, met_light, met_nessa, salt_arrived, seals_saved, tam_done, tam_quest, tam_saved
+Flags que pone: bell_taken, board_boat, board_chain, board_pier, brann_done, brann_trust, chain_found, crab_quest, flats_shack, hobb_rod, hold_done, knows_marrow, krell_down, lamp_clear, light_quest, lighthouse_lit, marrow_peace, met_brann, met_caves, met_clock, met_docks, met_flats, met_hobb, met_light, met_nessa, salt_arrived, seals_saved, tam_done, tam_quest, tam_saved
 
-- 0 dlg [saltgate] -> 1  +salt_arrived  :4252
-- 1 dlg [saltgate] -> 2  :4258
-- 2 dlg [saltgate] -> 7  :4263
-- 3 dec [saltgate] -> "Harbor streets"->5 | "Scavenger"->6  :4273
-- 5 dec [saltgate] -> "Drowned Anchor"->10 | "Tide Clock"->30 | "The Docks"->20 | "Salt Flats"->40 | "Salt Gate"->3  :4288
-- 6 shop [saltgate] -> 3  npc:scavenger  :4281
-- 7 dlg [saltgate] -> 3  :4268
-- 10 ? [anchor] {met_nessa} ? 12 : 11  :4301
-- 11 dlg [anchor] -> 12  npc:nessa +met_nessa  :4307
-- 12 dec [anchor] -> "Trade"->160 | "Talk"->13 | "Rest"->14 | "Back"->5  npc:nessa  :4314
-- 13 dec [anchor] -> "The smugglers"->16 | "Your brother"->17{!tam_done} | "Never mind"->12  npc:nessa  :4332
-- 14 ? [anchor] {blessed} ? 165 : 15  :4384
-- 15 dec [anchor] -> "Pay 10 gold"->167{gold>=10} | "Never mind"->12  npc:nessa  :4396
-- 16 dlg [anchor] -> 13  npc:nessa  :4342
-- 17 ? [anchor] {tam_saved} ? 170 : 18  :4348
-- 18 ? [anchor] {tam_quest} ? 172 : 171  :4365
-- 20 ? [docks] {met_docks} ? 22 : 21  :4420
-- 21 dlg [docks] -> 22  +met_docks  :4426
-- 22 dec [docks] -> "Brann's yard"->23 | "Old Hobb"->24 | "Smugglers' pier"->25 | "Lighthouse"->50 | "Sea caves"->60 | "Town"->5  :4432
-- 23 ? [docks] {met_brann} ? 27 : 26  :4445
-- 24 ? [docks] {met_hobb} ? 151 : 150  :4569
-- 25 ? [docks] {krell_down} ? 193 : 191  :4657
-- 26 dlg [docks] -> 141  npc:brann +met_brann  :4451
-- 27 dec [docks] -> "Forge"->28 | "Trade"->162 | "Talk"->29 | "Back"->22  npc:brann  :4472
-- 28 ? [docks] {brann_trust} ? 164 : 163  :4483
-- 29 ? [docks] {brann_done} ? 143 : 144  :4512
-- 30 ? [tideclock] {met_clock} ? 32 : 31  :4706
-- 31 dlg [tideclock] -> 32  +met_clock  :4712
-- 32 dec [tideclock] -> "Read the plaque"->33{!knows_marrow} | "Crypt stair"->34{!bell_taken} | "Back"->5  :4718
-- 33 ? [tideclock] {clock_fixed} ? 35 : 36  :4727
-- 34 dlg [tideclock] -> 104  :4766
-- 35 chk [tideclock] intelligence dc10 -> ok 37 / ko 38  :4733
-- 36 chk [tideclock] intelligence dc12 -> ok 37 / ko 38  :4741
-- 37 rew [tideclock] -> 39  exp:30 +knows_marrow  :4749
-- 38 dlg [tideclock] -> 32  :4761
-- 39 dlg [tideclock] -> 32  :4756
-- 40 ? [saltflats] {met_flats} ? 42 : 41  :4787
-- 41 dlg [saltflats] -> 42  +met_flats  :4793
-- 42 dec [saltflats] -> "Hunt crabs"->43{crab_quest} | "Salt shacks"->44{!flats_shack} | "Explore"->180 | "Back"->5  :4799
-- 43 dlg [saltflats] -> 101  :4809
-- 44 rew [saltflats] -> 42  items:Lamp oil oro:15 +flats_shack  :4827
-- 45 rew [saltflats] -> 42  items:Crab shell  :4821
-- 50 ? [lighthouse] {lighthouse_lit} ? 58 : 51  :4853
-- 51 ? [lighthouse] {met_light} ? 52 : 53  :4859
-- 52 dec [lighthouse] -> "Climb the stairs"->56 | "Back"->20  :4877
-- 53 dlg [lighthouse] -> 55  +met_light  :4865
-- 55 dlg [lighthouse] -> 52  +light_quest  :4871
-- 56 ? [lighthouse] {lamp_clear} ? 57 : 59  :4885
-- 57 dec [lighthouse] -> "Pour the oil"->122{item:Lamp oilx2} | "Back down"->52  :4909
-- 58 dec [lighthouse] -> "Look out"->124 | "Back"->20  :4933
-- 59 dlg [lighthouse] -> 105  :4891
-- 60 ? [caves] {met_caves} ? 62 : 61  :4948
-- 61 dlg [caves] -> 62  +met_caves  :4954
-- 62 dec [caves] -> "Go deeper"->63{!tam_saved} | "Climb the chain"->66{chain_found} | "Explore"->181 | "Back"->20  :4960
-- 63 dlg [caves] -> 106  :4970
-- 64 rew [caves] -> 65  exp:40 +tam_saved  :4982
-- 65 dlg [caves] -> 68  +chain_found  :4989
-- 66 chk [caves] agility dc12 -> ok 67 / ko 69  :5001
-- 67 rew [caves] -> 70  +board_chain  :5009
-- 68 dlg [caves] -> 62  +tam_quest  :4995
-- 69 rew [caves] -> 62  :5015
-- 70 dlg [ship] -> 71  revela:ship  :5041
-- 71 ? [ship] {board_pier} ? 72 : 73  :5047
-- 72 dlg [ship] -> 107  :5053
-- 73 dec [ship] -> "The hold"->74{!hold_done} | "Captain's cabin"->80  :5064
-- 74 ? [ship] {board_pier} ? 77 : 75  :5072
-- 75 chk [ship] dexterity dc11 -> ok 77 / ko 76  :5078
-- 76 dlg [ship] -> 108  :5086
-- 77 rew [ship] -> 78  items:Order seal exp:30 +hold_done  :5097
-- 78 dlg [ship] -> 73  :5105
-- 79 dlg [ship] -> 99  :5234
-- 80 dlg [ship] -> 81  :5110
-- 81 dlg [ship] -> 82  :5115
-- 82 dlg [ship] -> 83  :5120
-- 83 dec [ship] -> "Ring the Tide bell"->84{item:Tide bell} | "Draw steel"->87  :5125
-- 84 ? [ship] {knows_marrow} ? 85 : 86  :5133
-- 85 dlg [ship] -> 130  :5139
-- 86 dlg [ship] -> 109  :5152
-- 87 dlg [ship] -> 110  :5164
-- 88 dlg [ship] -> 99  :5229
-- 89 dlg [ship] -> 90  :5176
-- 90 rew [ship] -> 91  items:Order seal mision ok:The Grey Gull +seals_saved  :5181
-- 91 ? [ship] {hold_done} ? 92 : 93  :5189
-- 92 dlg [ship] -> 95  :5202
-- 93 rew [ship] -> 92  items:Order seal +hold_done  :5195
-- 95 ? [ship] {marrow_peace} ? 96 : 97  :5207
-- 96 dlg [ship] -> 98  :5213
-- 97 dlg [ship] -> 98  :5218
-- 98 ? [ship] {tam_saved} ? 88 : 79  :5223
-- 99 END [ship] -> cap6:0  :5239
-- 101 cmb [saltflats] enemigos [39, 39] V45 Dgame_over F42  :4814
-- 103 cmb [docks] enemigos [43, 40] V194 Dgame_over F22 BOSS  :4676
-- 104 cmb [tideclock] enemigos [42, 42] V120 Dgame_over F32  :4771
-- 105 cmb [lighthouse] enemigos [44, 44] V121 Dgame_over F52  :4896
-- 106 cmb [caves] enemigos [40, 41] V64 Dgame_over F62  :4975
-- 107 cmb [ship] enemigos [40, 41] V73 Dgame_over  :5058
-- 108 cmb [ship] enemigos [41] V77 Dgame_over  :5091
-- 109 cmb [ship] enemigos [46] V89 Dgame_over BOSS  :5157
-- 110 cmb [ship] enemigos [45] V89 Dgame_over BOSS  :5169
-- 120 rew [tideclock] -> 32  items:Tide bell +bell_taken  :4778
-- 121 rew [lighthouse] -> 57  +lamp_clear  :4903
-- 122 rew [lighthouse] -> 123  items:Spyglass quita:Lamp oilx2 exp:60 mision ok:The dark lighthouse +lighthouse_lit  :4917
-- 123 dlg [lighthouse] -> 58  revela:ship  :4927
-- 124 dlg [lighthouse] -> 58  :4941
-- 130 rew [ship] -> 90  items:Marrow's blade exp:150 +marrow_peace  :5144
-- 140 dlg [docks] -> 151  npc:hobb  :4650
-- 141 ? [docks] {corra_trust,!brann_trust} ? 142 : 27  :4458
-- 142 rew [docks] -> 27  npc:brann +brann_trust  :4465
-- 143 dlg [docks] -> 27  npc:brann  :4518
-- 144 ? [docks] {crab_quest} ? 145 : 146  :4524
-- 145 ? [docks] {item:Crab shellx3} ? 147 : 148  :4537
-- 146 dlg [docks] -> 27  npc:brann +crab_quest  :4530
-- 147 rew [docks] -> 149  npc:brann items:Crabshell mail quita:Crab shellx3 exp:50 mision ok:Crab shells +brann_done  :4544
-- 148 dlg [docks] -> 27  npc:brann  :4562
-- 149 rew [docks] -> 27  npc:brann +brann_trust  :4555
-- 150 dlg [docks] -> 151  npc:hobb +met_hobb  :4575
-- 151 dec [docks] -> "Row me out"->152{lighthouse_lit} | "The lighthouse"->153{!lighthouse_lit} | "The Grey Gull"->154 | "Captain Marrow"->155{!knows_marrow} | "Back"->22  npc:hobb  :4582
-- 152 ? [docks] {tam_saved} ? 156 : 157  :4594
-- 153 dlg [docks] -> 151  npc:hobb +light_quest  :4624
-- 154 dlg [docks] -> 151  npc:hobb  :4631
-- 155 ? [docks] {tam_saved} ? 159 : 140  :4637
-- 156 rew [docks] -> 70  npc:hobb +board_boat  :4600
-- 157 dec [docks] -> "Pay 50 gold"->158{gold>=50} | "Not now"->151  npc:hobb  :4607
-- 158 rew [docks] -> 70  npc:hobb oro:-50 +board_boat  :4616
-- 159 dlg [docks] -> 151  npc:hobb +knows_marrow  :4643
-- 160 shop [anchor] -> 12  npc:nessa  :4325
-- 162 shop [docks] -> 27  npc:brann  :4505
-- 163 forge [docks] -> 27  npc:brann  :4489
-- 164 forge [docks] -> 27  npc:brann  :4497
-- 165 rew [anchor] -> 166  npc:nessa  :4390
-- 166 rest [anchor] -> 12  npc:nessa  :4412
-- 167 rew [anchor] -> 166  npc:nessa oro:-10  :4405
-- 170 rew [anchor] -> 13  npc:nessa items:Sapphire necklace oro:60 exp:60 mision ok:Nessa's brother +tam_done  :4354
-- 171 dlg [anchor] -> 13  npc:nessa +tam_quest  :4371
-- 172 dlg [anchor] -> 13  npc:nessa  :4378
-- 180 expl [saltflats] 45% [[39], [39, 39]] -> 42  :4835
-- 181 expl [caves] 45% [[42], [40], [42, 42]] -> 62  :5021
-- 191 dlg [docks] -> 192  :4663
-- 192 dec [docks] -> "Fight"->103 | "Back"->22  :4668
-- 193 dec [docks] -> "Row out"->195 | "Back"->22  :4690
-- 194 rew [docks] -> 193  +krell_down  :4684
-- 195 rew [docks] -> 70  +board_pier  :4698
+- 0 dlg [saltgate] -> 1  +salt_arrived  :4262
+- 1 dlg [saltgate] -> 2  :4268
+- 2 dlg [saltgate] -> 7  :4273
+- 3 dec [saltgate] -> "Harbor streets"->5 | "Scavenger"->6  :4283
+- 5 dec [saltgate] -> "Drowned Anchor"->10 | "Tide Clock"->30 | "The Docks"->20 | "Salt Flats"->40 | "Salt Gate"->3  :4298
+- 6 shop [saltgate] -> 3  npc:scavenger  :4291
+- 7 dlg [saltgate] -> 3  :4278
+- 10 ? [anchor] {met_nessa} ? 12 : 11  :4311
+- 11 dlg [anchor] -> 12  npc:nessa +met_nessa  :4317
+- 12 dec [anchor] -> "Trade"->160 | "Talk"->13 | "Rest"->14 | "Play cards"->200 | "Back"->5  npc:nessa  :4324
+- 13 dec [anchor] -> "The smugglers"->16 | "Your brother"->17{!tam_done} | "Never mind"->12  npc:nessa  :4352
+- 14 ? [anchor] {blessed} ? 165 : 15  :4404
+- 15 dec [anchor] -> "Pay 10 gold"->167{gold>=10} | "Never mind"->12  npc:nessa  :4416
+- 16 dlg [anchor] -> 13  npc:nessa  :4362
+- 17 ? [anchor] {tam_saved} ? 170 : 18  :4368
+- 18 ? [anchor] {tam_quest} ? 172 : 171  :4385
+- 20 ? [docks] {met_docks} ? 22 : 21  :4440
+- 21 dlg [docks] -> 22  +met_docks  :4446
+- 22 dec [docks] -> "Brann's yard"->23 | "Old Hobb"->24 | "Smugglers' pier"->25 | "Lighthouse"->50 | "Sea caves"->60 | "Go fishing"->196 | "Town"->5  :4452
+- 23 ? [docks] {met_brann} ? 27 : 26  :4487
+- 24 ? [docks] {met_hobb} ? 151 : 150  :4611
+- 25 ? [docks] {krell_down} ? 193 : 191  :4699
+- 26 dlg [docks] -> 141  npc:brann +met_brann  :4493
+- 27 dec [docks] -> "Forge"->28 | "Trade"->162 | "Talk"->29 | "Back"->22  npc:brann  :4514
+- 28 ? [docks] {brann_trust} ? 164 : 163  :4525
+- 29 ? [docks] {brann_done} ? 143 : 144  :4554
+- 30 ? [tideclock] {met_clock} ? 32 : 31  :4748
+- 31 dlg [tideclock] -> 32  +met_clock  :4754
+- 32 dec [tideclock] -> "Read the plaque"->33{!knows_marrow} | "Crypt stair"->34{!bell_taken} | "Back"->5  :4760
+- 33 ? [tideclock] {clock_fixed} ? 35 : 36  :4769
+- 34 dlg [tideclock] -> 104  :4808
+- 35 chk [tideclock] intelligence dc10 -> ok 37 / ko 38  :4775
+- 36 chk [tideclock] intelligence dc12 -> ok 37 / ko 38  :4783
+- 37 rew [tideclock] -> 39  exp:30 +knows_marrow  :4791
+- 38 dlg [tideclock] -> 32  :4803
+- 39 dlg [tideclock] -> 32  :4798
+- 40 ? [saltflats] {met_flats} ? 42 : 41  :4829
+- 41 dlg [saltflats] -> 42  +met_flats  :4835
+- 42 dec [saltflats] -> "Hunt crabs"->43{crab_quest} | "Salt shacks"->44{!flats_shack} | "Explore"->180 | "Back"->5  :4841
+- 43 dlg [saltflats] -> 101  :4851
+- 44 rew [saltflats] -> 42  items:Lamp oil oro:15 +flats_shack  :4869
+- 45 rew [saltflats] -> 42  items:Crab shell  :4863
+- 50 ? [lighthouse] {lighthouse_lit} ? 58 : 51  :4895
+- 51 ? [lighthouse] {met_light} ? 52 : 53  :4901
+- 52 dec [lighthouse] -> "Climb the stairs"->56 | "Back"->20  :4919
+- 53 dlg [lighthouse] -> 55  +met_light  :4907
+- 55 dlg [lighthouse] -> 52  +light_quest  :4913
+- 56 ? [lighthouse] {lamp_clear} ? 57 : 59  :4927
+- 57 dec [lighthouse] -> "Pour the oil"->122{item:Lamp oilx2} | "Back down"->52  :4951
+- 58 dec [lighthouse] -> "Look out"->124 | "Back"->20  :4975
+- 59 dlg [lighthouse] -> 105  :4933
+- 60 ? [caves] {met_caves} ? 62 : 61  :4990
+- 61 dlg [caves] -> 62  +met_caves  :4996
+- 62 dec [caves] -> "Go deeper"->63{!tam_saved} | "Climb the chain"->66{chain_found} | "Explore"->181 | "Back"->20  :5002
+- 63 dlg [caves] -> 106  :5012
+- 64 rew [caves] -> 65  exp:40 +tam_saved  :5024
+- 65 dlg [caves] -> 68  +chain_found  :5031
+- 66 chk [caves] agility dc12 -> ok 67 / ko 69  :5043
+- 67 rew [caves] -> 70  +board_chain  :5051
+- 68 dlg [caves] -> 62  +tam_quest  :5037
+- 69 rew [caves] -> 62  :5057
+- 70 dlg [ship] -> 71  revela:ship  :5083
+- 71 ? [ship] {board_pier} ? 72 : 73  :5089
+- 72 dlg [ship] -> 107  :5095
+- 73 dec [ship] -> "The hold"->74{!hold_done} | "Captain's cabin"->80  :5106
+- 74 ? [ship] {board_pier} ? 77 : 75  :5114
+- 75 chk [ship] dexterity dc11 -> ok 77 / ko 76  :5120
+- 76 dlg [ship] -> 108  :5128
+- 77 rew [ship] -> 78  items:Order seal exp:30 +hold_done  :5139
+- 78 dlg [ship] -> 73  :5147
+- 79 dlg [ship] -> 99  :5276
+- 80 dlg [ship] -> 81  :5152
+- 81 dlg [ship] -> 82  :5157
+- 82 dlg [ship] -> 83  :5162
+- 83 dec [ship] -> "Ring the Tide bell"->84{item:Tide bell} | "Draw steel"->87  :5167
+- 84 ? [ship] {knows_marrow} ? 85 : 86  :5175
+- 85 dlg [ship] -> 130  :5181
+- 86 dlg [ship] -> 109  :5194
+- 87 dlg [ship] -> 110  :5206
+- 88 dlg [ship] -> 99  :5271
+- 89 dlg [ship] -> 90  :5218
+- 90 rew [ship] -> 91  items:Order seal mision ok:The Grey Gull +seals_saved  :5223
+- 91 ? [ship] {hold_done} ? 92 : 93  :5231
+- 92 dlg [ship] -> 95  :5244
+- 93 rew [ship] -> 92  items:Order seal +hold_done  :5237
+- 95 ? [ship] {marrow_peace} ? 96 : 97  :5249
+- 96 dlg [ship] -> 98  :5255
+- 97 dlg [ship] -> 98  :5260
+- 98 ? [ship] {tam_saved} ? 88 : 79  :5265
+- 99 END [ship] -> cap6:0  :5281
+- 101 cmb [saltflats] enemigos [39, 39] V45 Dgame_over F42  :4856
+- 103 cmb [docks] enemigos [43, 40] V194 Dgame_over F22 BOSS  :4718
+- 104 cmb [tideclock] enemigos [42, 42] V120 Dgame_over F32  :4813
+- 105 cmb [lighthouse] enemigos [44, 44] V121 Dgame_over F52  :4938
+- 106 cmb [caves] enemigos [40, 41] V64 Dgame_over F62  :5017
+- 107 cmb [ship] enemigos [40, 41] V73 Dgame_over  :5100
+- 108 cmb [ship] enemigos [41] V77 Dgame_over  :5133
+- 109 cmb [ship] enemigos [46] V89 Dgame_over BOSS  :5199
+- 110 cmb [ship] enemigos [45] V89 Dgame_over BOSS  :5211
+- 120 rew [tideclock] -> 32  items:Tide bell +bell_taken  :4820
+- 121 rew [lighthouse] -> 57  +lamp_clear  :4945
+- 122 rew [lighthouse] -> 123  items:Spyglass quita:Lamp oilx2 exp:60 mision ok:The dark lighthouse +lighthouse_lit  :4959
+- 123 dlg [lighthouse] -> 58  revela:ship  :4969
+- 124 dlg [lighthouse] -> 58  :4983
+- 130 rew [ship] -> 90  items:Marrow's blade exp:150 +marrow_peace  :5186
+- 140 dlg [docks] -> 151  npc:hobb  :4692
+- 141 ? [docks] {corra_trust,!brann_trust} ? 142 : 27  :4500
+- 142 rew [docks] -> 27  npc:brann +brann_trust  :4507
+- 143 dlg [docks] -> 27  npc:brann  :4560
+- 144 ? [docks] {crab_quest} ? 145 : 146  :4566
+- 145 ? [docks] {item:Crab shellx3} ? 147 : 148  :4579
+- 146 dlg [docks] -> 27  npc:brann +crab_quest  :4572
+- 147 rew [docks] -> 149  npc:brann items:Crabshell mail quita:Crab shellx3 exp:50 mision ok:Crab shells +brann_done  :4586
+- 148 dlg [docks] -> 27  npc:brann  :4604
+- 149 rew [docks] -> 27  npc:brann +brann_trust  :4597
+- 150 dlg [docks] -> 151  npc:hobb +met_hobb  :4617
+- 151 dec [docks] -> "Row me out"->152{lighthouse_lit} | "The lighthouse"->153{!lighthouse_lit} | "The Grey Gull"->154 | "Captain Marrow"->155{!knows_marrow} | "Back"->22  npc:hobb  :4624
+- 152 ? [docks] {tam_saved} ? 156 : 157  :4636
+- 153 dlg [docks] -> 151  npc:hobb +light_quest  :4666
+- 154 dlg [docks] -> 151  npc:hobb  :4673
+- 155 ? [docks] {tam_saved} ? 159 : 140  :4679
+- 156 rew [docks] -> 70  npc:hobb +board_boat  :4642
+- 157 dec [docks] -> "Pay 50 gold"->158{gold>=50} | "Not now"->151  npc:hobb  :4649
+- 158 rew [docks] -> 70  npc:hobb oro:-50 +board_boat  :4658
+- 159 dlg [docks] -> 151  npc:hobb +knows_marrow  :4685
+- 160 shop [anchor] -> 12  npc:nessa  :4345
+- 162 shop [docks] -> 27  npc:brann  :4547
+- 163 forge [docks] -> 27  npc:brann  :4531
+- 164 forge [docks] -> 27  npc:brann  :4539
+- 165 rew [anchor] -> 166  npc:nessa  :4410
+- 166 rest [anchor] -> 12  npc:nessa  :4432
+- 167 rew [anchor] -> 166  npc:nessa oro:-10  :4425
+- 170 rew [anchor] -> 13  npc:nessa items:Sapphire necklace oro:60 exp:60 mision ok:Nessa's brother +tam_done  :4374
+- 171 dlg [anchor] -> 13  npc:nessa +tam_quest  :4391
+- 172 dlg [anchor] -> 13  npc:nessa  :4398
+- 180 expl [saltflats] 45% [[39], [39, 39]] -> 42  :4877
+- 181 expl [caves] 45% [[42], [40], [42, 42]] -> 62  :5063
+- 191 dlg [docks] -> 192  :4705
+- 192 dec [docks] -> "Fight"->103 | "Back"->22  :4710
+- 193 dec [docks] -> "Row out"->195 | "Back"->22  :4732
+- 194 rew [docks] -> 193  +krell_down  :4726
+- 195 rew [docks] -> 70  +board_pier  :4740
+- 196 ? [docks] {hobb_rod} ? 198 : 197  :4466
+- 197 dlg [docks] -> 198  npc:hobb +hobb_rod  :4472
+- 198 minigame [docks] -> 22  :4479
+- 200 minigame [anchor] -> 12  npc:nessa  :4337

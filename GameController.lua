@@ -11,6 +11,8 @@ local Cartridge = require("/Scripts/Core/Cartridge.lua")
 local Lang = require("/Scripts/Core/Lang.lua")
 local WorldMap = require("/Scripts/Core/WorldMap.lua")
 local Sound = require("/Scripts/Core/Sound.lua")
+local Minigame = require("/Scripts/Core/Minigame.lua")
+local MinigameUI = require("/Scripts/UI/MinigameUI.lua")
 
 -- Instancias de clases
 Utils = Utils:new()
@@ -97,6 +99,7 @@ local gameState = {
     combatMenuActive = false,
     combatOptions = {},
     selectedCombatOption = 1,
+    minigame = nil,           -- minijuego abierto (Chapters:HandleMinigame): {game, npc, bet, casts, nextEvent, ...}
     trader = nil,             -- tienda abierta (Chapters:HandleShop): {npc, nextEvent, tab, index, onTabs, scroll, popup}
     npcGold = {},             -- oro actual de cada comerciante (BD.npcs), se guarda con la partida
     shops = {},               -- escaparate de cada comerciante (Trader:GetShop), se guarda
@@ -673,6 +676,12 @@ function eventChannel1(sender, event)
         return
     end
 
+    -- Minijuego: la cruceta es suya (en las cartas, arriba = mayor y abajo = menor)
+    if gameState.minigame then
+        Minigame:DPad(gameState.minigame, event)
+        return
+    end
+
     -- Tienda: la cruceta solo mueve su cursor
     if gameState.trader then
         HandleTraderDPad(event)
@@ -1236,6 +1245,7 @@ end
 function IsAnyMenuOpen()
     return isInventoryOpen or isFilteredInventoryOpen or isPlayerSheetOpen or isSubStatsOpen
         or isOptionMenuOpen or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil
+        or gameState.minigame ~= nil
 end
 
 -- true si Z, X y la cruceta son de un menú: la historia (seguir diálogos, elegir decisiones)
@@ -1615,6 +1625,34 @@ function HandleTraderDPad(event)
     ClampTraderSelection(state, count)
 end
 
+-- Minijuego (pesca o cartas): corre solo, a pantalla completa, hasta que Minigame:Update
+-- devuelve true. Entonces se cierra y sigue la historia (nextEvent del evento minigame).
+function HandleMinigame()
+    local state = gameState.minigame
+    local finished = Minigame:Update(state, {
+        dt = cpu.DeltaTime,
+        zDown = buttonZ.ButtonDown,
+        xDown = buttonX.ButtonDown,
+        zHeld = buttonZ.ButtonState,
+        player = player,
+        gameState = gameState,
+        log = log,
+        logIcons = logIcons,
+        Utils = Utils,
+    })
+    if finished then
+        gameState.minigame = nil
+        combatInputBlocked = true  -- ese Z/X ya es del minijuego
+        video1:Clear(color.black)
+        video3:Clear(color.black)
+        if state.nextEvent then
+            Chapters:ExecuteEvent(state.nextEvent, player, gameState, log, logIcons, Utils)
+        end
+        return
+    end
+    MinigameUI:Draw(state, Utils, player)
+end
+
 -- Cierra la tienda y sigue la historia (nextEvent del evento shop)
 function CloseTrader()
     local state = gameState.trader
@@ -1742,6 +1780,7 @@ function ResetState()
     gameState.combatOptions = {}
     gameState.selectedCombatOption = 1
     gameState.trader = nil
+    gameState.minigame = nil
     gameState.npcGold = {}
     gameState.shops = {}
     gameState.clock = 0
@@ -2991,7 +3030,7 @@ end
 -- Menús que tapan toda la pantalla principal: con ellos no se pinta el fondo ni los efectos
 function IsFullScreenMenuOpen()
     return isInventoryOpen or isPlayerSheetOpen or isFilteredInventoryOpen or isSubStatsOpen
-        or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil
+        or isRecipesMenuOpen or isSkillTreeOpen or gameState.trader ~= nil or gameState.minigame ~= nil
 end
 
 -- update
@@ -3037,6 +3076,15 @@ function update()
         HandleGameOver()
         LogController()
         UpdateLeds(true)
+        return
+    end
+
+    -- Minijuego: mientras dure, solo corren el, el log, video4 y los LEDs
+    if gameState.minigame then
+        HandleMinigame()
+        LogController()
+        DrawEquippedSkills()
+        UpdateLeds(gameState.minigame ~= nil and Minigame:WantsZ(gameState.minigame))
         return
     end
 

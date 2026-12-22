@@ -3092,7 +3092,7 @@ C1Chapters.CHAPTER_4 = {
     -- Lugares del mapa "city" (C1Map) -> eventos
     places = {
         ford = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100, 160, 161, 162},
-        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172},
+        kettle = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 163, 165, 166, 167, 170, 171, 172, 200},
         forgerow = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 168, 173, 174, 175, 176, 177, 178, 179},
         clocktower = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 150, 151},
         sluice = {40, 41, 42, 43, 44, 45, 46, 47, 48, 101, 152, 153, 154, 155, 156, 157, 180},
@@ -3292,8 +3292,18 @@ C1Chapters.CHAPTER_4 = {
                 { text = "Trade", nextEvent = 163 },
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
+                { text = "Play cards", nextEvent = 200 },
                 { text = "Back", nextEvent = 5 }
             }
+        },
+        -- Minijuego de cartas (Mayor o menor): Pell hace de banca con su oro
+        [200] = {
+            type = "minigame",
+            game = "cards",
+            npc = "pell",
+            bet = 5,
+            text = "Pell shuffles a worn deck. 'Higher or Lower. Five a hand.'",
+            nextEvent = 12
         },
         [163] = {
             type = "shop",
@@ -4174,8 +4184,8 @@ C1Chapters.CHAPTER_5 = {
     -- Lugares del mapa "harbor" (C1Map) -> eventos
     places = {
         saltgate = {0, 1, 2, 3, 5, 6, 7},
-        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172},
-        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195},
+        anchor = {10, 11, 12, 13, 14, 15, 16, 17, 18, 160, 165, 166, 167, 170, 171, 172, 200},
+        docks = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 103, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 162, 163, 164, 191, 192, 193, 194, 195, 196, 197, 198},
         tideclock = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 104, 120},
         saltflats = {40, 41, 42, 43, 44, 45, 101, 180},
         lighthouse = {50, 51, 52, 53, 55, 56, 57, 58, 59, 105, 121, 122, 123, 124},
@@ -4319,8 +4329,18 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Trade", nextEvent = 160 },
                 { text = "Talk", nextEvent = 13 },
                 { text = "Rest", nextEvent = 14 },
+                { text = "Play cards", nextEvent = 200 },
                 { text = "Back", nextEvent = 5 }
             }
+        },
+        -- Minijuego de cartas (Mayor o menor): Nessa hace de banca con su oro
+        [200] = {
+            type = "minigame",
+            game = "cards",
+            npc = "nessa",
+            bet = 10,
+            text = "Nessa cuts the deck. 'Sailors' game. Ten a hand.'",
+            nextEvent = 12
         },
         [160] = {
             type = "shop",
@@ -4438,8 +4458,30 @@ C1Chapters.CHAPTER_5 = {
                 { text = "Smugglers' pier", nextEvent = 25 },
                 { text = "Lighthouse", nextEvent = 50 },
                 { text = "Sea caves", nextEvent = 60 },
+                { text = "Go fishing", nextEvent = 196 },
                 { text = "Town", nextEvent = 5 }
             }
+        },
+        -- Pesca: la primera vez, Hobb presta la caña y explica; luego, directo al minijuego
+        [196] = {
+            type = "branch",
+            ifFlag = "hobb_rod",
+            onTrue = 198,
+            onFalse = 197
+        },
+        [197] = {
+            type = "dialogue",
+            npc = "hobb",
+            setFlag = "hobb_rod",
+            text = "Hobb lends you an old rod. 'When one bites, hold Z to lift the box. Keep the fish inside.'",
+            nextEvent = 198
+        },
+        [198] = {
+            type = "minigame",
+            game = "fishing",
+            casts = 3,
+            text = "You cast from the end of the pier.",
+            nextEvent = 22
         },
         -- Brann: forja (+2, o +3 con brann_trust), tienda y mision de los caparazones
         [23] = {

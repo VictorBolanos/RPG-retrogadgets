@@ -125,5 +125,6 @@ Si el usuario instala **Aseprite** (de pago), existen servidores MCP que lo cont
 - `C1Enemies.png`: Salt crab (14,1), Smuggler / Cutthroat / Krell (10,2, con tintes), Drowned sailor (14,2) y Captain Marrow (4,3), cada uno con su frame 1 a la derecha. El Salt wraith reutiliza el fuego fatuo (6,1) con tinte. Siguen libres: fila 3 cols 6–11 y lo que `info` marque.
 - `C1Npcs.png`: Nessa (14,0), Brann (0,1) y Hobb (2,1).
 - `C1Items.png`: Harpoon (13,0), Marrow's blade (14,0), Crabshell mail (6,3), Spyglass (18,5), Crab shell (19,5), Lamp oil (20,5), Tide bell (21,5) y Salted fish (18,6). El Order seal reutiliza el sello de Harrow (29,7).
+- `C1Items.png`, minijuego de pesca: Eel (19,6), Sea pearl (22,5) y Old boot (23,5). Las cartas y la barra de pesca no usan hojas: se pintan con rectangulos en `MinigameUI.lua`.
 - `C1MapIcons.png`: iconos de lugar 53–60 (fila 2, cols 21–28): puerta, posada, reloj de mareas, ancla, salinas, faro, cueva y barco.
 - `C1MapCity.png` pasa a 256x64 (col 1: `harbor`). Fondo `C1HarborBG.png` + `C1HarborBG2.png` (128x64, `harborBG`).

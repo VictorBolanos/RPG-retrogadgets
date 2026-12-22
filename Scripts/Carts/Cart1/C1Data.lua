@@ -114,6 +114,8 @@ C1Data.consumables = {
     {name = "Meat soup", type = "consumable", subType = "food", effectTags = {"30 HP", "90 HUNG"}, price = 10, description = "A meat soup.", spr = {17, 6}},
     -- Capitulo 5: la vende Nessa en el Drowned Anchor
     {name = "Salted fish", type = "consumable", subType = "food", effectTags = {"8 HP", "20 HUNG"}, price = 10, description = "Keeps for a whole voyage.", spr = {18, 6}},
+    -- Pesca (minijuego de los muelles de Saltmere)
+    {name = "Eel", type = "consumable", subType = "food", effectTags = {"12 HP", "25 HUNG"}, price = 20, description = "Slippery. Good grilled.", spr = {19, 6}},
 }
 
 C1Data.misc = {
@@ -162,6 +164,9 @@ C1Data.misc = {
     {name = "Crab shell", type = "misc", subType = "", effectTags = {}, price = 12, description = "Hard and salty. Brann wants it.", spr = {19, 5}},
     {name = "Lamp oil", type = "misc", subType = "", effectTags = {}, price = 15, description = "Feeds a lamp, or a lighthouse.", spr = {20, 5}},
     {name = "Tide bell", type = "misc", subType = "", effectTags = {}, price = 0, description = "It rings under water.", spr = {21, 5}},
+    -- Pesca (minijuego de los muelles de Saltmere)
+    {name = "Sea pearl", type = "misc", subType = "", effectTags = {}, price = 80, description = "A pearl. Worth good coin.", spr = {22, 5}},
+    {name = "Old boot", type = "misc", subType = "", effectTags = {}, price = 1, description = "Someone lost it. Long ago.", spr = {23, 5}},
     {name = "Order seal", type = "misc", subType = "", effectTags = {}, price = 0, description = "An Order seal. Vell wants it.", spr = {29, 7}},
     -- Herramientas de receta (recipe.tool): no se gastan al usarlas
     {name = "Mortar", type = "misc", subType = "tool", effectTags = {}, price = 30, description = "Tool. Grind herbs for potions.", spr = {26, 5}},

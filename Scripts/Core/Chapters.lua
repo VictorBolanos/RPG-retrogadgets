@@ -292,6 +292,9 @@ function Chapters:ExecuteEvent(eventId, player, gameState, log, logIcons, Utils)
 
     elseif event.type == "forge" then
         return self:HandleForge(event, player, gameState, log, logIcons, Utils)
+
+    elseif event.type == "minigame" then
+        return self:HandleMinigame(event, player, gameState, log, logIcons, Utils)
     end
 end
 
@@ -745,6 +748,39 @@ function Chapters:HandleShop(event, player, gameState, log, logIcons, Utils)
         popup = nil,       -- {amount, timer}: +N / -N de oro en el pie
     }
     return {type = "shop"}
+end
+
+-- Minijuego: pesca o cartas (Scripts/Core/Minigame.lua). Igual que la tienda: lo maneja
+-- GameController mientras gameState.minigame exista y, al acabar, sigue a nextEvent.
+--   {type = "minigame", game = "fishing", casts = 3, text = "...", nextEvent = N}
+--   {type = "minigame", game = "cards", npc = "pell", bet = 5, text = "...", nextEvent = N}
+-- npc (cartas) es el id de BD.npcs que hace de banca: paga con su oro (Trader:GetGold).
+function Chapters:HandleMinigame(event, player, gameState, log, logIcons, Utils)
+    if event.text then
+        Utils:AddLogEntry(log, logIcons, 1, 0, event.text)
+    end
+
+    gameState.waitingForDecision = false
+    gameState.currentDecision = nil
+
+    -- Juego desconocido (o cartas sin banca): se sigue la historia con Z
+    local ok = event.game == "fishing" or (event.game == "cards" and event.npc and BD.npcs[event.npc])
+    if not ok then
+        gameState.waitingForInput = true
+        gameState.nextEvent = event.nextEvent
+        return {type = "minigame"}
+    end
+
+    gameState.waitingForInput = false
+    gameState.nextEvent = nil
+    gameState.minigame = {
+        game = event.game,
+        npc = event.npc,
+        bet = event.bet,
+        casts = event.casts,
+        nextEvent = event.nextEvent,
+    }
+    return {type = "minigame"}
 end
 
 -- Forja: el herrero sube +1 un arma o una armadura (no accesorios) que lleves, equipada o
