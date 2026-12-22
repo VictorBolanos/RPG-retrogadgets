@@ -8,11 +8,11 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 
 | Archivo | Lineas | Funciones | require |
 |---|---|---|---|
-| `GameController.lua` | 3588 | 122 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Stash.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua, MgDraw.lua |
+| `GameController.lua` | 3617 | 123 | Utils.lua, Player.lua, Skill.lua, Enemy.lua, Chapters.lua, CombatSystem.lua, BD.lua, Trader.lua, Stash.lua, Cartridge.lua, Lang.lua, WorldMap.lua, Sound.lua, Minigame.lua, Craft.lua, MinigameUI.lua, FishLogUI.lua, EndingUI.lua, MgDraw.lua |
 | `Scripts/Carts/Cart1/C1Chapters.lua` | 11919 | 0 |  |
 | `Scripts/Carts/Cart1/C1Data.lua` | 4240 | 0 |  |
-| `Scripts/Carts/Cart1/C1Lang.lua` | 2503 | 0 |  |
-| `Scripts/Carts/Cart1/C1Main.lua` | 341 | 3 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
+| `Scripts/Carts/Cart1/C1Lang.lua` | 2509 | 0 |  |
+| `Scripts/Carts/Cart1/C1Main.lua` | 344 | 3 | C1Data.lua, C1Chapters.lua, C1Lang.lua, C1Map.lua |
 | `Scripts/Carts/Cart1/C1Map.lua` | 299 | 0 |  |
 | `Scripts/Core/Bounty.lua` | 106 | 7 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Cartridge.lua` | 153 | 11 | BD.lua, Chapters.lua, Lang.lua, WorldMap.lua, Sound.lua, C1Main.lua |
@@ -20,7 +20,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/Core/CombatSystem.lua` | 600 | 18 | Lang.lua, Sound.lua, Skill.lua |
 | `Scripts/Core/Craft.lua` | 267 | 17 | Lang.lua, Sound.lua |
 | `Scripts/Core/Enemy.lua` | 601 | 21 | BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
-| `Scripts/Core/Lang.lua` | 609 | 10 |  |
+| `Scripts/Core/Lang.lua` | 610 | 10 |  |
 | `Scripts/Core/Loot.lua` | 227 | 16 | BD.lua, Lang.lua, Sound.lua |
 | `Scripts/Core/Minigame.lua` | 461 | 23 | BD.lua, Lang.lua, Sound.lua, Trader.lua, TavernGames.lua, Loot.lua, Bounty.lua, Craft.lua |
 | `Scripts/Core/Player.lua` | 1016 | 46 | Utils.lua, BD.lua, Lang.lua, Sound.lua, CombatSystem.lua |
@@ -39,7 +39,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/UI/MgDraw.lua` | 146 | 9 | Lang.lua |
 | `Scripts/UI/MinigameUI.lua` | 277 | 12 | BD.lua, Lang.lua, Minigame.lua, MgDraw.lua, TavernUI.lua, TavernGames.lua, LootUI.lua, BountyUI.lua, CraftUI.lua |
 | `Scripts/UI/TavernUI.lua` | 274 | 13 | Lang.lua, TavernGames.lua, MgDraw.lua |
-| `Scripts/UI/Utils.lua` | 1946 | 61 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
+| `Scripts/UI/Utils.lua` | 1990 | 63 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 
 ## update() (GameController): orden de llamadas
 

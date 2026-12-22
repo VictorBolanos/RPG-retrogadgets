@@ -233,8 +233,13 @@ end
 function Init()
     -- Title screen: Continue (with a saved game), New game and Settings (console settings)
     titleOptions = {}
-    if HasSaveGame() then
+    titleSave = nil
+    local save = ReadSaveData()
+    if save then
         table.insert(titleOptions, {text = "Continue", action = "continue"})
+        -- Where the saved game stopped: its background and a short summary on the title
+        titleSave = {chapter = tonumber(save.chapter) or 0, event = tonumber(save.event) or 0,
+            level = tonumber(save.level) or 1}
     end
     table.insert(titleOptions, {text = "New game", action = "new"})
     table.insert(titleOptions, {text = "Settings", action = "settings"})
@@ -2494,6 +2499,35 @@ function HandleKitScreen()
     end
 end
 
+-- Title screen art: the background where the saved game stopped (no spoilers: the player
+-- has already been there; with no save, the opening one), dimmed, the cartridge logo
+-- floating over it and, with a save, its chapter and level
+local TITLE_DIM = Color(120, 120, 140)
+function DrawTitleScreen()
+    video1:Clear(color.black)
+    local key
+    if titleSave then
+        key = Chapters:GetBackground(titleSave.chapter, titleSave.event)
+    else
+        key = Chapters:GetBackground(0, Cartridge.manifest.startEvent or 1)
+    end
+    local bgs = BD.sheets.backgrounds or {}
+    local bg = (key and bgs[key]) or bgs[BD.sheets.defaultBackground]
+    if bg then DrawBackgroundSprite(bg, TITLE_DIM) end
+
+    if BD.sheets.title then
+        local bob = math.floor(math.sin(cpu.Time * 2) * 1.5 + 0.5)
+        video1:DrawSprite(vec2(29, 5 + bob), BD.sheets.title, 0, 0, color.white, color.clear)
+    end
+    if titleSave then
+        local found = Lang:T("Saved game found")
+        Utils:OutlinedText(video1, vec2(64 - #found * 2, 39), gameFont, found)
+        local where = (titleSave.chapter == 0) and Lang:T("PROLOGUE") or Lang:F("CHAPTER %s", titleSave.chapter)
+        local info = where .. "  " .. Lang:F("Level %s", titleSave.level)
+        Utils:OutlinedText(video1, vec2(64 - #info * 2, 48), gameFontAlter1, info)
+    end
+end
+
 function HandleTitleScreen()
     if settingsFrom then
         HandleSettingsScreen()
@@ -2503,12 +2537,7 @@ function HandleTitleScreen()
         HandleKitScreen()
         return
     end
-    video1:Clear(color.black)
-    DrawBackground()
-    if titleOptions[1] and titleOptions[1].action == "continue" then
-        local found = Lang:T("Saved game found")
-        Utils:Tprint(video1, vec2(64 - #found * 2, 22), gameFontAlter1, nil, nil, nil, found)
-    end
+    DrawTitleScreen()
     Utils:PrintDecisionOptions(titleOptions, selectedTitleIndex)
 
     if buttonZ.ButtonDown then

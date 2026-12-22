@@ -177,7 +177,10 @@ local C1Main = {
         ["Emerald necklance"] = "Emerald necklace",
         ["Sapphire necklance"] = "Sapphire necklace",
         ["Amethyst necklance"] = "Amethyst necklace",
-        ["Topaz necklance"] = "Topaz necklace"
+        ["Topaz necklance"] = "Topaz necklace",
+        ["Cheese whipping"] = "Cheese bun",
+        ["Sausage whipping"] = "Sausage bun",
+        ["Fish whipping"] = "Fish bun"
     },
 
     playerName = "SirBolas",
@@ -288,7 +291,7 @@ function C1Main:Testing(player)
     player:addItemToInventory("Health Potion", 1)
     player:addItemToInventory("Mana Potion", 2)   -- test for bug #6
     player:addItemToInventory("Mushroom", 2)      -- test for bug #5
-    player:addItemToInventory("Sausage whipping", 2)
+    player:addItemToInventory("Sausage bun", 2)
     player:addItemToInventory("Iron Chestplate", 1)
     player:addItemToInventory("Iron boots", 1)
 

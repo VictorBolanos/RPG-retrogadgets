@@ -160,8 +160,8 @@ C1Data.consumables = {
     {name = "Sausage", type = "consumable", subType = "food", effectTags = {"10 HP", "25 HUNG"}, price = 10, description = "A piece of sausage.", spr = {12, 6}},
     {name = "Turkey", type = "consumable", subType = "food", effectTags = {"20 HP", "40 HUNG"}, price = 10, description = "A piece of turkey.", spr = {13, 6}},
 
-    {name = "Cheese whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "A cheese whipping.", spr = {14, 6}},
-    {name = "Sausage whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "A sausage whipping.", spr = {15, 6}},
+    {name = "Cheese bun", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "Bread with cheese.", spr = {14, 6}},
+    {name = "Sausage bun", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 10, description = "Bread with sausage.", spr = {15, 6}},
     {name = "Vegetable soup", type = "consumable", subType = "food", effectTags = {"25 HP", "75 HUNG"}, price = 10, description = "A vegetable soup.", spr = {16, 6}},
     {name = "Meat soup", type = "consumable", subType = "food", effectTags = {"30 HP", "90 HUNG"}, price = 10, description = "A meat soup.", spr = {17, 6}},
     -- Chapter 5: sold by Nessa at the Drowned Anchor
@@ -197,7 +197,7 @@ C1Data.consumables = {
     {name = "Sturgeon", type = "consumable", subType = "food", effectTags = {"25 HP", "45 HUNG"}, price = 45, description = "A river giant. Rare.", spr = {27, 6}},
     {name = "Fish stew", type = "consumable", subType = "food", effectTags = {"30 HP", "70 HUNG"}, price = 20, description = "Trout and carrot, slow cooked.", spr = {28, 6}},
     {name = "Smoked eel", type = "consumable", subType = "food", effectTags = {"22 HP", "40 HUNG"}, price = 16, description = "Smoked over slag coal.", spr = {29, 6}},
-    {name = "Fish whipping", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 12, description = "Bread with a slab of fish.", spr = {31, 6}},
+    {name = "Fish bun", type = "consumable", subType = "food", effectTags = {"25 HP", "40 HUNG"}, price = 12, description = "Bread with a slab of fish.", spr = {31, 6}},
 }
 
 C1Data.misc = {
@@ -298,10 +298,10 @@ C1Data.cons_recipes = {
     {name = "Yellow Potion Recipe", ingredients = {"1 Glass jar", "1 Yellow herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a yellow potion."},
     -- coffee recipe
     {name = "Coffee Recipe", ingredients = {"1 Glass jar", "1 Coffee bean"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a coffee."},
-    -- Cheese whipping recipe
-    {name = "Cheese whipping Recipe", ingredients = {"1 Bread", "1 Cheese"}, type = "potion", description = "Recipe to create a cheese whipping."},
-    -- Sausage whipping recipe
-    {name = "Sausage whipping Recipe", ingredients = {"1 Bread", "1 Sausage"}, type = "potion", description = "Recipe to create a sausage whipping."},
+    -- Cheese bun recipe
+    {name = "Cheese bun Recipe", ingredients = {"1 Bread", "1 Cheese"}, type = "potion", description = "Recipe to create a cheese bun."},
+    -- Sausage bun recipe
+    {name = "Sausage bun Recipe", ingredients = {"1 Bread", "1 Sausage"}, type = "potion", description = "Recipe to create a sausage bun."},
     -- Vegetable soup recipe
     {name = "Vegetable soup Recipe", ingredients = {"1 Glass jar", "1 Mushroom", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a vegetable soup."},
     -- Meat soup recipe
@@ -310,7 +310,7 @@ C1Data.cons_recipes = {
     {name = "Fish stew Recipe", ingredients = {"1 Glass jar", "1 Trout", "1 Carrot"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a fish stew."},
     {name = "Smoked eel Recipe", ingredients = {"1 Eel", "1 Slag coal"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a smoked eel."},
     {name = "Salted fish Recipe", ingredients = {"1 Herring"}, type = "potion", description = "Recipe to create a salted fish."},
-    {name = "Fish whipping Recipe", ingredients = {"1 Bread", "1 Fish"}, type = "potion", description = "Recipe to create a fish whipping."},
+    {name = "Fish bun Recipe", ingredients = {"1 Bread", "1 Fish"}, type = "potion", description = "Recipe to create a fish bun."},
     {name = "Glow tonic Recipe", ingredients = {"1 Glass jar", "1 Glowfin", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a glow tonic."},
     -- Chapter 6
     {name = "Lion's draught Recipe", ingredients = {"1 Glass jar", "1 Grave dust", "1 Yellow herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a lion's draught."},

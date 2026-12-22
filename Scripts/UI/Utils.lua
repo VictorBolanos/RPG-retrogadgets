@@ -445,7 +445,8 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
         end
     end
 
-    -- The rest of the method stays the same...
+    self:DrawGearProtections(player)
+
     local statPos = {
         strength = vec2(96,0), agility = vec2(96,8), dexterity = vec2(96,16),
         intelligence = vec2(96,24), vitality = vec2(96,32)
@@ -526,6 +527,33 @@ function Utils:PrintPlayerSheet(player, selEqIndex, confEqIndex, selStatIndex, s
     end
 end
 
+
+-- Gear protections panel of the player sheet (x 26..62, y 13..37): the 4 zone hazards
+-- (statusIcons row 2), lit if the gear has its tag and dimmed if not, and under them
+-- the debuffs the gear resists or blocks (statusIcons row 1, up to 4)
+local GEAR_WARDS = {{tag = "WARM", icon = 0}, {tag = "COOL", icon = 1},
+    {tag = "LIGHT", icon = 2}, {tag = "FILTER", icon = 3}}
+local GEAR_RESISTS = {"bleeding", "poison", "burn", "freeze", "paralyze", "confusion"}
+local WARD_OFF = Color(60, 58, 72)
+function Utils:DrawGearProtections(player)
+    local label = Lang:T("PROTECTS")
+    self:Tprint(videoPrincipal, vec2(44 - #label * 2, 14), gameFont, nil, nil, nil, label)
+    for k, w in ipairs(GEAR_WARDS) do
+        local on = player.HasTag and player:HasTag(w.tag)
+        videoPrincipal:DrawSprite(vec2(27 + (k - 1) * 9, 22), statusIcons, w.icon, 2,
+            on and color.white or WARD_OFF, color.clear)
+    end
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    local shown = 0
+    for _, status in ipairs(GEAR_RESISTS) do
+        local data = CombatSystem.StatusEffects[status]
+        if shown < 4 and data and player.StatusResist and player:StatusResist(status) < 1 then
+            videoPrincipal:DrawSprite(vec2(27 + shown * 9, 30), statusIcons,
+                data.sprite[1], data.sprite[2], color.white, color.clear)
+            shown = shown + 1
+        end
+    end
+end
 
 function Utils:PrintSubStats(player)
     videoPrincipal:Clear(color.black)
@@ -944,6 +972,18 @@ local CURSOR_COLOR = Color(249, 194, 43)   -- Resurrect 64 yellow
 local HIT_TINT = Color(255, 70, 70)
 Utils.ENEMY_Y = 33   -- y of the enemy sprite (and of the NPC in a scene): feet (rows 14-15) on the background's floor (y~47)
 
+-- The 8 neighbours of a pixel, for 1 px outlines
+local OUTLINE_DIRS = {{-1,-1},{0,-1},{1,-1},{-1,0},{1,0},{-1,1},{0,1},{1,1}}
+
+-- Single line text with a 1 px black outline: the glyphs tinted black in the 8
+-- directions and then the text on top. Readable over any background.
+function Utils:OutlinedText(chip, pos, font, txt)
+    for _, d in ipairs(OUTLINE_DIRS) do
+        self:Tprint(chip, pos + vec2(d[1], d[2]), font, nil, nil, nil, txt, color.black)
+    end
+    self:Tprint(chip, pos, font, nil, nil, nil, txt)
+end
+
 function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)
     -- Don't clear - background is already drawn in update()
     local n = #enemies
@@ -972,8 +1012,12 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
 
             -- Heart and HP above the sprite (y-9) and, above them, buffs and debuffs (y-17 = 16,
             -- just under the player's status bar)
+            -- Both with a 1 px black outline, so they read over any background
+            for _, d in ipairs(OUTLINE_DIRS) do
+                videoPrincipal:DrawSprite(vec2(x - 4 + d[1], y - 9 + d[2]), guiIcons, 0, 0, color.black, color.clear)
+            end
             videoPrincipal:DrawSprite(vec2(x - 4, y - 9), guiIcons, 0, 0, color.white, color.clear)
-            self:Tprint(videoPrincipal, vec2(x + 4, y - 9), gameFont, nil, nil, nil, tostring(enemy.health))
+            self:OutlinedText(videoPrincipal, vec2(x + 4, y - 9), gameFont, tostring(enemy.health))
             self:DrawEnemyStatusRow(enemy, x - 4, y - 17, maxStatus)
 
             -- Target: "> sprite <", two 4x8 px arrows 2 px from the sprite, centred on its height.
@@ -995,7 +1039,7 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
             local rise = math.min(8, math.floor((0.9 - p.timer) * 9))
             local txt = p.heal and ("+"..p.text) or Lang:T(p.text)
             local font = p.heal and gameFontAlter3 or (p.miss and gameFont) or gameFontAlter2
-            self:Tprint(videoPrincipal, vec2(x + 8 - #txt * 2, self.ENEMY_Y + 8 - rise), font, nil, nil, nil, txt)
+            self:OutlinedText(videoPrincipal, vec2(x + 8 - #txt * 2, self.ENEMY_Y + 8 - rise), font, txt)
         end
     end
 
@@ -1037,7 +1081,7 @@ function Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)
             videoPrincipal:DrawSprite(vec2(ix, posY), statusIcons,
                 statusData.sprite[1], statusData.sprite[2], color.white, color.clear)
             if s.turns < 999 then
-                self:Tprint(videoPrincipal, vec2(ix + 5, posY + 4), gameFontAlter1, nil, nil, nil, tostring(s.turns))
+                self:OutlinedText(videoPrincipal, vec2(ix + 5, posY + 4), gameFontAlter1, tostring(s.turns))
             end
         end
     end
