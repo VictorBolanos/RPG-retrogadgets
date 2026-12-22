@@ -317,23 +317,31 @@ Nivel esperado del jugador: 18–19 al entrar, 20–21 al salir. 160 eventos (`C
 |---|---|---|---|---|---|
 | 7 | Lionsgate Keep (escrito) | `lionsgate` | Tu antigua fortaleza. Los fantasmas de tus caballeros te ponen a prueba, y en la sala del capitán está tu escudo. Si recuperas el recuerdo, la habilidad o el objeto de capitán te ayuda en el final. | Fantasmas de la Orden, el León de Bronce (jefe) | `clockspire` |
 | 8 | The Clockspire (escrito) | `clockspire` | La torre del Mecanismo, ya parado a medias. Vell está ahí, pero escapa al norte con los sellos y el capitán de los Sin Cuerda te corta el paso. Desde arriba se ve el humo de Mount Cinder. | Engranajes vivos, el capitán Sin Cuerda (jefe) | `north` |
-| 9 | The Shattered North | mapa `north`: `frostpass`, `rimecaves`, `mirrorlake`, `steamvents`, `obsidian`, `emberfields` y `cinder` | Capítulo final y el más largo. Se cruza el hielo (paso, cuevas y lago helado) y luego el fuego (fumarolas, forja de obsidiana y campos de brasa). En la Forja, Vell funde la llave con los sellos. En Mount Cinder, el Corazón de Ceniza: Vell intenta darle cuerda hacia atrás. Combate final (Vell y su autómata) y decisión. | Lobos de escarcha, gólem de hielo, salamandras, herrero de obsidiana (jefe), Vell y el Coloso de latón (jefe final) | `cinder` (a mitad de capítulo) |
+| 9 | The Shattered North (escrito) | mapa `north`: `frostpass`, `rimecaves`, `mirrorlake`, `steamvents`, `obsidian`, `emberfields` y `cinder` | Capítulo final y el más largo. Se cruza el hielo (paso, cuevas y lago helado) y luego el fuego (fumarolas, forja de obsidiana y campos de brasa). En la Forja, Vell funde la llave con los sellos. En Mount Cinder, el Corazón de Ceniza: Vell intenta darle cuerda hacia atrás. Combate final (Vell y su autómata) y decisión. | Lobos de escarcha, gólem de hielo, salamandras, herrero de obsidiana (jefe), Vell y el Coloso de latón (jefe final) | `cinder` (a mitad de capítulo) |
 
 El juego tiene **10 capítulos, del 0 al 9** (decisión del usuario, 2026-12-22): el antiguo capítulo 10 (Mount Cinder) va dentro del 9.
 
-### Finales (decisión en el capítulo 9)
+### Finales (escrito, capítulo 9)
 
-Según los flags del camino:
-1. **Dar cuerda.** Pones tu propio sello en el Corazón: el Mecanismo vuelve a andar, todos los relojes suenan y tú vuelves a dormir. Es el final amargo.
-2. **Romper el Corazón.** Los relojes se paran para siempre y los muertos quedan libres, ni dormidos ni furiosos. El valle tendrá que aprender a convivir con ellos.
-3. **Perdonar a Vell** (si salvaste a los mineros, tienes la bendición del cura y recuperaste el recuerdo en Lionsgate). Vell te ayuda a arreglar el Mecanismo sin sacrificar a nadie: tú te quedas despierto y ella se despide de su hija. Es el final bueno y secreto.
+En la sala del Corazón de Ceniza (evento 136), tras vencer al Coloso, se elige. Cada final es un `chapter_end` con `ending` y `endingKind`, seguido de un epílogo que recorre el valle región a región según los flags de toda la partida, y la pantalla de créditos (`EndingUI`).
+
+1. **Malo, "Ashen Dawn" (Alba de ceniza).** *Abatirla*: Vell, al morir, gira la llave al revés. Los muertos de Ashmoor despiertan; tu sello atasca el Corazón a medias y el sol se queda quieto al alba. Tú no vuelves a levantarte.
+2. **Normal, "The Stopped Clocks" (Relojes parados).** *Romper el Corazón*: los relojes se paran para siempre y los muertos se quedan, ni dormidos ni furiosos. Vell se pierde en la oscuridad y a ti se te acaba la cuerda poco a poco.
+3. **Bueno, "The Turning" (La Vuelta).** *Perdonarla*: Vell suelta la llave, Lisette se despide, el Corazón gira hacia delante, los siete caballeros descansan y Vell te devuelve tu sello. Tú vives.
+
+Reglas:
+
+- *Perdonarla* solo sale con `vell_heard` (`vell_doubt` del capítulo 8, tocar la caja de música o enseñar el dibujo de Lisette).
+- Además necesita **5 de 17 flags de piedad**: `wren_peace`, `harrow_peace`, `miners_freed`, `mourner_peace`, `nim_saved`, `tam_saved`, `marrow_peace`, `isolde_peace`, `tobin_saved`, `lion_peace`, `pilgrims_done`, `spared_sallow`, `blessed`, `captain_memory`, `trial_mercy`, `march_rest` y `vell_trail`. Si no llegan, Vell te rechaza una vez (`forgive_failed`) y vuelves a la decisión.
+- **Aliados** (`march_rest`, `spared_sallow`, `squire_told`, `hesk_done`): cada uno aparece en el Monte Ceniza; con 2 o más, el Coloso pelea debilitado.
+- Con `vell_heard`, Vell no pelea; sin él, lucha junto al Coloso.
+- El epílogo no tiene decisiones (el guardado se queda en la 136) y el Monte Ceniza no tiene peligro de zona.
 
 ### Flags que conviene arrastrar
 
 - Del capítulo 1: `blessed` (cura), `tinker_done` (el tinker te ayuda en Gearford) y `has_seal` / Aldric en paz (un caballero aliado en Lionsgate).
-- Del capítulo 2: `spared_sallow` (Sallow puede volver como aliado o arrepentido), `wren_peace` (Wren descansó sin combate), `knows_seals` y `tent_done` (leyó la carta de Vell).
-- `miners_freed` (cap. 3), `knows_vell` (cap. 4), `seals_saved` (cap. 5), `knows_self` (cap. 6) y `captain_memory` (cap. 7).
-- El final 3 necesita `miners_freed`, `blessed` y `captain_memory`.
+- Del capítulo 2: `spared_sallow` (Sallow vuelve como aliado), `wren_peace` (Wren descansó sin combate), `knows_seals` y `tent_done` (leyó la carta de Vell).
+- `miners_freed` (cap. 3), `knows_vell` (cap. 4), `seals_saved` (cap. 5), `knows_self` (cap. 6), `captain_memory` (cap. 7) y `vell_doubt` (cap. 8).
 
 ## Reglas para la historia
 

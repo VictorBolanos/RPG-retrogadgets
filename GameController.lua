@@ -15,12 +15,13 @@ local Minigame = require("/Scripts/Core/Minigame.lua")
 local Craft = require("/Scripts/Core/Craft.lua")
 local MinigameUI = require("/Scripts/UI/MinigameUI.lua")
 local FishLogUI = require("/Scripts/UI/FishLogUI.lua")
+local EndingUI = require("/Scripts/UI/EndingUI.lua")
 
 -- Class instances
 Utils = Utils:new()
 
 -- DEBUG = true: test gear and items in Testing()
-local DEBUG = true
+local DEBUG = false
 
 -- Chip inits
 local rom = gdt.ROM
@@ -1787,6 +1788,57 @@ function HandleGameOver()
     end
 end
 
+--------------------------------------------------------------------------------------
+-- ENDING (the last chapter's chapter_end with ending = "name", Chapters:HandleChapterEnd)
+-- The game stops on EndingUI's screen: the ending card and the credits roll. At the end Z goes
+-- back to the title. The save is not touched: it stays at the last decision before the end,
+-- so Continue lets the player look for another ending. The endings found are kept in
+-- FlashMemory0 (data.endings["c<cartridge id>_<kind>"] = 1) and the roll counts them.
+
+-- Writes this ending as found and returns how many of this cartridge's have been found
+local function RecordEnding(kind)
+    local prefix = "c" .. tostring(Cartridge.manifest and Cartridge.manifest.id or 0) .. "_"
+    if not settingsMemory then return 1 end
+    local ok, data = pcall(function() return settingsMemory:Load() end)
+    if not ok or type(data) ~= "table" then data = {} end
+    if type(data.endings) ~= "table" then data.endings = {} end
+    data.endings[prefix .. kind] = 1
+    pcall(function() return settingsMemory:Save(data) end)
+    local found = 0
+    for key in pairs(data.endings) do
+        if key:sub(1, #prefix) == prefix then found = found + 1 end
+    end
+    return found
+end
+
+local function StartEnding(ending)
+    ending.started = true
+    local kills = 0
+    for _, n in pairs(gameState.kills or {}) do kills = kills + n end
+    local manifest = Cartridge.manifest or {}
+    local bgKey = Chapters:GetBackground(player.chapter, gameState.currentEvent)
+    local bgs = BD.sheets.backgrounds or {}
+    local bg = bgKey and (bgs[bgKey] or bgs[BD.sheets.defaultBackground])
+    EndingUI:Start(ending, {
+        drawBg = bg and function(tint) DrawBackgroundSprite(bg, tint) end or nil,
+        level = player.level, kills = kills, gold = player.gold,
+        found = RecordEnding(ending.kind or "normal"), count = manifest.endingCount or 3,
+        cast = manifest.endingCast, playerName = player.name,
+    })
+    Sound:Play("discover")
+end
+
+function HandleEnding()
+    local ending = gameState.ending
+    if not ending.started then StartEnding(ending) end
+    video4:Clear(color.black)
+    if EndingUI:Update(Utils, cpu.DeltaTime, buttonZ.ButtonDown, buttonZ.ButtonState) then
+        -- Back to the title (Continue returns to the last decision)
+        ResetState()
+        Init()
+    end
+end
+
 -- Leaves the chapter, combat, menu and log state as at boot
 function ResetState()
     chapterCard = nil
@@ -1814,6 +1866,8 @@ function ResetState()
     gameState.heldBackground = nil
     gameState.gameOver = false
     gameState.deathSealed = false
+    gameState.ending = nil   -- the last chapter's ending (HandleEnding)
+    EndingUI:Stop()
     gameState.combatMenuActive = false
     gameState.combatOptions = {}
     gameState.selectedCombatOption = 1
@@ -2807,6 +2861,7 @@ function SelectMusic()
     if isCartTitleOpen or isTitleOpen then return Sound:Track("title") end
     if not player then return nil end
     if gameState.gameOver then return Sound:Track("gameover") end
+    if gameState.ending then return Sound:Track("title") end
     if gameState.inCombat then
         -- combatBoss: false, true ("boss" track) or the id of a boss with its own track (music.bosses)
         local boss = gameState.combatBoss
@@ -3156,6 +3211,14 @@ function update()
     -- Game over: only its screen, the log and Z for a new game (permadeath)
     if gameState.gameOver then
         HandleGameOver()
+        LogController()
+        UpdateLeds(true)
+        return
+    end
+
+    -- Ending of the last chapter: its card and the credits, then the title
+    if gameState.ending then
+        HandleEnding()
         LogController()
         UpdateLeds(true)
         return

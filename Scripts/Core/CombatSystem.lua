@@ -223,6 +223,18 @@ function CombatSystem:CheckDeaths(enemies, log, logIcons, Utils)
 end
 
 ---------------------------------------------------------------------------
+-- Damage after defence, shared by every attack (player, enemies and skills):
+-- attack^2 / (attack + defence). Defence equal to the attack halves the blow, double
+-- the attack leaves a third, and it never drops to a flat 1 nor ignores armour, so
+-- the balance holds from the sewers to the last chapter. Minimum 1.
+function CombatSystem:Mitigate(attack, defense)
+    attack = math.max(0, attack or 0)
+    defense = math.max(0, defense or 0)
+    if attack <= 0 then return 1 end
+    return math.max(1, attack * attack / (attack + defense))
+end
+
+---------------------------------------------------------------------------
 -- Combat Turn Logic
 -- enemies: list of Enemy (gameState.enemies). action.targetIndex picks the target.
 
@@ -403,7 +415,7 @@ function CombatSystem:ExecutePlayerAction(player, enemies, action, log, logIcons
         if not enemy then return end
 
         -- Basic physical attack (always hits)
-        local damage = math.max(1, player.subStats.attack - enemy.subStats.defense)
+        local damage = self:Mitigate(player.subStats.attack, enemy.subStats.defense)
 
         -- Critical (x2)
         local isCrit = math.random(1, 100) <= player.subStats.crit

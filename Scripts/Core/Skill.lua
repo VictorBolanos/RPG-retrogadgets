@@ -119,14 +119,14 @@ function Skill:LearnSkill(player, skillId)
     return true, "Skill learned!"
 end
 
--- Adds a passive's statBonus to the player (when learning it and when loading a game)
+-- Adds a passive's statBonus to the player (when learning it and when loading a game).
+-- statPercent passives are read by Player:updateSubStats itself: it only has to refresh
 function Skill:ApplyPassiveBonus(player, skillData)
-    if skillData and skillData.type == "passive" and skillData.statBonus then
-        for stat, bonus in pairs(skillData.statBonus) do
-            player.equipmentStatBonuss[stat] = (player.equipmentStatBonuss[stat] or 0) + bonus
-        end
-        player:updateSubStats()
+    if not (skillData and skillData.type == "passive") then return end
+    for stat, bonus in pairs(skillData.statBonus or {}) do
+        player.equipmentStatBonuss[stat] = (player.equipmentStatBonuss[stat] or 0) + bonus
     end
+    player:updateSubStats()
 end
 
 function Skill:CanEquipSkill(player, skillId, slot)
@@ -240,7 +240,8 @@ function Skill:ApplySkillHit(user, target, skillData, log, logIcons, Utils)
     local baseDamage = isPhysical and user.subStats.attack or user.subStats.mAttack
     local defense = isPhysical and target.subStats.defense or target.subStats.mDefense
 
-    local totalDamage = math.max(1, baseDamage * skillData.damageMultiplier - defense)
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    local totalDamage = CombatSystem:Mitigate(baseDamage * skillData.damageMultiplier, defense)
 
     if not self:RollHit(user, target, skillData, log, logIcons, Utils) then return end
 

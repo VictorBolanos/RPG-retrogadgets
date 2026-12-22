@@ -140,3 +140,11 @@ Todos son `type = "minigame"` con `nextEvent` (una decision) y los despacha `Min
 - `bounty` (`board`): tablon de recompensas.
 - `craft` no sale en capitulos: lo abre el menu de recetas.
 - Evento `socket` (`text`, `question`, `gold`, `nextEvent`): decision en dos pasos (pieza y gema) que genera `Chapters`.
+
+## Final del juego (capítulo 9)
+
+- **`chapter_end` con `ending`**: `ending = "Titulo"` y `endingKind = "bad" | "normal" | "good"`. En vez de pasar de capítulo, `HandleChapterEnd` pone `gameState.ending` y GameController pinta `EndingUI` (FIN, nombre y tipo del final, el viaje y el reparto de `endingCast` del manifiesto). Los finales vistos se guardan en `FlashMemory0` (`data.endings`) y salen como "Finales: N/endingCount". Z vuelve al título.
+- **Epílogo sin decisiones**: la partida se guarda en cada decisión, así que entre la elección del final y el `chapter_end` solo hay `dialogue` y `branch`. El lugar del epílogo no tiene peligro de zona.
+- **Condición por cuenta**: una opción o un `branch` acepta `ifFlags = {"a", "b", ...}` con `atLeast = N` (al menos N puestos; sin `atLeast`, todos). Sirve para sumar decisiones de toda la partida.
+- **Fondo por evento**: `background = "clave"` en el evento manda sobre `eventBackgrounds`, el lugar y la fase (`GetBackground`).
+- Las reglas de los tres finales están en la cabecera de `C1Chapters.CHAPTER_9` (flags de piedad y de aliados).

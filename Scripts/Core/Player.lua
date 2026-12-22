@@ -252,7 +252,9 @@ end
 
 function CalculateExpToNextLevel(currentLevel)
     if currentLevel >= 20 then return 9999 end  -- Hard limit
-    return math.floor(10 * (1.425 ^ (currentLevel - 1)))
+    -- 6*L^2 + 28: 34 EXP for level 2, ~1950 in total for level 10 and ~15300 for level 20.
+    -- Tuned so the player ends each chapter about level with its foes (see rg-content)
+    return math.floor(6 * currentLevel * currentLevel + 28)
 end
 
 ---------------------------------------------------------------------------
@@ -304,6 +306,11 @@ function Player:updateSubStats()
     local baseDodge = (0.5 * agi) + (0.5 * dex) + self.equipmentStatBonuss.dodge
     local baseHit = (1 * dex) + self.equipmentStatBonuss.hit
     local baseCrit = (0.5 * str) + (0.5 * dex) + self.equipmentStatBonuss.crit
+
+    -- Passives that grow with the player (statPercent: Brute Force, Sharp Mind)
+    local percent = self:PassivePercent()
+    baseAttack = baseAttack * (1 + (percent.attack or 0) / 100)
+    baseMAttack = baseMAttack * (1 + (percent.mAttack or 0) / 100)
     
     -- Apply BUFFS
     if self.buffs then
@@ -547,7 +554,7 @@ function Player:processEquipEffects(itemData, operation)
             if value then
                 value = tonumber(value)
                 if handler.field then
-                    -- Acceso a propiedades anidadas usando string.split
+                    -- Nested field access via string.split
                     local parts = handler.field:split(".")
                     local obj = self
                     for i = 1, #parts - 1 do
@@ -962,6 +969,21 @@ function Player:HasTag(tag)
         if t == tag then return true end
     end
     return false
+end
+
+-- Percent bonuses of the learned passives ({attack = 15, ...}; BD.skills[].statPercent)
+function Player:PassivePercent()
+    local total = {}
+    for _, id in ipairs(self.skills or {}) do
+        for _, data in ipairs(BD.skills or {}) do
+            if data.id == tonumber(id) and data.statPercent then
+                for stat, value in pairs(data.statPercent) do
+                    total[stat] = (total[stat] or 0) + value
+                end
+            end
+        end
+    end
+    return total
 end
 
 -- Has a passive with this perk been learned? (BD.skills[].perk: "iron_gut", "forager")

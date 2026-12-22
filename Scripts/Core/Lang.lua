@@ -473,7 +473,24 @@ local console = {
         ["One gem per weapon or armor. %s gold each."] = "Una gema por arma o armadura. %s oro cada una.",
         ["%s set in %s: %s"] = "%s en %s: %s",
         ["Fish log"] = "Peces",
-        ["%s/%s"] = "%s/%s"
+        ["%s/%s"] = "%s/%s",
+
+        -- Ending screen
+        ["THE END"] = "FIN",
+        ["BAD ENDING"] = "FINAL MALO",
+        ["NORMAL ENDING"] = "FINAL NORMAL",
+        ["GOOD ENDING"] = "FINAL BUENO",
+        ["THE JOURNEY"] = "EL VIAJE",
+        ["Level %s"] = "Nivel %s",
+        ["Foes slain: %s"] = "Enemigos caidos: %s",
+        ["Gold: %s"] = "Oro: %s",
+        ["Endings found: %s/%s"] = "Finales: %s/%s",
+        ["CAST"] = "REPARTO",
+        ["and %s"] = "y %s",
+        ["Thanks for playing"] = "Gracias por jugar",
+        ["Skip"] = "Saltar",
+        ["Hold: faster"] = "Manten: rapido",
+        ["Title"] = "Titulo"
     }
 }
 

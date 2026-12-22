@@ -73,7 +73,7 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
 - **Campos opcionales**: `attackName` (texto del log, por defecto "Attack"), `magicName`, `onHit = {status, chance, duration}` (estado al golpear, por ejemplo veneno), `immunity = {...}` e `initialBuffs = {...}` (permanentes, 999).
 - **Ids actuales**: 1 Weak rat, 2 Rat, 3 Alpha Rat, 4 Sewer bat, 5 Green slime, 6 Giant roach, 7 Plague rat, 8 Sewer spider (evento 105).
   - **Capítulo 1**: 9 Stray dog (lvl 3; eventos 100 y 101), 10 Rabid dog (lvl 4, confusión; 101 y 104), 11 Skeleton (lvl 4, inmune a sangrado y veneno; 102, 103 y 104), 12 Bone knight (lvl 6, jefe con sprite propio en (4,1): shield inicial y congelación; 105), 13 Grave rat (lvl 3, veneno; 106), 14 Crypt bat (lvl 4, sangrado; 107), 15 Tomb spider (lvl 4, veneno; 104), 16 Skeleton guard (lvl 5, 34 HP; 108) y 17 Bone knight debilitado (mismo sprite, 40 HP, sin escudo ni congelación; 109, cuando el jugador le enseña el sello).
-  - **Capítulo 2** (jugador esperado de nivel 6–8; sprites propios en `C1Enemies.png`): 18 Mist wolf (lvl 6, (6,0), congela 10%, inmune a sangrado y veneno; 100 y 101), 19 Bog wisp (lvl 6, (6,1), confusión 25%, inmune a sangrado y veneno; 102), 20 Unwound thief (lvl 6, (6,2), sangrado; 103 y 104), 21 Unwound digger (lvl 6, mismo sprite con `tint` de tierra, parálisis; 103), 22 Sallow (lvl 7, 52 HP, (8,0), `smart_aggressive`, sangrado; 104), 23 Rotting oak (lvl 8, 70 HP, jefe, (10,0), veneno; 105) y 24 Rotting oak a medias (50 HP, sin veneno; 106, cuando le devuelves el sello sin la campana).
+  - **Capítulo 2** (jugador esperado de nivel 5–6; sprites propios en `C1Enemies.png`): 18 Mist wolf (lvl 6, (6,0), congela 10%, inmune a sangrado y veneno; 100 y 101), 19 Bog wisp (lvl 6, (6,1), confusión 25%, inmune a sangrado y veneno; 102), 20 Unwound thief (lvl 6, (6,2), sangrado; 103 y 104), 21 Unwound digger (lvl 6, mismo sprite con `tint` de tierra, parálisis; 103), 22 Sallow (lvl 7, 52 HP, (8,0), `smart_aggressive`, sangrado; 104), 23 Rotting oak (lvl 8, 70 HP, jefe, (10,0), veneno; 105) y 24 Rotting oak a medias (50 HP, sin veneno; 106, cuando le devuelves el sello sin la campana).
 - **Grupos**: el evento `combat` admite `enemyIds = {2, 4}` (hasta 3 caben en pantalla) o `enemyId = N`. Las recompensas de EXP, oro y drops se suman.
 - **Habilidades de jefe (`abilities`, opcional).** Ver la cabecera "Habilidades de jefe" de `Enemy.lua`. Todas son opcionales y `uses` limita las veces:
   - `heal = {below, amount, uses, text}`: se cura `amount` (fraccion de la vida maxima) al bajar de `below`.
@@ -93,20 +93,20 @@ Las tags no reconocidas, como `"Ranged"`, se muestran como texto pero no tienen 
   damageMultiplier = 1.5, damageType = "physical", applyDebuff = nil }
 -- pasiva: type = "passive", manaCost = 0, statBonus = { attack = 10 }
 ```
-- **Árboles** (`tree`, `treeColumn`): `physical` 0, `rogue` 1, `magic` 2, `control` 3, `survival` 4. Cada `gridRow` debe ser único dentro de su árbol. Patrón: fila 0 nivel 1, fila 1 pasiva nivel 2, fila 3 nivel 3, fila 2 nivel 4 y fila 4 la definitiva, de nivel 6, que requiere la de la fila 2 (ids 21–25: Titan Smash, Assassinate, Meteor, Time Stop, Rebirth). Las 5 filas visibles del árbol están llenas: una skill más necesita scroll.
+- **Árboles** (`tree`, `treeColumn`): `physical` 0, `rogue` 1, `magic` 2, `control` 3, `survival` 4. Cada `gridRow` debe ser único dentro de su árbol. Patrón: fila 0 nivel 1, fila 1 pasiva nivel 4, fila 3 nivel 7, fila 2 nivel 10 y fila 4 la definitiva, de nivel 15, que requiere la de la fila 2 (ids 21–25: Titan Smash, Assassinate, Meteor, Time Stop, Rebirth). Las 5 filas visibles del árbol están llenas: una skill más necesita scroll.
   - **physical** (1–3, 8): daño físico, sangrado y Battle Cry.
-  - **rogue** (9–12): Backstab (crítico +40), Light Feet (dodge/speed), Mug (roba oro), Venom Blade (veneno seguro).
+  - **rogue** (9–12): Backstab (crítico +40), Light Feet (+6 dodge, +3 speed), Mug (roba oro), Venom Blade (veneno seguro).
   - **magic** (4–7): daño mágico, parálisis y quemadura.
-  - **control** (13–16): Frost Bolt (congela 35%), Mana Flow (+2 manaRegen), Mind Fog (confusión a todos, sin daño), Dispel (quita buffs, incluidos los permanentes, y puede paralizar).
-  - **survival** (17–20): First Aid (cura 30%), Iron Gut (perk), Second Wind (limpia debuffs + regen), Forager (perk).
-- **Coste** (`skillCost`): puntos de skill para aprenderla, según el nivel requerido: 1 (nivel 1), 2 (nivel 2), 3 (nivel 3), 4 (nivel 4) y 5 (definitiva, nivel 6). Cada árbol completo cuesta 15; una partida hasta nivel 20 da unos 32 puntos, así que da para unos 2 árboles. Lo usan `Skill:GetCost`, `CanLearnSkill`, `LearnSkill`, el gris del árbol, el "Cost: N pts" del panel (66,56) y la ventana "Learn for N pts?".
+  - **control** (13–16): Frost Bolt (congela 35%), Mana Flow (+4 manaRegen), Mind Fog (confusión a todos, sin daño), Dispel (quita buffs, incluidos los permanentes, y puede paralizar).
+  - **survival** (17–20): First Aid (cura 35%), Iron Gut (perk), Second Wind (limpia debuffs + regen), Forager (perk).
+- **Coste** (`skillCost`) y nivel (`requiredLevel`), por `gridRow`: fila 0 cuesta 1 (nivel 1), fila 1 cuesta 2 (nivel 4), fila 3 cuesta 3 (nivel 7), fila 2 cuesta 4 (nivel 10) y la definitiva (fila 4) cuesta 6 (nivel 15). Cada árbol completo cuesta 16 y los 5, 80. El jugador empieza con 2 puntos y gana 1 por nivel: unos 21 a nivel 20, así que da para un árbol entero y algo de otro. Hay que elegir. Lo usan `Skill:GetCost`, `CanLearnSkill`, `LearnSkill`, el gris del árbol, el "Cost: N pts" del panel (66,56) y la ventana "Learn for N pts?".
 - **Campos opcionales de activas**: `target` (nil, `"all"`, `"self"`), `applyDebuff` + `debuffChance` (+ `debuffDuration` para cambiar los turnos de `DEBUFF_DURATIONS`), `applyBuff` + `buffDuration`, `bonusCrit` (% extra de crítico), `stealGold` (roba `floor(goldReward/2)`, una vez por enemigo, sin restar del botín), `dispel`, `healPercent` (% de la vida máxima) y `cleanse` (quita todos los debuffs propios).
 - **Efecto en pantalla** (`vfx`, `vfxTint`): `vfx` es el nombre de un efecto de la tabla `VFX` de Utils (`Img/Effects/vfxSprites.png`): `slash`, `smash`, `stab`, `fire`, `bolt`, `ice` y `fog` se pintan sobre cada enemigo golpeado; `aura` y `heal`, en la franja propia encima del HUD (skills `target = "self"`). `vfxTint = {r,g,b}` tiñe el efecto (sin él, blanco = colores originales). Sin `vfx`, `SpawnSkillVfx` elige uno: `self` → `heal` si cura o `aura`; físico → `slash`; mágico → `fire`; el resto → `fog`.
   - Asignados: slash (1 Power Strike, 3 Spinning Slash), smash (21 Titan Smash), stab (9 Backstab; 11 Mug amarillo, 12 Venom Blade verde, 22 Assassinate rojo), fire (4 Fireball, 7 Flame Wave, 23 Meteor), bolt (6 Lightning Bolt), ice (13 Frost Bolt, 24 Time Stop), fog (15 Mind Fog, 16 Dispel), heal (17 First Aid) y aura (8 Battle Cry naranja, 19 Second Wind verde, 25 Rebirth amarillo).
   - Los tintes son de Resurrect 64: naranja `245,125,74`, amarillo `249,194,43`, verde `145,219,105` y rojo `232,59,59`.
   - Una skill activa nueva debe llevar `vfx`. Si es propia y cura, la etiqueta muestra `+N` en verde; si da un buff, su icono y nombre.
   - Una activa sin `damageMultiplier` y con objetivo enemigo tira el acierto igual y aplica solo sus efectos (`Skill:ApplySkillEffectOnly`).
-- **Pasivas**: `statBonus` (se suma a `equipmentStatBonuss`) o `perk`, que se programa a mano y se consulta con `player:HasPerk("...")`. Perks: `iron_gut` (hambre y sueño bajan una ronda de cada dos, en `ApplyHungerSleepDecay`) y `forager` (los `"N HP"` de consumibles curan ×1.5, en `useItem`).
+- **Pasivas**: `statBonus` (se suma a `equipmentStatBonuss`), `statPercent = {attack = 15}` (porcentaje sobre el ataque o el `mAttack` base, antes de los buffs; lo suma `Player:PassivePercent` en `updateSubStats`: Brute Force y Sharp Mind) o `perk`, que se programa a mano y se consulta con `player:HasPerk("...")`. Perks: `iron_gut` (hambre y sueño bajan una ronda de cada dos, en `ApplyHungerSleepDecay`) y `forager` (los `"N HP"` de consumibles curan ×1.5, en `useItem`).
 - **Navegación**: el DPad busca por `treeColumn` y `gridRow` (`FindSkillAt` / `FindNeighbourTreeColumn` en GameController), así que los ids pueden ir en cualquier orden.
 - **Descripción**: como mucho unos 45 caracteres (3 líneas de 15).
 - **`applyDebuff`**: debe ser un estado que exista en `CombatSystem.StatusEffects` (no hay `"stun"`; Lightning Bolt usa `paralyze`).
@@ -191,9 +191,10 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 
 **Combate** (`CombatSystem:ExecuteTurn`)
 - **Iniciativa**: speed + random(0..10). El jugador gana los empates.
-- **Ataque del jugador**: max(1, atk - def). Se multiplica por 0.6 si el enemigo tiene shield y por 1.4 si tiene freeze; luego se redondea hacia abajo. El jugador **siempre acierta**, y puede hacer crítico (x2) con probabilidad `crit`.
+- **Mitigación** (`CombatSystem:Mitigate`): daño = max(1, atk² / (atk + def)). La defensa reduce en proporción y nunca anula el golpe (con atk = def, la mitad). La usan el ataque básico, `Enemy:Attack` (físico y mágico) y las skills. Sustituye a la vieja resta atk - def, que dejaba a los enemigos en 1 de daño a mitad de juego y a los jefes finales casi inmortales.
+- **Ataque del jugador**: `Mitigate(atk, def)`. Se multiplica por 0.6 si el enemigo tiene shield y por 1.4 si tiene freeze; luego se redondea hacia abajo. El jugador **siempre acierta**, y puede hacer crítico (x2) con probabilidad `crit`.
 - **Ataque del enemigo** (`Enemy:Attack`): probabilidad de acierto = 75 + hit - dodge, limitada a 10–95.
-- **Skills** (`Skill:UseSkill`): atk o matk × `damageMultiplier`, menos la defensa correspondiente, con posible crítico.
+- **Skills** (`Skill:UseSkill`): `Mitigate(atk o matk × damageMultiplier, defensa correspondiente)`, con posible crítico.
 - **Defend**: el jugador recibe la mitad de daño de los enemigos durante esa ronda (también de los que actúan antes que él) y gana `max(2, floor(maxMana·0.1))` de maná.
 - **Flee**: probabilidad = 50 + 5·(speed del jugador − speed media de los enemigos vivos), limitada a 10–90 (`CombatSystem:FleeChance`). Solo sale en el menú si el evento tiene `onFlee`; los jefes no lo llevan. Si falla, se pierde el turno.
 - **Regeneración de maná**: al final de cada ronda, `max(1, floor(manaRegen/2))`.
@@ -201,11 +202,12 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 - **Al final de cada turno**: hambre -1 y sueño -1. Con hambre por debajo de 25 se pierde 1 HP; con hambre 0, 3 HP. Con sueño 0 el jugador se desmaya: pierde el 10% de la EXP y el sueño vuelve a 50.
 
 **Progresión**
-- EXP para el siguiente nivel: `floor(10 · 1.425^(nivel-1))`, con nivel máximo 20.
-- Cada nivel da +2 puntos de stat y +1 punto de skill; cada 5 niveles, +2 extra.
+- EXP para el siguiente nivel: `floor(6 · nivel² + 28)`, con nivel máximo 20 (acumulada: nivel 5 ≈ 290, nivel 10 ≈ 1950, nivel 20 ≈ 15300).
+- **Nivel esperado al empezar cada capítulo** (0 a 9): 1, 3, 5, 7, 9, 11, 12, 14, 15 y 17; el final llega cerca de 19. Las EXP de enemigos, misiones y recompensas están afinadas para eso: si cambias recompensas, comprueba que no se sale de la curva. Los enemigos se calibraron con la mitigación para que un combate normal cueste un 30–40% de la vida al nivel esperado y un jefe entre el 50% y más del 100% (sin contar skills, Defend ni pociones).
+- Cada nivel da +2 puntos de stat y +1 punto de skill; cada 5 niveles, +2 de stat extra. La partida empieza con 2 puntos de skill.
 - Cada nivel también da +5 de vida máxima y +3 de maná máximo, y cura del todo (`Player:addExp`, que devuelve los niveles subidos).
 - Los stats tienen tope en 99.
-- Inventario: 24 tipos de ítem y 99 por pila.
+- Inventario: 30 tipos de ítem (`Player.MAX_SLOTS`) y 99 por pila.
 
 ## Idiomas
 
@@ -254,6 +256,7 @@ El valor 999 de turnos significa permanente y no se descuenta. El daño por turn
 | `sealskin` | Sealskin hood (2 DEF, 1 AGI, RESIST poison), Sealskin vest (3 DEF, 2 AGI, RESIST poison), Sealskin boots (Brann) | 3 DODGE | IMMUNE poison, FILTER, 2 SPEED |
 | `brass` | Brass helm (3 DEF, RESIST burn), Brass cuirass (6 DEF, RESIST burn), Brass sabatons (Corra) | COOL | IMMUNE burn, 2 STR |
 | `warden` | Warden helm (4 DEF, 1 MDEF, RESIST confusion; Gage), Warden plate (recompensa), Warden sabatons (Gage) | RESIST paralyze, 2 MDEF | IMMUNE paralyze, IMMUNE confusion, LIGHT, 1 STR |
+| `cinder` | Cinder helm (5 DEF, 1 MDEF; Brask), Cinder plate (9 DEF, 1 VIT; cofre de la forja), Cinder greaves (5 DEF, 1 AGI; Brask o receta) | COOL, 1 STR | IMMUNE burn, RESIST freeze, 2 VIT |
 
 Armas elementales: Viper knife (3 DMG, 1 DEX, 20% poison; Briar), Ember sword (6 DMG, 15% burn; Corra), Barbed spear (6 DMG, 1 DEX, 20% bleeding; Brann), Hex rod (3 DMG, 3 INT, 15% confusion; Hale), Spark mace (8 DMG, 12% paralyze; Gage) y Rime axe (dos manos, 10 DMG, 10% freeze; capitulo 8). Forja: las de metal con acero y la Hex rod con madera.
 
@@ -262,3 +265,10 @@ Armas elementales: Viper knife (3 DMG, 1 DEX, 20% poison; Briar), Ember sword (6
 - Armas: Clockhand (una mano, 8 DMG, 2 DEX; recompensa de Oswin) y Winder's maul (dos manos, 11 DMG, 1 STR; Oswin o receta con el Anvil: 3 Steel ingot y 2 Spire cog). Armadura: Clockwork mail (cuerpo, 8 DEF, 1 AGI, RESIST bleeding). Accesorios: Vell's lens (LIGHT, 2 INT) y Hearth charm (WARM, 1 VIT, RESIST freeze). Comida: Pilgrim bread y Hot cider (CLEANSE freeze; receta con la Cooking pot). Misc: Spire cog, Pilgrim token y Music box. Forja: Clockhand, Winder's maul y Clockwork mail con acero.
 - Enemigos (ids 65-73, nivel 18-20): Living gear y Captain Sorrel con sprite propio (`sheet = 2`); con tinte Spire warden, Rime crow, Unwound sentry, Unwound winder, Bell wraith e Iron Governor (jefe: llama engranajes vivos y carga "Gear crush"). Sorrel tiene una entrada a media fuerza (73) para cuando la torre ya late (`spire_wound`).
 - NPCs `mirren` (posadera), `oswin` (relojero: tienda, forja y engarce) y `quill` (escribano autómata, sin tienda). Tablón `spire`, botines `spire_chest` y `bell_chest`.
+
+## Añadidos del capítulo 9 (The Shattered North)
+
+- Armas: Ashbrand (una mano, 11 DMG, 10% burn, 2 STR; recompensa de Brask, arma elemental) y Obsidian glaive (dos manos, 13 DMG, 1 STR, 1 DEX; Brask). Accesorios: Wolfskin mantle (WARM, 2 AGI; recompensa de Hesk) y Order sigil (2 STR, 2 VIT, RESIST paralyze; recompensa). Set `cinder` (tabla de sets).
+- Consumibles: Vent egg (comida, 20 HP, 35 HUNG, CLEANSE freeze) y Ember salve (poción, 35 HP, CLEANSE burn; receta con el Mortar). Peces del sitio `icehole`: Ice char, Glass perch y Lake king. Materiales y objetos de misión: Frost pelt, Order badge, Rimeglass heart, Brask's hammer, Child's drawing y Salamander scale.
+- Enemigos (ids 74-85, nivel 21-26; **el 81 no existe**, la búsqueda va por `id`): Ice golem, Salamander, Obsidian Smith, Brass Colossus (82 a toda fuerza, 83 debilitado) y Vell (84) con sprite propio (`sheet = 2`); con tinte Frost wolf, Frozen knight, Ember wisp, Unwound stoker y Cinder hound (85, lo invoca el Coloso).
+- NPCs `hesk` (trampero: tienda y cama), `yrsa` (baños: tienda, cama y dardos) y `brask` (herrero manco: tienda, forja y engarce). Tablón `north`, botines `rime_chest` y `forge_chest`.

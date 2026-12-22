@@ -447,12 +447,9 @@ function Enemy:Attack(target, attackType, powerMultiplier, log, logIcons, Utils,
     baseDamage = baseDamage * powerMultiplier
 
     -- Apply defense
-    local totalDamage = 0
-    if attackType == "physical" then
-        totalDamage = math.max(1, baseDamage - target.subStats.defense)
-    else
-        totalDamage = math.max(1, baseDamage - target.subStats.mDefense)
-    end
+    local CombatSystem = require("/Scripts/Core/CombatSystem.lua")
+    local defense = attackType == "physical" and target.subStats.defense or target.subStats.mDefense
+    local totalDamage = CombatSystem:Mitigate(baseDamage, defense)
 
     -- Check hit
     local hitChance = 75 + (self.subStats.hit - target.subStats.dodge)

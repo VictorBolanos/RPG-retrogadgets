@@ -49,6 +49,9 @@ C1Data.weapons = {
     -- Chapter 8 (The Clockspire): Oswin's reward and the winders' maul
     {name = "Clockhand", type = "weapon", subType = "oneHanded", effectTags = {"8 DMG", "2 DEX"}, price = 0, description = "A minute hand, honed.", spr = {19, 0}},
     {name = "Winder's maul", type = "weapon", subType = "twoHanded", effectTags = {"11 DMG", "1 STR"}, price = 300, description = "Spire steel. Heavy as a bell.", spr = {20, 0}},
+    -- Chapter 9 (The Shattered North): Brask's reward and the obsidian glaive
+    {name = "Ashbrand", type = "weapon", subType = "oneHanded", effectTags = {"11 DMG", "10% burn", "2 STR"}, price = 0, description = "Forged in the mountain's breath.", spr = {27, 0}},
+    {name = "Obsidian glaive", type = "weapon", subType = "twoHanded", effectTags = {"13 DMG", "1 STR", "1 DEX"}, price = 380, description = "Black glass on a long haft.", spr = {28, 0}},
 }
 
 C1Data.armor = {
@@ -92,6 +95,12 @@ C1Data.armor = {
     {name = "Clockwork mail", type = "armor", subType = "body", effectTags = {"8 DEF", "1 AGI", "RESIST bleeding"}, price = 0, description = "Plates that move with you.", spr = {13, 3}},
     {name = "Vell's lens", type = "armor", subType = "accesory", effectTags = {"LIGHT", "2 INT"}, price = 0, description = "It sees in the dark.", spr = {18, 1}},
     {name = "Hearth charm", type = "armor", subType = "accesory", effectTags = {"WARM", "1 VIT", "RESIST freeze"}, price = 0, description = "Kept three Mirrens warm.", spr = {24, 1}},
+    -- Chapter 9 (The Shattered North): the Cinder set, Hesk's mantle and the Order's sigil
+    {name = "Cinder helm", type = "armor", subType = "head", effectTags = {"5 DEF", "1 MDEF"}, price = 240, description = "Black iron, still warm.", spr = {14, 3}, set = "cinder"},
+    {name = "Cinder plate", type = "armor", subType = "body", effectTags = {"9 DEF", "1 VIT"}, price = 0, description = "Hammered on a volcano.", spr = {15, 3}, set = "cinder"},
+    {name = "Cinder greaves", type = "armor", subType = "feet", effectTags = {"5 DEF", "1 AGI"}, price = 250, description = "They never feel the snow.", spr = {16, 3}, set = "cinder"},
+    {name = "Wolfskin mantle", type = "armor", subType = "accesory", effectTags = {"WARM", "2 AGI"}, price = 0, description = "Three white wolves. Warm.", spr = {25, 1}},
+    {name = "Order sigil", type = "armor", subType = "accesory", effectTags = {"2 STR", "2 VIT", "RESIST paralyze"}, price = 0, description = "The last march's oath.", spr = {26, 1}},
 
     {name = "Ruby pendant", type = "armor", subType = "accesory", effectTags = {"2 STR"}, price = 120, description = "A ruby pendant.", spr = {0, 5}},
     {name = "Emerald pendant", type = "armor", subType = "accesory", effectTags = {"2 AGI"}, price = 120, description = "An emerald pendant.", spr = {1, 5}},
@@ -168,6 +177,13 @@ C1Data.consumables = {
     -- Chapter 8: the Stopped Clock's kitchen
     {name = "Pilgrim bread", type = "consumable", subType = "food", effectTags = {"14 HP", "45 HUNG"}, price = 12, description = "Hard, sweet, keeps forever.", spr = {19, 1}},
     {name = "Hot cider", type = "consumable", subType = "food", effectTags = {"18 HP", "25 HUNG", "CLEANSE freeze"}, price = 18, description = "Spiced. Thaws you out.", spr = {20, 1}},
+    -- Chapter 9: the steam vents
+    {name = "Vent egg", type = "consumable", subType = "food", effectTags = {"20 HP", "35 HUNG", "CLEANSE freeze"}, price = 16, description = "Boiled in a hot spring.", spr = {27, 1}},
+    {name = "Ember salve", type = "consumable", subType = "potion", effectTags = {"35 HP", "CLEANSE burn"}, price = 40, description = "Cools any burn.", spr = {28, 1}},
+    -- Fishing journal species: the ice hole on Mirror Lake
+    {name = "Ice char", type = "consumable", subType = "food", effectTags = {"10 HP", "20 HUNG"}, price = 14, description = "Red belly, cold eyes.", spr = {9, 4}},
+    {name = "Glass perch", type = "consumable", subType = "food", effectTags = {"8 HP", "8 MANA", "16 HUNG"}, price = 24, description = "You can see its bones.", spr = {10, 4}},
+    {name = "Lake king", type = "consumable", subType = "food", effectTags = {"30 HP", "50 HUNG"}, price = 55, description = "Old as the ice itself.", spr = {11, 4}},
     -- Fishing (minigame at the Saltmere docks)
     {name = "Eel", type = "consumable", subType = "food", effectTags = {"12 HP", "25 HUNG"}, price = 20, description = "Slippery. Good grilled.", spr = {19, 6}},
     -- Fishing journal species (BD.fishing): brook, flooded shaft and Saltmere docks
@@ -247,6 +263,13 @@ C1Data.misc = {
     {name = "Spire cog", type = "misc", subType = "", effectTags = {}, price = 18, description = "It won't stop turning.", spr = {21, 1}},
     {name = "Pilgrim token", type = "misc", subType = "", effectTags = {}, price = 0, description = "A pilgrim's brass token.", spr = {22, 1}},
     {name = "Music box", type = "misc", subType = "", effectTags = {}, price = 0, description = "Painted brass. A crank.", spr = {23, 1}},
+    -- Chapter 9 (The Shattered North)
+    {name = "Frost pelt", type = "misc", subType = "", effectTags = {}, price = 20, description = "White wolf fur.", spr = {29, 1}},
+    {name = "Order badge", type = "misc", subType = "", effectTags = {}, price = 0, description = "A frozen knight's badge.", spr = {30, 1}},
+    {name = "Rimeglass heart", type = "misc", subType = "", effectTags = {}, price = 0, description = "Ice that never melts.", spr = {31, 1}},
+    {name = "Brask's hammer", type = "misc", subType = "", effectTags = {}, price = 0, description = "Worn smooth by one hand.", spr = {12, 2}},
+    {name = "Child's drawing", type = "misc", subType = "", effectTags = {}, price = 0, description = "A girl, a woman, a sun.", spr = {13, 2}},
+    {name = "Salamander scale", type = "misc", subType = "", effectTags = {}, price = 22, description = "Hot to the touch.", spr = {14, 2}},
     -- Recipe tools (recipe.tool): not used up when used
     {name = "Mortar", type = "misc", subType = "tool", effectTags = {}, price = 30, description = "Tool. Grind herbs for potions.", spr = {26, 5}},
     {name = "Cooking pot", type = "misc", subType = "tool", effectTags = {}, price = 40, description = "Tool. For hot meals.", spr = {27, 5}},
@@ -295,6 +318,8 @@ C1Data.cons_recipes = {
     {name = "Spirit tonic Recipe", ingredients = {"1 Glass jar", "1 Stone shard", "1 Blue herb"}, tool = "Mortar", type = "potion", description = "Recipe to create a spirit tonic."},
     -- Chapter 8
     {name = "Hot cider Recipe", ingredients = {"1 Glass jar", "2 Apple", "1 Yellow herb"}, tool = "Cooking pot", type = "potion", description = "Recipe to create a hot cider."},
+    -- Chapter 9
+    {name = "Ember salve Recipe", ingredients = {"1 Glass jar", "1 Salamander scale", "1 Red herb"}, tool = "Mortar", type = "potion", description = "Recipe to create an ember salve."},
 }
 
 -- weapons
@@ -317,6 +342,8 @@ C1Data.weapon_recipes = {
     {name = "Keep halberd Recipe", ingredients = {"3 Steel ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a keep halberd."},
     -- Chapter 8
     {name = "Winder's maul Recipe", ingredients = {"3 Steel ingot", "2 Spire cog"}, tool = "Anvil", type = "weapon", description = "Recipe to create a winder's maul."},
+    -- Chapter 9
+    {name = "Cinder greaves Recipe", ingredients = {"2 Steel ingot", "2 Salamander scale"}, tool = "Anvil", type = "armor", description = "Recipe to create cinder greaves."},
     -- sword recipe
     {name = "Sword Recipe", ingredients = {"4 Iron ingot", "1 Wood"}, tool = "Anvil", type = "weapon", description = "Recipe to create a sword."},
     -- greatsword recipe
@@ -457,7 +484,9 @@ C1Data.skills = {
     -- ==================== PHYSICAL TREE (Orange) ====================
     -- target: nil = one enemy (chosen), "all" = every living enemy, "self" = the caster
     -- debuffChance: % to apply applyDebuff to each target hit (100 if not given)
-    -- skillCost: skill points to learn it (rises with the level: 1, 2, 3, 4 and 5 the ultimate)
+    -- skillCost: skill points to learn it (rises with the row: 1, 2, 3, 4 and 6 the ultimate).
+    -- requiredLevel spreads each tree over the whole game: 1, 4, 7, 10 and 15 the ultimate.
+    -- statPercent (passives): % bonus to a sub-stat, so it keeps its worth late in the game
     -- vfx: on-screen effect (Img/Effects/vfxSprites.png): slash, smash, stab, fire, bolt, ice,
     --   fog (over the enemy), aura and heal (on self, over the HUD). vfxTint = {r,g,b} tints it.
     --   Without vfx one is picked from target/damageType (Utils:SpawnSkillVfx).
@@ -490,11 +519,11 @@ C1Data.skills = {
         spriteY = 0,
         type = "passive",
         manaCost = 0,
-        description = "Permanent +3 ATK",
-        requiredLevel = 2,
+        description = "Permanent +15% ATK",
+        requiredLevel = 4,
         skillCost = 2,
         requiredSkill = 1,
-        statBonus = {attack = 3}
+        statPercent = {attack = 15}
     },
     
     {
@@ -509,7 +538,7 @@ C1Data.skills = {
         vfx = "slash",
         manaCost = 8,
         description = "Hits all enemies, may cause bleeding",
-        requiredLevel = 4,
+        requiredLevel = 10,
         skillCost = 4,
         requiredSkill = 2,
         damageMultiplier = 1.2,
@@ -532,7 +561,7 @@ C1Data.skills = {
         vfxTint = {245, 125, 74},
         manaCost = 5,
         description = "Gain Strength for 3 turns",
-        requiredLevel = 3,
+        requiredLevel = 7,
         skillCost = 3,
         requiredSkill = 2,
         target = "self",
@@ -570,11 +599,11 @@ C1Data.skills = {
         spriteY = 2,
         type = "passive",
         manaCost = 0,
-        description = "Permanent +3 mATK",
-        requiredLevel = 2,
+        description = "Permanent +15% mATK",
+        requiredLevel = 4,
         skillCost = 2,
         requiredSkill = 4,
-        statBonus = {mAttack = 3}
+        statPercent = {mAttack = 15}
     },
     
     {
@@ -589,7 +618,7 @@ C1Data.skills = {
         vfx = "bolt",
         manaCost = 10,
         description = "Fast electric discharge",
-        requiredLevel = 4,
+        requiredLevel = 10,
         skillCost = 4,
         requiredSkill = 5,
         damageMultiplier = 1.8,
@@ -609,10 +638,10 @@ C1Data.skills = {
         vfx = "fire",
         manaCost = 12,
         description = "Burns all enemies, may set them on fire",
-        requiredLevel = 4,
-        skillCost = 4,
+        requiredLevel = 7,
+        skillCost = 3,
         requiredSkill = 5,
-        damageMultiplier = 1.0,
+        damageMultiplier = 1.2,
         damageType = "magical",
         target = "all",
         applyDebuff = "burn",
@@ -651,11 +680,11 @@ C1Data.skills = {
         spriteY = 1,
         type = "passive",
         manaCost = 0,
-        description = "Permanent +4 Dodge, +2 Speed",
-        requiredLevel = 2,
+        description = "Permanent +6 Dodge, +3 Speed",
+        requiredLevel = 4,
         skillCost = 2,
         requiredSkill = 9,
-        statBonus = {dodge = 4, speed = 2}
+        statBonus = {dodge = 6, speed = 3}
     },
 
     {
@@ -671,10 +700,10 @@ C1Data.skills = {
         vfxTint = {249, 194, 43},
         manaCost = 5,
         description = "Hit and steal gold from the enemy",
-        requiredLevel = 4,
+        requiredLevel = 10,
         skillCost = 4,
         requiredSkill = 10,
-        damageMultiplier = 1.1,
+        damageMultiplier = 1.5,
         damageType = "physical",
         stealGold = true
     },
@@ -692,10 +721,10 @@ C1Data.skills = {
         vfxTint = {145, 219, 105},
         manaCost = 6,
         description = "Poisoned cut, always poisons",
-        requiredLevel = 3,
+        requiredLevel = 7,
         skillCost = 3,
         requiredSkill = 10,
-        damageMultiplier = 1.0,
+        damageMultiplier = 1.3,
         damageType = "physical",
         applyDebuff = "poison"
     },
@@ -718,7 +747,7 @@ C1Data.skills = {
         requiredLevel = 1,
         skillCost = 1,
         requiredSkill = nil,
-        damageMultiplier = 1.0,
+        damageMultiplier = 1.2,
         damageType = "magical",
         applyDebuff = "freeze",
         debuffChance = 35
@@ -734,11 +763,11 @@ C1Data.skills = {
         spriteY = 3,
         type = "passive",
         manaCost = 0,
-        description = "Permanent +2 mana regen",
-        requiredLevel = 2,
+        description = "Permanent +4 mana regen",
+        requiredLevel = 4,
         skillCost = 2,
         requiredSkill = 13,
-        statBonus = {manaRegen = 2}
+        statBonus = {manaRegen = 4}
     },
 
     {
@@ -753,7 +782,7 @@ C1Data.skills = {
         vfx = "fog",
         manaCost = 8,
         description = "Confuses all enemies, no damage",
-        requiredLevel = 4,
+        requiredLevel = 10,
         skillCost = 4,
         requiredSkill = 14,
         target = "all",
@@ -773,7 +802,7 @@ C1Data.skills = {
         vfx = "fog",
         manaCost = 6,
         description = "Strips enemy buffs, may paralyze",
-        requiredLevel = 3,
+        requiredLevel = 7,
         skillCost = 3,
         requiredSkill = 14,
         dispel = true,
@@ -796,12 +825,12 @@ C1Data.skills = {
         type = "active",
         vfx = "heal",
         manaCost = 5,
-        description = "Heal 30% of your max HP",
+        description = "Heal 35% of your max HP",
         requiredLevel = 1,
         skillCost = 1,
         requiredSkill = nil,
         target = "self",
-        healPercent = 30
+        healPercent = 35
     },
 
     {
@@ -815,7 +844,7 @@ C1Data.skills = {
         type = "passive",
         manaCost = 0,
         description = "Hunger and sleep drop half as fast",
-        requiredLevel = 2,
+        requiredLevel = 4,
         skillCost = 2,
         requiredSkill = 17,
         perk = "iron_gut"
@@ -834,7 +863,7 @@ C1Data.skills = {
         vfxTint = {145, 219, 105},
         manaCost = 8,
         description = "Cure all ailments and gain Regen",
-        requiredLevel = 4,
+        requiredLevel = 10,
         skillCost = 4,
         requiredSkill = 18,
         target = "self",
@@ -854,7 +883,7 @@ C1Data.skills = {
         type = "passive",
         manaCost = 0,
         description = "Food and potions heal 50% more",
-        requiredLevel = 3,
+        requiredLevel = 7,
         skillCost = 3,
         requiredSkill = 18,
         perk = "forager"
@@ -875,8 +904,8 @@ C1Data.skills = {
         vfx = "smash",
         manaCost = 14,
         description = "Crushing blow x3, may paralyze",
-        requiredLevel = 6,
-        skillCost = 5,
+        requiredLevel = 15,
+        skillCost = 6,
         requiredSkill = 3,
         damageMultiplier = 3.0,
         damageType = "physical",
@@ -897,8 +926,8 @@ C1Data.skills = {
         vfxTint = {232, 59, 59},
         manaCost = 12,
         description = "Deadly strike, always critical",
-        requiredLevel = 6,
-        skillCost = 5,
+        requiredLevel = 15,
+        skillCost = 6,
         requiredSkill = 11,
         damageMultiplier = 2.0,
         damageType = "physical",
@@ -917,8 +946,8 @@ C1Data.skills = {
         vfx = "fire",
         manaCost = 18,
         description = "Burns and crushes all enemies",
-        requiredLevel = 6,
-        skillCost = 5,
+        requiredLevel = 15,
+        skillCost = 6,
         requiredSkill = 6,
         damageMultiplier = 2.0,
         damageType = "magical",
@@ -938,8 +967,8 @@ C1Data.skills = {
         vfx = "ice",
         manaCost = 14,
         description = "Freezes all enemies for 2 turns",
-        requiredLevel = 6,
-        skillCost = 5,
+        requiredLevel = 15,
+        skillCost = 6,
         requiredSkill = 15,
         target = "all",
         applyDebuff = "freeze",
@@ -959,8 +988,8 @@ C1Data.skills = {
         vfxTint = {249, 194, 43},
         manaCost = 16,
         description = "Full heal, cure all and gain Shield",
-        requiredLevel = 6,
-        skillCost = 5,
+        requiredLevel = 15,
+        skillCost = 6,
         requiredSkill = 19,
         target = "self",
         healPercent = 100,
@@ -1077,7 +1106,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 4,
+            strength = 3,
             agility = 8,
             dexterity = 6,
             intelligence = 0,
@@ -1215,7 +1244,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 6,
+            strength = 5,
             agility = 6,
             dexterity = 3,
             intelligence = 0,
@@ -1244,7 +1273,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 7,
+            strength = 6,
             agility = 6,
             dexterity = 4,
             intelligence = 0,
@@ -1272,7 +1301,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 6,
+            strength = 5,
             agility = 3,
             dexterity = 4,
             intelligence = 0,
@@ -1300,7 +1329,7 @@ C1Data.enemies = {
         mana = 10,
         maxMana = 10,
         stats = {
-            strength = 7,
+            strength = 6,
             agility = 4,
             dexterity = 5,
             intelligence = 3,
@@ -1418,7 +1447,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 7,
+            strength = 6,
             agility = 3,
             dexterity = 5,
             intelligence = 0,
@@ -1446,7 +1475,7 @@ C1Data.enemies = {
         mana = 10,
         maxMana = 10,
         stats = {
-            strength = 6,
+            strength = 5,
             agility = 4,
             dexterity = 5,
             intelligence = 3,
@@ -1698,7 +1727,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 8,
+            strength = 9,
             agility = 3,
             dexterity = 4,
             intelligence = 0,
@@ -1728,7 +1757,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 6,
+            strength = 7,
             agility = 7,
             dexterity = 6,
             intelligence = 0,
@@ -1758,7 +1787,7 @@ C1Data.enemies = {
         mana = 10,
         maxMana = 10,
         stats = {
-            strength = 11,
+            strength = 13,
             agility = 5,
             dexterity = 7,
             intelligence = 3,
@@ -1795,10 +1824,10 @@ C1Data.enemies = {
         mana = 20,
         maxMana = 20,
         stats = {
-            strength = 12,
+            strength = 14,
             agility = 4,
             dexterity = 8,
-            intelligence = 5,
+            intelligence = 6,
             vitality = 8
         },
         expReward = 110,
@@ -1832,10 +1861,10 @@ C1Data.enemies = {
         mana = 10,
         maxMana = 10,
         stats = {
-            strength = 10,
+            strength = 12,
             agility = 4,
             dexterity = 7,
-            intelligence = 4,
+            intelligence = 5,
             vitality = 6
         },
         expReward = 90,
@@ -2136,7 +2165,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 11,
+            strength = 10,
             agility = 5,
             dexterity = 7,
             intelligence = 0,
@@ -2166,7 +2195,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 11,
+            strength = 10,
             agility = 9,
             dexterity = 9,
             intelligence = 2,
@@ -2193,7 +2222,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 12,
+            strength = 11,
             agility = 11,
             dexterity = 10,
             intelligence = 2,
@@ -2221,7 +2250,7 @@ C1Data.enemies = {
         mana = 10,
         maxMana = 10,
         stats = {
-            strength = 12,
+            strength = 11,
             agility = 5,
             dexterity = 8,
             intelligence = 4,
@@ -2249,7 +2278,7 @@ C1Data.enemies = {
         mana = 10,
         maxMana = 10,
         stats = {
-            strength = 13,
+            strength = 12,
             agility = 8,
             dexterity = 10,
             intelligence = 3,
@@ -2281,10 +2310,10 @@ C1Data.enemies = {
         mana = 30,
         maxMana = 30,
         stats = {
-            strength = 6,
+            strength = 5,
             agility = 10,
             dexterity = 9,
-            intelligence = 12,
+            intelligence = 11,
             vitality = 5
         },
         expReward = 34,
@@ -2311,10 +2340,10 @@ C1Data.enemies = {
         mana = 30,
         maxMana = 30,
         stats = {
-            strength = 15,
+            strength = 14,
             agility = 9,
             dexterity = 12,
-            intelligence = 10,
+            intelligence = 9,
             vitality = 11
         },
         expReward = 220,
@@ -2346,10 +2375,10 @@ C1Data.enemies = {
         mana = 20,
         maxMana = 20,
         stats = {
-            strength = 13,
+            strength = 12,
             agility = 8,
             dexterity = 10,
-            intelligence = 8,
+            intelligence = 7,
             vitality = 9
         },
         expReward = 170,
@@ -2380,7 +2409,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 13,
+            strength = 12,
             agility = 6,
             dexterity = 9,
             intelligence = 3,
@@ -2408,7 +2437,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 10,
+            strength = 9,
             agility = 13,
             dexterity = 11,
             intelligence = 2,
@@ -2434,7 +2463,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 14,
+            strength = 13,
             agility = 7,
             dexterity = 10,
             intelligence = 4,
@@ -2464,7 +2493,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 12,
+            strength = 11,
             agility = 5,
             dexterity = 8,
             intelligence = 2,
@@ -2493,10 +2522,10 @@ C1Data.enemies = {
         mana = 30,
         maxMana = 30,
         stats = {
-            strength = 6,
+            strength = 5,
             agility = 12,
             dexterity = 10,
-            intelligence = 13,
+            intelligence = 12,
             vitality = 6
         },
         expReward = 36,
@@ -2523,7 +2552,7 @@ C1Data.enemies = {
         mana = 0,
         maxMana = 0,
         stats = {
-            strength = 12,
+            strength = 11,
             agility = 9,
             dexterity = 10,
             intelligence = 4,
@@ -2551,10 +2580,10 @@ C1Data.enemies = {
         mana = 20,
         maxMana = 20,
         stats = {
-            strength = 14,
+            strength = 13,
             agility = 9,
             dexterity = 11,
-            intelligence = 8,
+            intelligence = 7,
             vitality = 11
         },
         expReward = 160,
@@ -2584,10 +2613,10 @@ C1Data.enemies = {
         mana = 30,
         maxMana = 30,
         stats = {
-            strength = 17,
+            strength = 16,
             agility = 10,
             dexterity = 13,
-            intelligence = 10,
+            intelligence = 9,
             vitality = 13
         },
         expReward = 280,
@@ -2619,10 +2648,10 @@ C1Data.enemies = {
         mana = 20,
         maxMana = 20,
         stats = {
-            strength = 15,
+            strength = 14,
             agility = 9,
             dexterity = 12,
-            intelligence = 9,
+            intelligence = 8,
             vitality = 11
         },
         expReward = 220,
@@ -3200,6 +3229,359 @@ C1Data.enemies = {
             charge = {chance = 15, power = 1.6, name = "Midnight", text = "Sorrel crosses her blades like clock hands at twelve..."},
             phase2 = {below = 0.5, buffs = {"strength"}, text = "Sorrel staggers at a tick, then comes on again."}
         }
+    },
+    {
+        id = 74,
+        name = "Frost wolf",
+        spriteRow = 0,
+        spriteCol = 6,             -- Mist wolf's sprite, snow white
+        level = 21,
+        health = 82,
+        maxHealth = 82,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 15,
+            agility = 18,
+            dexterity = 15,
+            intelligence = 4,
+            vitality = 13
+        },
+        expReward = 62,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Frost pelt", chance = 40},
+            {name = "Health Potion", chance = 15}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Frost fang",
+        onHit = {status = "freeze", chance = 15, duration = 1},
+        immunity = {"freeze"},
+        tint = {215, 235, 255}
+    },
+    {
+        id = 75,
+        name = "Frozen knight",
+        spriteRow = 3,
+        spriteCol = 14,            -- Order ghost's sprite, ice blue: the Order's last march
+        level = 22,
+        health = 100,
+        maxHealth = 100,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 16,
+            agility = 10,
+            dexterity = 14,
+            intelligence = 5,
+            vitality = 17
+        },
+        expReward = 66,
+        goldReward = 10,
+        itemDrops = {
+            {name = "Order badge", chance = 40},
+            {name = "Steel ingot", chance = 15}
+        },
+        aiPattern = "balanced",
+        attackName = "Frozen sword",
+        onHit = {status = "freeze", chance = 15, duration = 1},
+        immunity = {"freeze", "poison", "bleeding"},
+        tint = {150, 200, 255},
+        abilities = {
+            buff = {status = "shield", turns = 3, chance = 20}
+        }
+    },
+    {
+        id = 76,
+        name = "Ice golem",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 8,             -- Chapter 9 guardian of the Rimeglass caves (own sprite)
+        level = 23,
+        health = 190,
+        maxHealth = 190,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 19,
+            agility = 6,
+            dexterity = 12,
+            intelligence = 3,
+            vitality = 22
+        },
+        expReward = 200,
+        goldReward = 70,
+        itemDrops = {
+            {name = "Health Potion", chance = 40},
+            {name = "Diamond", chance = 15}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Glacier fist",
+        onHit = {status = "freeze", chance = 25, duration = 1},
+        immunity = {"freeze", "poison", "bleeding"},
+        -- Guardian: crushes, grows a crust of ice, then splits
+        abilities = {
+            charge = {chance = 20, power = 1.8, name = "Avalanche", text = "The golem raises both fists. The ceiling creaks..."},
+            buff = {status = "shield", turns = 3, chance = 20},
+            phase2 = {below = 0.4, buffs = {"strength"}, text = "The golem cracks. Inside, blue light. It roars."}
+        }
+    },
+    {
+        id = 77,
+        name = "Salamander",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 10,            -- Chapter 9 fire lizard of the Ember Fields (own sprite)
+        level = 22,
+        health = 88,
+        maxHealth = 88,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 14,
+            agility = 17,
+            dexterity = 16,
+            intelligence = 9,
+            vitality = 13
+        },
+        expReward = 64,
+        goldReward = 9,
+        itemDrops = {
+            {name = "Salamander scale", chance = 45},
+            {name = "Ember salve", chance = 10}
+        },
+        aiPattern = "balanced",
+        attackName = "Searing bite",
+        magicName = "Fire spit",
+        onHit = {status = "burn", chance = 25, duration = 2},
+        immunity = {"burn"}
+    },
+    {
+        id = 78,
+        name = "Ember wisp",
+        spriteRow = 1,
+        spriteCol = 6,             -- Bog wisp's sprite, glowing ember
+        level = 22,
+        health = 64,
+        maxHealth = 64,
+        mana = 34,
+        maxMana = 34,
+        stats = {
+            strength = 9,
+            agility = 16,
+            dexterity = 14,
+            intelligence = 15,
+            vitality = 10
+        },
+        expReward = 60,
+        goldReward = 8,
+        itemDrops = {
+            {name = "Mana Potion", chance = 20},
+            {name = "Spirit tonic", chance = 8}
+        },
+        aiPattern = "balanced",
+        attackName = "Cinder touch",
+        magicName = "Ash flare",
+        onHit = {status = "burn", chance = 20, duration = 2},
+        immunity = {"burn", "poison", "bleeding"},
+        tint = {255, 150, 70}
+    },
+    {
+        id = 79,
+        name = "Unwound stoker",
+        spriteRow = 2,
+        spriteCol = 6,             -- Unwound thief's sprite, soot and ember
+        level = 22,
+        health = 92,
+        maxHealth = 92,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 16,
+            agility = 12,
+            dexterity = 14,
+            intelligence = 5,
+            vitality = 15
+        },
+        expReward = 66,
+        goldReward = 20,
+        itemDrops = {
+            {name = "Steel ingot", chance = 20},
+            {name = "Lockpick", chance = 20}
+        },
+        aiPattern = "balanced",
+        attackName = "Hot poker",
+        onHit = {status = "burn", chance = 20, duration = 2},
+        tint = {200, 110, 80}
+    },
+    {
+        id = 80,
+        name = "Obsidian Smith",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 12,            -- Chapter 9 mid boss: the masks' smith at the volcano forge (own sprite)
+        level = 24,
+        health = 240,
+        maxHealth = 240,
+        mana = 20,
+        maxMana = 20,
+        stats = {
+            strength = 20,
+            agility = 9,
+            dexterity = 15,
+            intelligence = 7,
+            vitality = 20
+        },
+        expReward = 300,
+        goldReward = 110,
+        itemDrops = {
+            {name = "Steel ingot", chance = 60},
+            {name = "Salamander scale", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Black hammer",
+        onHit = {status = "burn", chance = 25, duration = 2},
+        immunity = {"burn", "poison"},
+        -- Mid boss: calls stokers, pours molten glass and tempers its own skin
+        abilities = {
+            summon = {id = 79, chance = 25, uses = 2, text = "The smith bangs the anvil. A stoker runs in with a poker."},
+            charge = {chance = 20, power = 1.9, name = "Molten pour", text = "The smith lifts a crucible of black glass..."},
+            buff = {status = "shield", turns = 3, chance = 15}
+        }
+    },
+    {
+        id = 82,
+        name = "Brass Colossus",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 14,            -- Final boss: the Heart of Ash's guardian, full strength (own sprite)
+        level = 26,
+        health = 320,
+        maxHealth = 320,
+        mana = 40,
+        maxMana = 40,
+        stats = {
+            strength = 23,
+            agility = 10,
+            dexterity = 17,
+            intelligence = 11,
+            vitality = 22
+        },
+        expReward = 500,
+        goldReward = 200,
+        itemDrops = {
+            {name = "Health Potion", chance = 60},
+            {name = "Diamond", chance = 40}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Piston fist",
+        magicName = "Ash wind",
+        onHit = {status = "burn", chance = 25, duration = 2},
+        immunity = {"poison", "bleeding", "freeze"},
+        -- Final boss: vents, calls hounds, stamps and, at half health, opens its furnace
+        abilities = {
+            heal = {below = 0.3, amount = 0.15, uses = 1, text = "The Colossus draws heat from the Heart. Its plates glow."},
+            summon = {id = 85, chance = 20, uses = 2, text = "A hatch opens in its chest. A cinder hound leaps out."},
+            charge = {chance = 20, power = 2.0, name = "Furnace stamp", text = "The Colossus lifts one huge foot. The floor glows..."},
+            phase2 = {below = 0.5, buffs = {"strength", "haste"}, text = "Its chest opens. A furnace roars inside. It moves faster."}
+        }
+    },
+    {
+        id = 83,
+        name = "Brass Colossus",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 0,
+        spriteCol = 14,            -- Same Colossus, weakened (allies came to help)
+        level = 26,
+        health = 230,
+        maxHealth = 230,
+        mana = 30,
+        maxMana = 30,
+        stats = {
+            strength = 20,
+            agility = 8,
+            dexterity = 15,
+            intelligence = 10,
+            vitality = 18
+        },
+        expReward = 420,
+        goldReward = 170,
+        itemDrops = {
+            {name = "Health Potion", chance = 50},
+            {name = "Diamond", chance = 30}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Piston fist",
+        magicName = "Ash wind",
+        onHit = {status = "burn", chance = 20, duration = 2},
+        immunity = {"poison", "bleeding", "freeze"},
+        -- Weakened variant: your allies jammed its gears
+        abilities = {
+            charge = {chance = 15, power = 1.7, name = "Furnace stamp", text = "The Colossus lifts one huge foot. The floor glows..."},
+            phase2 = {below = 0.5, buffs = {"strength"}, text = "Its chest opens, coughing smoke. It limps on."}
+        }
+    },
+    {
+        id = 84,
+        name = "Vell",
+        sheet = 2,                 -- drawn from C1Enemies2.png
+        spriteRow = 1,
+        spriteCol = 0,             -- Final boss companion: the Clockmaker herself (own sprite)
+        level = 25,
+        health = 140,
+        maxHealth = 140,
+        mana = 60,
+        maxMana = 60,
+        stats = {
+            strength = 11,
+            agility = 15,
+            dexterity = 18,
+            intelligence = 19,
+            vitality = 12
+        },
+        expReward = 300,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Mana Potion", chance = 50}
+        },
+        aiPattern = "smart_aggressive",
+        attackName = "Winding key",
+        magicName = "Rewind",
+        onHit = {status = "confusion", chance = 20, duration = 2},
+        immunity = {"poison"},
+        -- Vell fights beside her Colossus: she rewinds her own wounds once
+        abilities = {
+            heal = {below = 0.4, amount = 0.25, uses = 1, text = "Vell turns her key backwards. Her wounds unhappen."},
+            buff = {status = "haste", turns = 3, chance = 15}
+        }
+    },
+    {
+        id = 85,
+        name = "Cinder hound",
+        spriteRow = 0,
+        spriteCol = 4,             -- Brass hound's sprite, red hot
+        level = 23,
+        health = 70,
+        maxHealth = 70,
+        mana = 0,
+        maxMana = 0,
+        stats = {
+            strength = 16,
+            agility = 17,
+            dexterity = 15,
+            intelligence = 4,
+            vitality = 12
+        },
+        expReward = 40,
+        goldReward = 0,
+        itemDrops = {
+            {name = "Steel ingot", chance = 10}
+        },
+        aiPattern = "basic_physical",
+        attackName = "Hot jaws",
+        onHit = {status = "burn", chance = 20, duration = 2},
+        immunity = {"burn", "poison", "bleeding"},
+        tint = {255, 120, 60}
     }
 }
 
@@ -3239,6 +3621,8 @@ C1Data.forge = {
         ["Steel helmet"] = "steel", ["Steel Chestplate"] = "steel", ["Steel boots"] = "steel",
         ["Warden sabatons"] = "steel", ["Warden helm"] = "steel", ["Brass cuirass"] = "steel",
         ["Clockhand"] = "steel", ["Winder's maul"] = "steel", ["Clockwork mail"] = "steel",
+        ["Ashbrand"] = "steel", ["Obsidian glaive"] = "steel", ["Cinder helm"] = "steel", ["Cinder plate"] = "steel",
+        ["Cinder greaves"] = "steel",
         -- Leather
         ["Leather cap"] = "leather", ["Leather coif"] = "leather", ["Leather shirt"] = "leather",
         ["Leather sandals"] = "leather", ["Leather boots"] = "leather", ["Crabshell mail"] = "leather",
@@ -3646,6 +4030,73 @@ C1Data.npcs = {
         gold = 0,
         sellRate = 0,
         stock = {}
+    },
+
+    -- Chapter 9, the trapper of Frostfang Pass: shop, a fire and the wolves
+    hesk = {
+        name = "Hesk",
+        spriteCol = 6, spriteRow = 2,
+        gold = 260,
+        sellRate = 0.35,
+        slots = 5,
+        stock = {
+            {item = "Health Potion", price = 26, weight = 20},
+            {item = "Hot cider", price = 18, weight = 15},
+            {item = "Pilgrim bread", price = 12, weight = 15},
+            {item = "Mutton stew", price = 16},
+            {item = "Fur boots", price = 70},
+            {item = "Fur hood", price = 60},
+            {item = "Frost pelt", price = 30, weight = 5},
+            {item = "Fur cloak", price = 45, fixed = true},
+            {item = "Lantern", price = 30, fixed = true},
+            {item = "Lockpick", price = 11, fixed = true}
+        }
+    },
+
+    -- Chapter 9, the keeper of the bathhouse at the Steam Vents: shop, bed and games
+    yrsa = {
+        name = "Yrsa",
+        spriteCol = 8, spriteRow = 2,
+        gold = 300,
+        sellRate = 0.3,
+        slots = 6,
+        stock = {
+            {item = "Health Potion", price = 25, weight = 20},
+            {item = "Mana Potion", price = 33, weight = 15},
+            {item = "Vent egg", price = 15, weight = 20},
+            {item = "Ember salve", price = 38, weight = 15},
+            {item = "Spirit tonic", price = 48},
+            {item = "Lion's draught", price = 58},
+            {item = "Yellow Potion", price = 45},
+            {item = "Red herb", price = 6},
+            {item = "Respirator", price = 40, fixed = true},
+            {item = "Mortar", price = 20, fixed = true},
+            {item = "Glass jar", price = 4, fixed = true},
+            {item = "Cooking pot", price = 18, fixed = true}
+        }
+    },
+
+    -- Chapter 9, the old smith at the Steam Vents: forges, sets gems and sells his work
+    brask = {
+        name = "Brask",
+        spriteCol = 10, spriteRow = 2,
+        gold = 340,
+        sellRate = 0.35,
+        slots = 5,
+        stock = {
+            {item = "Obsidian glaive", price = 370},
+            {item = "Cinder helm", price = 235},
+            {item = "Cinder greaves", price = 245},
+            {item = "Winder's maul", price = 280},
+            {item = "Rime axe", price = 300},
+            {item = "Steel ingot", price = 55, weight = 15},
+            {item = "Salamander scale", price = 30, weight = 10},
+            {item = "Ruby", price = 65},
+            {item = "Diamond", price = 120},
+            {item = "Anvil", price = 50, fixed = true},
+            {item = "Jeweler's kit", price = 45, fixed = true},
+            {item = "Lockpick", price = 11, fixed = true}
+        }
     }
 }
 
@@ -3664,6 +4115,8 @@ C1Data.sets = {
         bonus = {[2] = {"COOL"}, [3] = {"IMMUNE burn", "2 STR"}}},
     warden = {name = "Warden set", pieces = {"Warden helm", "Warden plate", "Warden sabatons"},
         bonus = {[2] = {"RESIST paralyze", "2 MDEF"}, [3] = {"IMMUNE paralyze", "IMMUNE confusion", "LIGHT", "1 STR"}}},
+    cinder = {name = "Cinder set", pieces = {"Cinder helm", "Cinder plate", "Cinder greaves"},
+        bonus = {[2] = {"COOL", "1 STR"}, [3] = {"IMMUNE burn", "RESIST freeze", "2 VIT"}}},
 }
 
 C1Data.gems = {
@@ -3685,6 +4138,8 @@ C1Data.fishing = {
         {id = "cavelake", name = "Flooded shaft", fish = {"Cave fish", "Glowfin", "Blind gar"}, junk = {{"Old boot", 1}}},
         {id = "docks", name = "Saltmere docks", fish = {"Herring", "Eel", "Sturgeon"},
             junk = {{"Crab shell", 3}, {"Sea pearl", 0.6}, {"Old boot", 2}}},
+        {id = "icehole", name = "Mirror Lake", fish = {"Ice char", "Glass perch", "Lake king"},
+            junk = {{"Order badge", 1}, {"Old boot", 1}}},
     },
     fish = {
         ["Trout"] = {weight = 5, size = {20, 45}, speed = 20, rest = {0.5, 1.3}},
@@ -3696,11 +4151,15 @@ C1Data.fishing = {
         ["Herring"] = {weight = 6, size = {18, 32}, speed = 24, rest = {0.4, 1.1}},
         ["Eel"] = {weight = 3, size = {40, 90}, speed = 30, rest = {0.3, 0.9}},
         ["Sturgeon"] = {weight = 1, size = {90, 200}, speed = 36, rest = {0.2, 0.7}},
+        ["Ice char"] = {weight = 5, size = {20, 50}, speed = 26, rest = {0.4, 1.1}},
+        ["Glass perch"] = {weight = 3, size = {15, 35}, speed = 32, rest = {0.3, 0.9}},
+        ["Lake king"] = {weight = 1, size = {100, 220}, speed = 40, rest = {0.2, 0.6}},
     },
     junk = {
         ["Old boot"] = {speed = 10, rest = {0.8, 1.6}},
         ["Crab shell"] = {speed = 14, rest = {0.6, 1.3}},
         ["Sea pearl"] = {speed = 38, rest = {0.2, 0.6}},
+        ["Order badge"] = {speed = 12, rest = {0.7, 1.4}},
     },
 }
 
@@ -3739,6 +4198,12 @@ C1Data.loot = {
     bell_chest = {gold = {170, 260}, rolls = 3,
         always = {{"Spire cog", 1}},
         items = {{item = "Diamond", weight = 1}, {item = "Emerald", weight = 2}, {item = "Spirit tonic", weight = 2}, {item = "Silver ingot", weight = 2}, {item = "Lion's draught", weight = 2}}},
+    rime_chest = {gold = {190, 280}, rolls = 3,
+        always = {{"Hot cider", 1}},
+        items = {{item = "Diamond", weight = 1.5}, {item = "Gold ingot", weight = 3}, {item = "Sapphire", weight = 2}, {item = "Lockpick", weight = 3, qty = {1, 3}}, {item = "Spirit tonic", weight = 2}}},
+    forge_chest = {gold = {210, 300}, rolls = 3,
+        always = {{"Cinder plate", 1}, {"Salamander scale", 1}},
+        items = {{item = "Diamond", weight = 1.5}, {item = "Ruby", weight = 3}, {item = "Steel ingot", weight = 3, qty = {1, 2}}, {item = "Ember salve", weight = 2}, {item = "Lion's draught", weight = 2}}},
 }
 
 -- BOUNTY BOARDS (Bounty.lua): up to 3 notices each; hunts (enemy) and deliveries (item, from
@@ -3768,6 +4233,11 @@ C1Data.bounties = {
         {id = "b_livegear", enemy = "Living gear", count = 4, gold = 150, exp = 75},
         {id = "b_rimecrow", enemy = "Rime crow", count = 3, gold = 140, exp = 70},
         {id = "b_cog", item = "Spire cog", count = 3, gold = 130, exp = 65},  -- living gears, wardens
+    }},
+    north = {title = "Bathhouse wall", list = {
+        {id = "b_frostwolf", enemy = "Frost wolf", count = 4, gold = 170, exp = 85},
+        {id = "b_salamander", enemy = "Salamander", count = 3, gold = 180, exp = 90},
+        {id = "b_scale", item = "Salamander scale", count = 3, gold = 160, exp = 80},  -- salamanders
     }},
 }
 

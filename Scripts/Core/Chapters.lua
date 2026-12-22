@@ -326,6 +326,7 @@ end
 --   ifFlag / ifNotFlag = "name"        story flag set (or not) with setFlag
 --   ifItem = "item", ifCount = N       carry at least N (1 by default) in the inventory
 --   ifGold = N                         carry at least N gold
+--   ifFlags = {"a", "b", ...}, atLeast = N   at least N of those flags set (all of them without atLeast)
 -- Used by decision options and "branch" events.
 function Chapters:CheckCondition(cond, player, gameState)
     local flags = gameState.flags or {}
@@ -333,6 +334,13 @@ function Chapters:CheckCondition(cond, player, gameState)
     if cond.ifNotFlag and flags[cond.ifNotFlag] then return false end
     if cond.ifItem and ((player.inventory or {})[cond.ifItem] or 0) < (cond.ifCount or 1) then return false end
     if cond.ifGold and (player.gold or 0) < cond.ifGold then return false end
+    if cond.ifFlags then
+        local count = 0
+        for _, flag in ipairs(cond.ifFlags) do
+            if flags[flag] then count = count + 1 end
+        end
+        if count < (cond.atLeast or #cond.ifFlags) then return false end
+    end
     return true
 end
 
@@ -993,6 +1001,19 @@ end
 
 function Chapters:HandleChapterEnd(event, player, gameState, log, logIcons, Utils)
     Utils:AddLogEntry(log, logIcons, 3, 0, event.text)
+
+    -- The game's ending (event.ending = its name, event.endingKind = "bad" | "normal" | "good"):
+    -- GameController shows the ending card and the credits (HandleEnding, EndingUI)
+    if event.ending then
+        Utils:AddLogEntry(log, logIcons, 3, 0, "THE END")
+        Sound:Jingle("chapter")
+        gameState.waitingForInput = false
+        gameState.nextEvent = nil
+        gameState.chapterComplete = true
+        gameState.ending = {title = event.ending, kind = event.endingKind or "normal"}
+        return {type = "chapter_end"}
+    end
+
     Utils:AddLogEntry(log, logIcons, 3, 0, Lang:F("End of Chapter %s", player.chapter))
     Sound:Jingle("chapter")
 

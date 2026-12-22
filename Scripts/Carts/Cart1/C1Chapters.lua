@@ -9366,6 +9366,2115 @@ do
     table.sort(ids)
 end
 
+---------------------------------------------------------------------------
+-- CHAPTER 9: "The Shattered North"  (CONTAINS SPOILERS: see also docs/WORLD.md)
+--
+-- The last chapter. Entered through chapter 8's chapter_end (99 -> startEvent 0).
+-- Zoom map "north" (C1Map, sheet mapUnder col 1), background northBG, interiors per place
+-- (caveBG, lanternBG, heartBG), music per place and for the boss (music.bosses.colossus) in C1Main.
+-- Story: Vell has fled north with the seals to Mount Cinder, where the Heart of Ash lies. West is
+-- ice (Rimeglass Caves, Mirror Lake, where the Order's last march froze), east is fire (the
+-- Obsidian Forge, the Ember Fields) and in between the warm hamlet of the Steam Vents. Two ways
+-- into the mountain: the black bridge behind the Obsidian Smith, or freezing the lava river with
+-- the golem's Rimeglass heart. Inside: allies from the whole journey, Vell and the Brass Colossus.
+-- Then the last choice and one of three endings, with an epilogue that reads the whole journey.
+--
+-- ENDINGS (chapter_end with ending/endingKind; GameController shows EndingUI and the credits):
+--   good   "The Turning"        Forgive her: needs vell_heard (music box, drawing or vell_doubt)
+--                                and at least 5 MERCY flags; otherwise she refuses (forgive_failed)
+--   normal "The Stopped Clocks" Break the Heart
+--   bad    "Ashen Dawn"         Strike her down
+--   MERCY: wren_peace harrow_peace miners_freed mourner_peace nim_saved tam_saved marrow_peace
+--          isolde_peace tobin_saved lion_peace pilgrims_done spared_sallow blessed captain_memory
+--          trial_mercy march_rest vell_trail
+--   ALLIES (2+ of them weaken the Colossus): march_rest spared_sallow squire_told hesk_done
+-- The epilogue has no decisions, so the save stays at decision 136.
+--
+-- Flags:
+--   north_arrived                               arrival (starts "Mount Cinder")
+--   met_hesk / met_rime / met_lake / met_vents / met_yrsa / met_brask / met_obsidian / met_ember
+--   knows_rime / golem_down / river_frozen      the lava river (Rimeglass heart)
+--   smith_down / cinder_road                    the black bridge (reveal cinder)
+--   wolf_quest -> hesk_done                     quest "Hesk's wolves" (3 Frost pelt)
+--   march_quest -> march_rest                   quest "The last march" (3 Order badge)
+--   hammer_quest -> brask_done                  quest "Brask's hammer" (Brask's hammer)
+--   brask_trust                                 Brask forges up to +3 (any older trust or the quest)
+--   trail_quest -> trail_caves + trail_vents + trail_ember -> vell_trail   quest "Vell's trail"
+--   lake_seen / read_forge / chest_c9a / chest_c9b
+--   vell_heard / vell_told / forgive_failed     the last scene
+--   colossus_down                               quest "Mount Cinder"
+--   ending_good / ending_normal / ending_bad
+--
+-- Event graph (ids). [cond] = the option only shows if met.
+-- FROSTFANG PASS (cold): 0 -> 1 -> 2 -> 3 -> 4 {Hesk's camp: 10 | Scavenger: 6 | Search: 180
+--   | Rimeglass Caves: 20 | Mirror Lake: 30 | Steam Vents: 40}
+--   10 branch [met_hesk: 12 | 11 -> 19 -> 12]  12 {Trade: 150 | Talk: 13 | Rest: 14 | Back: 4}
+--   13 {The north: 151 -> 156 knows_rime | The wolves: 152 branch [wolf_quest: 157 (3 pelts:
+--      158 -> 155 | 159) | 154] | The woman: 153}
+-- RIMEGLASS CAVES (dark): 20 branch [met_rime: 22 | 21 -> 23 -> 22]
+--   22 {The ice giant: 24 -> fight 100 (boss) -> 26 (Rimeglass heart) -> 27 [knows_rime: 28 | 29]
+--      | A frozen camp: 25 -> 115 -> 260 trail | Ice chest: 213 | Search: 181 | Pass: 4 | Vents: 40}
+-- MIRROR LAKE (cold): 30 branch [met_lake: 32 | 31 -> 33 -> fight 101 -> 32]
+--   32 {Look into the ice: 34 [captain_memory: 36 -> 38 | 37] | The knight: 35 branch
+--      [march_quest: 39 (3 badges: 119 -> 113 | 114) | 117 -> 118] | Ice fishing: 220 | Search: 182}
+-- STEAM VENTS: 40 branch [met_vents: 42 | 41 -> 43 -> 42]
+--   42 {The bathhouse: 44 | Brask's forge: 50 | Notice wall: 210 | Obsidian Forge: 60
+--      | Ember Fields: 70 | West, the ice: 45 {20 | 30 | 4}}
+--   44 branch [met_yrsa: 47 | 46] 47 {Trade: 160 | Talk: 161 {The woman: 163 -> 166 -> 264 trail
+--      | The mountain: 164 | The masks: 165} | Rest: 162 [hesk_done: 169 | 171 pay 167] -> 168
+--      | Games: 215 {200 | 212 | 216 | 217}}
+--   50 branch [met_brask: 52 | 51 -> 53 -> 54/56/57/58/59 (any trust: 55 brask_trust) -> 52]
+--   52 {Forge: 172 [brask_trust: 177 +3 | 176 +2] | Trade: 173 | Set a gem: 174 | Talk: 175
+--      {The hammer: 178 [hammer_quest: 186 (hammer: 189 -> 191 | 190) | 187 -> 188] | The forge: 179
+--      | The Order: 185 -> 192}}
+-- OBSIDIAN FORGE (heat): 60 branch [met_obsidian: 62 | 61 -> 63 -> fight 104 -> 64 -> 62]
+--   62 {The smith: 65 -> fight 105 (boss) -> 68 (Brask's hammer) -> 69 (reveal cinder)
+--      | The cooling vats: 66 -> 121 | Forge chest: 214 | Search: 183
+--      | The black bridge [smith_down]: 67 {Cross: 81 | Not yet: 62}}
+-- EMBER FIELDS (poison): 70 branch [met_ember: 72 | 71 -> 73 -> fight 108 -> 72]
+--   72 {The lava river: 74 [river_frozen: 79 | 76 (Rimeglass heart: 77 -> 112 -> fight 106 -> 79
+--      | 78)] 79 {Go in: 81 | Not yet: 72} | A burnt satchel: 75 -> 111 -> 110 -> 268 trail | Search: 184}
+-- TRAIL: 260/264/268 branch trail_caves -> trail_vents -> trail_ember -> 263/267/271 (vell_trail)
+-- MOUNT CINDER: 81 -> 82 -> 83 [march_rest: 84] -> 85 [spared_sallow: 86] -> 87 [squire_told: 88]
+--   -> 89 [hesk_done: 90] -> 91 -> 92 -> 93 -> 94 [vell_doubt: 95 | 96 {Play the music box: 97
+--   | Show the drawing: 98 | Draw your sword: 99}] -> 120 [vell_heard: 125 -> 127 | 126 -> 128]
+--   127 [ALLIES 2+: 129 -> fight 109 | fight 107]   128 [ALLIES 2+: 130 -> fight 102 | fight 103]
+--   -> 131 (colossus_down) -> 132 -> 133 -> 134 -> 135 -> 136 {Talk to her: 138 -> 139 -> 136
+--   | Forgive her [vell_heard]: 137 [MERCY 5+: 140 good | 141 -> 142 -> 136] | Break the Heart: 240
+--   | Strike her down: 250}
+--   good 140 -> 143 -> 144 [has_box: 145 | 146] -> 147 .. 149 -> 230 .. 234 -> 300
+--   normal 240 .. 246 -> 300      bad 250 .. 256 -> 400
+-- EPILOGUE 300 .. 355 (good / normal, one slide per region by flags) -> 353 or 355 end
+--   bad 400 .. 420 -> 420 end
+
+C1Chapters.CHAPTER_9 = {
+    id = 9,
+    name = "The Shattered North",
+
+    phases = {
+        [1] = {
+            name = "The Shattered North",
+            background = "northBG",
+            events = {}  -- filled below with every id in events
+        }
+    },
+
+    -- Places of the "north" map (C1Map) -> events
+    places = {
+        frostpass = {0, 1, 2, 3, 4, 6, 10, 11, 12, 13, 14, 19, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 180},
+        rimecaves = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 100, 115, 181, 213, 260, 261, 262, 263},
+        mirrorlake = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 101, 113, 114, 117, 118, 119, 182, 220},
+        steamvents = {40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 185, 186, 187, 188, 189, 190, 191, 192, 200, 210, 212, 215, 216, 217, 264, 265, 266, 267},
+        obsidian = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 104, 105, 121, 183, 214},
+        emberfields = {70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 106, 108, 110, 111, 112, 184, 268, 269, 270, 271},
+        cinder = {81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 102, 103, 107, 109, 120, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 230, 231, 232, 233, 234, 240, 241, 242, 243, 244, 245, 246, 250, 251, 252, 253, 254, 255, 256, 300, 303, 304, 305, 306, 307, 308, 309, 310, 312, 313, 314, 315, 316, 317, 318, 319, 321, 322, 323, 324, 325, 327, 328, 329, 330, 331, 332, 333, 334, 336, 337, 338, 339, 342, 343, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420},
+    },
+
+    -- Interiors: their own background (Chapters:GetBackground); the epilogue sets its own per event
+    backgrounds = {rimecaves = "caveBG", steamvents = "lanternBG", cinder = "heartBG"},
+
+    -- Fast travel from the map: place -> entry event (Mount Cinder has none: no way back)
+    hubs = {
+        frostpass = 4,
+        rimecaves = 20,
+        mirrorlake = 30,
+        steamvents = 40,
+        obsidian = 60,
+        emberfields = 70,
+    },
+
+    -- Zone hazards (Chapters.HAZARDS): the pass and the lake (WARM), the blue caves (LIGHT), the
+    -- volcano's forge (COOL) and the gas of the Ember Fields (FILTER). The Heart's hall has none.
+    hazards = {
+        frostpass = "cold",
+        rimecaves = "dark",
+        mirrorlake = "cold",
+        obsidian = "heat",
+        emberfields = "poison",
+    },
+
+    -- Journal (A on the map). Hints <= 2 lines of 31
+    quests = {
+        {
+            name = "Mount Cinder",
+            start = "north_arrived",
+            done = "colossus_down",
+            hints = {
+                { ifFlag = "cinder_road", text = "Cross the black bridge into Mount Cinder.", place = "obsidian" },
+                { ifFlag = "river_frozen", text = "Cross the frozen lava into Mount Cinder.", place = "emberfields" },
+                { ifFlag = "met_vents", text = "Find a way across the lava to Mount Cinder.", place = "obsidian" },
+                { text = "Follow Vell's tracks east to the Steam Vents.", place = "steamvents" }
+            },
+            doneText = "The Colossus fell. The rest is yours."
+        },
+        {
+            name = "Hesk's wolves",
+            start = "wolf_quest",
+            done = "hesk_done",
+            hints = {
+                { ifItem = "Frost pelt", ifCount = 3, text = "You have 3 pelts. Take them to Hesk.", place = "frostpass" },
+                { text = "Hunt frost wolves for 3 pelts.", place = "frostpass" }
+            },
+            doneText = "Hesk made you a warm mantle."
+        },
+        {
+            name = "The last march",
+            start = "march_quest",
+            done = "march_rest",
+            hints = {
+                { ifItem = "Order badge", ifCount = 3, text = "You have 3 badges. Go back to the lake.", place = "mirrorlake" },
+                { text = "Find 3 Order badges on the shore and in the caves.", place = "mirrorlake" }
+            },
+            doneText = "The Order marches with you."
+        },
+        {
+            name = "Brask's hammer",
+            start = "hammer_quest",
+            done = "brask_done",
+            hints = {
+                { ifItem = "Brask's hammer", text = "Take the hammer back to Brask.", place = "steamvents" },
+                { text = "The Obsidian Smith has Brask's hammer.", place = "obsidian" }
+            },
+            doneText = "Brask forged you the Ashbrand."
+        },
+        {
+            name = "Vell's trail",
+            start = "trail_quest",
+            done = "vell_trail",
+            hints = {
+                { ifNotFlag = "trail_caves", text = "Vell camped in the Rimeglass Caves.", place = "rimecaves" },
+                { ifNotFlag = "trail_vents", text = "Ask Yrsa about the woman in grey.", place = "steamvents" },
+                { text = "Vell crossed the Ember Fields.", place = "emberfields" }
+            },
+            doneText = "You know who Vell is now."
+        },
+    },
+
+    events = {
+        [0] = {
+            type = "dialogue",
+            setFlag = "north_arrived",
+            text = "The old pass climbs between two peaks like broken teeth. In the snow, the runners of Vell's sled.",
+            nextEvent = 1
+        },
+        [1] = {
+            type = "dialogue",
+            text = "Below lies the Shattered North: ice to the west, and in the east a black mountain breathing smoke.",
+            nextEvent = 2
+        },
+        [2] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger stamps the snow off his boots. 'Mount Cinder, sir. The Heart of Ash is in there.'",
+            nextEvent = 3
+        },
+        [3] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "'A trapper lives up here, Hesk. Mad as a goat, but nobody knows the ice better.'",
+            nextEvent = 4
+        },
+        [4] = {
+            type = "decision",
+            question = "Frostfang Pass. Wind and snow.",
+            options = {
+                { text = "Hesk's camp", nextEvent = 10 },
+                { text = "Scavenger", nextEvent = 6 },
+                { text = "Search the snow", nextEvent = 180 },
+                { text = "Rimeglass Caves", nextEvent = 20 },
+                { text = "Mirror Lake", nextEvent = 30 },
+                { text = "Steam Vents", nextEvent = 40 }
+            }
+        },
+        [6] = {
+            type = "shop",
+            npc = "scavenger",
+            trader = "scavenger",
+            text = "'Last shop this side of the world, sir. Mind the prices.'",
+            nextEvent = 4
+        },
+        [10] = {
+            type = "branch",
+            ifFlag = "met_hesk",
+            onTrue = 12,
+            onFalse = 11
+        },
+        [11] = {
+            type = "dialogue",
+            setFlag = "met_hesk",
+            text = "A hide tent in the lee of a rock, smoke curling from the top. A man in white furs points a spear at you.",
+            nextEvent = 19
+        },
+        [12] = {
+            type = "decision",
+            npc = "hesk",
+            question = "Hesk's camp. A small fire.",
+            options = {
+                { text = "Trade", nextEvent = 150 },
+                { text = "Talk", nextEvent = 13 },
+                { text = "Rest", nextEvent = 14 },
+                { text = "Back", nextEvent = 4 }
+            }
+        },
+        [13] = {
+            type = "decision",
+            npc = "hesk",
+            question = "'Ask. Then let me eat.'",
+            options = {
+                { text = "The north", nextEvent = 151 },
+                { text = "The wolves", nextEvent = 152, ifNotFlag = "hesk_done" },
+                { text = "The woman", nextEvent = 153 },
+                { text = "Never mind", nextEvent = 12 }
+            }
+        },
+        [14] = {
+            type = "rest",
+            npc = "hesk",
+            text = "'Sleep. The fire's free. The wolves aren't.' You sleep with your sword in your hand.",
+            nextEvent = 12
+        },
+        [19] = {
+            type = "dialogue",
+            npc = "hesk",
+            text = "'Hesk. You've a dead man's eyes, stranger. Sit anyway. The fire doesn't care.'",
+            nextEvent = 12
+        },
+        [150] = {
+            type = "shop",
+            npc = "hesk",
+            trader = "hesk",
+            text = "'Furs, food, and a lantern. Pay in silver or in pelts.'",
+            nextEvent = 12
+        },
+        [151] = {
+            type = "dialogue",
+            npc = "hesk",
+            text = "'West is ice: the caves, the lake. East is fire. In between, the Steam Vents. Warm. People.'",
+            nextEvent = 156
+        },
+        [152] = {
+            type = "branch",
+            ifFlag = "wolf_quest",
+            onTrue = 157,
+            onFalse = 154
+        },
+        [153] = {
+            type = "dialogue",
+            npc = "hesk",
+            setFlag = "trail_quest",
+            text = "'A woman with a sled came by. Grey hood. She paid me in silver and cried. Went east, to the vents.'",
+            nextEvent = 13
+        },
+        [154] = {
+            type = "dialogue",
+            npc = "hesk",
+            setFlag = "wolf_quest",
+            text = "'White wolves took my dogs. Three good dogs. Bring me three pelts and I'll make you something warm.'",
+            nextEvent = 13
+        },
+        [155] = {
+            type = "dialogue",
+            npc = "hesk",
+            text = "'There. Now you look like a man who'll live.' He laughs. 'Well. Something like it.'",
+            nextEvent = 13
+        },
+        [156] = {
+            type = "dialogue",
+            npc = "hesk",
+            setFlag = "knows_rime",
+            text = "'Cinder? A lava river guards it. The old knights froze a way across with ice from the caves.'",
+            nextEvent = 13
+        },
+        [157] = {
+            type = "branch",
+            ifItem = "Frost pelt",
+            ifCount = 3,
+            onTrue = 158,
+            onFalse = 159
+        },
+        [158] = {
+            type = "reward",
+            npc = "hesk",
+            setFlag = "hesk_done",
+            questDone = "Hesk's wolves",
+            removeItems = {{"Frost pelt", 3}},
+            items = {"Wolfskin mantle"},
+            exp = 120,
+            text = "Hesk scrapes the pelts all night. At dawn he throws a white mantle over your shoulders.",
+            nextEvent = 155
+        },
+        [159] = {
+            type = "dialogue",
+            npc = "hesk",
+            text = "'Three pelts. The wolves hunt the pass and the lake shore.'",
+            nextEvent = 13
+        },
+        [180] = {
+            type = "explore",
+            chance = 50,
+            text = "You dig along the pass.",
+            enemies = {
+                { ids = {74}, weight = 3 },
+                { ids = {74, 74}, weight = 1 },
+                { ids = {67, 67}, weight = 1 }
+            },
+            finds = {
+                { items = {"Frost pelt"}, text = "A wolf that lost a fight. Its pelt is still good.", weight = 2 },
+                { items = {"Hot cider"}, text = "A flask of cider in a dead man's pack. Still warm, somehow.", weight = 1 },
+                { gold = 30, text = "A purse frozen into the ice.", weight = 1 },
+                { text = "Snow, wind and wolf tracks.", weight = 2 }
+            },
+            nextEvent = 4
+        },
+        [20] = {
+            type = "branch",
+            ifFlag = "met_rime",
+            onTrue = 22,
+            onFalse = 21
+        },
+        [21] = {
+            type = "dialogue",
+            setFlag = "met_rime",
+            text = "Caves of blue ice that glows from deep inside. Your breath freezes into needles as it leaves you.",
+            nextEvent = 23
+        },
+        [22] = {
+            type = "decision",
+            question = "Rimeglass Caves. Blue dark.",
+            options = {
+                { text = "The ice giant", nextEvent = 24, ifNotFlag = "golem_down" },
+                { text = "A frozen camp", nextEvent = 25, ifNotFlag = "trail_caves" },
+                { text = "Ice chest", nextEvent = 213, ifNotFlag = "chest_c9a" },
+                { text = "Search the ice", nextEvent = 181 },
+                { text = "Frostfang Pass", nextEvent = 4 },
+                { text = "Steam Vents", nextEvent = 40 }
+            }
+        },
+        [23] = {
+            type = "dialogue",
+            text = "Far in, something huge sits in the ice, still as a statue. Around it, the floor is clean of frost.",
+            nextEvent = 22
+        },
+        [24] = {
+            type = "dialogue",
+            text = "The statue opens two blue eyes. Ice cracks off its shoulders as it stands. It guards something.",
+            nextEvent = 100
+        },
+        [25] = {
+            type = "dialogue",
+            setFlag = "trail_quest",
+            text = "A tent, frozen stiff. A cold stove, a broken sled runner, and a letter in a neat clockmaker's hand.",
+            nextEvent = 115
+        },
+        [26] = {
+            type = "reward",
+            setFlag = "golem_down",
+            items = {"Rimeglass heart"},
+            gold = 80,
+            exp = 160,
+            text = "The golem bursts into shards. In its chest: a heart of ice the size of a fist, that never melts.",
+            nextEvent = 27
+        },
+        [27] = {
+            type = "branch",
+            ifFlag = "knows_rime",
+            onTrue = 28,
+            onFalse = 29
+        },
+        [28] = {
+            type = "dialogue",
+            text = "Hesk's words come back to you: the knights froze the lava river with ice from these caves.",
+            nextEvent = 22
+        },
+        [29] = {
+            type = "dialogue",
+            text = "It burns your hand with cold. Fire would hate it.",
+            nextEvent = 22
+        },
+        [100] = {
+            type = "combat",
+            enemyIds = {76},
+            boss = true,
+            onVictory = 26,
+            onDefeat = "game_over",
+            onFlee = 22
+        },
+        [115] = {
+            type = "dialogue",
+            setFlag = "trail_caves",
+            text = "'Lisette. The cold here is like the night you left. I'm nearly there. Wait for me. Mama.'",
+            nextEvent = 260
+        },
+        [181] = {
+            type = "explore",
+            chance = 55,
+            text = "You feel your way through the blue tunnels.",
+            enemies = {
+                { ids = {74}, weight = 3 },
+                { ids = {74, 74}, weight = 1 },
+                { ids = {67, 67}, weight = 1 },
+                { ids = {75}, weight = 1 }
+            },
+            finds = {
+                { items = {"Sapphire"}, text = "A blue stone in the ice. Not ice: a sapphire.", weight = 1 },
+                { items = {"Order badge"}, text = "A knight's badge, frozen into the floor.", weight = 1 },
+                { gold = 32, text = "A frozen purse. The coins are old, with a lion on them.", weight = 1 },
+                { text = "Blue walls, and your own face in them.", weight = 2 }
+            },
+            nextEvent = 22
+        },
+        [213] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 6,
+            flag = "chest_c9a",
+            loot = "rime_chest",
+            title = "Ice chest",
+            text = "A knight's chest, frozen into the wall. The lock is a block of ice.",
+            nextEvent = 22
+        },
+        [260] = {
+            type = "branch",
+            ifFlag = "trail_caves",
+            onTrue = 261,
+            onFalse = 22
+        },
+        [261] = {
+            type = "branch",
+            ifFlag = "trail_vents",
+            onTrue = 262,
+            onFalse = 22
+        },
+        [262] = {
+            type = "branch",
+            ifFlag = "trail_ember",
+            onTrue = 263,
+            onFalse = 22
+        },
+        [263] = {
+            type = "reward",
+            setFlag = "vell_trail",
+            questDone = "Vell's trail",
+            exp = 140,
+            text = "Three traces of her. You know Vell now: not a monster. A mother who never stopped walking.",
+            nextEvent = 22
+        },
+        [30] = {
+            type = "branch",
+            ifFlag = "met_lake",
+            onTrue = 32,
+            onFalse = 31
+        },
+        [31] = {
+            type = "dialogue",
+            setFlag = "met_lake",
+            text = "A frozen lake, smooth as glass. Under the ice, a column of knights stands in the water, frozen mid-march.",
+            nextEvent = 33
+        },
+        [32] = {
+            type = "decision",
+            question = "Mirror Lake. The ice sings.",
+            options = {
+                { text = "Look into the ice", nextEvent = 34 },
+                { text = "The knight", nextEvent = 35, ifNotFlag = "march_rest" },
+                { text = "Ice fishing", nextEvent = 220, ifItem = "Fishing rod" },
+                { text = "Search the shore", nextEvent = 182 },
+                { text = "Frostfang Pass", nextEvent = 4 },
+                { text = "Steam Vents", nextEvent = 40 }
+            }
+        },
+        [33] = {
+            type = "dialogue",
+            text = "Their banners still fly under the ice: the Lion and the Gear. Then one of them breaks out, and draws.",
+            nextEvent = 101
+        },
+        [34] = {
+            type = "branch",
+            ifFlag = "captain_memory",
+            onTrue = 36,
+            onFalse = 37
+        },
+        [35] = {
+            type = "branch",
+            ifFlag = "march_quest",
+            onTrue = 39,
+            onFalse = 117
+        },
+        [36] = {
+            type = "dialogue",
+            text = "In the ice, a captain in a lion helm leads this march north. He has your face. It is your last march.",
+            nextEvent = 38
+        },
+        [37] = {
+            type = "dialogue",
+            text = "Your face looks back from the ice. Under it, deep down, a captain's helm. You don't know why it hurts.",
+            nextEvent = 32
+        },
+        [38] = {
+            type = "dialogue",
+            setFlag = "lake_seen",
+            text = "You remember now. The Order rode north to guard the Heart. The lake took them. Only you were carried home.",
+            nextEvent = 32
+        },
+        [39] = {
+            type = "branch",
+            ifItem = "Order badge",
+            ifCount = 3,
+            onTrue = 119,
+            onFalse = 114
+        },
+        [101] = {
+            type = "combat",
+            enemyIds = {75},
+            onVictory = 32,
+            onDefeat = "game_over",
+            onFlee = 4
+        },
+        [113] = {
+            type = "dialogue",
+            text = "'When you climb the mountain, captain, look behind you. The Order will be there.'",
+            nextEvent = 32
+        },
+        [114] = {
+            type = "dialogue",
+            text = "'Three badges, captain. The lost ones walk the shore, and the caves.'",
+            nextEvent = 32
+        },
+        [117] = {
+            type = "dialogue",
+            text = "A knight kneels by a hole in the ice, frost in his beard. 'Captain? We... never reached the mountain.'",
+            nextEvent = 118
+        },
+        [118] = {
+            type = "dialogue",
+            setFlag = "march_quest",
+            text = "'The others are lost in the cold. Bring me three of our badges. Then we march, one last time.'",
+            nextEvent = 32
+        },
+        [119] = {
+            type = "reward",
+            setFlag = "march_rest",
+            questDone = "The last march",
+            removeItems = {{"Order badge", 3}},
+            items = {"Order sigil"},
+            exp = 150,
+            text = "You lay the badges on the ice. The knight stands. Under the lake, a hundred frozen hands salute.",
+            nextEvent = 113
+        },
+        [182] = {
+            type = "explore",
+            chance = 55,
+            text = "You walk the shore of the frozen lake.",
+            enemies = {
+                { ids = {75}, weight = 3 },
+                { ids = {74, 74}, weight = 1 },
+                { ids = {75, 74}, weight = 1 }
+            },
+            finds = {
+                { items = {"Order badge"}, text = "A badge on a broken chain, half in the ice.", weight = 2 },
+                { items = {"Frost pelt"}, text = "A wolf, frozen where it lay. Its pelt is fine.", weight = 1 },
+                { gold = 30, text = "Silver in a fallen knight's purse.", weight = 1 },
+                { text = "Only the ice, singing to itself.", weight = 2 }
+            },
+            nextEvent = 32
+        },
+        [220] = {
+            type = "minigame",
+            game = "fishing",
+            spot = "icehole",
+            casts = 3,
+            text = "You cut a hole in the ice and drop a line. Something huge turns below.",
+            nextEvent = 32
+        },
+        [40] = {
+            type = "branch",
+            ifFlag = "met_vents",
+            onTrue = 42,
+            onFalse = 41
+        },
+        [41] = {
+            type = "dialogue",
+            setFlag = "met_vents",
+            text = "Between the ice and the fire, hot springs steam in a stone bowl. Huts of black rock. People!",
+            nextEvent = 43
+        },
+        [42] = {
+            type = "decision",
+            question = "The Steam Vents. Warm mist.",
+            options = {
+                { text = "The bathhouse", nextEvent = 44 },
+                { text = "Brask's forge", nextEvent = 50 },
+                { text = "Notice wall", nextEvent = 210 },
+                { text = "Obsidian Forge", nextEvent = 60 },
+                { text = "Ember Fields", nextEvent = 70 },
+                { text = "West, the ice", nextEvent = 45 }
+            }
+        },
+        [43] = {
+            type = "dialogue",
+            text = "Trappers, miners, runaways. Nobody asks who you are. Here, even the dead could get warm.",
+            nextEvent = 42
+        },
+        [44] = {
+            type = "branch",
+            ifFlag = "met_yrsa",
+            onTrue = 47,
+            onFalse = 46
+        },
+        [45] = {
+            type = "decision",
+            question = "West, the ice.",
+            options = {
+                { text = "Rimeglass Caves", nextEvent = 20 },
+                { text = "Mirror Lake", nextEvent = 30 },
+                { text = "Frostfang Pass", nextEvent = 4 },
+                { text = "Stay", nextEvent = 42 }
+            }
+        },
+        [46] = {
+            type = "dialogue",
+            npc = "yrsa",
+            setFlag = "met_yrsa",
+            text = "A long hut over a hot spring. A broad woman with arms like a smith hands you a towel. 'Yrsa. Boots off.'",
+            nextEvent = 47
+        },
+        [47] = {
+            type = "decision",
+            npc = "yrsa",
+            question = "Yrsa's bathhouse. Steam.",
+            options = {
+                { text = "Trade", nextEvent = 160 },
+                { text = "Talk", nextEvent = 161 },
+                { text = "Rest", nextEvent = 162 },
+                { text = "Games", nextEvent = 215 },
+                { text = "Back", nextEvent = 42 }
+            }
+        },
+        [50] = {
+            type = "branch",
+            ifFlag = "met_brask",
+            onTrue = 52,
+            onFalse = 51
+        },
+        [51] = {
+            type = "dialogue",
+            setFlag = "met_brask",
+            text = "A forge built over a steam vent. An old smith with one hand works the bellows with his foot.",
+            nextEvent = 53
+        },
+        [52] = {
+            type = "decision",
+            npc = "brask",
+            question = "Brask's forge. Hiss of steam.",
+            options = {
+                { text = "Forge", nextEvent = 172 },
+                { text = "Trade", nextEvent = 173 },
+                { text = "Set a gem", nextEvent = 174 },
+                { text = "Talk", nextEvent = 175 },
+                { text = "Back", nextEvent = 42 }
+            }
+        },
+        [53] = {
+            type = "dialogue",
+            npc = "brask",
+            text = "'Brask. I made blades for the Order, once. Then the masks took my forge on the mountain, and my hammer.'",
+            nextEvent = 54
+        },
+        [54] = {
+            type = "branch",
+            ifFlag = "oswin_trust",
+            onTrue = 55,
+            onFalse = 56
+        },
+        [55] = {
+            type = "dialogue",
+            npc = "brask",
+            setFlag = "brask_trust",
+            text = "He weighs your blade in his one hand. 'Someone good worked this steel. I'll work it like they did.'",
+            nextEvent = 52
+        },
+        [56] = {
+            type = "branch",
+            ifFlag = "gage_trust",
+            onTrue = 55,
+            onFalse = 57
+        },
+        [57] = {
+            type = "branch",
+            ifFlag = "hale_trust",
+            onTrue = 55,
+            onFalse = 58
+        },
+        [58] = {
+            type = "branch",
+            ifFlag = "brann_trust",
+            onTrue = 55,
+            onFalse = 59
+        },
+        [59] = {
+            type = "branch",
+            ifFlag = "corra_trust",
+            onTrue = 55,
+            onFalse = 52
+        },
+        [160] = {
+            type = "shop",
+            npc = "yrsa",
+            trader = "yrsa",
+            text = "'Eggs boiled in the spring, salves, tonics. Fair prices, for the end of the world.'",
+            nextEvent = 47
+        },
+        [161] = {
+            type = "decision",
+            npc = "yrsa",
+            question = "'Talk while you soak.'",
+            options = {
+                { text = "The woman", nextEvent = 163, ifNotFlag = "trail_vents" },
+                { text = "The mountain", nextEvent = 164 },
+                { text = "The masks", nextEvent = 165 },
+                { text = "Never mind", nextEvent = 47 }
+            }
+        },
+        [162] = {
+            type = "branch",
+            ifFlag = "hesk_done",
+            onTrue = 169,
+            onFalse = 171
+        },
+        [163] = {
+            type = "dialogue",
+            npc = "yrsa",
+            setFlag = "trail_quest",
+            text = "'Grey hood, sled of glowing stones. She bathed here one night. Cried in the water so no one would see.'",
+            nextEvent = 166
+        },
+        [164] = {
+            type = "dialogue",
+            npc = "yrsa",
+            text = "'The masks go into Cinder over a black bridge, from the Obsidian Forge. Or you swim lava. Your choice.'",
+            nextEvent = 161
+        },
+        [165] = {
+            type = "dialogue",
+            npc = "yrsa",
+            text = "'Masks come down for eggs and water. They pay. They don't sleep, they don't bathe. Strange folk.'",
+            nextEvent = 161
+        },
+        [166] = {
+            type = "dialogue",
+            npc = "yrsa",
+            setFlag = "trail_vents",
+            text = "'She left this on the bench.' A child's hair ribbon, faded red. 'Said she'd come back for it.'",
+            nextEvent = 264
+        },
+        [167] = {
+            type = "reward",
+            npc = "yrsa",
+            gold = -20,
+            text = "You pay. The mat is thin, but the floor is warm.",
+            nextEvent = 168
+        },
+        [168] = {
+            type = "rest",
+            npc = "yrsa",
+            text = "You sleep in the warm mist. For once, you don't dream of the cold.",
+            nextEvent = 47
+        },
+        [169] = {
+            type = "dialogue",
+            npc = "yrsa",
+            text = "'That's Hesk's work on your back! Any friend of that old goat sleeps free.'",
+            nextEvent = 168
+        },
+        [171] = {
+            type = "decision",
+            npc = "yrsa",
+            question = "'Twenty for a mat by the spring.'",
+            options = {
+                { text = "Pay 20 gold", nextEvent = 167, ifGold = 20 },
+                { text = "Never mind", nextEvent = 47 }
+            }
+        },
+        [172] = {
+            type = "branch",
+            ifFlag = "brask_trust",
+            onTrue = 177,
+            onFalse = 176
+        },
+        [173] = {
+            type = "shop",
+            npc = "brask",
+            trader = "brask",
+            text = "'Black glass and good steel. The mountain gives, if you know how to ask.'",
+            nextEvent = 52
+        },
+        [174] = {
+            type = "socket",
+            npc = "brask",
+            gold = 45,
+            text = "'A gem? I've one hand, not one eye. Forty-five.'",
+            question = "Set a gem in what?",
+            nextEvent = 52
+        },
+        [175] = {
+            type = "decision",
+            npc = "brask",
+            question = "'Talk. The bellows don't mind.'",
+            options = {
+                { text = "The hammer", nextEvent = 178, ifNotFlag = "brask_done" },
+                { text = "The forge", nextEvent = 179 },
+                { text = "The Order", nextEvent = 185 },
+                { text = "Never mind", nextEvent = 52 }
+            }
+        },
+        [176] = {
+            type = "forge",
+            npc = "brask",
+            text = "'One hand. Up to +2. Bring my hammer back and see what I can do.'",
+            question = "'What shall I work?'",
+            maxLevel = 2,
+            nextEvent = 52
+        },
+        [177] = {
+            type = "forge",
+            npc = "brask",
+            text = "He spits on the anvil. It hisses. 'For you, up to +3.'",
+            question = "'What shall I work?'",
+            maxLevel = 3,
+            nextEvent = 52
+        },
+        [178] = {
+            type = "branch",
+            ifFlag = "hammer_quest",
+            onTrue = 186,
+            onFalse = 187
+        },
+        [179] = {
+            type = "dialogue",
+            npc = "brask",
+            text = "'The Obsidian Forge was the Order's. Hot enough to melt seals. I'd wager that's what she wanted it for.'",
+            nextEvent = 175
+        },
+        [185] = {
+            type = "dialogue",
+            npc = "brask",
+            text = "'The Order rode north once, to guard the Heart. The lake took them. I shod their horses.' He looks at you.",
+            nextEvent = 192
+        },
+        [186] = {
+            type = "branch",
+            ifItem = "Brask's hammer",
+            ifCount = 1,
+            onTrue = 189,
+            onFalse = 190
+        },
+        [187] = {
+            type = "dialogue",
+            npc = "brask",
+            text = "'The masks took my old forge up the mountain. Their smith uses my hammer now. The one I lost my hand for.'",
+            nextEvent = 188
+        },
+        [188] = {
+            type = "dialogue",
+            npc = "brask",
+            setFlag = "hammer_quest",
+            text = "'Bring the hammer home and I'll forge you the best blade of my life. With one hand.'",
+            nextEvent = 175
+        },
+        [189] = {
+            type = "reward",
+            npc = "brask",
+            setFlag = "brask_done",
+            questDone = "Brask's hammer",
+            removeItems = {{"Brask's hammer", 1}},
+            items = {"Ashbrand"},
+            exp = 150,
+            text = "Brask grips the hammer. He works three days without a word. Then he hands you a blade that glows.",
+            nextEvent = 191
+        },
+        [190] = {
+            type = "dialogue",
+            npc = "brask",
+            text = "'The Obsidian Forge, up the black slope. Their smith never puts my hammer down.'",
+            nextEvent = 175
+        },
+        [191] = {
+            type = "dialogue",
+            npc = "brask",
+            setFlag = "brask_trust",
+            text = "'Ashbrand. The mountain's own fire is in it. And for you, from now on, up to +3.'",
+            nextEvent = 175
+        },
+        [192] = {
+            type = "dialogue",
+            npc = "brask",
+            text = "'Funny. You walk like their captain did.'",
+            nextEvent = 175
+        },
+        [200] = {
+            type = "minigame",
+            game = "cards",
+            patron = true,
+            text = "A trapper deals on a wet stone. 'Eighteen a hand. Higher or lower.'",
+            bet = 18,
+            nextEvent = 215
+        },
+        [210] = {
+            type = "minigame",
+            game = "bounty",
+            board = "north",
+            text = "A bathhouse wall covered in notices, curling in the steam.",
+            nextEvent = 42
+        },
+        [212] = {
+            type = "minigame",
+            game = "twentyone",
+            patron = true,
+            text = "A miner in a towel shuffles. 'Twenty-One. Eighteen a hand.'",
+            bet = 18,
+            nextEvent = 215
+        },
+        [215] = {
+            type = "decision",
+            question = "Bathers play on the warm stones.",
+            options = {
+                { text = "Higher or Lower", nextEvent = 200, ifGold = 18 },
+                { text = "Twenty-One", nextEvent = 212, ifGold = 18 },
+                { text = "Dice: Farkle", nextEvent = 216, ifGold = 18 },
+                { text = "Darts", nextEvent = 217, ifGold = 16 },
+                { text = "Back", nextEvent = 47 }
+            }
+        },
+        [216] = {
+            type = "minigame",
+            game = "dice",
+            patron = true,
+            text = "An old runaway rattles the dice in a cup. 'Farkle. Eighteen a game.'",
+            bet = 18,
+            nextEvent = 215
+        },
+        [217] = {
+            type = "minigame",
+            npc = "yrsa",
+            game = "darts",
+            text = "Yrsa pulls darts out of a beam. 'Sixteen a round. I don't miss.'",
+            bet = 16,
+            nextEvent = 215
+        },
+        [264] = {
+            type = "branch",
+            ifFlag = "trail_caves",
+            onTrue = 265,
+            onFalse = 47
+        },
+        [265] = {
+            type = "branch",
+            ifFlag = "trail_vents",
+            onTrue = 266,
+            onFalse = 47
+        },
+        [266] = {
+            type = "branch",
+            ifFlag = "trail_ember",
+            onTrue = 267,
+            onFalse = 47
+        },
+        [267] = {
+            type = "reward",
+            setFlag = "vell_trail",
+            questDone = "Vell's trail",
+            exp = 140,
+            text = "Three traces of her. You know Vell now: not a monster. A mother who never stopped walking.",
+            nextEvent = 47
+        },
+        [60] = {
+            type = "branch",
+            ifFlag = "met_obsidian",
+            onTrue = 62,
+            onFalse = 61
+        },
+        [61] = {
+            type = "dialogue",
+            setFlag = "met_obsidian",
+            text = "A forge cut into the volcano, its chimneys pouring black smoke. Its anvils never stop ringing.",
+            nextEvent = 63
+        },
+        [62] = {
+            type = "decision",
+            question = "The Obsidian Forge. Heat and smoke.",
+            options = {
+                { text = "The smith", nextEvent = 65, ifNotFlag = "smith_down" },
+                { text = "The cooling vats", nextEvent = 66, ifNotFlag = "read_forge" },
+                { text = "Forge chest", nextEvent = 214, ifNotFlag = "chest_c9b" },
+                { text = "Search the forge", nextEvent = 183 },
+                { text = "The black bridge", nextEvent = 67, ifFlag = "smith_down" },
+                { text = "Steam Vents", nextEvent = 40 }
+            }
+        },
+        [63] = {
+            type = "dialogue",
+            text = "Here the snow turns to rain, and the rain to steam. Two masked stokers see you and lift their pokers.",
+            nextEvent = 104
+        },
+        [64] = {
+            type = "dialogue",
+            text = "Inside, a giant in a mask of black glass hammers at something that glows. He hasn't noticed you. Yet.",
+            nextEvent = 62
+        },
+        [65] = {
+            type = "dialogue",
+            text = "The smith turns, a hammer in his hand of black glass. Brask's hammer. 'The Clockmaker said you'd come.'",
+            nextEvent = 105
+        },
+        [66] = {
+            type = "dialogue",
+            text = "In a cooling vat, seven empty moulds the shape of seals. Vell melted them all into one thing: a key.",
+            nextEvent = 121
+        },
+        [67] = {
+            type = "decision",
+            question = "The black bridge into Mount Cinder. Once you cross, there is no way back.",
+            options = {
+                { text = "Cross", nextEvent = 81 },
+                { text = "Not yet", nextEvent = 62 }
+            }
+        },
+        [68] = {
+            type = "reward",
+            setFlag = "smith_down",
+            items = {"Brask's hammer"},
+            gold = 110,
+            exp = 200,
+            text = "The Obsidian Smith cracks like a dropped bottle. The hammer rings on the floor, still warm.",
+            nextEvent = 69
+        },
+        [69] = {
+            type = "dialogue",
+            setFlag = "cinder_road",
+            reveal = "cinder",
+            text = "Behind the anvil, a bridge of black iron runs into the mountain, over the lava. The masks' road to the Heart.",
+            nextEvent = 62
+        },
+        [104] = {
+            type = "combat",
+            enemyIds = {79, 79},
+            onVictory = 64,
+            onDefeat = "game_over",
+            onFlee = 42
+        },
+        [105] = {
+            type = "combat",
+            enemyIds = {80},
+            boss = true,
+            onVictory = 68,
+            onDefeat = "game_over",
+            onFlee = 62
+        },
+        [121] = {
+            type = "dialogue",
+            setFlag = "read_forge",
+            text = "Scratched on the anvil, small: 'Seven souls in one key. Forgive me, all of you. -V'",
+            nextEvent = 62
+        },
+        [183] = {
+            type = "explore",
+            chance = 55,
+            text = "You search between the roaring furnaces.",
+            enemies = {
+                { ids = {79}, weight = 3 },
+                { ids = {79, 79}, weight = 1 },
+                { ids = {78}, weight = 2 }
+            },
+            finds = {
+                { items = {"Steel ingot"}, text = "A bar of steel cooling on an anvil.", weight = 2 },
+                { items = {"Salamander scale"}, text = "A salamander scale, used as a pot holder.", weight = 1 },
+                { gold = 34, text = "A stoker's wages in a soot-black tin.", weight = 1 },
+                { text = "Heat, smoke and the ring of hammers.", weight = 2 }
+            },
+            nextEvent = 62
+        },
+        [214] = {
+            type = "minigame",
+            game = "lockpick",
+            level = 6,
+            flag = "chest_c9b",
+            loot = "forge_chest",
+            title = "Forge chest",
+            text = "The smith's own chest, its lock half melted.",
+            nextEvent = 62
+        },
+        [70] = {
+            type = "branch",
+            ifFlag = "met_ember",
+            onTrue = 72,
+            onFalse = 71
+        },
+        [71] = {
+            type = "dialogue",
+            setFlag = "met_ember",
+            text = "Black fields of cooled lava, cracked and glowing. Yellow gas seeps from every crack.",
+            nextEvent = 73
+        },
+        [72] = {
+            type = "decision",
+            question = "Ember Fields. Gas and embers.",
+            options = {
+                { text = "The lava river", nextEvent = 74 },
+                { text = "A burnt satchel", nextEvent = 75, ifNotFlag = "trail_ember" },
+                { text = "Search the fields", nextEvent = 184 },
+                { text = "Steam Vents", nextEvent = 40 }
+            }
+        },
+        [73] = {
+            type = "dialogue",
+            text = "A salamander as long as a horse uncoils from a hot rock, hissing. Beyond it, a river of lava.",
+            nextEvent = 108
+        },
+        [74] = {
+            type = "branch",
+            ifFlag = "river_frozen",
+            onTrue = 79,
+            onFalse = 76
+        },
+        [75] = {
+            type = "dialogue",
+            setFlag = "trail_quest",
+            text = "A satchel, half burnt, caught on a rock. Vell's. Tools, a stale loaf, and a folded paper.",
+            nextEvent = 111
+        },
+        [76] = {
+            type = "branch",
+            ifItem = "Rimeglass heart",
+            ifCount = 1,
+            onTrue = 77,
+            onFalse = 78
+        },
+        [77] = {
+            type = "reward",
+            setFlag = "river_frozen",
+            removeItems = {{"Rimeglass heart", 1}},
+            reveal = "cinder",
+            text = "You throw the Rimeglass heart into the river. With a scream of steam, the lava turns black and hard.",
+            nextEvent = 112
+        },
+        [78] = {
+            type = "dialogue",
+            text = "The lava river spits and roars between you and Mount Cinder. You'd need something colder than winter.",
+            nextEvent = 72
+        },
+        [79] = {
+            type = "decision",
+            question = "Over the frozen lava, Mount Cinder. Once you go in, there is no way back.",
+            options = {
+                { text = "Go in", nextEvent = 81 },
+                { text = "Not yet", nextEvent = 72 }
+            }
+        },
+        [106] = {
+            type = "combat",
+            enemyIds = {77, 77},
+            onVictory = 79,
+            onDefeat = "game_over",
+            onFlee = 72
+        },
+        [108] = {
+            type = "combat",
+            enemyIds = {77},
+            onVictory = 72,
+            onDefeat = "game_over",
+            onFlee = 42
+        },
+        [110] = {
+            type = "dialogue",
+            text = "On the back, in Vell's neat hand: 'Ten years old. I will not let it end at ten.'",
+            nextEvent = 268
+        },
+        [111] = {
+            type = "reward",
+            setFlag = "trail_ember",
+            items = {"Child's drawing"},
+            text = "A child's drawing: a girl, a woman in a grey hood and a big yellow sun. 'MAMA AND ME'.",
+            nextEvent = 110
+        },
+        [112] = {
+            type = "dialogue",
+            text = "A bridge of black stone, still smoking. Salamanders pour out of the cooling rock, furious.",
+            nextEvent = 106
+        },
+        [184] = {
+            type = "explore",
+            chance = 55,
+            text = "You pick your way between the gas vents.",
+            enemies = {
+                { ids = {77}, weight = 3 },
+                { ids = {78, 78}, weight = 1 },
+                { ids = {77, 78}, weight = 1 },
+                { ids = {79}, weight = 1 }
+            },
+            finds = {
+                { items = {"Salamander scale"}, text = "A shed salamander scale, still glowing.", weight = 2 },
+                { items = {"Ember salve"}, text = "A jar of salve in a dead stoker's belt.", weight = 1 },
+                { gold = 34, text = "Coins fused together by the heat. Still gold.", weight = 1 },
+                { text = "Hiss of gas. Crack of cooling stone.", weight = 2 }
+            },
+            nextEvent = 72
+        },
+        [268] = {
+            type = "branch",
+            ifFlag = "trail_caves",
+            onTrue = 269,
+            onFalse = 72
+        },
+        [269] = {
+            type = "branch",
+            ifFlag = "trail_vents",
+            onTrue = 270,
+            onFalse = 72
+        },
+        [270] = {
+            type = "branch",
+            ifFlag = "trail_ember",
+            onTrue = 271,
+            onFalse = 72
+        },
+        [271] = {
+            type = "reward",
+            setFlag = "vell_trail",
+            questDone = "Vell's trail",
+            exp = 140,
+            text = "Three traces of her. You know Vell now: not a monster. A mother who never stopped walking.",
+            nextEvent = 72
+        },
+        [81] = {
+            type = "dialogue",
+            text = "Inside the mountain, a cavern of red light. Over a river of lava, a path of black iron leads down.",
+            nextEvent = 82
+        },
+        [82] = {
+            type = "dialogue",
+            text = "The heat roars. Then, from the dark ahead: TICK. TOCK. A heartbeat made of brass.",
+            nextEvent = 83
+        },
+        [83] = {
+            type = "branch",
+            ifFlag = "march_rest",
+            onTrue = 84,
+            onFalse = 85
+        },
+        [84] = {
+            type = "dialogue",
+            text = "Steps behind you. Frost on the iron. The knights of the last march, swords drawn. 'Captain. We're with you.'",
+            nextEvent = 85
+        },
+        [85] = {
+            type = "branch",
+            ifFlag = "spared_sallow",
+            onTrue = 86,
+            onFalse = 87
+        },
+        [86] = {
+            type = "dialogue",
+            text = "A masked man drops from a ledge: Sallow, of Whisperwood. 'I owe you a life. I'll pay it here.'",
+            nextEvent = 87
+        },
+        [87] = {
+            type = "branch",
+            ifFlag = "squire_told",
+            onTrue = 88,
+            onFalse = 89
+        },
+        [88] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "Your old squire draws a rusty sword. 'I carried you home once, sir. Don't make me do it twice.'",
+            nextEvent = 89
+        },
+        [89] = {
+            type = "branch",
+            ifFlag = "hesk_done",
+            onTrue = 90,
+            onFalse = 91
+        },
+        [90] = {
+            type = "dialogue",
+            text = "A spear hisses past your ear. Hesk, wrapped in white furs. 'Wolves, golems. What's one more?'",
+            nextEvent = 91
+        },
+        [91] = {
+            type = "dialogue",
+            text = "The tunnel opens into a vast hall. Hung on chains in the middle: the Heart of Ash, a brass engine big as a house.",
+            nextEvent = 92
+        },
+        [92] = {
+            type = "dialogue",
+            text = "Before it stands Vell, a key in her hands. Seven lights glow inside it. Over her looms a giant of brass.",
+            nextEvent = 93
+        },
+        [93] = {
+            type = "dialogue",
+            text = "'You came. Of course you came. The dead never know when to lie down.' She doesn't turn round.",
+            nextEvent = 94
+        },
+        [94] = {
+            type = "branch",
+            ifFlag = "vell_doubt",
+            onTrue = 95,
+            onFalse = 96
+        },
+        [95] = {
+            type = "dialogue",
+            setFlag = "vell_heard",
+            text = "Her hands shake on the key. 'I hear that music box in my sleep. Every night, since the spire.'",
+            nextEvent = 120
+        },
+        [96] = {
+            type = "decision",
+            question = "Vell lifts the key to the Heart.",
+            options = {
+                { text = "Play the music box", nextEvent = 97, ifItem = "Music box" },
+                { text = "Show the drawing", nextEvent = 98, ifItem = "Child's drawing" },
+                { text = "Draw your sword", nextEvent = 99 }
+            }
+        },
+        [97] = {
+            type = "dialogue",
+            setFlag = "vell_heard",
+            text = "The lullaby, thin and small in the roaring heat. Vell's shoulders shake. 'Not here. Not now. Please.'",
+            nextEvent = 120
+        },
+        [98] = {
+            type = "dialogue",
+            setFlag = "vell_heard",
+            text = "You hold up the drawing. A girl, a woman, a sun. Vell's breath catches. 'She drew that the week before...'",
+            nextEvent = 120
+        },
+        [99] = {
+            type = "dialogue",
+            text = "Steel rings out in the great hall. Vell nods slowly. 'Good. That's simpler.'",
+            nextEvent = 120
+        },
+        [102] = {
+            type = "combat",
+            enemyIds = {83, 84},
+            boss = "colossus",
+            onVictory = 131,
+            onDefeat = "game_over"
+        },
+        [103] = {
+            type = "combat",
+            enemyIds = {82, 84},
+            boss = "colossus",
+            onVictory = 131,
+            onDefeat = "game_over"
+        },
+        [107] = {
+            type = "combat",
+            enemyIds = {82},
+            boss = "colossus",
+            onVictory = 131,
+            onDefeat = "game_over"
+        },
+        [109] = {
+            type = "combat",
+            enemyIds = {83},
+            boss = "colossus",
+            onVictory = 131,
+            onDefeat = "game_over"
+        },
+        [120] = {
+            type = "branch",
+            ifFlag = "vell_heard",
+            onTrue = 125,
+            onFalse = 126
+        },
+        [125] = {
+            type = "dialogue",
+            text = "Vell steps back, the key clutched to her chest. She can't look at you. 'Colossus. Stop him.'",
+            nextEvent = 127
+        },
+        [126] = {
+            type = "dialogue",
+            text = "Vell raises the key like a blade. 'Colossus! With me!' The giant of brass lurches into the light.",
+            nextEvent = 128
+        },
+        [127] = {
+            type = "branch",
+            ifFlags = {"march_rest", "spared_sallow", "squire_told", "hesk_done"},
+            atLeast = 2,
+            onTrue = 129,
+            onFalse = 107
+        },
+        [128] = {
+            type = "branch",
+            ifFlags = {"march_rest", "spared_sallow", "squire_told", "hesk_done"},
+            atLeast = 2,
+            onTrue = 130,
+            onFalse = 103
+        },
+        [129] = {
+            type = "dialogue",
+            text = "Your allies swarm the Colossus. Swords jam its knees, a spear its gears. It staggers, smoking.",
+            nextEvent = 109
+        },
+        [130] = {
+            type = "dialogue",
+            text = "Your allies swarm the Colossus. Swords jam its knees, a spear its gears. It staggers, smoking.",
+            nextEvent = 102
+        },
+        [131] = {
+            type = "reward",
+            setFlag = "colossus_down",
+            questDone = "Mount Cinder",
+            gold = 200,
+            exp = 400,
+            text = "The Colossus falls in a storm of sparks and steam. Its furnace gutters out. The whole hall shakes.",
+            nextEvent = 132
+        },
+        [132] = {
+            type = "dialogue",
+            text = "Vell stumbles to the Heart and pushes the key into its lock. She doesn't turn it. Not yet.",
+            nextEvent = 133
+        },
+        [133] = {
+            type = "dialogue",
+            text = "'One turn back,' she whispers, 'and she wakes. And every grave in Ashmoor opens.' Her hand shakes.",
+            nextEvent = 134
+        },
+        [134] = {
+            type = "dialogue",
+            text = "On a chain at her neck hangs an iron seal: a lion and a gear. Your name is on it. The first seal she stole.",
+            nextEvent = 135
+        },
+        [135] = {
+            type = "dialogue",
+            text = "'Yes. Yours. I had to know it worked.' She laughs, or sobs. 'And look at you. It worked too well.'",
+            nextEvent = 136
+        },
+        [136] = {
+            type = "decision",
+            question = "Vell's hand is on the key. The Heart ticks.",
+            options = {
+                { text = "Talk to her", nextEvent = 138, ifNotFlag = "vell_told" },
+                { text = "Forgive her", nextEvent = 137, ifFlag = "vell_heard", ifNotFlag = "forgive_failed" },
+                { text = "Break the Heart", nextEvent = 240 },
+                { text = "Strike her down", nextEvent = 250 }
+            }
+        },
+        [137] = {
+            type = "branch",
+            ifFlags = {"wren_peace", "harrow_peace", "miners_freed", "mourner_peace", "nim_saved", "tam_saved", "marrow_peace", "isolde_peace", "tobin_saved", "lion_peace", "pilgrims_done", "spared_sallow", "blessed", "captain_memory", "trial_mercy", "march_rest", "vell_trail"},
+            atLeast = 5,
+            onTrue = 140,
+            onFalse = 141
+        },
+        [138] = {
+            type = "dialogue",
+            text = "'She was ten. A fever. I build clocks that run a hundred years. Her heart I couldn't keep a week.'",
+            nextEvent = 139
+        },
+        [139] = {
+            type = "dialogue",
+            setFlag = "vell_told",
+            text = "'So I tied her to the Heart. Her soul, there, in the brass. She's waiting for me.'",
+            nextEvent = 136
+        },
+        [140] = {
+            type = "dialogue",
+            text = "You lower your sword. 'Lisette wouldn't want the valley's graves for her bed.' Vell stares at you.",
+            nextEvent = 143
+        },
+        [141] = {
+            type = "dialogue",
+            setFlag = "forgive_failed",
+            text = "'Forgive me?' Her eyes go hard. 'What do you know of mercy, soldier? You only ever killed for it.'",
+            nextEvent = 142
+        },
+        [142] = {
+            type = "dialogue",
+            text = "She grips the key tighter. Whatever you did on the road here, it was not enough to reach her.",
+            nextEvent = 136
+        },
+        [143] = {
+            type = "dialogue",
+            text = "'You saved them, didn't you? The miners. The boy. The knights. Even the ones who tried to kill you.'",
+            nextEvent = 144
+        },
+        [144] = {
+            type = "branch",
+            ifFlag = "has_box",
+            onTrue = 145,
+            onFalse = 146
+        },
+        [145] = {
+            type = "dialogue",
+            text = "You wind the music box and set it on the Heart. The lullaby rises over the ticking, thin and sweet.",
+            nextEvent = 147
+        },
+        [146] = {
+            type = "dialogue",
+            text = "Vell begins to hum. Softly, then louder: a lullaby. Her voice cracks, but she doesn't stop.",
+            nextEvent = 147
+        },
+        [147] = {
+            type = "dialogue",
+            text = "Inside the brass, a small light stirs. A girl made of glow. She looks at her mother. She smiles.",
+            nextEvent = 148
+        },
+        [148] = {
+            type = "dialogue",
+            text = "'I'm sorry, love,' Vell whispers. 'I kept you here. I couldn't let you go.' She lets go of the key.",
+            nextEvent = 149
+        },
+        [149] = {
+            type = "dialogue",
+            text = "'Go on, Lisette. Mama's all right now.'",
+            nextEvent = 230
+        },
+        [230] = {
+            type = "dialogue",
+            text = "The light rises. As it goes, the Heart turns: forward, one great slow turn. TOCK. The mountain sighs.",
+            nextEvent = 231
+        },
+        [231] = {
+            type = "dialogue",
+            text = "The key cracks. Seven lights fly out, up through the rock, home to seven graves. The knights can rest.",
+            nextEvent = 232
+        },
+        [232] = {
+            type = "dialogue",
+            text = "Vell lifts the chain from her neck and puts your seal in your hand. It's warm. For the first time, warm.",
+            nextEvent = 233
+        },
+        [233] = {
+            type = "dialogue",
+            text = "'Keep it,' she says. 'Live. Somebody in this valley should get a second turn.'",
+            nextEvent = 234
+        },
+        [234] = {
+            type = "dialogue",
+            setFlag = "ending_good",
+            text = "Far away, in every town of Ashmoor, the clocks start at once. The sun comes up over the Shattered North.",
+            background = "northBG",
+            nextEvent = 300
+        },
+        [240] = {
+            type = "dialogue",
+            text = "You push Vell aside and raise your sword over the Heart. She screams. 'No! She's in there!'",
+            nextEvent = 241
+        },
+        [241] = {
+            type = "dialogue",
+            text = "The blade comes down on the brass. Again. Again. Gears burst, and seven lights tear free from the key.",
+            nextEvent = 242
+        },
+        [242] = {
+            type = "dialogue",
+            text = "With a sound like every clock in the world stopping at once, the Heart of Ash goes still. Silence.",
+            nextEvent = 243
+        },
+        [243] = {
+            type = "dialogue",
+            text = "Across the valley the clocks stop, forever. The dead neither sleep nor rage now. They simply stay.",
+            nextEvent = 244
+        },
+        [244] = {
+            type = "dialogue",
+            text = "Vell kneels by the broken Heart, very small. She never looks at you. At last she walks away into the dark.",
+            nextEvent = 245
+        },
+        [245] = {
+            type = "dialogue",
+            text = "Then you feel it: a cold creeping up from your feet. You were only ever awake on borrowed time.",
+            nextEvent = 246
+        },
+        [246] = {
+            type = "dialogue",
+            setFlag = "ending_normal",
+            text = "Not today. Not tomorrow. But like a clock with no one to wind it, slowly, you are running down.",
+            background = "northBG",
+            nextEvent = 300
+        },
+        [250] = {
+            type = "dialogue",
+            text = "Your sword finds her before she can speak. Vell gasps, more surprised than hurt. Her hand is on the key.",
+            nextEvent = 251
+        },
+        [251] = {
+            type = "dialogue",
+            text = "'Then... let her...' With the last of her strength, she turns the key. Backwards.",
+            nextEvent = 252
+        },
+        [252] = {
+            type = "dialogue",
+            text = "The Heart screams. Its gears spin the wrong way, faster and faster. The seven lights in the key burn red.",
+            nextEvent = 253
+        },
+        [253] = {
+            type = "dialogue",
+            text = "Through the rock you feel it: every grave in Ashmoor cracking open. The dead are waking. All of them.",
+            nextEvent = 254
+        },
+        [254] = {
+            type = "dialogue",
+            text = "Your seal flares on her chain. Your soul, bound to the Heart, jams its gears. It slows. It won't stop.",
+            nextEvent = 255
+        },
+        [255] = {
+            type = "dialogue",
+            text = "The Heart grinds on, half stopped, half backwards. Outside, the sun climbs, and freezes at dawn.",
+            nextEvent = 256
+        },
+        [256] = {
+            type = "dialogue",
+            setFlag = "ending_bad",
+            text = "You sit down against the brass. Your seal holds the Heart, and the Heart holds you. You won't stand again.",
+            nextEvent = 400
+        },
+        [300] = {
+            type = "dialogue",
+            text = "And the valley?",
+            background = "cityBG",
+            nextEvent = 303
+        },
+        [303] = {
+            type = "branch",
+            ifFlag = "tinker_done",
+            onTrue = 304,
+            onFalse = 305
+        },
+        [304] = {
+            type = "dialogue",
+            npc = "tinker",
+            text = "In Cogwick, the tinker takes an apprentice at last, and tells everyone he once fixed a clock for a dead knight.",
+            background = "cityBG",
+            nextEvent = 306
+        },
+        [305] = {
+            type = "dialogue",
+            text = "In Cogwick, the Rusty Cog tells tall tales about a knight who climbed up out of the sewers.",
+            background = "cityBG",
+            nextEvent = 306
+        },
+        [306] = {
+            type = "branch",
+            ifFlag = "wren_peace",
+            onTrue = 307,
+            onFalse = 308
+        },
+        [307] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "In Whisperwood the bells hang again. Briar swears the fog sings now, softly: a marching song.",
+            background = "forestBG",
+            nextEvent = 309
+        },
+        [308] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "In Whisperwood the fog still whispers. Briar hangs her bells, and on most nights they're enough.",
+            background = "forestBG",
+            nextEvent = 309
+        },
+        [309] = {
+            type = "branch",
+            ifFlag = "spared_sallow",
+            onTrue = 310,
+            onFalse = 312
+        },
+        [310] = {
+            type = "dialogue",
+            text = "Sallow the mask became Sallow the woodcutter. He never takes the mask off, but he's never late.",
+            background = "forestBG",
+            nextEvent = 312
+        },
+        [312] = {
+            type = "branch",
+            ifFlag = "miners_freed",
+            onTrue = 313,
+            onFalse = 314
+        },
+        [313] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "In Ironhollow, Tobb leads the miners back down. They sing in the dark now, and Maud sells them the lamps.",
+            background = "minesBG",
+            nextEvent = 315
+        },
+        [314] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "In Ironhollow the galleries stay shut. Maud sells pickaxes to no one, and waits for her brother.",
+            background = "minesBG",
+            nextEvent = 315
+        },
+        [315] = {
+            type = "branch",
+            ifFlag = "nim_saved",
+            onTrue = 316,
+            onFalse = 317
+        },
+        [316] = {
+            type = "dialogue",
+            npc = "pell",
+            text = "In Gearford, Nim builds his first clock. It runs backwards. He swears it's a joke.",
+            background = "foundryBG",
+            nextEvent = 318
+        },
+        [317] = {
+            type = "dialogue",
+            npc = "pell",
+            text = "In Gearford, the Copper Kettle keeps a candle in the window for an apprentice who never came home.",
+            background = "foundryBG",
+            nextEvent = 318
+        },
+        [318] = {
+            type = "branch",
+            ifFlag = "mourner_peace",
+            onTrue = 319,
+            onFalse = 321
+        },
+        [319] = {
+            type = "dialogue",
+            text = "In Vell's old workshop the brass mourner sits by the window, quiet, as if waiting for spring.",
+            background = "workshopBG",
+            nextEvent = 321
+        },
+        [321] = {
+            type = "branch",
+            ifFlag = "tam_saved",
+            onTrue = 322,
+            onFalse = 323
+        },
+        [322] = {
+            type = "dialogue",
+            npc = "nessa",
+            text = "In Saltmere, Nessa and Tam haul nets with old Hobb. Every night, Tam tells the tale of the Grey Gull.",
+            background = "harborBG",
+            nextEvent = 324
+        },
+        [323] = {
+            type = "dialogue",
+            npc = "nessa",
+            text = "In Saltmere, Nessa keeps the Drowned Anchor open all night: a lamp for a brother lost at sea.",
+            background = "harborBG",
+            nextEvent = 324
+        },
+        [324] = {
+            type = "branch",
+            ifFlag = "marrow_peace",
+            onTrue = 325,
+            onFalse = 327
+        },
+        [325] = {
+            type = "dialogue",
+            text = "Out at sea, sailors say the tide bell rings on calm nights, and that the fishing is good.",
+            background = "harborBG",
+            nextEvent = 327
+        },
+        [327] = {
+            type = "branch",
+            ifFlag = "isolde_peace",
+            onTrue = 328,
+            onFalse = 329
+        },
+        [328] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "On the Barrow Fields the graves are closed. Marten carves a name in his chapel: Dame Isolde.",
+            background = "barrowBG",
+            nextEvent = 330
+        },
+        [329] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "On the Barrow Fields, Marten closes the opened graves one by one. It will take him the rest of his life.",
+            background = "barrowBG",
+            nextEvent = 330
+        },
+        [330] = {
+            type = "branch",
+            ifFlag = "tobin_saved",
+            onTrue = 331,
+            onFalse = 332
+        },
+        [331] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "On Ridge Road, Wenna's boy Tobin plays at knights in the empty keep. He always plays the captain.",
+            background = "keepBG",
+            nextEvent = 333
+        },
+        [332] = {
+            type = "dialogue",
+            npc = "wenna",
+            text = "On Ridge Road, Wenna keeps a lamp in the window for her boy. Some nights she thinks she sees him.",
+            background = "keepBG",
+            nextEvent = 333
+        },
+        [333] = {
+            type = "branch",
+            ifFlag = "lion_peace",
+            onTrue = 334,
+            onFalse = 336
+        },
+        [334] = {
+            type = "dialogue",
+            text = "At Lionsgate the bronze lion sleeps across the north gate, and the old ghosts keep the walls.",
+            background = "keepBG",
+            nextEvent = 336
+        },
+        [336] = {
+            type = "branch",
+            ifFlag = "pilgrims_done",
+            onTrue = 337,
+            onFalse = 338
+        },
+        [337] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "Under the Clockspire, pilgrims come again in winter. Mirren keeps them the bed by the chimney.",
+            background = "spireBG",
+            nextEvent = 339
+        },
+        [338] = {
+            type = "dialogue",
+            npc = "mirren",
+            text = "Under the Clockspire, Mirren keeps a pot of cider on for travellers. Fewer come every year.",
+            background = "spireBG",
+            nextEvent = 339
+        },
+        [339] = {
+            type = "dialogue",
+            npc = "yrsa",
+            text = "At the Steam Vents, Yrsa's bathhouse is full every night. Brask has two apprentices and a new anvil.",
+            background = "northBG",
+            nextEvent = 342
+        },
+        [342] = {
+            type = "branch",
+            ifFlag = "march_rest",
+            onTrue = 343,
+            onFalse = 345
+        },
+        [343] = {
+            type = "dialogue",
+            text = "Under Mirror Lake, the knights of the last march stand at ease. The ice above them is smooth and quiet.",
+            background = "northBG",
+            nextEvent = 345
+        },
+        [345] = {
+            type = "branch",
+            ifFlag = "ending_good",
+            onTrue = 346,
+            onFalse = 347
+        },
+        [346] = {
+            type = "dialogue",
+            text = "Vell went back to Gearford and teaches apprentices. She never builds clocks now. Only music boxes.",
+            background = "workshopBG",
+            nextEvent = 348
+        },
+        [347] = {
+            type = "dialogue",
+            text = "Vell was never seen again. In Tickhollow they say a woman in grey left a music box on the inn's step.",
+            background = "spireBG",
+            nextEvent = 348
+        },
+        [348] = {
+            type = "branch",
+            ifFlag = "squire_told",
+            onTrue = 349,
+            onFalse = 350
+        },
+        [349] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "And your old squire? He opened a shop in Cogwick. Over the door hangs a lion and a gear.",
+            background = "cityBG",
+            nextEvent = 351
+        },
+        [350] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "And the scavenger? He went back to his tunnels, humming the Order's march.",
+            background = "cityBG",
+            nextEvent = 351
+        },
+        [351] = {
+            type = "branch",
+            ifFlag = "ending_good",
+            onTrue = 352,
+            onFalse = 354
+        },
+        [352] = {
+            type = "dialogue",
+            text = "As for you, you walk down out of the mountain with a warm seal in your pocket. You have a name. And time.",
+            background = "northBG",
+            nextEvent = 353
+        },
+        [353] = {
+            type = "chapter_end",
+            text = "The Heart turns forward. The valley wakes, and so do you.",
+            ending = "The Turning",
+            endingKind = "good",
+            background = "northBG"
+        },
+        [354] = {
+            type = "dialogue",
+            text = "As for you, you find a quiet hill over the valley where the light is good. You sit, and watch, and wait.",
+            background = "northBG",
+            nextEvent = 355
+        },
+        [355] = {
+            type = "chapter_end",
+            text = "The Heart is broken. The clocks of Ashmoor will never run again.",
+            ending = "The Stopped Clocks",
+            endingKind = "normal",
+            background = "northBG"
+        },
+        [400] = {
+            type = "dialogue",
+            text = "And the valley?",
+            background = "cityBG",
+            nextEvent = 401
+        },
+        [401] = {
+            type = "dialogue",
+            text = "In Cogwick, the dead of the churchyard walk the square. The living bar their doors and pray.",
+            background = "cityBG",
+            nextEvent = 402
+        },
+        [402] = {
+            type = "branch",
+            ifFlag = "wren_peace",
+            onTrue = 403,
+            onFalse = 404
+        },
+        [403] = {
+            type = "dialogue",
+            npc = "briar",
+            text = "In Whisperwood, Dame Wren's ghost stands guard over Briar's hut. As long as she can.",
+            background = "forestBG",
+            nextEvent = 405
+        },
+        [404] = {
+            type = "dialogue",
+            text = "Whisperwood's fog grew teeth. No one has seen Briar since the first night.",
+            background = "forestBG",
+            nextEvent = 405
+        },
+        [405] = {
+            type = "branch",
+            ifFlag = "miners_freed",
+            onTrue = 406,
+            onFalse = 407
+        },
+        [406] = {
+            type = "dialogue",
+            npc = "maud",
+            text = "In Ironhollow, the miners you freed barricade the galleries. They hold. For now.",
+            background = "minesBG",
+            nextEvent = 408
+        },
+        [407] = {
+            type = "dialogue",
+            text = "Ironhollow is silent. Lamps move in the deep galleries, carried by no one living.",
+            background = "minesBG",
+            nextEvent = 408
+        },
+        [408] = {
+            type = "branch",
+            ifFlag = "tam_saved",
+            onTrue = 409,
+            onFalse = 410
+        },
+        [409] = {
+            type = "dialogue",
+            npc = "nessa",
+            text = "Hobb's boat carries what's left of Saltmere out to sea. Nessa and Tam row. They don't look back.",
+            background = "harborBG",
+            nextEvent = 411
+        },
+        [410] = {
+            type = "dialogue",
+            text = "Saltmere's harbour fills with drowned sailors, walking up out of the tide.",
+            background = "harborBG",
+            nextEvent = 411
+        },
+        [411] = {
+            type = "dialogue",
+            npc = "marten",
+            text = "On the Barrow Fields every grave stands open. Marten rings the chapel bell until his hands bleed.",
+            background = "barrowBG",
+            nextEvent = 412
+        },
+        [412] = {
+            type = "branch",
+            ifFlag = "lion_peace",
+            onTrue = 413,
+            onFalse = 414
+        },
+        [413] = {
+            type = "dialogue",
+            text = "At Lionsgate, the bronze lion wakes and holds the gate against the dead. The old ghosts stand with it.",
+            background = "keepBG",
+            nextEvent = 415
+        },
+        [414] = {
+            type = "dialogue",
+            text = "Lionsgate's ghosts march out of the keep, to whatever war the dead are fighting now.",
+            background = "keepBG",
+            nextEvent = 415
+        },
+        [415] = {
+            type = "branch",
+            ifFlag = "squire_told",
+            onTrue = 416,
+            onFalse = 417
+        },
+        [416] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "Your old squire waits at the foot of Mount Cinder every day, for a captain who doesn't come down.",
+            background = "northBG",
+            nextEvent = 418
+        },
+        [417] = {
+            type = "dialogue",
+            npc = "scavenger",
+            text = "The scavenger went back to his tunnels. Down there, at least, the dead are used to him.",
+            background = "northBG",
+            nextEvent = 418
+        },
+        [418] = {
+            type = "dialogue",
+            text = "By the Heart, Vell lies still. Beside her, in the brass, a small light flickers. It never wakes.",
+            background = "northBG",
+            nextEvent = 419
+        },
+        [419] = {
+            type = "dialogue",
+            text = "And you sleep in the stone, captain of no one, while the sun stands still at dawn over Ashmoor.",
+            background = "northBG",
+            nextEvent = 420
+        },
+        [420] = {
+            type = "chapter_end",
+            text = "The Heart runs backwards. The dead of Ashmoor walk under an ashen dawn.",
+            ending = "Ashen Dawn",
+            endingKind = "bad",
+            background = "northBG"
+        }
+    }
+}
+
+-- Phase 1 lists all the chapter's events
+do
+    local ids = C1Chapters.CHAPTER_9.phases[1].events
+    for id in pairs(C1Chapters.CHAPTER_9.events) do table.insert(ids, id) end
+    table.sort(ids)
+end
+
 -- Chapters by number. To add one: C1Chapters.CHAPTER_N = {...} and list[N] = C1Chapters.CHAPTER_N.
 C1Chapters.list = {
     [0] = C1Chapters.CHAPTER_0,
@@ -9376,7 +11485,8 @@ C1Chapters.list = {
     [5] = C1Chapters.CHAPTER_5,
     [6] = C1Chapters.CHAPTER_6,
     [7] = C1Chapters.CHAPTER_7,
-    [8] = C1Chapters.CHAPTER_8
+    [8] = C1Chapters.CHAPTER_8,
+    [9] = C1Chapters.CHAPTER_9
 }
 
 return C1Chapters

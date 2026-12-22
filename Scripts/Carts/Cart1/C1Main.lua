@@ -53,7 +53,10 @@ local C1Main = {
                 hallBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1HallBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1HallBG2.png"]),
                 -- Chapter 8: the snows under the spire and its gear halls
                 spireBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1SpireBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1SpireBG2.png"]),
-                gearsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GearsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GearsBG2.png"])
+                gearsBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GearsBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1GearsBG2.png"]),
+                -- Chapter 9: the frozen north and the hall of the Heart of Ash
+                northBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1NorthBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Outdoor/C1NorthBG2.png"]),
+                heartBG = anim(rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1HeartBG.png"], rom.User.SpriteSheets["Img/Carts/Cart1/Backgrounds/Indoor/C1HeartBG2.png"])
             }
         end)(),
         defaultBackground = "sewersBG",
@@ -81,7 +84,7 @@ local C1Main = {
             title = "C1MusTitle.ogg",
             battle = "C1MusBattle.ogg",
             boss = "C1MusBoss.ogg",       -- fights with boss = true
-            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg", isolde = "C1MusHarrow.ogg", lion = "C1MusHarrow.ogg", sorrel = "C1MusHarrow.ogg"},  -- bosses with their own music (boss = "id")
+            bosses = {harrow = "C1MusHarrow.ogg", mourner = "C1MusHarrow.ogg", marrow = "C1MusHarrow.ogg", isolde = "C1MusHarrow.ogg", lion = "C1MusHarrow.ogg", sorrel = "C1MusHarrow.ogg", colossus = "C1MusHarrow.ogg"},  -- bosses with their own music (boss = "id")
             shop = "C1MusShop.ogg",
             gameover = "C1MusGameOver.ogg",
             places = {
@@ -137,7 +140,15 @@ local C1Main = {
                 gearworks = "C1MusSmelter.ogg",
                 archive = "C1MusCrypt.ogg",
                 bellchamber = "C1MusGas.ogg",
-                clockface = "C1MusHeart.ogg"
+                clockface = "C1MusHeart.ogg",
+                -- The Shattered North (chapter 9)
+                frostpass = "C1MusMines.ogg",
+                rimecaves = "C1MusCrypt.ogg",
+                mirrorlake = "C1MusHermit.ogg",
+                steamvents = "C1MusTavern.ogg",
+                obsidian = "C1MusSmelter.ogg",
+                emberfields = "C1MusGas.ogg",
+                cinder = "C1MusHeart.ogg"
             },
             backgrounds = {
                 sewersBG = "C1MusSewers.ogg",
@@ -149,7 +160,9 @@ local C1Main = {
                 harborBG = "C1MusTown.ogg",
                 barrowBG = "C1MusCrypt.ogg",
                 keepBG = "C1MusTown.ogg",
-                spireBG = "C1MusMines.ogg"
+                spireBG = "C1MusMines.ogg",
+                northBG = "C1MusMines.ogg",
+                heartBG = "C1MusHeart.ogg"
             },
             default = "C1MusTown.ogg"
         }
@@ -167,14 +180,42 @@ local C1Main = {
         ["Topaz necklance"] = "Topaz necklace"
     },
 
-    playerName = "SirBolas"
+    playerName = "SirBolas",
+
+    -- The game's endings (chapter 9) and the cast of the credits roll (EndingUI): npc = BD.npcs id
+    endingCount = 3,
+    endingCast = {
+        {npc = "scavenger", role = "The squire"},
+        {npc = "tinker", role = "Cogwick"},
+        {npc = "briar", role = "Whisperwood"},
+        {npc = "maud", role = "Ironhollow"},
+        {npc = "dunstan", role = "Ironhollow"},
+        {npc = "pell", role = "Gearford"},
+        {npc = "corra", role = "Gearford"},
+        {npc = "nessa", role = "Saltmere"},
+        {npc = "brann", role = "Saltmere"},
+        {npc = "hobb", role = "Saltmere"},
+        {npc = "tilda", role = "Barrow Fields"},
+        {npc = "hale", role = "Barrow Fields"},
+        {npc = "marten", role = "Barrow Fields"},
+        {npc = "wenna", role = "Lionsgate Keep"},
+        {npc = "gage", role = "Lionsgate Keep"},
+        {npc = "brannoc", role = "Lionsgate Keep"},
+        {npc = "mirren", role = "The Clockspire"},
+        {npc = "oswin", role = "The Clockspire"},
+        {npc = "quill", role = "The Clockspire"},
+        {npc = "hesk", role = "The North"},
+        {npc = "yrsa", role = "The North"},
+        {npc = "brask", role = "The North"}
+    }
 }
 
 -- Starting player of a new game
 function C1Main:NewPlayer(Player)
     --(chapter, subChapter, gold, name, level, exp, expToNextLevel, points, skillPoints, hunger, sleepyness, health, maxHealth, mana, maxMana, stats, equipment, inventory, skills, selectedSkills)
-    -- stats: {str, agi, dex, int, vit}. 20 gold, 3 stat points, 5 skill points, 40 HP and 15 MP
-    local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, 10, 3, 5, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
+    -- stats: {str, agi, dex, int, vit}. 20 gold, 3 stat points, 2 skill points, 40 HP and 15 MP
+    -- (2 points: one or two first skills; the rest is earned one per level)
+    local player = Player:new(self.startChapter, 0, 20, self.playerName, 1, 0, nil, 3, 2, 50, 50, 40, 40, 15, 15, {5,3,3,3,5}, {}, {}, {}, {})
 
     -- Starting gear and supplies
     player:addItemToInventory("Knife", 1)
@@ -226,11 +267,11 @@ function C1Main:Testing(player)
     player:equipItem("Emerald pendant", "accesory1")
     player:equipItem("Ruby necklace", "accesory2")
 
-    -- Level 6 (113 EXP) to be able to learn every skill, and plenty of mana to use them
-    player:addExp(113)
-    player.maxMana = 30
-    player.mana = 30
-    player.skillPoints = 75   -- the 5 full trees (each tree costs 1+2+3+4+5 = 15)
+    -- Level 15 (6482 EXP) to be able to learn every skill, and plenty of mana to use them
+    player:addExp(6482)
+    player.maxMana = math.max(player.maxMana, 60)
+    player.mana = player.maxMana
+    player.skillPoints = 80   -- the 5 full trees (each tree costs 1+2+3+4+6 = 16)
 
     -- Minigame tests: 10 extra stat points, gold for bets and gems, lockpicks and craft materials
     player:plusPoints(10)

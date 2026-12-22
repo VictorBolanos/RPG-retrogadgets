@@ -1153,3 +1153,293 @@ Flags que pone: box_quest, cog_quest, gate_open, gov_bells, gov_bridge, gov_gear
 - 215 dec [tickhollow] -> "Higher or Lower"->200{gold>=16} | "Twenty-One"->212{gold>=16} | "Dice: Farkle"->216{gold>=16} | "Darts"->217{gold>=14} | "Back"->12  :8453
 - 216 minigame [tickhollow] -> 215  :8464
 - 217 minigame [tickhollow] -> 215  npc:mirren  :8472
+
+## Capitulo 9: The Shattered North (`Scripts/Carts/Cart1/C1Chapters.lua` :9450)
+
+Flags que pone: brask_done, brask_trust, cinder_road, colossus_down, ending_bad, ending_good, ending_normal, forgive_failed, golem_down, hammer_quest, hesk_done, knows_rime, lake_seen, march_quest, march_rest, met_brask, met_ember, met_hesk, met_lake, met_obsidian, met_rime, met_vents, met_yrsa, north_arrived, read_forge, river_frozen, smith_down, trail_caves, trail_ember, trail_quest, trail_vents, vell_heard, vell_told, vell_trail, wolf_quest
+
+- 0 dlg [frostpass] -> 1  +north_arrived  :9554
+- 1 dlg [frostpass] -> 2  :9560
+- 2 dlg [frostpass] -> 3  npc:scavenger  :9565
+- 3 dlg [frostpass] -> 4  npc:scavenger  :9571
+- 4 dec [frostpass] -> "Hesk's camp"->10 | "Scavenger"->6 | "Search the snow"->180 | "Rimeglass Caves"->20 | "Mirror Lake"->30 | "Steam Vents"->40  :9577
+- 6 shop [frostpass] -> 4  npc:scavenger  :9589
+- 10 ? [frostpass] {met_hesk} ? 12 : 11  :9596
+- 11 dlg [frostpass] -> 19  +met_hesk  :9602
+- 12 dec [frostpass] -> "Trade"->150 | "Talk"->13 | "Rest"->14 | "Back"->4  npc:hesk  :9608
+- 13 dec [frostpass] -> "The north"->151 | "The wolves"->152{!hesk_done} | "The woman"->153 | "Never mind"->12  npc:hesk  :9619
+- 14 rest [frostpass] -> 12  npc:hesk  :9630
+- 19 dlg [frostpass] -> 12  npc:hesk  :9636
+- 20 ? [rimecaves] {met_rime} ? 22 : 21  :9729
+- 21 dlg [rimecaves] -> 23  +met_rime  :9735
+- 22 dec [rimecaves] -> "The ice giant"->24{!golem_down} | "A frozen camp"->25{!trail_caves} | "Ice chest"->213{!chest_c9a} | "Search the ice"->181 | "Frostfang Pass"->4 | "Steam Vents"->40  :9741
+- 23 dlg [rimecaves] -> 22  :9753
+- 24 dlg [rimecaves] -> 100  :9758
+- 25 dlg [rimecaves] -> 115  +trail_quest  :9763
+- 26 rew [rimecaves] -> 27  items:Rimeglass heart oro:80 exp:160 +golem_down  :9769
+- 27 ? [rimecaves] {knows_rime} ? 28 : 29  :9778
+- 28 dlg [rimecaves] -> 22  :9784
+- 29 dlg [rimecaves] -> 22  :9789
+- 30 ? [mirrorlake] {met_lake} ? 32 : 31  :9862
+- 31 dlg [mirrorlake] -> 33  +met_lake  :9868
+- 32 dec [mirrorlake] -> "Look into the ice"->34 | "The knight"->35{!march_rest} | "Ice fishing"->220{item:Fishing rod} | "Search the shore"->182 | "Frostfang Pass"->4 | "Steam Vents"->40  :9874
+- 33 dlg [mirrorlake] -> 101  :9886
+- 34 ? [mirrorlake] {captain_memory} ? 36 : 37  :9891
+- 35 ? [mirrorlake] {march_quest} ? 39 : 117  :9897
+- 36 dlg [mirrorlake] -> 38  :9903
+- 37 dlg [mirrorlake] -> 32  :9908
+- 38 dlg [mirrorlake] -> 32  +lake_seen  :9913
+- 39 ? [mirrorlake] {item:Order badgex3} ? 119 : 114  :9919
+- 40 ? [steamvents] {met_vents} ? 42 : 41  :9989
+- 41 dlg [steamvents] -> 43  +met_vents  :9995
+- 42 dec [steamvents] -> "The bathhouse"->44 | "Brask's forge"->50 | "Notice wall"->210 | "Obsidian Forge"->60 | "Ember Fields"->70 | "West, the ice"->45  :10001
+- 43 dlg [steamvents] -> 42  :10013
+- 44 ? [steamvents] {met_yrsa} ? 47 : 46  :10018
+- 45 dec [steamvents] -> "Rimeglass Caves"->20 | "Mirror Lake"->30 | "Frostfang Pass"->4 | "Stay"->42  :10024
+- 46 dlg [steamvents] -> 47  npc:yrsa +met_yrsa  :10034
+- 47 dec [steamvents] -> "Trade"->160 | "Talk"->161 | "Rest"->162 | "Games"->215 | "Back"->42  npc:yrsa  :10041
+- 50 ? [steamvents] {met_brask} ? 52 : 51  :10053
+- 51 dlg [steamvents] -> 53  +met_brask  :10059
+- 52 dec [steamvents] -> "Forge"->172 | "Trade"->173 | "Set a gem"->174 | "Talk"->175 | "Back"->42  npc:brask  :10065
+- 53 dlg [steamvents] -> 54  npc:brask  :10077
+- 54 ? [steamvents] {oswin_trust} ? 55 : 56  :10083
+- 55 dlg [steamvents] -> 52  npc:brask +brask_trust  :10089
+- 56 ? [steamvents] {gage_trust} ? 55 : 57  :10096
+- 57 ? [steamvents] {hale_trust} ? 55 : 58  :10102
+- 58 ? [steamvents] {brann_trust} ? 55 : 59  :10108
+- 59 ? [steamvents] {corra_trust} ? 55 : 52  :10114
+- 60 ? [obsidian] {met_obsidian} ? 62 : 61  :10390
+- 61 dlg [obsidian] -> 63  +met_obsidian  :10396
+- 62 dec [obsidian] -> "The smith"->65{!smith_down} | "The cooling vats"->66{!read_forge} | "Forge chest"->214{!chest_c9b} | "Search the forge"->183 | "The black bridge"->67{smith_down} | "Steam Vents"->40  :10402
+- 63 dlg [obsidian] -> 104  :10414
+- 64 dlg [obsidian] -> 62  :10419
+- 65 dlg [obsidian] -> 105  :10424
+- 66 dlg [obsidian] -> 121  :10429
+- 67 dec [obsidian] -> "Cross"->81 | "Not yet"->62  :10434
+- 68 rew [obsidian] -> 69  items:Brask's hammer oro:110 exp:200 +smith_down  :10442
+- 69 dlg [obsidian] -> 62  revela:cinder +cinder_road  :10451
+- 70 ? [emberfields] {met_ember} ? 72 : 71  :10506
+- 71 dlg [emberfields] -> 73  +met_ember  :10512
+- 72 dec [emberfields] -> "The lava river"->74 | "A burnt satchel"->75{!trail_ember} | "Search the fields"->184 | "Steam Vents"->40  :10518
+- 73 dlg [emberfields] -> 108  :10528
+- 74 ? [emberfields] {river_frozen} ? 79 : 76  :10533
+- 75 dlg [emberfields] -> 111  +trail_quest  :10539
+- 76 ? [emberfields] {item:Rimeglass heartx1} ? 77 : 78  :10545
+- 77 rew [emberfields] -> 112  quita:Rimeglass heartx1 revela:cinder +river_frozen  :10552
+- 78 dlg [emberfields] -> 72  :10560
+- 79 dec [emberfields] -> "Go in"->81 | "Not yet"->72  :10565
+- 81 dlg [cinder] -> 82  :10648
+- 82 dlg [cinder] -> 83  :10653
+- 83 ? [cinder] {march_rest} ? 84 : 85  :10658
+- 84 dlg [cinder] -> 85  :10664
+- 85 ? [cinder] {spared_sallow} ? 86 : 87  :10669
+- 86 dlg [cinder] -> 87  :10675
+- 87 ? [cinder] {squire_told} ? 88 : 89  :10680
+- 88 dlg [cinder] -> 89  npc:scavenger  :10686
+- 89 ? [cinder] {hesk_done} ? 90 : 91  :10692
+- 90 dlg [cinder] -> 91  :10698
+- 91 dlg [cinder] -> 92  :10703
+- 92 dlg [cinder] -> 93  :10708
+- 93 dlg [cinder] -> 94  :10713
+- 94 ? [cinder] {vell_doubt} ? 95 : 96  :10718
+- 95 dlg [cinder] -> 120  +vell_heard  :10724
+- 96 dec [cinder] -> "Play the music box"->97{item:Music box} | "Show the drawing"->98{item:Child's drawing} | "Draw your sword"->99  :10730
+- 97 dlg [cinder] -> 120  +vell_heard  :10739
+- 98 dlg [cinder] -> 120  +vell_heard  :10745
+- 99 dlg [cinder] -> 120  :10751
+- 100 cmb [rimecaves] enemigos [76] V26 Dgame_over F22 BOSS  :9794
+- 101 cmb [mirrorlake] enemigos [75] V32 Dgame_over F4  :9926
+- 102 cmb [cinder] enemigos [83, 84] V131 Dgame_over BOSS  :10756
+- 103 cmb [cinder] enemigos [82, 84] V131 Dgame_over BOSS  :10763
+- 104 cmb [obsidian] enemigos [79, 79] V64 Dgame_over F42  :10458
+- 105 cmb [obsidian] enemigos [80] V68 Dgame_over F62 BOSS  :10465
+- 106 cmb [emberfields] enemigos [77, 77] V79 Dgame_over F72  :10573
+- 107 cmb [cinder] enemigos [82] V131 Dgame_over BOSS  :10770
+- 108 cmb [emberfields] enemigos [77] V72 Dgame_over F42  :10580
+- 109 cmb [cinder] enemigos [83] V131 Dgame_over BOSS  :10777
+- 110 dlg [emberfields] -> 268  :10587
+- 111 rew [emberfields] -> 110  items:Child's drawing +trail_ember  :10592
+- 112 dlg [emberfields] -> 106  :10599
+- 113 dlg [mirrorlake] -> 32  :9933
+- 114 dlg [mirrorlake] -> 32  :9938
+- 115 dlg [rimecaves] -> 260  +trail_caves  :9802
+- 117 dlg [mirrorlake] -> 118  :9943
+- 118 dlg [mirrorlake] -> 32  +march_quest  :9948
+- 119 rew [mirrorlake] -> 113  items:Order sigil quita:Order badgex3 exp:150 mision ok:The last march +march_rest  :9954
+- 120 ? [cinder] {vell_heard} ? 125 : 126  :10784
+- 121 dlg [obsidian] -> 62  +read_forge  :10473
+- 125 dlg [cinder] -> 127  :10790
+- 126 dlg [cinder] -> 128  :10795
+- 127 ? [cinder]  ? 129 : 107  :10800
+- 128 ? [cinder]  ? 130 : 103  :10807
+- 129 dlg [cinder] -> 109  :10814
+- 130 dlg [cinder] -> 102  :10819
+- 131 rew [cinder] -> 132  oro:200 exp:400 mision ok:Mount Cinder +colossus_down  :10824
+- 132 dlg [cinder] -> 133  :10833
+- 133 dlg [cinder] -> 134  :10838
+- 134 dlg [cinder] -> 135  :10843
+- 135 dlg [cinder] -> 136  :10848
+- 136 dec [cinder] -> "Talk to her"->138{!vell_told} | "Forgive her"->137{vell_heard,!forgive_failed} | "Break the Heart"->240 | "Strike her down"->250  :10853
+- 137 ? [cinder]  ? 140 : 141  :10863
+- 138 dlg [cinder] -> 139  :10870
+- 139 dlg [cinder] -> 136  +vell_told  :10875
+- 140 dlg [cinder] -> 143  :10881
+- 141 dlg [cinder] -> 142  +forgive_failed  :10886
+- 142 dlg [cinder] -> 136  :10892
+- 143 dlg [cinder] -> 144  :10897
+- 144 ? [cinder] {has_box} ? 145 : 146  :10902
+- 145 dlg [cinder] -> 147  :10908
+- 146 dlg [cinder] -> 147  :10913
+- 147 dlg [cinder] -> 148  :10918
+- 148 dlg [cinder] -> 149  :10923
+- 149 dlg [cinder] -> 230  :10928
+- 150 shop [frostpass] -> 12  npc:hesk  :9642
+- 151 dlg [frostpass] -> 156  npc:hesk  :9649
+- 152 ? [frostpass] {wolf_quest} ? 157 : 154  :9655
+- 153 dlg [frostpass] -> 13  npc:hesk +trail_quest  :9661
+- 154 dlg [frostpass] -> 13  npc:hesk +wolf_quest  :9668
+- 155 dlg [frostpass] -> 13  npc:hesk  :9675
+- 156 dlg [frostpass] -> 13  npc:hesk +knows_rime  :9681
+- 157 ? [frostpass] {item:Frost peltx3} ? 158 : 159  :9688
+- 158 rew [frostpass] -> 155  npc:hesk items:Wolfskin mantle quita:Frost peltx3 exp:120 mision ok:Hesk's wolves +hesk_done  :9695
+- 159 dlg [frostpass] -> 13  npc:hesk  :9706
+- 160 shop [steamvents] -> 47  npc:yrsa  :10120
+- 161 dec [steamvents] -> "The woman"->163{!trail_vents} | "The mountain"->164 | "The masks"->165 | "Never mind"->47  npc:yrsa  :10127
+- 162 ? [steamvents] {hesk_done} ? 169 : 171  :10138
+- 163 dlg [steamvents] -> 166  npc:yrsa +trail_quest  :10144
+- 164 dlg [steamvents] -> 161  npc:yrsa  :10151
+- 165 dlg [steamvents] -> 161  npc:yrsa  :10157
+- 166 dlg [steamvents] -> 264  npc:yrsa +trail_vents  :10163
+- 167 rew [steamvents] -> 168  npc:yrsa oro:-20  :10170
+- 168 rest [steamvents] -> 47  npc:yrsa  :10177
+- 169 dlg [steamvents] -> 168  npc:yrsa  :10183
+- 171 dec [steamvents] -> "Pay 20 gold"->167{gold>=20} | "Never mind"->47  npc:yrsa  :10189
+- 172 ? [steamvents] {brask_trust} ? 177 : 176  :10198
+- 173 shop [steamvents] -> 52  npc:brask  :10204
+- 174 socket [steamvents] -> 52  npc:brask oro:45  :10211
+- 175 dec [steamvents] -> "The hammer"->178{!brask_done} | "The forge"->179 | "The Order"->185 | "Never mind"->52  npc:brask  :10219
+- 176 forge [steamvents] -> 52  npc:brask  :10230
+- 177 forge [steamvents] -> 52  npc:brask  :10238
+- 178 ? [steamvents] {hammer_quest} ? 186 : 187  :10246
+- 179 dlg [steamvents] -> 175  npc:brask  :10252
+- 180 expl [frostpass] 50% [[74], [74, 74], [67, 67]] -> 4  :9712
+- 181 expl [rimecaves] 55% [[74], [74, 74], [67, 67], [75]] -> 22  :9808
+- 182 expl [mirrorlake] 55% [[75], [74, 74], [75, 74]] -> 32  :9964
+- 183 expl [obsidian] 55% [[79], [79, 79], [78]] -> 62  :10479
+- 184 expl [emberfields] 55% [[77], [78, 78], [77, 78], [79]] -> 72  :10604
+- 185 dlg [steamvents] -> 192  npc:brask  :10258
+- 186 ? [steamvents] {item:Brask's hammerx1} ? 189 : 190  :10264
+- 187 dlg [steamvents] -> 188  npc:brask  :10271
+- 188 dlg [steamvents] -> 175  npc:brask +hammer_quest  :10277
+- 189 rew [steamvents] -> 191  npc:brask items:Ashbrand quita:Brask's hammerx1 exp:150 mision ok:Brask's hammer +brask_done  :10284
+- 190 dlg [steamvents] -> 175  npc:brask  :10295
+- 191 dlg [steamvents] -> 175  npc:brask +brask_trust  :10301
+- 192 dlg [steamvents] -> 175  npc:brask  :10308
+- 200 minigame [steamvents] -> 215  :10314
+- 210 minigame [steamvents] -> 42  :10322
+- 212 minigame [steamvents] -> 215  :10329
+- 213 minigame [rimecaves] -> 22  :9826
+- 214 minigame [obsidian] -> 62  :10496
+- 215 dec [steamvents] -> "Higher or Lower"->200{gold>=18} | "Twenty-One"->212{gold>=18} | "Dice: Farkle"->216{gold>=18} | "Darts"->217{gold>=16} | "Back"->47  :10337
+- 216 minigame [steamvents] -> 215  :10348
+- 217 minigame [steamvents] -> 215  npc:yrsa  :10356
+- 220 minigame [mirrorlake] -> 32  :9981
+- 230 dlg [cinder] -> 231  :10933
+- 231 dlg [cinder] -> 232  :10938
+- 232 dlg [cinder] -> 233  :10943
+- 233 dlg [cinder] -> 234  :10948
+- 234 dlg [cinder] -> 300  +ending_good  :10953
+- 240 dlg [cinder] -> 241  :10960
+- 241 dlg [cinder] -> 242  :10965
+- 242 dlg [cinder] -> 243  :10970
+- 243 dlg [cinder] -> 244  :10975
+- 244 dlg [cinder] -> 245  :10980
+- 245 dlg [cinder] -> 246  :10985
+- 246 dlg [cinder] -> 300  +ending_normal  :10990
+- 250 dlg [cinder] -> 251  :10997
+- 251 dlg [cinder] -> 252  :11002
+- 252 dlg [cinder] -> 253  :11007
+- 253 dlg [cinder] -> 254  :11012
+- 254 dlg [cinder] -> 255  :11017
+- 255 dlg [cinder] -> 256  :11022
+- 256 dlg [cinder] -> 400  +ending_bad  :11027
+- 260 ? [rimecaves] {trail_caves} ? 261 : 22  :9836
+- 261 ? [rimecaves] {trail_vents} ? 262 : 22  :9842
+- 262 ? [rimecaves] {trail_ember} ? 263 : 22  :9848
+- 263 rew [rimecaves] -> 22  exp:140 mision ok:Vell's trail +vell_trail  :9854
+- 264 ? [steamvents] {trail_caves} ? 265 : 47  :10364
+- 265 ? [steamvents] {trail_vents} ? 266 : 47  :10370
+- 266 ? [steamvents] {trail_ember} ? 267 : 47  :10376
+- 267 rew [steamvents] -> 47  exp:140 mision ok:Vell's trail +vell_trail  :10382
+- 268 ? [emberfields] {trail_caves} ? 269 : 72  :10622
+- 269 ? [emberfields] {trail_vents} ? 270 : 72  :10628
+- 270 ? [emberfields] {trail_ember} ? 271 : 72  :10634
+- 271 rew [emberfields] -> 72  exp:140 mision ok:Vell's trail +vell_trail  :10640
+- 300 dlg [cinder] -> 303  :11033
+- 303 ? [cinder] {tinker_done} ? 304 : 305  :11039
+- 304 dlg [cinder] -> 306  npc:tinker  :11045
+- 305 dlg [cinder] -> 306  :11052
+- 306 ? [cinder] {wren_peace} ? 307 : 308  :11058
+- 307 dlg [cinder] -> 309  npc:briar  :11064
+- 308 dlg [cinder] -> 309  npc:briar  :11071
+- 309 ? [cinder] {spared_sallow} ? 310 : 312  :11078
+- 310 dlg [cinder] -> 312  :11084
+- 312 ? [cinder] {miners_freed} ? 313 : 314  :11090
+- 313 dlg [cinder] -> 315  npc:maud  :11096
+- 314 dlg [cinder] -> 315  npc:maud  :11103
+- 315 ? [cinder] {nim_saved} ? 316 : 317  :11110
+- 316 dlg [cinder] -> 318  npc:pell  :11116
+- 317 dlg [cinder] -> 318  npc:pell  :11123
+- 318 ? [cinder] {mourner_peace} ? 319 : 321  :11130
+- 319 dlg [cinder] -> 321  :11136
+- 321 ? [cinder] {tam_saved} ? 322 : 323  :11142
+- 322 dlg [cinder] -> 324  npc:nessa  :11148
+- 323 dlg [cinder] -> 324  npc:nessa  :11155
+- 324 ? [cinder] {marrow_peace} ? 325 : 327  :11162
+- 325 dlg [cinder] -> 327  :11168
+- 327 ? [cinder] {isolde_peace} ? 328 : 329  :11174
+- 328 dlg [cinder] -> 330  npc:marten  :11180
+- 329 dlg [cinder] -> 330  npc:marten  :11187
+- 330 ? [cinder] {tobin_saved} ? 331 : 332  :11194
+- 331 dlg [cinder] -> 333  npc:wenna  :11200
+- 332 dlg [cinder] -> 333  npc:wenna  :11207
+- 333 ? [cinder] {lion_peace} ? 334 : 336  :11214
+- 334 dlg [cinder] -> 336  :11220
+- 336 ? [cinder] {pilgrims_done} ? 337 : 338  :11226
+- 337 dlg [cinder] -> 339  npc:mirren  :11232
+- 338 dlg [cinder] -> 339  npc:mirren  :11239
+- 339 dlg [cinder] -> 342  npc:yrsa  :11246
+- 342 ? [cinder] {march_rest} ? 343 : 345  :11253
+- 343 dlg [cinder] -> 345  :11259
+- 345 ? [cinder] {ending_good} ? 346 : 347  :11265
+- 346 dlg [cinder] -> 348  :11271
+- 347 dlg [cinder] -> 348  :11277
+- 348 ? [cinder] {squire_told} ? 349 : 350  :11283
+- 349 dlg [cinder] -> 351  npc:scavenger  :11289
+- 350 dlg [cinder] -> 351  npc:scavenger  :11296
+- 351 ? [cinder] {ending_good} ? 352 : 354  :11303
+- 352 dlg [cinder] -> 353  :11309
+- 353 END [cinder] -> capNone:0  :11315
+- 354 dlg [cinder] -> 355  :11322
+- 355 END [cinder] -> capNone:0  :11328
+- 400 dlg [cinder] -> 401  :11335
+- 401 dlg [cinder] -> 402  :11341
+- 402 ? [cinder] {wren_peace} ? 403 : 404  :11347
+- 403 dlg [cinder] -> 405  npc:briar  :11353
+- 404 dlg [cinder] -> 405  :11360
+- 405 ? [cinder] {miners_freed} ? 406 : 407  :11366
+- 406 dlg [cinder] -> 408  npc:maud  :11372
+- 407 dlg [cinder] -> 408  :11379
+- 408 ? [cinder] {tam_saved} ? 409 : 410  :11385
+- 409 dlg [cinder] -> 411  npc:nessa  :11391
+- 410 dlg [cinder] -> 411  :11398
+- 411 dlg [cinder] -> 412  npc:marten  :11404
+- 412 ? [cinder] {lion_peace} ? 413 : 414  :11411
+- 413 dlg [cinder] -> 415  :11417
+- 414 dlg [cinder] -> 415  :11423
+- 415 ? [cinder] {squire_told} ? 416 : 417  :11429
+- 416 dlg [cinder] -> 418  npc:scavenger  :11435
+- 417 dlg [cinder] -> 418  npc:scavenger  :11442
+- 418 dlg [cinder] -> 419  :11449
+- 419 dlg [cinder] -> 420  :11455
+- 420 END [cinder] -> capNone:0  :11461
