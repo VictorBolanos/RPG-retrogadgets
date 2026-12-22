@@ -578,29 +578,30 @@
 - `Utils:PrintSkillTree(player, selectedSkillId, scrollOffset, skipClear)` :796  -> Utils:DrawSkillIcon, Utils:DrawSkillInfo  <- update
 - `Utils:DrawSkillIcon(player, skillData, selectedSkillId, scrollOffset, guiSelectors, skillSpr)` :837  -> Skill:CanLearnSkill, Skill:IsLearned  <- Utils:PrintSkillTree
 - `Utils:DrawSkillInfo(skillData, player)` :895  -> Lang:F, Utils:Tprint  <- Utils:PrintSkillTree
-- `Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)` :939  -> Lang:T, Utils:DrawEnemyStatusRow, Utils:EnemySlotX, Utils:Tprint  <- update
-- `Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)` :1004  -> Utils:Tprint  <- Utils:PrintCombatScreen
-- `Utils:EnemySlotX(i, n)` :1034  <- Utils:PrintCombatScreen, Utils:SpawnHitVfx, Utils:SpawnSkillVfx
-- `local VfxTint(skillData)` :1069
-- `local VfxName(skillData)` :1076
-- `Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)` :1087  -> Sound:Seq, Utils:EnemySlotX  <- CombatSystem:ExecutePlayerAction
-- `Utils:SpawnHitVfx(name, enemies, target, delay, tint)` :1116  -> Utils:EnemySlotX  <- CombatSystem:WeaponOnHit
-- `Utils:ClearVfx()` :1127  <- ResetState
-- `Utils:UpdateVfx(dt)` :1133  <- update
-- `Utils:DrawVfx()` :1146  -> Lang:T, Utils:Tprint  <- update
-- `Utils:PrintTargetSelection(enemy)` :1185  -> Lang:T, Utils:Tprint  <- update
-- `local WrappedLines(self, text, maxChars, maxLines)` :1211  -> Utils:WrapText
-- `Utils:PrintNpcScene(npc, npcGold, playerGold, frame)` :1225  -> Lang:T, Utils:Tprint  <- DrawNpcScene
-- `Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)` :1244  -> Lang:T, Utils:DrawGemStar, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintMarquee, Utils:Tprint  <- DrawTraderScreen
-- `Utils:PrintTraderHint(state)` :1367  -> Utils:Tprint  <- DrawTraderScreen
-- `Utils:PrintContinueHint()` :1376  -> Utils:Tprint  <- update
-- `local MapLabel(self, x, y, txt)` :1393  -> Utils:Tprint
-- `local MapIconRow(icon)` :1402
-- `Utils:PrintMap(WorldMap, flags, place)` :1406  -> Lang:T, WorldMap:FogClear, WorldMap:GetMap, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
-- `Utils:PrintMapHint(WorldMap, flags, place, travel)` :1494  -> Lang:T, Utils:Tprint, WorldMap:GetMap, WorldMap:IsVisited, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
-- `Utils:PrintQuests(quests, index, scroll)` :1537  -> Lang:T, Utils:Tprint  <- HandleMapScreen
-- `Utils:PrintQuestsHint(quest, openCount, doneCount, aLabel)` :1579  -> Lang:F, Utils:Tprint  <- HandleMapScreen
-- `Utils:PrintQuestReward(quest)` :1596  -> Lang:F, Lang:T, Utils:GetItemData, Utils:Tprint  <- HandleMapScreen
-- `Utils:PrintDecisionOptions(options, selectedIndex)` :1648  -> Utils:ShowOptions  <- HandleLanguageScreen, HandleTitleScreen, update
-- `Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons, cost)` :1654  -> Lang:F, Lang:T, Utils:Tprint  <- update
-- `Utils:DrawPlayerStatusBar(player, statusIconsSprite)` :1694  -> Utils:Tprint  <- Utils:PrintPlayerConstants
+- `Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemySpr)` :939  -> Lang:T, Utils:DrawEnemyStatusRow, Utils:EnemySlotX, Utils:SelfVfxActive, Utils:Tprint  <- update
+- `Utils:DrawEnemyStatusRow(enemy, posX, posY, maxIcons)` :1006  -> Utils:Tprint  <- Utils:PrintCombatScreen
+- `Utils:EnemySlotX(i, n)` :1036  <- Utils:PrintCombatScreen, Utils:SpawnHitVfx, Utils:SpawnSkillVfx
+- `local VfxTint(skillData)` :1071
+- `local VfxName(skillData)` :1078
+- `Utils:SpawnSkillVfx(skillData, enemies, targets, healAmount)` :1089  -> Sound:Seq, Utils:EnemySlotX  <- CombatSystem:ExecutePlayerAction
+- `Utils:SpawnHitVfx(name, enemies, target, delay, tint)` :1118  -> Utils:EnemySlotX  <- CombatSystem:WeaponOnHit
+- `Utils:ClearVfx()` :1129  <- ResetState
+- `Utils:SelfVfxActive()` :1135  <- Utils:PrintCombatScreen
+- `Utils:UpdateVfx(dt)` :1140  <- update
+- `Utils:DrawVfx()` :1153  -> Lang:T, Utils:Tprint  <- update
+- `Utils:PrintTargetSelection(enemy)` :1192  -> Lang:T, Utils:Tprint  <- update
+- `local WrappedLines(self, text, maxChars, maxLines)` :1218  -> Utils:WrapText
+- `Utils:PrintNpcScene(npc, npcGold, playerGold, frame)` :1232  -> Lang:T, Utils:Tprint  <- DrawNpcScene
+- `Utils:PrintTraderScreen(player, state, npc, npcGold, list, frame)` :1251  -> Lang:T, Utils:DrawGemStar, Utils:ItemEffects, Utils:ItemLabel, Utils:PrintMarquee, Utils:Tprint  <- DrawTraderScreen
+- `Utils:PrintTraderHint(state)` :1374  -> Utils:Tprint  <- DrawTraderScreen
+- `Utils:PrintContinueHint()` :1383  -> Utils:Tprint  <- update
+- `local MapLabel(self, x, y, txt)` :1400  -> Utils:Tprint
+- `local MapIconRow(icon)` :1409
+- `Utils:PrintMap(WorldMap, flags, place)` :1413  -> Lang:T, WorldMap:FogClear, WorldMap:GetMap, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
+- `Utils:PrintMapHint(WorldMap, flags, place, travel)` :1501  -> Lang:T, Utils:Tprint, WorldMap:GetMap, WorldMap:IsVisited, WorldMap:PlayerIndex, WorldMap:State  <- HandleMapScreen
+- `Utils:PrintQuests(quests, index, scroll)` :1544  -> Lang:T, Utils:Tprint  <- HandleMapScreen
+- `Utils:PrintQuestsHint(quest, openCount, doneCount, aLabel)` :1586  -> Lang:F, Utils:Tprint  <- HandleMapScreen
+- `Utils:PrintQuestReward(quest)` :1603  -> Lang:F, Lang:T, Utils:GetItemData, Utils:Tprint  <- HandleMapScreen
+- `Utils:PrintDecisionOptions(options, selectedIndex)` :1655  -> Utils:ShowOptions  <- HandleLanguageScreen, HandleTitleScreen, update
+- `Utils:PrintSkillConfirmation(videoChip, gameFont, guiExtraWindow, guiButtons, cost)` :1661  -> Lang:F, Lang:T, Utils:Tprint  <- update
+- `Utils:DrawPlayerStatusBar(player, statusIconsSprite)` :1701  -> Utils:Tprint  <- Utils:PrintPlayerConstants

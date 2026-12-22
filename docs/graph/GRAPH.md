@@ -38,7 +38,7 @@ Historia y spoilers: solo en `docs/WORLD.md`.
 | `Scripts/UI/MgDraw.lua` | 145 | 9 | Lang.lua |
 | `Scripts/UI/MinigameUI.lua` | 277 | 12 | BD.lua, Lang.lua, Minigame.lua, MgDraw.lua, TavernUI.lua, TavernGames.lua, LootUI.lua, BountyUI.lua, CraftUI.lua |
 | `Scripts/UI/TavernUI.lua` | 256 | 13 | Lang.lua, TavernGames.lua, MgDraw.lua |
-| `Scripts/UI/Utils.lua` | 1760 | 54 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
+| `Scripts/UI/Utils.lua` | 1767 | 55 | BD.lua, Skill.lua, Lang.lua, Sound.lua, CombatSystem.lua |
 
 ## update() (GameController): orden de llamadas
 

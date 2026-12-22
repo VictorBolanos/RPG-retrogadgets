@@ -992,10 +992,12 @@ function Utils:PrintCombatScreen(player, enemies, enemyFrame, targetIndex, enemy
     end
 
     -- An enemy missed the player: "Miss!" centred over the bottom HUD bar, rising 6 px
+    -- (8 px higher while a self effect shows its label at y=45)
     if player and player.missTimer and player.missTimer > 0 then
         local txt = Lang:T("Miss!")
         local rise = math.min(6, math.floor((0.9 - player.missTimer) * 9))
-        self:Tprint(videoPrincipal, vec2(64 - #txt * 2, 45 - rise), gameFontAlter1Shadow, nil, nil, nil, txt)
+        local baseY = self:SelfVfxActive() and 37 or 45
+        self:Tprint(videoPrincipal, vec2(64 - #txt * 2, baseY - rise), gameFontAlter1Shadow, nil, nil, nil, txt)
     end
 end
 
@@ -1127,6 +1129,11 @@ end
 function Utils:ClearVfx()
     activeVfx = {}
     selfVfx = nil
+end
+
+-- True while a self effect (heal or buff strip with its label) is on screen
+function Utils:SelfVfxActive()
+    return selfVfx ~= nil
 end
 
 -- Advances the timers (always, even with a menu on top)
