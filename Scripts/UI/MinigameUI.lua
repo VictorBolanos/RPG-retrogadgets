@@ -64,7 +64,7 @@ local function DrawFishBar(s, Utils)
     video1:FillRect(vec2(BAR_X - 2, BAR_Y - 2), vec2(BAR_X + BAR_W + 1, BAR_Y + h + 1), C.wood)
     video1:FillRect(vec2(BAR_X, BAR_Y), vec2(BAR_X + BAR_W - 1, BAR_Y + h - 1), C.water)
     for row = 6, h - 2, 8 do
-        local shift = (row // 8) % 2 * 2
+        local shift = (math.floor(row / 8) % 2) * 2
         for x = shift, BAR_W - 1, 4 do
             video1:SetPixel(vec2(BAR_X + x, BAR_Y + row), C.wave)
         end
